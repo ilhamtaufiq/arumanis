@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Camera, FileText, MapPin, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, Camera, ChevronRight, FileText, MapPin, ShieldCheck } from 'lucide-react'
 import api from '@/lib/api-client'
 import { formatCurrency } from '@/features/dashboard/lib/format'
 import { getFotoThumbUrl, normalizeStorageUrl } from '@/features/foto/lib/foto-url'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
+import { DeviasiBadge, Kartu, ProgressBar } from '../components/mobile-ui'
+import { persen } from '../lib/format'
 
 type Titik = { tanggal?: string; persen?: number | string | null }
 type Bagian = { latest_rencana?: number | null; latest_realisasi?: number | null; deviasi?: number | null; rencana?: Titik[]; realisasi?: Titik[] }
@@ -29,17 +31,6 @@ type Detail = {
     deviasi_estimasi_fisik?: number | null
 }
 
-const persen = (n: number | null | undefined) => (n == null ? '–' : `${Number(n).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`)
-
-function Bar({ nilai, merah }: { nilai: number; merah?: boolean }) {
-    return (
-        <div className="h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
-            <div className={`h-full rounded-full ${merah ? 'bg-red-600' : 'bg-primary'}`} style={{ width: `${Math.min(100, Math.max(0, nilai))}%` }} />
-        </div>
-    )
-}
-
-/** Kurva S sederhana dari riwayat rencana dan realisasi (tanpa pustaka grafik). */
 function KurvaS({ rencana, realisasi }: { rencana: Titik[]; realisasi: Titik[] }) {
     const semua = [...rencana, ...realisasi].filter((t) => t.tanggal && t.persen != null)
     if (semua.length < 2) return <p className="text-xs text-muted-foreground">Riwayat progres belum cukup untuk grafik.</p>
@@ -86,13 +77,18 @@ export function ProyekDetailScreen({ id }: { id: number }) {
     if (detail.isError || !p) {
         return (
             <div className="flex flex-col items-center gap-3 p-6 text-center">
-                <p className="text-sm text-red-600">Detail paket tidak bisa dimuat.</p>
+                <p className="text-sm text-error">Detail paket tidak bisa dimuat.</p>
                 <Link to={'/m/proyek' as never} className="rounded-full border px-4 py-1.5 text-sm">Kembali ke pekerjaan</Link>
             </div>
         )
     }
 
-    const lokasi = [p.desa?.nama_desa, p.kecamatan?.nama_kecamatan].filter(Boolean).join(', ')
+    const fisikReal = Number(fisik?.latest_realisasi ?? p.progress_estimasi_fisik ?? 0)
+    const fisikRencana = fisik?.latest_rencana
+    const keuReal = Number(keuangan?.latest_realisasi ?? p.progress_estimasi_keuangan ?? 0)
+    const lokasi = [p.desa?.nama_desa && `Desa ${p.desa.nama_desa}`, p.kecamatan?.nama_kecamatan && `Kec. ${p.kecamatan.nama_kecamatan}`]
+        .filter(Boolean)
+        .join(', ')
     const deviasi = Number(p.deviasi_estimasi_fisik ?? fisik?.deviasi ?? 0)
     const kontrak = p.kontrak?.[0]
     const penyedia = kontrak?.penyedia?.nama ?? p.usulan_penyedia?.nama ?? '–'
@@ -100,112 +96,160 @@ export function ProyekDetailScreen({ id }: { id: number }) {
     const berkasList = p.berkas ?? []
 
     return (
-        <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-28 pt-3">
-            <div className="flex items-center justify-between">
-                <Link to={'/m/proyek' as never} className="flex items-center gap-1 text-sm font-medium">
-                    <ArrowLeft className="h-4 w-4" aria-hidden /> Daftar pekerjaan
-                </Link>
-                <span className="text-xs text-muted-foreground">TA {tahunAnggaran || '–'}</span>
-            </div>
-
-            <section className="flex flex-col gap-2">
-                <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${deviasi < 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>
-                    {deviasi < 0 ? `Tertinggal ${persen(deviasi)}` : deviasi > 0 ? `Surplus +${persen(deviasi)}` : 'Sesuai target'}
-                </span>
-                <h1 className="text-xl font-bold leading-snug tracking-tight">{p.nama_paket}</h1>
-                <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                    <span>{lokasi || 'Lokasi belum diisi'}</span>
-                </p>
-                {p.kegiatan?.nama_sub_kegiatan ? <p className="text-xs text-muted-foreground">{p.kegiatan.nama_sub_kegiatan}</p> : null}
-            </section>
-
-            <section aria-label="Progres fisik dan finansial" className="flex flex-col gap-4 rounded-xl border bg-background p-4">
-                <h2 className="text-sm font-semibold">Progres fisik & finansial</h2>
-                <div className="grid grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-1.5">
-                        <span className="text-xs text-muted-foreground">Realisasi fisik</span>
-                        <span className="text-2xl font-bold tabular-nums">{persen(fisik?.latest_realisasi ?? p.progress_estimasi_fisik)}</span>
-                        <span className="text-xs text-muted-foreground">rencana {persen(fisik?.latest_rencana)}</span>
-                        <Bar nilai={Number(fisik?.latest_realisasi ?? p.progress_estimasi_fisik ?? 0)} merah={deviasi < 0} />
+        <>
+            <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+                <div className="mx-auto flex h-16 w-full max-w-md items-center justify-between gap-2 px-3">
+                    <div className="flex min-w-0 items-center gap-1">
+                        <Link to={'/m/proyek' as never} aria-label="Kembali ke Pekerjaan" className="grid h-11 w-11 shrink-0 place-items-center rounded-full active:bg-muted">
+                            <ArrowLeft className="h-5 w-5" aria-hidden />
+                        </Link>
+                        <span className="truncate text-sm font-bold">Detail pekerjaan</span>
                     </div>
-                    <div className="flex flex-col gap-1.5">
-                        <span className="text-xs text-muted-foreground">Serapan keuangan</span>
-                        <span className="text-2xl font-bold tabular-nums">{persen(keuangan?.latest_realisasi ?? p.progress_estimasi_keuangan)}</span>
-                        <span className="text-xs text-muted-foreground">dari pagu {formatCurrency(Number(p.pagu ?? 0))}</span>
-                        <Bar nilai={Number(keuangan?.latest_realisasi ?? p.progress_estimasi_keuangan ?? 0)} />
+                    <DeviasiBadge deviasi={deviasi} />
+                </div>
+            </header>
+            <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-32 pt-4">
+                <section aria-label="Informasi paket" className="flex flex-col gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-success-container px-2.5 py-0.5 text-xs font-bold text-on-success-container">Aktif</span>
+                        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold text-muted-foreground">TA {tahunAnggaran || '–'}</span>
                     </div>
-                </div>
-                <div className="flex flex-col gap-1">
-                    <span className="text-xs font-medium">Kurva S</span>
-                    <KurvaS rencana={fisik?.rencana ?? []} realisasi={fisik?.realisasi ?? []} />
-                    <div className="flex gap-4 text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1"><span className="inline-block h-0.5 w-4 border-t-2 border-dashed" />Rencana</span>
-                        <span className="flex items-center gap-1"><span className="inline-block h-0.5 w-4 bg-primary" />Realisasi</span>
+                    <h1 className="m-display text-2xl font-bold leading-snug tracking-tight">{p.nama_paket}</h1>
+                    <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                        <span>{lokasi || 'Lokasi belum diisi'}</span>
+                    </p>
+                    {p.kegiatan?.nama_sub_kegiatan ? <p className="text-xs text-muted-foreground">{p.kegiatan.nama_sub_kegiatan}</p> : null}
+                </section>
+
+                <section aria-label="Kurva S dan progres" className="flex flex-col gap-4">
+                    <div className="grid grid-cols-2 gap-3">
+                        <Kartu className="flex flex-col gap-1.5">
+                            <span className="text-xs font-bold text-muted-foreground">Realisasi fisik</span>
+                            <span className="m-display text-2xl font-bold tabular-nums">{persen(fisikReal)}</span>
+                            <ProgressBar fisik={fisikReal} rencana={Number(fisikRencana ?? fisikReal)} tertinggal={deviasi < 0} />
+                        </Kartu>
+                        <Kartu className="flex flex-col gap-1.5">
+                            <span className="text-xs font-bold text-muted-foreground">Rencana saat ini</span>
+                            <span className="m-display text-2xl font-bold tabular-nums">{fisikRencana == null ? '–' : persen(Number(fisikRencana))}</span>
+                            <p className="pt-1 text-xs text-muted-foreground tabular-nums">Deviasi {deviasi > 0 ? '+' : ''}{persen(deviasi)}</p>
+                        </Kartu>
                     </div>
-                </div>
-            </section>
+                    <Kartu className="flex flex-col gap-3">
+                        <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-bold">Kurva S (rencana vs realisasi)</span>
+                            <div className="flex gap-3 text-[11px] text-muted-foreground">
+                                <span className="flex items-center gap-1"><span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-muted-foreground" />Rencana</span>
+                                <span className="flex items-center gap-1"><span className="inline-block h-0.5 w-4 rounded bg-primary" />Realisasi</span>
+                            </div>
+                        </div>
+                        <KurvaS rencana={fisik?.rencana ?? []} realisasi={fisik?.realisasi ?? []} />
+                        <div className="flex items-center justify-between border-t border-border pt-3 text-sm">
+                            <span className="text-muted-foreground">Serapan keuangan</span>
+                            <span className="font-bold tabular-nums">{persen(keuReal)}</span>
+                        </div>
+                    </Kartu>
+                </section>
 
-            <section aria-label="Kontrak dan penyedia" className="flex flex-col gap-3 rounded-xl border bg-background p-4">
-                <h2 className="text-sm font-semibold">Kontrak & penyedia</h2>
-                <div className="flex flex-col gap-1">
-                    <span className="text-xs text-muted-foreground">Nilai kontrak</span>
-                    <span className="text-xl font-bold tabular-nums">{kontrak?.nilai_kontrak ? formatCurrency(Number(kontrak.nilai_kontrak)) : '–'}</span>
-                </div>
-                <dl className="grid grid-cols-2 gap-3 text-sm">
-                    <div><dt className="text-xs text-muted-foreground">Penyedia</dt><dd className="font-medium">{penyedia}</dd></div>
-                    <div><dt className="text-xs text-muted-foreground">Kode paket</dt><dd className="font-medium">{kontrak?.kode_paket ?? '–'}</dd></div>
-                    <div><dt className="text-xs text-muted-foreground">SPMK</dt><dd className="font-medium">{kontrak?.tgl_spmk ?? '–'}</dd></div>
-                    <div><dt className="text-xs text-muted-foreground">Target selesai</dt><dd className="font-medium">{kontrak?.tgl_selesai ?? '–'}</dd></div>
-                </dl>
-            </section>
+                <section aria-label="Kontrak dan penyedia" className="flex flex-col gap-3">
+                    <h2 className="m-display text-lg font-bold">Kontrak & penyedia</h2>
+                    <Kartu>
+                        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm">
+                            <div className="col-span-2">
+                                <dt className="text-xs text-muted-foreground">Nomor kontrak</dt>
+                                <dd className="m-mono mt-0.5 font-medium">{kontrak?.kode_paket ?? '–'}</dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs text-muted-foreground">Nilai kontrak</dt>
+                                <dd className="mt-0.5 font-bold tabular-nums">{kontrak?.nilai_kontrak ? formatCurrency(Number(kontrak.nilai_kontrak)) : '–'}</dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs text-muted-foreground">Pagu</dt>
+                                <dd className="mt-0.5 font-bold tabular-nums">{p.pagu ? formatCurrency(Number(p.pagu)) : '–'}</dd>
+                            </div>
+                            <div className="col-span-2">
+                                <dt className="text-xs text-muted-foreground">Penyedia</dt>
+                                <dd className="mt-0.5 font-medium">{penyedia}</dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs text-muted-foreground">SPMK</dt>
+                                <dd className="mt-0.5 font-medium">{kontrak?.tgl_spmk ?? '–'}</dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs text-muted-foreground">Target selesai</dt>
+                                <dd className="mt-0.5 font-medium">{kontrak?.tgl_selesai ?? '–'}</dd>
+                            </div>
+                        </dl>
+                    </Kartu>
+                </section>
 
-            <section aria-label="Dokumentasi lapangan" className="flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold">Dokumentasi lapangan</h2>
-                    <span className="text-xs text-muted-foreground">{fotoList.length} foto</span>
-                </div>
-                {fotoList.length === 0 ? (
-                    <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">Belum ada foto lapangan.</p>
-                ) : (
-                    <ul className="grid grid-cols-2 gap-2">
-                        {fotoList.slice(0, 6).map((f) => (
-                            <li key={f.id} className="relative overflow-hidden rounded-xl border bg-muted">
-                                <img src={getFotoThumbUrl({ foto_url: normalizeStorageUrl(f.foto_url), foto_thumb_url: f.foto_thumb_url ? normalizeStorageUrl(f.foto_thumb_url) : undefined })} alt={f.komponen?.nama ?? `Foto ${f.id}`} className="aspect-[4/3] w-full object-cover" loading="lazy" />
-                                {f.validasi_koordinat ? (
-                                    <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                                        <ShieldCheck className="h-3 w-3" aria-hidden /> Terverifikasi
-                                    </span>
-                                ) : null}
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </section>
+                <section aria-label="Dokumentasi lapangan" className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                        <h2 className="m-display text-lg font-bold">Foto dokumentasi</h2>
+                        <span className="text-xs text-muted-foreground tabular-nums">{fotoList.length} foto</span>
+                    </div>
+                    {fotoList.length === 0 ? (
+                        <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">Belum ada foto lapangan.</p>
+                    ) : (
+                        <ul className="grid grid-cols-2 gap-3">
+                            {fotoList.slice(0, 6).map((f) => (
+                                <li key={f.id} className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
+                                    <div className="relative">
+                                        <img
+                                            src={getFotoThumbUrl({ foto_url: normalizeStorageUrl(f.foto_url), foto_thumb_url: f.foto_thumb_url ? normalizeStorageUrl(f.foto_thumb_url) : undefined })}
+                                            alt={f.komponen?.nama ?? `Foto ${f.id}`}
+                                            className="aspect-[4/3] w-full object-cover"
+                                            loading="lazy"
+                                        />
+                                        {f.validasi_koordinat ? (
+                                            <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-card/95 px-2 py-0.5 text-[10px] font-bold text-success">
+                                                <ShieldCheck className="h-3 w-3" aria-hidden /> Terverifikasi
+                                            </span>
+                                        ) : null}
+                                    </div>
+                                    <div className="flex flex-col gap-0.5 p-2.5">
+                                        <span className="line-clamp-2 text-xs font-bold leading-snug">{f.komponen?.nama ?? `Foto ${f.id}`}</span>
+                                        {f.created_at ? (
+                                            <span className="text-[11px] text-muted-foreground">{new Date(f.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                                        ) : null}
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
 
-            <section aria-label="Berkas" className="flex flex-col gap-2">
-                <h2 className="text-sm font-semibold">Berkas</h2>
-                {berkasList.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Belum ada berkas.</p>
-                ) : (
-                    <ul className="divide-y rounded-xl border bg-background">
-                        {berkasList.map((b) => (
-                            <li key={b.id}>
-                                <a href={normalizeStorageUrl(b.berkas_url ?? '')} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-4 py-3 text-sm">
-                                    <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                                    <span className="min-w-0 truncate">{b.original_name ?? b.jenis_dokumen ?? `Berkas ${b.id}`}</span>
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </section>
+                <section aria-label="Daftar berkas" className="flex flex-col gap-2">
+                    <h2 className="m-display text-lg font-bold">Daftar berkas</h2>
+                    {berkasList.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">Belum ada berkas.</p>
+                    ) : (
+                        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                            {berkasList.map((b) => (
+                                <li key={b.id}>
+                                    <a href={normalizeStorageUrl(b.berkas_url ?? '')} target="_blank" rel="noreferrer" className="flex min-h-14 items-center gap-3 px-4 py-3 text-sm active:bg-muted">
+                                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-container text-primary">
+                                            <FileText className="h-5 w-5" aria-hidden />
+                                        </span>
+                                        <span className="min-w-0 flex-1 truncate font-medium">{b.original_name ?? b.jenis_dokumen ?? `Berkas ${b.id}`}</span>
+                                        <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+            </main>
 
-            <div className="fixed inset-x-0 z-30 border-t bg-background/95 p-3 backdrop-blur" style={{ bottom: 'calc(4rem + env(safe-area-inset-bottom))' }}>
-                <Link to={'/pekerjaan/$id' as never} params={{ id: String(p.id) } as never} className="mx-auto flex h-12 max-w-md items-center justify-center gap-2 rounded-full bg-primary text-base font-semibold text-primary-foreground">
+            <div className="fixed inset-x-0 z-30 px-4" style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}>
+                <Link
+                    to={'/pekerjaan/$id' as never}
+                    params={{ id: String(p.id) } as never}
+                    className="mx-auto flex h-12 max-w-md items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-primary-foreground shadow-lg shadow-black/15"
+                >
                     <Camera className="h-5 w-5" aria-hidden /> Input progres & foto
                 </Link>
             </div>
-        </main>
+        </>
     )
 }

@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { Bell, Camera, Briefcase, Home, Menu, UserRound, type LucideIcon } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { getNotifications } from '@/features/notifications/api/notifications'
 import { useAuthStore } from '@/stores/auth-stores'
 import { MobileMenu } from './MobileMenu'
 
@@ -17,6 +19,13 @@ const TABS: Tab[] = [
 function Header({ onBuka }: { onBuka: () => void }) {
     const nama = useAuthStore((s) => s.auth.user?.name)
     const inisial = (nama ?? 'A').trim().charAt(0).toUpperCase()
+    const jumlah = useQuery({
+        queryKey: ['mobile-notif-jumlah'],
+        queryFn: () => getNotifications(true),
+        staleTime: 60_000,
+        refetchInterval: 120_000,
+    })
+    const belumDibaca = (jumlah.data?.unread_count ?? 0) > 0
     return (
         <header
             className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70"
@@ -38,11 +47,12 @@ function Header({ onBuka }: { onBuka: () => void }) {
                 </div>
                 <div className="flex items-center gap-2">
                     <Link
-                        to={'/notifications' as never}
-                        aria-label="Notifikasi"
-                        className="grid h-10 w-10 place-items-center rounded-full bg-muted/70 text-foreground transition-colors active:bg-muted"
+                        to={'/m/notifikasi' as never}
+                        aria-label={belumDibaca ? 'Notifikasi, ada yang belum dibaca' : 'Notifikasi'}
+                        className="relative grid h-10 w-10 place-items-center rounded-full bg-muted/70 text-foreground transition-colors active:bg-muted"
                     >
                         <Bell className="h-[18px] w-[18px]" aria-hidden />
+                        {belumDibaca ? <span aria-hidden className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-brand ring-2 ring-background" /> : null}
                     </Link>
                     <Link
                         to={'/m/profil' as never}
@@ -93,13 +103,15 @@ export function MobileShell({ children }: { children: ReactNode }) {
     const [menuBuka, setMenuBuka] = useState(false)
     const path = useLocation({ select: (l) => l.pathname })
     // Pencarian punya header kontekstual sendiri (seperti desain Stitch).
-    const pakaiHeaderGlobal = !path.startsWith('/m/cari')
+    const layarKontekstual = path.startsWith('/m/cari') || path.startsWith('/m/notifikasi') || /^\/m\/proyek\/[^/]+/.test(path)
+    const pakaiHeaderGlobal = !layarKontekstual
+    const pakaiNav = !path.startsWith('/m/notifikasi')
     return (
         <div className="m-theme flex min-h-dvh flex-col">
             {pakaiHeaderGlobal ? <Header onBuka={() => setMenuBuka(true)} /> : null}
             <MobileMenu open={menuBuka} onOpenChange={setMenuBuka} />
             <div className="flex-1 pb-28">{children}</div>
-            <BottomNav />
+            {pakaiNav ? <BottomNav /> : null}
         </div>
     )
 }

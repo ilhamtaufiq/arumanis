@@ -2,8 +2,11 @@ import { useMemo, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { formatNumber } from '@/features/dashboard/lib/format'
+import { cn } from '@/lib/utils'
 import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
+import { DeviasiBadge, Kartu, Lokasi, ProgressBar } from '../components/mobile-ui'
+import { persen } from '../lib/format'
 
 type Kelompok = 'semua' | 'tertinggal' | 'sesuai' | 'selesai'
 
@@ -13,8 +16,6 @@ const CHIP: { value: Kelompok; label: string }[] = [
     { value: 'sesuai', label: 'Sesuai target' },
     { value: 'selesai', label: 'Selesai 100%' },
 ]
-
-const persen = (n: number) => `${n.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`
 
 /** Progres pekerjaan: fisik vs rencana, deviasi, dan keuangan. Data dari daftar pekerjaan yang sudah ada. */
 export function ProgresScreen() {
@@ -63,29 +64,42 @@ export function ProgresScreen() {
     })
 
     return (
-        <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 pb-6 pt-4">
+        <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-6 pt-3">
+            <h1 className="m-display text-3xl font-bold tracking-tight">Progres Fisik</h1>
+
             <section aria-label="Ringkasan progres" className="grid grid-cols-3 gap-2">
-                <div className="flex flex-col gap-1 rounded-xl border bg-background p-3">
-                    <span className="text-[11px] text-muted-foreground">Rata-rata fisik</span>
-                    <span className="text-lg font-bold tabular-nums">{persen(rataFisik)}</span>
-                </div>
-                <div className="flex flex-col gap-1 rounded-xl border bg-background p-3">
-                    <span className="text-[11px] text-muted-foreground">Tertinggal</span>
-                    <span className="text-lg font-bold tabular-nums text-red-600">{formatNumber(tertinggal)}</span>
-                </div>
-                <div className="flex flex-col gap-1 rounded-xl border bg-background p-3">
-                    <span className="text-[11px] text-muted-foreground">Selesai</span>
-                    <span className="text-lg font-bold tabular-nums text-emerald-700">{formatNumber(selesai)}</span>
-                </div>
+                <Kartu className="flex flex-col gap-1 p-3">
+                    <span className="text-[11px] font-bold text-muted-foreground">Rata-rata</span>
+                    <span className="m-display text-lg font-bold tabular-nums">{persen(rataFisik)}</span>
+                </Kartu>
+                <Kartu className="flex flex-col gap-1 p-3">
+                    <span className="text-[11px] font-bold text-muted-foreground">Tertinggal</span>
+                    <span className="m-display text-lg font-bold tabular-nums text-error">{formatNumber(tertinggal)}</span>
+                </Kartu>
+                <Kartu className="flex flex-col gap-1 p-3">
+                    <span className="text-[11px] font-bold text-muted-foreground">Selesai</span>
+                    <span className="m-display text-lg font-bold tabular-nums text-success">{formatNumber(selesai)}</span>
+                </Kartu>
             </section>
 
-            <div role="tablist" aria-label="Kelompok progres" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div role="tablist" aria-label="Filter kelompok progres" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {CHIP.map((c) => {
                     const n = c.value === 'semua' ? semua.length : c.value === 'tertinggal' ? tertinggal : c.value === 'sesuai' ? sesuai : selesai
+                    const aktif = kelompok === c.value
                     return (
-                        <button key={c.value} type="button" role="tab" aria-selected={kelompok === c.value} onClick={() => setKelompok(c.value)}
-                            className={`shrink-0 rounded-full border px-3 py-1.5 text-sm ${kelompok === c.value ? 'border-primary bg-primary text-primary-foreground' : 'bg-background'}`}>
-                            {c.label} <span className="tabular-nums opacity-80">{n}</span>
+                        <button
+                            key={c.value}
+                            type="button"
+                            role="tab"
+                            aria-selected={aktif}
+                            onClick={() => setKelompok(c.value)}
+                            className={cn(
+                                'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors',
+                                aktif ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground',
+                            )}
+                        >
+                            {c.label}
+                            <span className="tabular-nums opacity-80">{formatNumber(n)}</span>
                         </button>
                     )
                 })}
@@ -94,38 +108,45 @@ export function ProgresScreen() {
             {daftar.isLoading ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">Memuat progres…</p>
             ) : daftar.isError ? (
-                <div className="flex flex-col items-center gap-2 rounded-xl border p-4 text-center">
-                    <p className="text-sm text-red-600">Progres gagal dimuat.</p>
+                <div className="flex flex-col items-center gap-2 rounded-xl border border-border p-4 text-center">
+                    <p className="text-sm text-error">Progres gagal dimuat.</p>
                     <button type="button" onClick={() => void daftar.refetch()} className="rounded-full border px-4 py-1.5 text-sm">Coba lagi</button>
                 </div>
             ) : tampil.length === 0 ? (
-                <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Tidak ada pekerjaan di kelompok ini.</p>
+                <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Tidak ada pekerjaan di kelompok ini.</p>
             ) : (
                 <ul className="flex flex-col gap-3">
                     {tampil.map((p) => {
                         const merah = p.deviasi < 0
+                        const selesaiPaket = p.fisik >= 100
                         return (
-                            <li key={p.id} className="flex flex-col gap-3 rounded-xl border bg-background p-4">
-                                <div className="flex flex-col gap-1">
-                                    <span className="text-xs text-muted-foreground">{p.lokasi || 'Lokasi belum diisi'}</span>
-                                    <Link to={'/m/proyek/$id' as never} params={{ id: String(p.id) } as never} className="text-sm font-semibold leading-snug">{p.nama}</Link>
-                                </div>
-                                <div className="flex flex-col gap-1.5">
-                                    <div className="flex items-center justify-between text-xs">
-                                        <span className="font-medium">Fisik {persen(p.fisik)}</span>
-                                        <span className="text-muted-foreground">rencana {persen(p.rencana)}</span>
-                                    </div>
-                                    <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
-                                        <div className={`h-full rounded-full ${merah ? 'bg-red-600' : 'bg-primary'}`} style={{ width: `${Math.min(100, Math.max(0, p.fisik))}%` }} />
-                                        <div className="absolute top-0 h-full w-0.5 bg-foreground/60" style={{ left: `${Math.min(100, Math.max(0, p.rencana))}%` }} />
-                                    </div>
-                                </div>
-                                <div className="flex items-center justify-between text-xs">
-                                    <span className={`rounded-full px-2 py-0.5 font-semibold ${merah ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>
-                                        {p.deviasi === 0 ? 'Sesuai target' : `${p.deviasi > 0 ? '+' : ''}${persen(p.deviasi)}`}
-                                    </span>
-                                    <span className="text-muted-foreground">Keuangan {persen(p.keuangan)}</span>
-                                </div>
+                            <li key={p.id}>
+                                <Link to={'/m/proyek/$id' as never} params={{ id: String(p.id) } as never} className="block transition-opacity active:opacity-90">
+                                    <Kartu className="flex flex-col gap-3">
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div className="min-w-0">
+                                                <Lokasi teks={p.lokasi || 'Lokasi belum diisi'} />
+                                                <h2 className="mt-0.5 text-base font-bold leading-snug">{p.nama}</h2>
+                                            </div>
+                                            {selesaiPaket ? (
+                                                <span className="shrink-0 rounded-full bg-success-container px-2.5 py-1 text-xs font-bold text-on-success-container">Selesai</span>
+                                            ) : (
+                                                <DeviasiBadge deviasi={p.deviasi} />
+                                            )}
+                                        </div>
+                                        <div className="flex flex-col gap-1.5">
+                                            <div className="flex items-end justify-between">
+                                                <span className="m-display text-xl font-bold tabular-nums">Fisik {persen(p.fisik)}</span>
+                                                <span className="text-sm text-muted-foreground tabular-nums">rencana {persen(p.rencana)}</span>
+                                            </div>
+                                            <ProgressBar fisik={p.fisik} rencana={p.rencana} tertinggal={merah} />
+                                        </div>
+                                        <div className="flex items-center justify-between border-t border-border pt-2 text-sm">
+                                            <span className="text-muted-foreground">Keuangan</span>
+                                            <span className="font-bold tabular-nums">{persen(p.keuangan)}</span>
+                                        </div>
+                                    </Kartu>
+                                </Link>
                             </li>
                         )
                     })}
@@ -133,7 +154,7 @@ export function ProgresScreen() {
             )}
 
             {daftar.hasNextPage ? (
-                <button type="button" onClick={() => void daftar.fetchNextPage()} disabled={daftar.isFetchingNextPage} className="h-11 rounded-full border text-sm font-medium disabled:opacity-60">
+                <button type="button" onClick={() => void daftar.fetchNextPage()} disabled={daftar.isFetchingNextPage} className="h-11 rounded-full border border-border bg-card text-sm font-semibold disabled:opacity-60">
                     {daftar.isFetchingNextPage ? 'Memuat…' : 'Muat lebih banyak'}
                 </button>
             ) : null}

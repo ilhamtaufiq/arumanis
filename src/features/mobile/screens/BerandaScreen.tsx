@@ -7,7 +7,8 @@ import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import { useSpamRekap } from '@/features/spam-unit/hooks/useSpamRekap'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { useAuthStore } from '@/stores/auth-stores'
-import { DeviasiBadge, Kartu, JudulBagian, Lokasi, ProgressBar, persen } from '../components/mobile-ui'
+import { DeviasiBadge, Kartu, JudulBagian, Lokasi, ProgressBar } from '../components/mobile-ui'
+import { persen } from '../lib/format'
 
 const CONTOH_PAKET = 50
 

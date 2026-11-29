@@ -34,6 +34,7 @@ import { Route as MIndexRouteImport } from './routes/m/index'
 import { Route as PublikasiSlugRouteImport } from './routes/publikasi/$slug'
 import { Route as MProgresRouteImport } from './routes/m/progres'
 import { Route as MProfilRouteImport } from './routes/m/profil'
+import { Route as MNotifikasiRouteImport } from './routes/m/notifikasi'
 import { Route as MLapanganRouteImport } from './routes/m/lapangan'
 import { Route as MCariRouteImport } from './routes/m/cari'
 import { Route as AuthenticatedTemplateDokumenRouteImport } from './routes/_authenticated/template-dokumen'
@@ -284,6 +285,11 @@ const MProgresRoute = MProgresRouteImport.update({
 const MProfilRoute = MProfilRouteImport.update({
   id: '/profil',
   path: '/profil',
+  getParentRoute: () => MRouteRoute,
+} as any)
+const MNotifikasiRoute = MNotifikasiRouteImport.update({
+  id: '/notifikasi',
+  path: '/notifikasi',
   getParentRoute: () => MRouteRoute,
 } as any)
 const MLapanganRoute = MLapanganRouteImport.update({
@@ -1058,6 +1064,7 @@ export interface FileRoutesByFullPath {
   '/template-dokumen': typeof AuthenticatedTemplateDokumenRoute
   '/m/cari': typeof MCariRoute
   '/m/lapangan': typeof MLapanganRoute
+  '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
   '/publikasi/$slug': typeof PublikasiSlugRoute
@@ -1208,6 +1215,7 @@ export interface FileRoutesByTo {
   '/template-dokumen': typeof AuthenticatedTemplateDokumenRoute
   '/m/cari': typeof MCariRoute
   '/m/lapangan': typeof MLapanganRoute
+  '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
   '/publikasi/$slug': typeof PublikasiSlugRoute
@@ -1363,6 +1371,7 @@ export interface FileRoutesById {
   '/_authenticated/template-dokumen': typeof AuthenticatedTemplateDokumenRoute
   '/m/cari': typeof MCariRoute
   '/m/lapangan': typeof MLapanganRoute
+  '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
   '/publikasi/$slug': typeof PublikasiSlugRoute
@@ -1518,6 +1527,7 @@ export interface FileRouteTypes {
     | '/template-dokumen'
     | '/m/cari'
     | '/m/lapangan'
+    | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
     | '/publikasi/$slug'
@@ -1668,6 +1678,7 @@ export interface FileRouteTypes {
     | '/template-dokumen'
     | '/m/cari'
     | '/m/lapangan'
+    | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
     | '/publikasi/$slug'
@@ -1822,6 +1833,7 @@ export interface FileRouteTypes {
     | '/_authenticated/template-dokumen'
     | '/m/cari'
     | '/m/lapangan'
+    | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
     | '/publikasi/$slug'
@@ -2138,6 +2150,13 @@ declare module '@tanstack/react-router' {
       path: '/profil'
       fullPath: '/m/profil'
       preLoaderRoute: typeof MProfilRouteImport
+      parentRoute: typeof MRouteRoute
+    }
+    '/m/notifikasi': {
+      id: '/m/notifikasi'
+      path: '/notifikasi'
+      fullPath: '/m/notifikasi'
+      preLoaderRoute: typeof MNotifikasiRouteImport
       parentRoute: typeof MRouteRoute
     }
     '/m/lapangan': {
@@ -3035,6 +3054,7 @@ declare module '@tanstack/react-router' {
 interface MRouteRouteChildren {
   MCariRoute: typeof MCariRoute
   MLapanganRoute: typeof MLapanganRoute
+  MNotifikasiRoute: typeof MNotifikasiRoute
   MProfilRoute: typeof MProfilRoute
   MProgresRoute: typeof MProgresRoute
   MIndexRoute: typeof MIndexRoute
@@ -3045,6 +3065,7 @@ interface MRouteRouteChildren {
 const MRouteRouteChildren: MRouteRouteChildren = {
   MCariRoute: MCariRoute,
   MLapanganRoute: MLapanganRoute,
+  MNotifikasiRoute: MNotifikasiRoute,
   MProfilRoute: MProfilRoute,
   MProgresRoute: MProgresRoute,
   MIndexRoute: MIndexRoute,

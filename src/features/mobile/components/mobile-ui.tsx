@@ -4,8 +4,6 @@ import { cn } from '@/lib/utils'
 
 import { persen } from '../lib/format'
 
-export { persen }
-
 /** Deviasi fisik: merah bila tertinggal, hijau bila sesuai atau melebihi target. */
 export function DeviasiBadge({ deviasi }: { deviasi: number }) {
     const tertinggal = deviasi < 0

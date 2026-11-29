@@ -6,7 +6,8 @@ import { cn } from '@/lib/utils'
 import { formatCurrency, formatNumber } from '@/features/dashboard/lib/format'
 import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
-import { DeviasiBadge, Kartu, Lokasi, ProgressBar, persen } from '../components/mobile-ui'
+import { DeviasiBadge, Kartu, Lokasi, ProgressBar } from '../components/mobile-ui'
+import { persen } from '../lib/format'
 
 type Status = 'active' | 'canceled' | 'all'
 

@@ -3,12 +3,13 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRight, LogOut, Settings } from 'lucide-react'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 import { useAuthStore } from '@/stores/auth-stores'
+import { Kartu } from '../components/mobile-ui'
 
 function namaPeran(r: unknown): string {
     return typeof r === 'string' ? r : ((r as { name?: string }).name ?? '')
 }
 
-/** Profil ringkas untuk ponsel: data akun, pintasan ke profil lengkap, dan keluar. */
+/** Profil ringkas untuk ponsel: identitas, pintasan pengaturan, dan keluar yang dipisah jelas di bawah. */
 export function ProfilScreen() {
     const user = useAuthStore((s) => s.auth.user)
     const [keluarBuka, setKeluarBuka] = useState(false)
@@ -16,32 +17,40 @@ export function ProfilScreen() {
     const peran = (user?.roles ?? []).map(namaPeran).filter(Boolean)
 
     return (
-        <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 pb-8 pt-6">
-            <section className="flex flex-col items-center gap-3 rounded-2xl border bg-background p-6 text-center">
-                <span className="grid h-20 w-20 place-items-center rounded-full bg-primary/15 text-2xl font-bold text-primary">{inisial}</span>
-                <div className="flex flex-col gap-1">
-                    <h1 className="text-lg font-bold">{user?.name ?? 'Pengguna'}</h1>
-                    {user?.email ? <p className="text-sm text-muted-foreground">{user.email}</p> : null}
-                </div>
-                {peran.length > 0 ? (
-                    <div className="flex flex-wrap justify-center gap-2">
-                        {peran.map((p) => (
-                            <span key={p} className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium capitalize">{p}</span>
-                        ))}
-                    </div>
-                ) : null}
-            </section>
+        <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-8 pt-4">
+            <h1 className="m-display text-3xl font-bold tracking-tight">Profil</h1>
 
-            <section aria-label="Pengaturan" className="overflow-hidden rounded-2xl border bg-background">
-                <Link to={'/profile' as never} className="flex items-center gap-3 px-4 py-4 text-sm font-medium">
-                    <Settings className="h-5 w-5 text-muted-foreground" aria-hidden />
+            <Kartu className="flex items-center gap-4">
+                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-primary-container text-2xl font-bold text-primary">{inisial}</span>
+                <div className="flex min-w-0 flex-col gap-1">
+                    <h2 className="truncate text-lg font-bold">{user?.name ?? 'Pengguna'}</h2>
+                    {user?.email ? <p className="truncate text-sm text-muted-foreground">{user.email}</p> : null}
+                    {peran.length > 0 ? (
+                        <div className="mt-1 flex flex-wrap gap-1.5">
+                            {peran.map((p) => (
+                                <span key={p} className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold capitalize">{p}</span>
+                            ))}
+                        </div>
+                    ) : null}
+                </div>
+            </Kartu>
+
+            <section aria-label="Pengaturan" className="overflow-hidden rounded-xl border border-border bg-card">
+                <Link to={'/profile' as never} className="flex min-h-14 items-center gap-3 px-4 py-3 text-sm font-semibold active:bg-muted">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-container text-primary">
+                        <Settings className="h-5 w-5" aria-hidden />
+                    </span>
                     <span className="flex-1">Profil lengkap & pengaturan</span>
                     <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
                 </Link>
             </section>
 
-            <section aria-label="Keluar" className="overflow-hidden rounded-2xl border bg-background">
-                <button type="button" onClick={() => setKeluarBuka(true)} className="flex w-full items-center gap-3 px-4 py-4 text-left text-sm font-medium text-red-600">
+            <section aria-label="Keluar" className="pt-2">
+                <button
+                    type="button"
+                    onClick={() => setKeluarBuka(true)}
+                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-error-container text-sm font-bold text-on-error-container active:opacity-90"
+                >
                     <LogOut className="h-5 w-5" aria-hidden />
                     Keluar dari akun
                 </button>

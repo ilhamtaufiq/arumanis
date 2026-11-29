@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Camera, Loader2, MapPin, Plus, Trash2, X } from 'lucide-react'
+import { Camera, ChevronRight, Loader2, MapPin, Plus, Trash2, X } from 'lucide-react'
 import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { useAuthStore } from '@/stores/auth-stores'
@@ -41,65 +41,96 @@ export function LapanganScreen() {
     const daftar: PostLapangan[] = feed.data?.pages.flatMap((h) => h.data ?? []) ?? []
 
     return (
-        <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 pb-6 pt-4">
-            <div className="flex items-center justify-between">
+        <>
+            <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-32 pt-3">
                 <div>
-                    <h1 className="text-xl font-bold tracking-tight">Lapangan</h1>
-                    <p className="text-xs text-muted-foreground">Cerita dan foto terbaru dari lapangan</p>
+                    <h1 className="m-display text-3xl font-bold tracking-tight">Lapangan</h1>
+                    <p className="text-sm text-muted-foreground">Catatan pengawas dari lapangan</p>
                 </div>
-                <button type="button" onClick={() => setBuka(true)} className="flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">
-                    <Plus className="h-4 w-4" aria-hidden /> Posting
+
+                {feed.isLoading ? (
+                    <p className="py-10 text-center text-sm text-muted-foreground">Memuat kabar lapangan…</p>
+                ) : feed.isError ? (
+                    <div className="flex flex-col items-center gap-2 rounded-xl border border-border p-4 text-center">
+                        <p className="text-sm text-error">Kabar lapangan gagal dimuat.</p>
+                        <button type="button" onClick={() => void feed.refetch()} className="rounded-full border px-4 py-1.5 text-sm">Coba lagi</button>
+                    </div>
+                ) : daftar.length === 0 ? (
+                    <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                        Belum ada posting lapangan. Mulai dengan tombol Tambah posting.
+                    </p>
+                ) : (
+                    <ul className="flex flex-col gap-5">
+                        {daftar.map((p) => (
+                            <li key={p.id} className="overflow-hidden rounded-xl border border-border bg-card">
+                                <header className="flex items-center justify-between gap-2 px-4 py-3">
+                                    <div className="flex min-w-0 items-center gap-3">
+                                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary-container text-sm font-bold text-primary">
+                                            {inisial(p.user_name)}
+                                        </span>
+                                        <div className="min-w-0">
+                                            <p className="truncate text-sm font-bold">{p.user_name ?? 'Seseorang'}</p>
+                                            <p className="text-xs text-muted-foreground">{waktu(p.created_at)}</p>
+                                        </div>
+                                    </div>
+                                    {userId !== undefined && p.user_id === userId ? (
+                                        <button
+                                            type="button"
+                                            aria-label="Hapus postingan"
+                                            onClick={() => { if (window.confirm('Hapus posting ini?')) hapus.mutate(p.id) }}
+                                            className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground active:bg-muted"
+                                        >
+                                            <Trash2 className="h-4 w-4" aria-hidden />
+                                        </button>
+                                    ) : null}
+                                </header>
+                                {p.foto_url ? (
+                                    <img src={p.foto_url} alt={`Foto lapangan ${p.nama_paket ?? ''}`} className="aspect-[4/3] w-full bg-muted object-cover" loading="lazy" />
+                                ) : null}
+                                <div className="flex flex-col gap-3 p-4">
+                                    {p.caption ? <p className="text-sm leading-relaxed">{p.caption}</p> : null}
+                                    <Link
+                                        to={'/m/proyek/$id' as never}
+                                        params={{ id: String(p.pekerjaan_id) } as never}
+                                        className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm font-semibold text-foreground active:bg-muted/70"
+                                    >
+                                        <span className="min-w-0 flex-1 truncate">{p.nama_paket ?? `Pekerjaan #${p.pekerjaan_id}`}</span>
+                                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                                    </Link>
+                                    <p className="m-mono flex items-center gap-1.5 text-xs text-muted-foreground">
+                                        <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                                        {p.koordinat || 'Lokasi belum ada'}
+                                    </p>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+
+                {feed.hasNextPage ? (
+                    <button type="button" onClick={() => void feed.fetchNextPage()} disabled={feed.isFetchingNextPage} className="h-11 rounded-full border border-border bg-card text-sm font-semibold disabled:opacity-60">
+                        {feed.isFetchingNextPage ? 'Memuat…' : 'Muat lebih banyak'}
+                    </button>
+                ) : null}
+            </main>
+
+            <div className="fixed inset-x-0 z-40 flex justify-end px-4" style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}>
+                <button
+                    type="button"
+                    onClick={() => setBuka(true)}
+                    className="flex h-14 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground shadow-lg shadow-black/20"
+                >
+                    <Plus className="h-5 w-5" aria-hidden /> Tambah posting
                 </button>
             </div>
 
-            {feed.isLoading ? (
-                <p className="py-10 text-center text-sm text-muted-foreground">Memuat kabar lapangan…</p>
-            ) : feed.isError ? (
-                <div className="flex flex-col items-center gap-2 rounded-xl border p-4 text-center">
-                    <p className="text-sm text-red-600">Kabar lapangan gagal dimuat.</p>
-                    <button type="button" onClick={() => void feed.refetch()} className="rounded-full border px-4 py-1.5 text-sm">Coba lagi</button>
-                </div>
-            ) : daftar.length === 0 ? (
-                <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Belum ada posting lapangan. Mulai dengan tombol Posting.</p>
-            ) : (
-                <ul className="flex flex-col gap-4">
-                    {daftar.map((p) => (
-                        <li key={p.id} className="overflow-hidden rounded-2xl border bg-background">
-                            {p.foto_url ? (
-                                <img src={p.foto_url} alt={`Foto lapangan ${p.nama_paket ?? ''}`} className="aspect-[4/3] w-full bg-muted object-cover" loading="lazy" />
-                            ) : null}
-                            <div className="flex flex-col gap-2 p-4">
-                                <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                                    <span className="font-medium text-foreground">{p.user_name ?? 'Seseorang'}</span>
-                                    <span>{waktu(p.created_at)}</span>
-                                </div>
-                                {p.caption ? <p className="text-sm leading-relaxed">{p.caption}</p> : null}
-                                <Link to={'/m/proyek/$id' as never} params={{ id: String(p.pekerjaan_id) } as never} className="text-xs font-semibold text-primary">
-                                    {p.nama_paket ?? `Pekerjaan #${p.pekerjaan_id}`}
-                                </Link>
-                                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                                    <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden />{p.koordinat || 'Lokasi belum ada'}</span>
-                                    {userId !== undefined && p.user_id === userId ? (
-                                        <button type="button" onClick={() => { if (window.confirm('Hapus posting ini?')) hapus.mutate(p.id) }} className="flex items-center gap-1 text-red-600">
-                                            <Trash2 className="h-3.5 w-3.5" aria-hidden /> Hapus
-                                        </button>
-                                    ) : null}
-                                </div>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            )}
-
-            {feed.hasNextPage ? (
-                <button type="button" onClick={() => void feed.fetchNextPage()} disabled={feed.isFetchingNextPage} className="h-11 rounded-full border text-sm font-medium disabled:opacity-60">
-                    {feed.isFetchingNextPage ? 'Memuat…' : 'Muat lebih banyak'}
-                </button>
-            ) : null}
-
             {buka ? <Posting onTutup={() => setBuka(false)} /> : null}
-        </main>
+        </>
     )
+}
+
+function inisial(nama?: string | null) {
+    return (nama ?? 'S').trim().charAt(0).toUpperCase() || 'S'
 }
 
 function Posting({ onTutup }: { onTutup: () => void }) {
@@ -170,11 +201,11 @@ function Posting({ onTutup }: { onTutup: () => void }) {
     const siap = !!berkas && paketId !== null && !kirim.isPending
 
     return (
-        <div className="fixed inset-0 z-50 flex flex-col bg-background" role="dialog" aria-modal="true" aria-label="Posting lapangan">
-            <div className="flex items-center justify-between border-b px-4 py-3" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
-                <button type="button" onClick={onTutup} aria-label="Tutup" className="grid h-10 w-10 place-items-center rounded-full"><X className="h-5 w-5" /></button>
-                <span className="text-sm font-semibold">Posting lapangan</span>
-                <button type="button" disabled={!siap} onClick={() => { setGalat(null); kirim.mutate() }} className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-40">
+        <div className="m-theme fixed inset-0 z-50 flex flex-col bg-background" role="dialog" aria-modal="true" aria-label="Posting lapangan">
+            <div className="flex items-center justify-between border-b border-border px-3 pb-3" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
+                <button type="button" onClick={onTutup} aria-label="Tutup" className="grid h-11 w-11 place-items-center rounded-full active:bg-muted"><X className="h-5 w-5" /></button>
+                <span className="m-display text-base font-bold">Posting lapangan</span>
+                <button type="button" disabled={!siap} onClick={() => { setGalat(null); kirim.mutate() }} className="h-10 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-40">
                     {kirim.isPending ? 'Mengirim…' : 'Bagikan'}
                 </button>
             </div>
@@ -182,8 +213,8 @@ function Posting({ onTutup }: { onTutup: () => void }) {
             <div className="flex-1 overflow-y-auto">
                 <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 py-4">
                     <section className="flex flex-col gap-2">
-                        <span className="text-sm font-semibold">Foto</span>
-                        <button type="button" onClick={() => inputFoto.current?.click()} className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-dashed bg-muted">
+                        <span className="text-sm font-bold">Foto lapangan</span>
+                        <button type="button" onClick={() => inputFoto.current?.click()} className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-card">
                             {pratinjau ? <img src={pratinjau} alt="Pratinjau foto" className="h-full w-full object-cover" /> : (
                                 <span className="flex flex-col items-center gap-2 text-sm text-muted-foreground"><Camera className="h-8 w-8" aria-hidden />Ambil atau pilih foto</span>
                             )}
@@ -192,11 +223,11 @@ function Posting({ onTutup }: { onTutup: () => void }) {
                     </section>
 
                     <section className="flex flex-col gap-2">
-                        <span className="text-sm font-semibold">Pekerjaan</span>
+                        <span className="text-sm font-bold">Pekerjaan</span>
                         {paketId === null ? (
                             <>
-                                <input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari nama pekerjaan (min. 3 huruf)" className="h-11 rounded-xl border bg-background px-3 text-base outline-none focus:ring-2 focus:ring-ring" />
-                                <ul className="divide-y rounded-xl border">
+                                <input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari nama pekerjaan (min. 3 huruf)" className="h-11 rounded-xl border border-border bg-card px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring/30" />
+                                <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
                                     {(hasilPaket.data?.data ?? []).map((p) => (
                                         <li key={p.id}>
                                             <button type="button" onClick={() => { setPaketId(p.id); setPaketNama(p.nama_paket) }} className="flex w-full flex-col items-start px-4 py-3 text-left">
@@ -207,7 +238,7 @@ function Posting({ onTutup }: { onTutup: () => void }) {
                                 </ul>
                             </>
                         ) : (
-                            <div className="flex items-start justify-between gap-2 rounded-xl border p-3 text-sm">
+                            <div className="flex items-start justify-between gap-2 rounded-xl border border-border bg-card p-3 text-sm">
                                 <span className="font-medium">{paketNama}</span>
                                 <button type="button" onClick={() => setPaketId(null)} className="shrink-0 text-xs text-primary">Ganti</button>
                             </div>
@@ -215,20 +246,20 @@ function Posting({ onTutup }: { onTutup: () => void }) {
                     </section>
 
                     <section className="flex flex-col gap-2">
-                        <span className="text-sm font-semibold">Cerita singkat</span>
-                        <textarea value={caption} maxLength={CAPTION_MAKS} onChange={(e) => setCaption(e.target.value)} rows={3} placeholder="Apa yang terjadi di lapangan hari ini?" className="rounded-xl border bg-background p-3 text-base outline-none focus:ring-2 focus:ring-ring" />
+                        <span className="text-sm font-bold">Cerita singkat</span>
+                        <textarea value={caption} maxLength={CAPTION_MAKS} onChange={(e) => setCaption(e.target.value)} rows={4} placeholder="Tulis kondisi pekerjaan atau kendala di lapangan…" className="rounded-xl border border-border bg-card p-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring/30" />
                         <span className="text-right text-xs text-muted-foreground">{caption.length}/{CAPTION_MAKS}</span>
                     </section>
 
                     <section className="flex flex-col gap-2">
-                        <span className="text-sm font-semibold">Lokasi</span>
-                        <button type="button" onClick={ambilGps} disabled={mencariGps} className="flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-medium disabled:opacity-60">
+                        <span className="text-sm font-bold">Lokasi GPS</span>
+                        <button type="button" onClick={ambilGps} disabled={mencariGps} className="m-mono flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card text-sm font-medium disabled:opacity-60">
                             {mencariGps ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <MapPin className="h-4 w-4" aria-hidden />}
                             {koordinat ? `Lokasi: ${koordinat}` : 'Ambil lokasi saat ini'}
                         </button>
                     </section>
 
-                    {galat ? <p role="alert" className="text-sm text-red-600">{galat}</p> : null}
+                    {galat ? <p role="alert" className="text-sm text-error">{galat}</p> : null}
                 </div>
             </div>
         </div>
