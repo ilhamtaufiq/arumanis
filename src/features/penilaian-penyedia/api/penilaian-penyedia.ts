@@ -2,9 +2,12 @@ import api from '@/lib/api-client'
 
 export type StatusPenilaian = 'belum_dinilai' | 'sudah_dinilai' | 'tidak_ditemukan'
 
+export type CocokVia = 'kode' | 'nama' | null
+
 export interface PenilaianPaket {
     pekerjaan_id: number
     nama_paket: string
+    cocok_via: CocokVia
     status: StatusPenilaian
     skor: number | null
     tanggal_penilaian: string | null
@@ -22,6 +25,8 @@ export interface PenilaianPenyediaResponse {
         sudah_dinilai: number
         tidak_ditemukan: number
         hanya_di_inaproc: number
+        cocok_via_kode: number
+        cocok_via_nama: number
     }
     data: PenilaianPaket[]
 }

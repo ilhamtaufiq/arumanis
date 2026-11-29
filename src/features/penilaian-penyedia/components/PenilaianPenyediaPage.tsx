@@ -119,6 +119,7 @@ export function PenilaianPenyediaPage() {
                                     <tr>
                                         <th className="px-3 py-2 font-medium">Nama paket</th>
                                         <th className="px-3 py-2 font-medium">Status</th>
+                                        <th className="px-3 py-2 font-medium">Dicocokkan lewat</th>
                                         <th className="px-3 py-2 font-medium">Satker</th>
                                         <th className="px-3 py-2 text-right font-medium">Skor</th>
                                         <th className="px-3 py-2 font-medium">Tanggal</th>
@@ -137,6 +138,15 @@ export function PenilaianPenyediaPage() {
                                                     {BADGE[p.status].label}
                                                 </span>
                                             </td>
+                                            <td className="px-3 py-2 text-xs">
+                                                {p.cocok_via === 'kode' ? (
+                                                    <span className="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-800">Kode paket</span>
+                                                ) : p.cocok_via === 'nama' ? (
+                                                    <span className="rounded-full bg-muted px-2 py-0.5 font-semibold text-foreground">Nama paket</span>
+                                                ) : (
+                                                    <span className="text-muted-foreground">–</span>
+                                                )}
+                                            </td>
                                             <td className="px-3 py-2 text-muted-foreground">{p.nama_satker ?? '–'}</td>
                                             <td className="px-3 py-2 text-right tabular-nums">{p.skor ?? '–'}</td>
                                             <td className="px-3 py-2 tabular-nums">{p.tanggal_penilaian ?? '–'}</td>
@@ -151,8 +161,9 @@ export function PenilaianPenyediaPage() {
 
             {res ? (
                 <p className="text-xs text-muted-foreground">
-                    Sumber: {res.sumber}. Diambil {waktu(res.diambil_pada)}. Pencocokan memakai nama paket yang sudah dirapikan, jadi
-                    paket dengan nama berbeda di INAPROC akan tampil sebagai "Tidak ditemukan".
+                    Sumber: {res.sumber}. Diambil {waktu(res.diambil_pada)}. Pencocokan memakai kode paket dari kontrak dulu
+                    ({res.ringkasan.cocok_via_kode} paket), lalu nama paket yang sudah dirapikan ({res.ringkasan.cocok_via_nama} paket).
+                    Paket yang tidak cocok keduanya tampil sebagai "Tidak ditemukan".
                 </p>
             ) : null}
         </div>
