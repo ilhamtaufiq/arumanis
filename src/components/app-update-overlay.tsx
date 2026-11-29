@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { isReloadPending } from '@/lib/app-cache'
 import { useAppVersionCheck } from '@/hooks/use-app-version-check'
@@ -6,9 +7,24 @@ type AppUpdateOverlayProps = {
     forceVisible?: boolean
 }
 
+/** Flag reload disimpan di sessionStorage dan dihapus lewat timer, jadi perlu dibaca ulang berkala. */
+function useReloadPending(aktif: boolean): boolean {
+    const [pending, setPending] = useState(() => isReloadPending())
+
+    useEffect(() => {
+        if (!aktif) return
+        setPending(isReloadPending())
+        const id = window.setInterval(() => setPending(isReloadPending()), 500)
+        return () => window.clearInterval(id)
+    }, [aktif])
+
+    return pending
+}
+
 export function AppUpdateOverlay({ forceVisible = false }: AppUpdateOverlayProps) {
     const { isReloading } = useAppVersionCheck()
-    const visible = forceVisible || isReloading || isReloadPending()
+    const pending = useReloadPending(!forceVisible)
+    const visible = forceVisible || isReloading || pending
 
     if (!visible) {
         return null

@@ -79,6 +79,12 @@
       function showBootOverlay() {
         var overlay = document.getElementById('boot-update-overlay');
         if (overlay) overlay.style.display = 'flex';
+        // Pengaman: overlay boot tidak boleh menutupi aplikasi selamanya.
+        window.setTimeout(hideBootOverlay, 10000);
+      }
+      function hideBootOverlay() {
+        var overlay = document.getElementById('boot-update-overlay');
+        if (overlay) overlay.style.display = 'none';
       }
 
       function hardReload() {

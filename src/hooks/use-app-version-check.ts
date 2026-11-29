@@ -33,7 +33,12 @@ export function useAppVersionCheck() {
         reloadStarted.current = true
         markReloadPending()
         setState((current) => ({ ...current, isReloading: true }))
-        await hardReloadApp()
+        const dimulai = await hardReloadApp()
+        if (!dimulai) {
+            // Reload ditolak (batas percobaan habis atau sedang dikunci). Overlay tidak boleh tetap tampil.
+            reloadStarted.current = false
+            setState((current) => ({ ...current, isReloading: false }))
+        }
     }, [])
 
     const checkForUpdate = useCallback(async () => {
@@ -64,7 +69,7 @@ export function useAppVersionCheck() {
                     embedded,
                     remote,
                     isChecking: false,
-                    isReloading: true,
+                    isReloading: false,
                 })
                 await triggerReload()
                 return

@@ -171,6 +171,9 @@ if (servedBuild?.buildId) {
 
 scheduleReloadAttemptReset()
 
+// Aplikasi sudah berjalan; overlay boot dari index.html tidak perlu lagi.
+document.getElementById('boot-update-overlay')?.style.setProperty('display', 'none')
+
 // Render the app
 const rootElement = document.getElementById('root')!
 if (!rootElement.innerHTML) {
