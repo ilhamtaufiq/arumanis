@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { RefreshCw } from 'lucide-react'
@@ -9,6 +9,8 @@ import { Heading } from '@/components/ui/heading'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { cn } from '@/lib/utils'
 import { getPenilaianPenyedia, type FilterPenilaian, type PenilaianPaket, type StatusPenilaian } from '../api/penilaian-penyedia'
+
+const PER_HALAMAN = 20
 
 const FILTER: { value: FilterPenilaian; label: string }[] = [
     { value: 'belum', label: 'Belum dinilai' },
@@ -32,6 +34,7 @@ export function PenilaianPenyediaPage() {
     const { tahunAnggaran } = useAppSettingsValues()
     const [filter, setFilter] = useState<FilterPenilaian>('belum')
     const [menyegarkan, setMenyegarkan] = useState(false)
+    const [halaman, setHalaman] = useState(1)
 
     const daftar = useQuery({
         queryKey: ['penilaian-penyedia', tahunAnggaran, filter],
@@ -55,6 +58,12 @@ export function PenilaianPenyediaPage() {
 
     const res = daftar.data
     const r = res?.ringkasan
+    const totalHalaman = Math.max(1, Math.ceil((res?.data.length ?? 0) / PER_HALAMAN))
+    const halamanAktif = Math.min(halaman, totalHalaman)
+    const tampil = useMemo(
+        () => (res?.data ?? []).slice((halamanAktif - 1) * PER_HALAMAN, halamanAktif * PER_HALAMAN),
+        [res?.data, halamanAktif],
+    )
 
     return (
         <div className="flex flex-col gap-4">
@@ -93,7 +102,10 @@ export function PenilaianPenyediaPage() {
                         type="button"
                         role="tab"
                         aria-selected={filter === f.value}
-                        onClick={() => setFilter(f.value)}
+                        onClick={() => {
+                            setFilter(f.value)
+                            setHalaman(1)
+                        }}
                         className={cn(
                             'rounded-full border px-3.5 py-1.5 text-sm font-medium',
                             filter === f.value ? 'border-primary bg-primary text-primary-foreground' : 'bg-background text-muted-foreground',
@@ -120,13 +132,12 @@ export function PenilaianPenyediaPage() {
                                         <th className="px-3 py-2 font-medium">Nama paket</th>
                                         <th className="px-3 py-2 font-medium">Status</th>
                                         <th className="px-3 py-2 font-medium">Dicocokkan lewat</th>
-                                        <th className="px-3 py-2 font-medium">Satker</th>
                                         <th className="px-3 py-2 text-right font-medium">Skor</th>
                                         <th className="px-3 py-2 font-medium">Tanggal</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {res?.data.map((p: PenilaianPaket) => (
+                                    {tampil.map((p: PenilaianPaket) => (
                                         <tr key={p.pekerjaan_id} className="border-t">
                                             <td className="px-3 py-2">
                                                 <Link to="/pekerjaan/$id" params={{ id: String(p.pekerjaan_id) }} className="font-medium hover:underline">
@@ -147,7 +158,6 @@ export function PenilaianPenyediaPage() {
                                                     <span className="text-muted-foreground">–</span>
                                                 )}
                                             </td>
-                                            <td className="px-3 py-2 text-muted-foreground">{p.nama_satker ?? '–'}</td>
                                             <td className="px-3 py-2 text-right tabular-nums">{p.skor ?? '–'}</td>
                                             <td className="px-3 py-2 tabular-nums">{p.tanggal_penilaian ?? '–'}</td>
                                         </tr>
@@ -157,6 +167,24 @@ export function PenilaianPenyediaPage() {
                         </div>
                     )}
                 </CardContent>
+                {(res?.data.length ?? 0) > PER_HALAMAN ? (
+                    <div className="flex items-center justify-between gap-3 border-t px-3 py-2 text-sm">
+                        <span className="text-muted-foreground tabular-nums">
+                            {(halamanAktif - 1) * PER_HALAMAN + 1}–{Math.min(halamanAktif * PER_HALAMAN, res?.data.length ?? 0)} dari {res?.data.length}
+                        </span>
+                        <div className="flex items-center gap-2">
+                            <Button variant="outline" size="sm" disabled={halamanAktif <= 1} onClick={() => setHalaman(halamanAktif - 1)}>
+                                Sebelumnya
+                            </Button>
+                            <span className="tabular-nums text-muted-foreground">
+                                {halamanAktif} / {totalHalaman}
+                            </span>
+                            <Button variant="outline" size="sm" disabled={halamanAktif >= totalHalaman} onClick={() => setHalaman(halamanAktif + 1)}>
+                                Berikutnya
+                            </Button>
+                        </div>
+                    </div>
+                ) : null}
             </Card>
 
             {res ? (
