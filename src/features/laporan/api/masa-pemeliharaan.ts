@@ -10,10 +10,17 @@ export type MasaPemeliharaanRow = {
     status: 'berjalan' | 'berakhir'
 }
 
+/** Paket aktif tahun ini yang belum punya BASTP ber-nomor. */
+export type BelumBastpRow = {
+    pekerjaan_id: number
+    nama_paket: string
+}
+
 export type MasaPemeliharaanResponse = {
     tahun: string | null
     masa_pemeliharaan_hari: number
     data: MasaPemeliharaanRow[]
+    belum_bastp: BelumBastpRow[]
 }
 
 /** Rekap untuk satu tahun anggaran. Tahun diambil dari header aplikasi (`tahunAnggaran`). */

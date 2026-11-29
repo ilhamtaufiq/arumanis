@@ -51,6 +51,7 @@ export function MasaPemeliharaanPage() {
     const masaHari = query.data?.masa_pemeliharaan_hari ?? 0
     const ringkasan = useMemo(() => ringkasanMasa(semua, hariIni), [semua, hariIni])
     const tampil = useMemo(() => filterMasa(semua, { status, cari, hariIni }), [semua, status, cari, hariIni])
+    const belumBastp = query.data?.belum_bastp ?? []
 
     const unduh = async (kind: 'excel' | 'pdf') => {
         setBusy(kind)
@@ -90,8 +91,9 @@ export function MasaPemeliharaanPage() {
                         </p>
                     ) : (
                         <>
-                            <dl className='grid grid-cols-2 gap-3 md:grid-cols-4'>
+                            <dl className='grid grid-cols-2 gap-3 md:grid-cols-5'>
                                 <Stat label='Paket dengan BASTP' nilai={ringkasan.total} />
+                                <Stat label='Belum ada no. BASTP' nilai={belumBastp.length} tekanan />
                                 <Stat label='Masih berjalan' nilai={ringkasan.berjalan} />
                                 <Stat label={`Berakhir dalam ${BATAS_PERINGATAN_HARI} hari`} nilai={ringkasan.segera} tekanan />
                                 <Stat label='Sudah berakhir' nilai={ringkasan.berakhir} />
@@ -184,6 +186,37 @@ export function MasaPemeliharaanPage() {
                             <p className='text-xs text-muted-foreground'>
                                 Diurutkan dari akhir masa paling dekat. Unduhan berisi baris yang sedang tampil.
                             </p>
+
+                            <Card>
+                                <CardContent className='p-0'>
+                                    <div className='flex items-center justify-between gap-2 border-b px-4 py-3'>
+                                        <h2 className='text-sm font-semibold'>Paket belum ada no. BASTP</h2>
+                                        <span className='text-xs text-muted-foreground tabular-nums'>{belumBastp.length} paket</span>
+                                    </div>
+                                    {belumBastp.length === 0 ? (
+                                        <p className='py-8 text-center text-sm text-muted-foreground'>Semua paket aktif sudah punya no. BASTP.</p>
+                                    ) : (
+                                        <div className='max-h-96 overflow-auto'>
+                                            <Table>
+                                                <TableHeader>
+                                                    <TableRow>
+                                                        <TableHead className='w-12'>No</TableHead>
+                                                        <TableHead className='min-w-56'>Nama paket</TableHead>
+                                                    </TableRow>
+                                                </TableHeader>
+                                                <TableBody>
+                                                    {belumBastp.map((r, i) => (
+                                                        <TableRow key={r.pekerjaan_id}>
+                                                            <TableCell className='tabular-nums text-muted-foreground'>{i + 1}</TableCell>
+                                                            <TableCell className='whitespace-normal font-medium'>{r.nama_paket || '–'}</TableCell>
+                                                        </TableRow>
+                                                    ))}
+                                                </TableBody>
+                                            </Table>
+                                        </div>
+                                    )}
+                                </CardContent>
+                            </Card>
                         </>
                     )}
                 </div>
