@@ -154,6 +154,11 @@ export const sidebarData: SidebarData = {
                     icon: Camera,
                 },
                 {
+                    title: 'Penilaian Penyedia',
+                    url: '/penilaian-penyedia',
+                    icon: ClipboardCheck,
+                },
+                {
                     title: 'Jurnal Kegiatan',
                     url: '/jurnal-kegiatan',
                     icon: NotebookPen,
