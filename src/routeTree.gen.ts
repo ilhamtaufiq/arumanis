@@ -73,6 +73,7 @@ import { Route as AuthenticatedPermissionsIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedPeripaanIndexRouteImport } from './routes/_authenticated/peripaan/index'
 import { Route as AuthenticatedPenyediaIndexRouteImport } from './routes/_authenticated/penyedia/index'
 import { Route as AuthenticatedPenomoranSuratIndexRouteImport } from './routes/_authenticated/penomoran-surat/index'
+import { Route as AuthenticatedPenilaianPenyediaIndexRouteImport } from './routes/_authenticated/penilaian-penyedia/index'
 import { Route as AuthenticatedPenerimaIndexRouteImport } from './routes/_authenticated/penerima/index'
 import { Route as AuthenticatedPekerjaanIndexRouteImport } from './routes/_authenticated/pekerjaan/index'
 import { Route as AuthenticatedPanduanIndexRouteImport } from './routes/_authenticated/panduan/index'
@@ -504,6 +505,12 @@ const AuthenticatedPenomoranSuratIndexRoute =
   AuthenticatedPenomoranSuratIndexRouteImport.update({
     id: '/penomoran-surat/',
     path: '/penomoran-surat/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedPenilaianPenyediaIndexRoute =
+  AuthenticatedPenilaianPenyediaIndexRouteImport.update({
+    id: '/penilaian-penyedia/',
+    path: '/penilaian-penyedia/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedPenerimaIndexRoute =
@@ -1132,6 +1139,7 @@ export interface FileRoutesByFullPath {
   '/panduan/': typeof AuthenticatedPanduanIndexRoute
   '/pekerjaan/': typeof AuthenticatedPekerjaanIndexRoute
   '/penerima/': typeof AuthenticatedPenerimaIndexRoute
+  '/penilaian-penyedia/': typeof AuthenticatedPenilaianPenyediaIndexRoute
   '/penomoran-surat/': typeof AuthenticatedPenomoranSuratIndexRoute
   '/penyedia/': typeof AuthenticatedPenyediaIndexRoute
   '/peripaan/': typeof AuthenticatedPeripaanIndexRoute
@@ -1283,6 +1291,7 @@ export interface FileRoutesByTo {
   '/panduan': typeof AuthenticatedPanduanIndexRoute
   '/pekerjaan': typeof AuthenticatedPekerjaanIndexRoute
   '/penerima': typeof AuthenticatedPenerimaIndexRoute
+  '/penilaian-penyedia': typeof AuthenticatedPenilaianPenyediaIndexRoute
   '/penomoran-surat': typeof AuthenticatedPenomoranSuratIndexRoute
   '/penyedia': typeof AuthenticatedPenyediaIndexRoute
   '/peripaan': typeof AuthenticatedPeripaanIndexRoute
@@ -1439,6 +1448,7 @@ export interface FileRoutesById {
   '/_authenticated/panduan/': typeof AuthenticatedPanduanIndexRoute
   '/_authenticated/pekerjaan/': typeof AuthenticatedPekerjaanIndexRoute
   '/_authenticated/penerima/': typeof AuthenticatedPenerimaIndexRoute
+  '/_authenticated/penilaian-penyedia/': typeof AuthenticatedPenilaianPenyediaIndexRoute
   '/_authenticated/penomoran-surat/': typeof AuthenticatedPenomoranSuratIndexRoute
   '/_authenticated/penyedia/': typeof AuthenticatedPenyediaIndexRoute
   '/_authenticated/peripaan/': typeof AuthenticatedPeripaanIndexRoute
@@ -1595,6 +1605,7 @@ export interface FileRouteTypes {
     | '/panduan/'
     | '/pekerjaan/'
     | '/penerima/'
+    | '/penilaian-penyedia/'
     | '/penomoran-surat/'
     | '/penyedia/'
     | '/peripaan/'
@@ -1746,6 +1757,7 @@ export interface FileRouteTypes {
     | '/panduan'
     | '/pekerjaan'
     | '/penerima'
+    | '/penilaian-penyedia'
     | '/penomoran-surat'
     | '/penyedia'
     | '/peripaan'
@@ -1901,6 +1913,7 @@ export interface FileRouteTypes {
     | '/_authenticated/panduan/'
     | '/_authenticated/pekerjaan/'
     | '/_authenticated/penerima/'
+    | '/_authenticated/penilaian-penyedia/'
     | '/_authenticated/penomoran-surat/'
     | '/_authenticated/penyedia/'
     | '/_authenticated/peripaan/'
@@ -2423,6 +2436,13 @@ declare module '@tanstack/react-router' {
       path: '/penomoran-surat'
       fullPath: '/penomoran-surat/'
       preLoaderRoute: typeof AuthenticatedPenomoranSuratIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/penilaian-penyedia/': {
+      id: '/_authenticated/penilaian-penyedia/'
+      path: '/penilaian-penyedia'
+      fullPath: '/penilaian-penyedia/'
+      preLoaderRoute: typeof AuthenticatedPenilaianPenyediaIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/penerima/': {
@@ -3213,6 +3233,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPanduanIndexRoute: typeof AuthenticatedPanduanIndexRoute
   AuthenticatedPekerjaanIndexRoute: typeof AuthenticatedPekerjaanIndexRoute
   AuthenticatedPenerimaIndexRoute: typeof AuthenticatedPenerimaIndexRoute
+  AuthenticatedPenilaianPenyediaIndexRoute: typeof AuthenticatedPenilaianPenyediaIndexRoute
   AuthenticatedPenomoranSuratIndexRoute: typeof AuthenticatedPenomoranSuratIndexRoute
   AuthenticatedPenyediaIndexRoute: typeof AuthenticatedPenyediaIndexRoute
   AuthenticatedPeripaanIndexRoute: typeof AuthenticatedPeripaanIndexRoute
@@ -3339,6 +3360,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPanduanIndexRoute: AuthenticatedPanduanIndexRoute,
   AuthenticatedPekerjaanIndexRoute: AuthenticatedPekerjaanIndexRoute,
   AuthenticatedPenerimaIndexRoute: AuthenticatedPenerimaIndexRoute,
+  AuthenticatedPenilaianPenyediaIndexRoute:
+    AuthenticatedPenilaianPenyediaIndexRoute,
   AuthenticatedPenomoranSuratIndexRoute: AuthenticatedPenomoranSuratIndexRoute,
   AuthenticatedPenyediaIndexRoute: AuthenticatedPenyediaIndexRoute,
   AuthenticatedPeripaanIndexRoute: AuthenticatedPeripaanIndexRoute,
