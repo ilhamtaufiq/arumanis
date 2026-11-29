@@ -92,7 +92,7 @@ export function MasaPemeliharaanPage() {
                     ) : (
                         <>
                             <dl className='grid grid-cols-2 gap-3 md:grid-cols-5'>
-                                <Stat label='Paket dengan BASTP' nilai={ringkasan.total} />
+                                <Stat label='Kontrak dengan BASTP' nilai={ringkasan.total} />
                                 <Stat label='Belum ada no. BASTP' nilai={belumBastp.length} tekanan />
                                 <Stat label='Masih berjalan' nilai={ringkasan.berjalan} />
                                 <Stat label={`Berakhir dalam ${BATAS_PERINGATAN_HARI} hari`} nilai={ringkasan.segera} tekanan />
@@ -118,8 +118,8 @@ export function MasaPemeliharaanPage() {
                                         type='search'
                                         value={cari}
                                         onChange={(e) => setCari(e.target.value)}
-                                        placeholder='Cari paket atau nomor BASTP'
-                                        aria-label='Cari paket atau nomor BASTP'
+                                        placeholder='Cari kontrak, paket, atau nomor BASTP'
+                                        aria-label='Cari kontrak, paket, atau nomor BASTP'
                                         className='w-64'
                                     />
                                     <Button size='sm' variant='outline' disabled={busy !== null || tampil.length === 0} onClick={() => void unduh('excel')}>
@@ -147,7 +147,8 @@ export function MasaPemeliharaanPage() {
                                                 <TableHeader>
                                                     <TableRow>
                                                         <TableHead className='w-12'>No</TableHead>
-                                                        <TableHead className='min-w-56'>Nama paket</TableHead>
+                                                        <TableHead>Kontrak</TableHead>
+                                                        <TableHead className='min-w-72'>Paket</TableHead>
                                                         <TableHead>No. BASTP</TableHead>
                                                         <TableHead>Tgl BASTP</TableHead>
                                                         <TableHead>Akhir masa</TableHead>
@@ -160,9 +161,19 @@ export function MasaPemeliharaanPage() {
                                                         const sisa = sisaHari(r.tanggal_akhir, hariIni)
                                                         const segera = r.status === 'berjalan' && sisa <= BATAS_PERINGATAN_HARI
                                                         return (
-                                                            <TableRow key={`${r.pekerjaan_id}-${r.nomor_bastp}-${i}`}>
+                                                            <TableRow key={`${r.kontrak_id}-${r.nomor_bastp}-${i}`}>
                                                                 <TableCell className='tabular-nums text-muted-foreground'>{i + 1}</TableCell>
-                                                                <TableCell className='whitespace-normal font-medium'>{r.nama_paket ?? '–'}</TableCell>
+                                                                <TableCell className='whitespace-nowrap font-mono text-xs'>{r.kode_kontrak ?? `#${r.kontrak_id}`}</TableCell>
+                                                                <TableCell className='whitespace-normal'>
+                                                                    <ul className='space-y-0.5'>
+                                                                        {r.paket.map((p) => (
+                                                                            <li key={p.pekerjaan_id} className='font-medium'>{p.nama_paket ?? '–'}</li>
+                                                                        ))}
+                                                                    </ul>
+                                                                    {r.paket.length > 1 && (
+                                                                        <span className='text-xs text-muted-foreground'>Konsolidasi · {r.paket.length} paket</span>
+                                                                    )}
+                                                                </TableCell>
                                                                 <TableCell className='font-mono text-xs'>{r.nomor_bastp ?? '–'}</TableCell>
                                                                 <TableCell className='whitespace-nowrap'>{tanggalFormat.format(parseTanggal(r.tanggal_bastp))}</TableCell>
                                                                 <TableCell className='whitespace-nowrap'>{tanggalFormat.format(parseTanggal(r.tanggal_akhir))}</TableCell>

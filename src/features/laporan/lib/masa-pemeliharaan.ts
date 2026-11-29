@@ -26,7 +26,7 @@ export type RingkasanMasa = {
     segera: number
 }
 
-/** Ringkasan untuk kartu di atas tabel. `segera` = berjalan dan berakhir dalam `BATAS_PERINGATAN_HARI`. */
+/** Ringkasan per kontrak untuk kartu di atas tabel. `segera` = berjalan dan berakhir dalam `BATAS_PERINGATAN_HARI`. */
 export function ringkasanMasa(rows: MasaPemeliharaanRow[], hariIni: Date): RingkasanMasa {
     let berjalan = 0
     let segera = 0
@@ -40,7 +40,7 @@ export function ringkasanMasa(rows: MasaPemeliharaanRow[], hariIni: Date): Ringk
     return { total: rows.length, berjalan, berakhir: rows.length - berjalan, segera }
 }
 
-/** Filter status dan pencarian nama paket atau nomor BASTP. Hasil diurutkan dari akhir masa paling dekat. */
+/** Filter status dan pencarian (kode kontrak, nomor BASTP, atau nama paket di dalam kontrak). Diurutkan dari akhir masa paling dekat. */
 export function filterMasa(
     rows: MasaPemeliharaanRow[],
     { status, cari, hariIni }: { status: StatusFilter; cari: string; hariIni: Date },
@@ -54,7 +54,11 @@ export function filterMasa(
                 if (r.status !== 'berjalan' || sisaHari(r.tanggal_akhir, hariIni) > BATAS_PERINGATAN_HARI) return false
             }
             if (!kata) return true
-            return (r.nama_paket ?? '').toLowerCase().includes(kata) || (r.nomor_bastp ?? '').toLowerCase().includes(kata)
+            return (
+                (r.kode_kontrak ?? '').toLowerCase().includes(kata) ||
+                (r.nomor_bastp ?? '').toLowerCase().includes(kata) ||
+                r.paket.some((p) => (p.nama_paket ?? '').toLowerCase().includes(kata))
+            )
         })
         .sort((a, b) => a.tanggal_akhir.localeCompare(b.tanggal_akhir))
 }

@@ -4,8 +4,16 @@ import { filterMasa, ringkasanMasa, sisaHari } from '../masa-pemeliharaan'
 
 const HARI_INI = new Date(2026, 6, 1) // 1 Juli 2026
 
-function baris(p: Partial<MasaPemeliharaanRow> & Pick<MasaPemeliharaanRow, 'tanggal_akhir' | 'status'>): MasaPemeliharaanRow {
-    return { pekerjaan_id: 1, nama_paket: 'Pipa Desa A', nomor_bastp: 'BASTP/1', tanggal_bastp: '2026-01-01', ...p }
+function baris(p: Partial<MasaPemeliharaanRow> & Pick<MasaPemeliharaanRow, 'tanggal_akhir' | 'status'> & { nama_paket?: string }): MasaPemeliharaanRow {
+    const { nama_paket = 'Pipa Desa A', ...sisa } = p
+    return {
+        kontrak_id: 1,
+        kode_kontrak: 'K-1',
+        nomor_bastp: 'BASTP/1',
+        tanggal_bastp: '2026-01-01',
+        paket: [{ pekerjaan_id: 1, nama_paket }],
+        ...sisa,
+    }
 }
 
 describe('sisaHari', () => {
@@ -41,11 +49,17 @@ describe('filterMasa', () => {
 
     it('menyaring status segera berakhir', () => {
         const hasil = filterMasa(rows, { status: 'segera', cari: '', hariIni: HARI_INI })
-        expect(hasil.map((r) => r.nama_paket)).toEqual(['Pipa Utama'])
+        expect(hasil.map((r) => r.paket[0].nama_paket)).toEqual(['Pipa Utama'])
     })
 
     it('mencari nama paket atau nomor BASTP tanpa memperhatikan huruf besar', () => {
         expect(filterMasa(rows, { status: 'semua', cari: 'bastp/77', hariIni: HARI_INI })).toHaveLength(1)
         expect(filterMasa(rows, { status: 'semua', cari: 'SUMUR', hariIni: HARI_INI })).toHaveLength(1)
+    })
+
+    it('mencari paket yang ada di dalam kontrak konsolidasi', () => {
+        const konsolidasi = [baris({ tanggal_akhir: '2026-12-31', status: 'berjalan', nama_paket: 'Paket A' })]
+        konsolidasi[0].paket.push({ pekerjaan_id: 2, nama_paket: 'Paket B' })
+        expect(filterMasa(konsolidasi, { status: 'semua', cari: 'paket b', hariIni: HARI_INI })).toHaveLength(1)
     })
 })

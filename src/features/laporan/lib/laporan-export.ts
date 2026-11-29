@@ -271,17 +271,18 @@ export async function exportPostPekerjaan(kind: 'excel' | 'pdf', tahun: string):
     unduhBlob(blob, `post_pekerjaan_${tahun}_${stamp()}.${kind === 'excel' ? 'xlsx' : 'pdf'}`)
 }
 
-/** Unduh PDF rekap masa pemeliharaan: satu baris per paket dengan BASTP. */
+/** Unduh PDF rekap masa pemeliharaan: satu baris per kontrak dengan BASTP. */
 export async function exportMasaPemeliharaanPdf(rows: MasaPemeliharaanRow[], masaHari: number): Promise<void> {
     await buildReportPdf({
         title: 'REKAP MASA PEMELIHARAAN',
         subtitle: `Masa pemeliharaan ${masaHari} hari sejak tanggal BASTP`,
         filename: `Rekap_Masa_Pemeliharaan_${stamp()}.pdf`,
         table: {
-            head: [['No', 'Nama Paket', 'No. BASTP', 'Tgl BASTP', 'Akhir Masa', 'Status']],
+            head: [['No', 'Kontrak', 'Nama Paket', 'No. BASTP', 'Tgl BASTP', 'Akhir Masa', 'Status']],
             body: rows.map((r, i) => [
                 String(i + 1),
-                r.nama_paket ?? '-',
+                r.kode_kontrak ?? `#${r.kontrak_id}`,
+                r.paket.map((p) => p.nama_paket ?? '-').join('; '),
                 r.nomor_bastp ?? '-',
                 tanggalId(r.tanggal_bastp),
                 tanggalId(r.tanggal_akhir),
@@ -289,21 +290,24 @@ export async function exportMasaPemeliharaanPdf(rows: MasaPemeliharaanRow[], mas
             ]),
             columnStyles: {
                 0: { cellWidth: 12, halign: 'center' },
-                1: { cellWidth: 'auto' },
-                2: { cellWidth: 38 },
-                3: { cellWidth: 28, halign: 'center' },
-                4: { cellWidth: 28, halign: 'center' },
-                5: { cellWidth: 22, halign: 'center' },
+                1: { cellWidth: 32 },
+                2: { cellWidth: 'auto' },
+                3: { cellWidth: 34 },
+                4: { cellWidth: 26, halign: 'center' },
+                5: { cellWidth: 26, halign: 'center' },
+                6: { cellWidth: 20, halign: 'center' },
             },
         },
     })
 }
 
-/** Unduh Excel rekap masa pemeliharaan dengan tanggal asli (bukan teks) agar bisa difilter di Excel. */
+/** Unduh Excel rekap masa pemeliharaan per kontrak, dengan tanggal asli (bukan teks) agar bisa difilter di Excel. */
 export async function exportMasaPemeliharaanExcel(rows: MasaPemeliharaanRow[], masaHari: number): Promise<void> {
     const data = rows.map((r, index) => ({
         No: index + 1,
-        'Nama Paket Pekerjaan': r.nama_paket ?? '-',
+        'Kode Kontrak': r.kode_kontrak ?? `#${r.kontrak_id}`,
+        'Nama Paket Pekerjaan': r.paket.map((p) => p.nama_paket ?? '-').join('; '),
+        'Jumlah Paket': r.paket.length,
         'No. BASTP': r.nomor_bastp ?? '-',
         'Tanggal BASTP': r.tanggal_bastp,
         'Masa Pemeliharaan (hari)': masaHari,
