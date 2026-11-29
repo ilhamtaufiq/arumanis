@@ -198,6 +198,8 @@ export function Dashboard() {
                 tahun: tahunAnggaran,
                 status: 'active',
                 summary: true,
+                // Paket konsultan tidak ikut daftar progres fisik.
+                is_konsultan: 0,
             })
             return (res.data ?? [])
                 .map((p) => ({
