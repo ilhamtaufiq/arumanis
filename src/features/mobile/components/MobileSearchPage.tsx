@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Search } from 'lucide-react'
+import { ArrowLeft, Briefcase, Droplets, MapPin, Search, X, Layers } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { sidebarData } from '@/components/layout/data/sidebar-data'
 import type { NavGroup } from '@/components/layout/type'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -43,7 +44,7 @@ function useDebounced<T>(nilai: T, ms: number): T {
 
 function Judul({ teks, kueri }: { teks: string; kueri: string }) {
     return (
-        <span className="text-base font-medium">
+        <span className="text-sm font-bold leading-snug">
             {sorotPotongan(teks, kueri).map((p, i) =>
                 p.cocok ? (
                     <mark key={i} className="bg-transparent font-semibold text-primary">{p.teks}</mark>
@@ -63,17 +64,17 @@ function Bagian({ judul, jumlah, lihatSemua, children }: {
 }) {
     return (
         <section className="flex flex-col gap-2">
-            <h2 className="flex items-center justify-between px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <h2 className="flex items-center justify-between px-1 text-sm font-bold">
                 <span>{judul}</span>
-                <span className="tabular-nums">{jumlah}</span>
+                <span className="tabular-nums text-muted-foreground">({jumlah})</span>
             </h2>
-            <ul className="divide-y rounded-xl border bg-background">{children}</ul>
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">{children}</ul>
             {lihatSemua ? <div className="px-1">{lihatSemua}</div> : null}
         </section>
     )
 }
 
-function Baris({ to, params, search, judul, sub, status, kueri }: {
+function Baris({ to, params, search, judul, sub, status, kueri, ikon: Ikon }: {
     to: string
     params?: Record<string, string>
     search?: Record<string, string>
@@ -81,6 +82,7 @@ function Baris({ to, params, search, judul, sub, status, kueri }: {
     sub: string
     status?: string
     kueri: string
+    ikon?: LucideIcon
 }) {
     return (
         <li>
@@ -88,16 +90,23 @@ function Baris({ to, params, search, judul, sub, status, kueri }: {
                 to={to as never}
                 params={params as never}
                 search={search as never}
-                className="flex flex-col gap-1 px-4 py-3 active:bg-muted"
+                className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-muted"
             >
-                <Judul teks={judul} kueri={kueri} />
-                <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    <span>{sub}</span>
-                    {status ? (
-                        <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">
-                            {STATUS_LABEL[status] ?? status}
-                        </span>
-                    ) : null}
+                {Ikon ? (
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-container text-primary">
+                        <Ikon className="h-5 w-5" aria-hidden />
+                    </span>
+                ) : null}
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <Judul teks={judul} kueri={kueri} />
+                    <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <span className="truncate">{sub}</span>
+                        {status ? (
+                            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">
+                                {STATUS_LABEL[status] ?? status}
+                            </span>
+                        ) : null}
+                    </span>
                 </span>
             </Link>
         </li>
@@ -187,7 +196,7 @@ export function MobileSearchPage() {
 
     const tampil = (f: Filter) => filter === 'semua' || filter === f
 
-    const barisData = (items: HasilData[], to: string, paramKey?: (h: HasilData) => Record<string, string>, searchKey?: (h: HasilData) => Record<string, string>) =>
+    const barisData = (items: HasilData[], to: string, paramKey?: (h: HasilData) => Record<string, string>, searchKey?: (h: HasilData) => Record<string, string>, ikon?: LucideIcon) =>
         items.map((h) => (
             <Baris
                 key={`${to}-${h.id}`}
@@ -198,32 +207,51 @@ export function MobileSearchPage() {
                 sub={h.sub}
                 status={h.status}
                 kueri={kueri}
+                ikon={ikon}
             />
         ))
 
     return (
         <TarikSegarkan onSegarkan={() => (kataData.length >= MIN_KATA_DATA ? data.refetch() : undefined)}>
+        <div className="m-theme flex min-h-dvh flex-col">
+            <header
+                className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md"
+                style={{ paddingTop: 'env(safe-area-inset-top)' }}
+            >
+                <div className="mx-auto flex h-16 w-full max-w-md items-center gap-2 px-3">
+                    <Link to={'/m' as never} aria-label="Kembali ke Beranda" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground active:bg-muted">
+                        <ArrowLeft className="h-5 w-5" aria-hidden />
+                    </Link>
+                    <label className="relative block min-w-0 flex-1">
+                        <span className="sr-only">Cari modul atau data</span>
+                        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                        <input
+                            type="search"
+                            autoFocus
+                            autoComplete="off"
+                            enterKeyHint="search"
+                            value={kueri}
+                            onChange={(e) => setKueri(e.target.value)}
+                            placeholder="Cari paket, desa, unit SPAM…"
+                            className="h-11 w-full rounded-xl border border-border bg-card pl-10 pr-10 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring/30 [&::-webkit-search-cancel-button]:hidden"
+                        />
+                        {kueri ? (
+                            <button
+                                type="button"
+                                aria-label="Hapus pencarian"
+                                onClick={() => setKueri('')}
+                                className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground active:bg-muted"
+                            >
+                                <X className="h-4 w-4" aria-hidden />
+                            </button>
+                        ) : null}
+                    </label>
+                </div>
+            </header>
         <main
-            className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4"
-            style={{
-                paddingTop: 'calc(1.5rem + env(safe-area-inset-top))',
-                paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))',
-            }}
+            className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pt-4"
+            style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))' }}
         >
-            <label className="relative block">
-                <span className="sr-only">Cari modul atau data</span>
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <input
-                    type="search"
-                    autoFocus
-                    autoComplete="off"
-                    enterKeyHint="search"
-                    value={kueri}
-                    onChange={(e) => setKueri(e.target.value)}
-                    placeholder="Cari modul atau nama paket, desa, unit"
-                    className="h-12 w-full rounded-full border bg-background pl-12 pr-4 text-base outline-none focus:ring-2 focus:ring-ring"
-                />
-            </label>
 
             {!isLoaded ? (
                 <p className="text-center text-sm text-muted-foreground">Memuat menu…</p>
@@ -259,7 +287,7 @@ export function MobileSearchPage() {
                     {tampil('modul') && modul.length > 0 && (
                         <Bagian judul="Modul" jumlah={modul.length}>
                             {modul.map((m) => (
-                                <Baris key={`${m.url}-${m.judul}`} to={m.url} judul={m.judul} sub={m.grup} kueri={kueri} />
+                                <Baris key={`${m.url}-${m.judul}`} to={m.url} judul={m.judul} sub={m.grup} kueri={kueri} ikon={Layers} />
                             ))}
                         </Bagian>
                     )}
@@ -287,7 +315,7 @@ export function MobileSearchPage() {
                             jumlah={hasilData.pekerjaan.length}
                             lihatSemua={hasilData.total.pekerjaan > hasilData.pekerjaan.length ? <LihatSemua to="/pekerjaan" q={kataData} total={hasilData.total.pekerjaan} /> : null}
                         >
-                            {barisData(hasilData.pekerjaan, '/m/proyek/$id', (h) => ({ id: String(h.id) }))}
+                            {barisData(hasilData.pekerjaan, '/m/proyek/$id', (h) => ({ id: String(h.id) }), undefined, Briefcase)}
                         </Bagian>
                     )}
 
@@ -297,7 +325,7 @@ export function MobileSearchPage() {
                             jumlah={hasilData.unit.length}
                             lihatSemua={hasilData.total.unit > hasilData.unit.length ? <LihatSemua to="/spam-unit" q={kataData} total={hasilData.total.unit} /> : null}
                         >
-                            {barisData(hasilData.unit, '/spam-unit', undefined, (h) => ({ q: h.judul }))}
+                            {barisData(hasilData.unit, '/spam-unit', undefined, (h) => ({ q: h.judul }), Droplets)}
                         </Bagian>
                     )}
 
@@ -307,7 +335,7 @@ export function MobileSearchPage() {
                             jumlah={hasilData.desa.length}
                             lihatSemua={hasilData.total.desa > hasilData.desa.length ? <LihatSemua to="/desa" q={kataData} total={hasilData.total.desa} /> : null}
                         >
-                            {barisData(hasilData.desa, '/desa/$id', (h) => ({ id: String(h.id) }))}
+                            {barisData(hasilData.desa, '/desa/$id', (h) => ({ id: String(h.id) }), undefined, MapPin)}
                         </Bagian>
                     )}
 
@@ -320,6 +348,7 @@ export function MobileSearchPage() {
                 </>
             )}
         </main>
+        </div>
         </TarikSegarkan>
     )
 }

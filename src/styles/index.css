@@ -183,6 +183,7 @@
 
 @import 'tw-animate-css';
 @import './theme.css';
+@import './mobile-theme.css';
 
 @custom-variant dark (&:is(.dark *));
 

@@ -19,7 +19,7 @@ function Header({ onBuka }: { onBuka: () => void }) {
     const inisial = (nama ?? 'A').trim().charAt(0).toUpperCase()
     return (
         <header
-            className="sticky top-0 z-30 bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60"
+            className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70"
             style={{ paddingTop: 'env(safe-area-inset-top)' }}
         >
             <div className="mx-auto flex h-16 w-full max-w-md items-center justify-between px-4">
@@ -75,7 +75,7 @@ function BottomNav() {
                             <Link
                                 to={t.to as never}
                                 aria-current={aktif ? 'page' : undefined}
-                                className={`flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] transition-colors ${aktif ? 'bg-primary/12 font-semibold text-primary' : 'font-medium text-muted-foreground'}`}
+                                className={`flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] transition-colors ${aktif ? 'bg-primary-container font-bold text-primary' : 'font-medium text-muted-foreground'}`}
                             >
                                 <Icon className={`h-[19px] w-[19px] ${aktif ? 'stroke-[2.4]' : ''}`} aria-hidden />
                                 {t.label}
@@ -91,9 +91,12 @@ function BottomNav() {
 /** Kerangka layar mobile: header kaca, konten, dan navigasi bawah pil. */
 export function MobileShell({ children }: { children: ReactNode }) {
     const [menuBuka, setMenuBuka] = useState(false)
+    const path = useLocation({ select: (l) => l.pathname })
+    // Pencarian punya header kontekstual sendiri (seperti desain Stitch).
+    const pakaiHeaderGlobal = !path.startsWith('/m/cari')
     return (
-        <div className="flex min-h-dvh flex-col bg-background">
-            <Header onBuka={() => setMenuBuka(true)} />
+        <div className="m-theme flex min-h-dvh flex-col">
+            {pakaiHeaderGlobal ? <Header onBuka={() => setMenuBuka(true)} /> : null}
             <MobileMenu open={menuBuka} onOpenChange={setMenuBuka} />
             <div className="flex-1 pb-28">{children}</div>
             <BottomNav />

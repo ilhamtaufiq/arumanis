@@ -17,7 +17,7 @@ export function MobileMenu({ open, onOpenChange }: { open: boolean; onOpenChange
     const path = useLocation({ select: (l) => l.pathname })
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent side="left" className="w-72 gap-0 p-0" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+            <SheetContent side="left" className="m-theme w-72 gap-0 border-border bg-background p-0" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
                 <SheetHeader className="border-b p-4 pr-12">
                     <SheetTitle className="text-base">Menu</SheetTitle>
                     <SheetDescription className="sr-only">Pilih halaman</SheetDescription>
@@ -32,7 +32,7 @@ export function MobileMenu({ open, onOpenChange }: { open: boolean; onOpenChange
                                 to={m.to as never}
                                 onClick={() => onOpenChange(false)}
                                 aria-current={aktif ? 'page' : undefined}
-                                className={`flex h-12 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${aktif ? 'bg-primary/12 font-semibold text-primary' : 'font-medium text-foreground active:bg-muted'}`}
+                                className={`flex h-12 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${aktif ? 'bg-primary text-primary-foreground font-bold' : 'font-medium text-foreground active:bg-muted'}`}
                             >
                                 <Icon className="h-[19px] w-[19px]" aria-hidden />
                                 {m.label}

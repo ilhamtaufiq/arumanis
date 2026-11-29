@@ -1,0 +1,96 @@
+/*
+ * Tema mobile /m (desain Stitch "Arumanis Cianjur Space").
+ * Token dilingkup di .m-theme agar tampilan desktop tidak ikut berubah.
+ * Kelas .m-theme dipasang di akar layar mobile, termasuk elemen yang dirender lewat portal.
+ */
+
+.m-theme {
+    --background: #f8fafc;
+    --foreground: #0f172a;
+    --card: #ffffff;
+    --card-foreground: #0f172a;
+    --popover: #ffffff;
+    --popover-foreground: #0f172a;
+    --primary: #af2800;
+    --primary-foreground: #ffffff;
+    --secondary: #e2e8f0;
+    --secondary-foreground: #1e293b;
+    --muted: #f1f5f9;
+    --muted-foreground: #475569;
+    --accent: #f1f5f9;
+    --accent-foreground: #0f172a;
+    --destructive: #b91c1c;
+    --destructive-foreground: #ffffff;
+    --border: #cbd5e1;
+    --input: #cbd5e1;
+    --ring: #af2800;
+    --brand: #e5481f;
+    --primary-container: #ffe9e3;
+    --on-primary-container: #611200;
+    --success: #15803d;
+    --success-container: #dcfce7;
+    --on-success-container: #14532d;
+    --error-container: #fee2e2;
+    --on-error-container: #7f1d1d;
+    --surface-low: #f1f5f9;
+    --surface-high: #e2e8f0;
+
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: 'Lato', ui-sans-serif, system-ui, sans-serif;
+}
+
+.dark .m-theme {
+    --background: #0f1419;
+    --foreground: #f1f5f9;
+    --card: #161d24;
+    --card-foreground: #f1f5f9;
+    --popover: #1e262e;
+    --popover-foreground: #f1f5f9;
+    --primary: #ff7854;
+    --primary-foreground: #2b0600;
+    --secondary: #334155;
+    --secondary-foreground: #e2e8f0;
+    --muted: #1e262e;
+    --muted-foreground: #94a3b8;
+    --accent: #28323c;
+    --accent-foreground: #f1f5f9;
+    --destructive: #f87171;
+    --destructive-foreground: #450a0a;
+    --border: #334155;
+    --input: #334155;
+    --ring: #ff7854;
+    --brand: #ff7854;
+    --primary-container: #611200;
+    --on-primary-container: #ffdad2;
+    --success: #4ade80;
+    --success-container: #14532d;
+    --on-success-container: #dcfce7;
+    --error-container: #7f1d1d;
+    --on-error-container: #fee2e2;
+    --surface-low: #161d24;
+    --surface-high: #28323c;
+}
+
+.m-theme .m-display {
+    font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+.m-theme .m-mono {
+    font-family: 'Source Code Pro', ui-monospace, monospace;
+}
+
+@theme inline {
+    --color-brand: var(--brand);
+    --color-primary-container: var(--primary-container);
+    --color-on-primary-container: var(--on-primary-container);
+    --color-error: var(--destructive);
+    --color-success: var(--success);
+    --color-success-container: var(--success-container);
+    --color-on-success-container: var(--on-success-container);
+    --color-error-container: var(--error-container);
+    --color-on-error-container: var(--on-error-container);
+    --color-surface-low: var(--surface-low);
+    --color-surface-high: var(--surface-high);
+}
