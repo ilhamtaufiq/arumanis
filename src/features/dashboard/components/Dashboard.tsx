@@ -23,7 +23,7 @@ import { Heading } from '@/components/ui/heading'
 import { BannerNotification } from '@/features/notifications/components/BannerNotification'
 import { useEvents } from '@/features/calendar/api'
 import { useAuditLogs } from '@/features/calendar/api/audit'
-import type { AuditLog } from '@/features/calendar/types/audit'
+import type { AuditLog, AuditLogPekerjaanTab } from '@/features/calendar/types/audit'
 import { getNotifications } from '@/features/notifications/api/notifications'
 import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import { getTiketList } from '@/features/tiket/api/tiket'
@@ -139,16 +139,26 @@ function describeActivity(log: AuditLog): string {
 }
 
 /** Kalimat operasional untuk satu aktivitas. Konteks paket ditampilkan terpisah di baris kedua. */
-function kalimatAktivitas(log: AuditLog): { kalimat: string; konteks: string | null } {
+/** Kalimat aktivitas, konteks paket, dan tujuan klik (halaman pekerjaan dan tab-nya). */
+function kalimatAktivitas(log: AuditLog): {
+    kalimat: string
+    konteks: string | null
+    tujuan: { id: number; tab: AuditLogPekerjaanTab | null } | null
+} {
     const type = log.auditable_type.split('\\').pop() ?? ''
     const oleh = log.user?.name ?? 'Seseorang'
     const nomor = log.auditable_id ? ` (#${log.auditable_id})` : ''
     const konteks = type === 'Pekerjaan' ? null : (log.pekerjaan?.nama_paket ?? null)
+    // Paket yang sudah dihapus tidak punya halaman tujuan.
+    const tujuan =
+        log.event !== 'deleted' && log.pekerjaan?.id
+            ? { id: log.pekerjaan.id, tab: log.pekerjaan.tab ?? null }
+            : null
     if (log.event === 'created' && (type === 'Foto' || type === 'Berkas')) {
         const nama = type === 'Foto' ? 'Foto dokumentasi baru' : 'Berkas baru'
-        return { kalimat: `${nama}${nomor} diunggah oleh ${oleh}`, konteks }
+        return { kalimat: `${nama}${nomor} diunggah oleh ${oleh}`, konteks, tujuan }
     }
-    return { kalimat: `${oleh} ${describeActivity(log)}`, konteks }
+    return { kalimat: `${oleh} ${describeActivity(log)}`, konteks, tujuan }
 }
 
 export function Dashboard() {
@@ -487,21 +497,37 @@ export function Dashboard() {
                                 <div className="overflow-x-auto">
                                     <ul className="divide-y">
                                         {recentActivity.map((log) => {
-                                            const { kalimat, konteks } = kalimatAktivitas(log)
+                                            const { kalimat, konteks, tujuan } = kalimatAktivitas(log)
+                                            const isi = (
+                                                <>
+                                                    <div className="min-w-0">
+                                                        <p className="line-clamp-2 text-sm leading-snug">{kalimat}</p>
+                                                        {konteks ? (
+                                                            <p className="truncate text-xs text-muted-foreground mt-0.5">{konteks}</p>
+                                                        ) : null}
+                                                    </div>
+                                                    <span className="shrink-0 pt-0.5 text-xs text-muted-foreground">
+                                                        {formatDistanceToNow(new Date(log.created_at), {
+                                                            addSuffix: true,
+                                                            locale: localeId,
+                                                        })}
+                                                    </span>
+                                                </>
+                                            )
                                             return (
-                                            <li key={log.id} className="flex items-start justify-between gap-3 py-2.5">
-                                                <div className="min-w-0">
-                                                    <p className="line-clamp-2 text-sm leading-snug">{kalimat}</p>
-                                                    {konteks ? (
-                                                        <p className="truncate text-xs text-muted-foreground mt-0.5">{konteks}</p>
-                                                    ) : null}
-                                                </div>
-                                                <span className="shrink-0 pt-0.5 text-xs text-muted-foreground">
-                                                    {formatDistanceToNow(new Date(log.created_at), {
-                                                        addSuffix: true,
-                                                        locale: localeId,
-                                                    })}
-                                                </span>
+                                            <li key={log.id} className="py-2.5">
+                                                {tujuan ? (
+                                                    <Link
+                                                        to="/pekerjaan/$id"
+                                                        params={{ id: String(tujuan.id) }}
+                                                        search={tujuan.tab ? { tab: tujuan.tab } : {}}
+                                                        className="-mx-2 flex items-start justify-between gap-3 rounded-md px-2 transition-colors hover:bg-muted/40"
+                                                    >
+                                                        {isi}
+                                                    </Link>
+                                                ) : (
+                                                    <div className="flex items-start justify-between gap-3">{isi}</div>
+                                                )}
                                             </li>
                                             )
                                         })}
