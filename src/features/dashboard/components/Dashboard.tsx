@@ -138,6 +138,19 @@ function describeActivity(log: AuditLog): string {
     return `${activityVerb(type, log.event)} ${label}${name ? ` ${name}` : ''}`
 }
 
+/** Kalimat operasional untuk satu aktivitas. Konteks paket ditampilkan terpisah di baris kedua. */
+function kalimatAktivitas(log: AuditLog): { kalimat: string; konteks: string | null } {
+    const type = log.auditable_type.split('\\').pop() ?? ''
+    const oleh = log.user?.name ?? 'Seseorang'
+    const nomor = log.auditable_id ? ` (#${log.auditable_id})` : ''
+    const konteks = type === 'Pekerjaan' ? null : (log.pekerjaan?.nama_paket ?? null)
+    if (log.event === 'created' && (type === 'Foto' || type === 'Berkas')) {
+        const nama = type === 'Foto' ? 'Foto dokumentasi baru' : 'Berkas baru'
+        return { kalimat: `${nama}${nomor} diunggah oleh ${oleh}`, konteks }
+    }
+    return { kalimat: `${oleh} ${describeActivity(log)}`, konteks }
+}
+
 export function Dashboard() {
     const { tahunAnggaran } = useAppSettingsValues()
     const user = useAuthStore((s) => s.auth.user)
@@ -388,6 +401,7 @@ export function Dashboard() {
                         </Card>
                     </div>
 
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                     <Card>
                         <CardHeader>
                             <div className="flex items-center justify-between">
@@ -417,14 +431,25 @@ export function Dashboard() {
                                                 <Link
                                                     to="/pekerjaan/$id"
                                                     params={{ id: String(p.id) }}
-                                                    className="flex items-center justify-between gap-3 py-2.5"
+                                                    className="flex items-center gap-3 py-2.5"
                                                 >
-                                                    <span className="min-w-0 truncate text-sm">
+                                                    <span className="min-w-0 flex-1 truncate text-sm">
                                                         {p.nama_paket}
                                                     </span>
-                                                    <Badge variant="secondary" className="shrink-0 tabular-nums">
-                                                        {p.fisik}% · keu {p.keuangan}%
-                                                    </Badge>
+                                                    <div className="flex w-36 shrink-0 flex-col gap-1 sm:w-44">
+                                                        <div className="flex items-center justify-between text-xs tabular-nums">
+                                                            <span className={p.fisik > 0 ? 'font-semibold text-foreground' : 'text-muted-foreground'}>
+                                                                Fisik {p.fisik}%
+                                                            </span>
+                                                            <span className="text-muted-foreground">Keu {p.keuangan}%</span>
+                                                        </div>
+                                                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
+                                                            <div
+                                                                className="h-full rounded-full bg-primary"
+                                                                style={{ width: `${Math.min(100, Math.max(0, p.fisik))}%` }}
+                                                            />
+                                                        </div>
+                                                    </div>
                                                 </Link>
                                             </li>
                                         ))}
@@ -461,24 +486,25 @@ export function Dashboard() {
                             ) : (
                                 <div className="overflow-x-auto">
                                     <ul className="divide-y">
-                                        {recentActivity.map((log) => (
-                                            <li key={log.id} className="flex items-baseline justify-between gap-3 py-2.5">
-                                                <p className="min-w-0 truncate text-sm">
-                                                    <span className="font-medium">
-                                                        {log.user?.name ?? 'Seseorang'}
-                                                    </span>{' '}
-                                                    <span className="text-muted-foreground">
-                                                        {describeActivity(log)}
-                                                    </span>
-                                                </p>
-                                                <span className="shrink-0 text-xs text-muted-foreground">
+                                        {recentActivity.map((log) => {
+                                            const { kalimat, konteks } = kalimatAktivitas(log)
+                                            return (
+                                            <li key={log.id} className="flex items-start justify-between gap-3 py-2.5">
+                                                <div className="min-w-0">
+                                                    <p className="line-clamp-2 text-sm leading-snug">{kalimat}</p>
+                                                    {konteks ? (
+                                                        <p className="truncate text-xs text-muted-foreground mt-0.5">{konteks}</p>
+                                                    ) : null}
+                                                </div>
+                                                <span className="shrink-0 pt-0.5 text-xs text-muted-foreground">
                                                     {formatDistanceToNow(new Date(log.created_at), {
                                                         addSuffix: true,
                                                         locale: localeId,
                                                     })}
                                                 </span>
                                             </li>
-                                        ))}
+                                            )
+                                        })}
                                     </ul>
                                 </div>
                             )}
@@ -487,6 +513,7 @@ export function Dashboard() {
                             </Button>
                         </CardContent>
                     </Card>
+                    </div>
                 </div>
             </Main>
         </>

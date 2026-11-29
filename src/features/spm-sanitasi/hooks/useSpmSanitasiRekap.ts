@@ -122,6 +122,8 @@ export function useSpmSanitasiRekap({
         yearlyRows,
         yearlyBaseline: baseline,
         targetKk: totalStats?.target_kk ?? 0,
+        totalKk: totalStats?.total_pemanfaat_kk ?? 0,
+        isTotalLoading: totalQuery.isLoading,
         firstTahun: REKAP_TAHUN[0],
         isYearlyLoading: totalQuery.isLoading || yearlyQuery.isLoading,
         matrixYears: REKAP_TAHUN,

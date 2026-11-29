@@ -49,32 +49,35 @@ function SpmChartCard({
     return (
         <Card className="rounded-xl border border-border/70 bg-card/60 backdrop-blur-md shadow-sm">
             <CardHeader className="pb-3">
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                <div className="flex flex-col gap-1">
                     <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
                         <Icon className="h-5 w-5 shrink-0 text-primary" />
                         {title}
                     </CardTitle>
-                    {last && hasData ? (
-                        <p className="text-xs text-muted-foreground sm:text-sm">
-                            Cakupan {formatPercent(last.coverageKumulatif, 2)} · target {formatNumber(targetKk)} KK
-                        </p>
-                    ) : null}
+                    {/* Baris kedua selalu ada agar kedua kartu sejajar, meski teks kosong. */}
+                    <p className="min-h-5 text-xs text-muted-foreground sm:text-sm">
+                        {last && hasData
+                            ? `Cakupan ${formatPercent(last.coverageKumulatif, 2)} · target ${formatNumber(targetKk)} KK`
+                            : '\u00a0'}
+                    </p>
                 </div>
             </CardHeader>
             <CardContent>
-                {totalKk !== undefined && !isTotalLoading ? (
+                {totalKk !== undefined ? (
                     <dl className="mb-4 grid grid-cols-3 gap-2 text-center">
                         <div className="rounded-lg bg-muted/50 p-2">
                             <dt className="text-[11px] text-muted-foreground">{capaianLabel}</dt>
-                            <dd className="text-sm font-semibold">{formatNumber(totalKk)}</dd>
+                            <dd className="text-sm font-semibold tabular-nums">{isTotalLoading ? '…' : formatNumber(totalKk)}</dd>
                         </div>
                         <div className="rounded-lg bg-muted/50 p-2">
                             <dt className="text-[11px] text-muted-foreground">Target</dt>
-                            <dd className="text-sm font-semibold">{formatNumber(targetKk)}</dd>
+                            <dd className="text-sm font-semibold tabular-nums">{isTotalLoading ? '…' : formatNumber(targetKk)}</dd>
                         </div>
                         <div className="rounded-lg bg-muted/50 p-2">
                             <dt className="text-[11px] text-muted-foreground">Cakupan</dt>
-                            <dd className="text-sm font-semibold">{formatPercent(coveragePercent(totalKk, targetKk), 2)}</dd>
+                            <dd className="text-sm font-semibold tabular-nums">
+                                {isTotalLoading ? '…' : formatPercent(coveragePercent(totalKk, targetKk), 2)}
+                            </dd>
                         </div>
                     </dl>
                 ) : null}
@@ -191,6 +194,8 @@ export function DashboardSpmCharts() {
                 targetKk={sanitasi.targetKk}
                 isLoading={sanitasi.isYearlyLoading}
                 to="/spm-sanitasi"
+                totalKk={sanitasi.totalKk}
+                isTotalLoading={sanitasi.isTotalLoading}
             />
         </section>
     )
