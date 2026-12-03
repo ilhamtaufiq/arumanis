@@ -35,6 +35,7 @@ import { Route as PublikasiSlugRouteImport } from './routes/publikasi/$slug'
 import { Route as MProgresRouteImport } from './routes/m/progres'
 import { Route as MProfilRouteImport } from './routes/m/profil'
 import { Route as MNotifikasiRouteImport } from './routes/m/notifikasi'
+import { Route as MLoungeRouteImport } from './routes/m/lounge'
 import { Route as MLapanganRouteImport } from './routes/m/lapangan'
 import { Route as MCariRouteImport } from './routes/m/cari'
 import { Route as AuthenticatedTemplateDokumenRouteImport } from './routes/_authenticated/template-dokumen'
@@ -43,6 +44,7 @@ import { Route as AuthenticatedPengaturanSkRouteImport } from './routes/_authent
 import { Route as AuthenticatedPengaturanNomorSuratRouteImport } from './routes/_authenticated/pengaturan-nomor-surat'
 import { Route as AuthenticatedNphdRouteImport } from './routes/_authenticated/nphd'
 import { Route as AuthenticatedManajemenPublikasiRouteImport } from './routes/_authenticated/manajemen-publikasi'
+import { Route as AuthenticatedLoungeRouteImport } from './routes/_authenticated/lounge'
 import { Route as AuthenticatedJurnalKegiatanRouteImport } from './routes/_authenticated/jurnal-kegiatan'
 import { Route as AuthenticatedGisLabRouteImport } from './routes/_authenticated/gis-lab'
 import { Route as AuthenticatedErrorLogsRouteImport } from './routes/_authenticated/error-logs'
@@ -293,6 +295,11 @@ const MNotifikasiRoute = MNotifikasiRouteImport.update({
   path: '/notifikasi',
   getParentRoute: () => MRouteRoute,
 } as any)
+const MLoungeRoute = MLoungeRouteImport.update({
+  id: '/lounge',
+  path: '/lounge',
+  getParentRoute: () => MRouteRoute,
+} as any)
 const MLapanganRoute = MLapanganRouteImport.update({
   id: '/lapangan',
   path: '/lapangan',
@@ -337,6 +344,11 @@ const AuthenticatedManajemenPublikasiRoute =
     path: '/manajemen-publikasi',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedLoungeRoute = AuthenticatedLoungeRouteImport.update({
+  id: '/lounge',
+  path: '/lounge',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedJurnalKegiatanRoute =
   AuthenticatedJurnalKegiatanRouteImport.update({
     id: '/jurnal-kegiatan',
@@ -1063,6 +1075,7 @@ export interface FileRoutesByFullPath {
   '/error-logs': typeof AuthenticatedErrorLogsRoute
   '/gis-lab': typeof AuthenticatedGisLabRoute
   '/jurnal-kegiatan': typeof AuthenticatedJurnalKegiatanRoute
+  '/lounge': typeof AuthenticatedLoungeRoute
   '/manajemen-publikasi': typeof AuthenticatedManajemenPublikasiRouteWithChildren
   '/nphd': typeof AuthenticatedNphdRoute
   '/pengaturan-nomor-surat': typeof AuthenticatedPengaturanNomorSuratRoute
@@ -1071,6 +1084,7 @@ export interface FileRoutesByFullPath {
   '/template-dokumen': typeof AuthenticatedTemplateDokumenRoute
   '/m/cari': typeof MCariRoute
   '/m/lapangan': typeof MLapanganRoute
+  '/m/lounge': typeof MLoungeRoute
   '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
@@ -1216,6 +1230,7 @@ export interface FileRoutesByTo {
   '/error-logs': typeof AuthenticatedErrorLogsRoute
   '/gis-lab': typeof AuthenticatedGisLabRoute
   '/jurnal-kegiatan': typeof AuthenticatedJurnalKegiatanRoute
+  '/lounge': typeof AuthenticatedLoungeRoute
   '/nphd': typeof AuthenticatedNphdRoute
   '/pengaturan-nomor-surat': typeof AuthenticatedPengaturanNomorSuratRoute
   '/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
@@ -1223,6 +1238,7 @@ export interface FileRoutesByTo {
   '/template-dokumen': typeof AuthenticatedTemplateDokumenRoute
   '/m/cari': typeof MCariRoute
   '/m/lapangan': typeof MLapanganRoute
+  '/m/lounge': typeof MLoungeRoute
   '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
@@ -1372,6 +1388,7 @@ export interface FileRoutesById {
   '/_authenticated/error-logs': typeof AuthenticatedErrorLogsRoute
   '/_authenticated/gis-lab': typeof AuthenticatedGisLabRoute
   '/_authenticated/jurnal-kegiatan': typeof AuthenticatedJurnalKegiatanRoute
+  '/_authenticated/lounge': typeof AuthenticatedLoungeRoute
   '/_authenticated/manajemen-publikasi': typeof AuthenticatedManajemenPublikasiRouteWithChildren
   '/_authenticated/nphd': typeof AuthenticatedNphdRoute
   '/_authenticated/pengaturan-nomor-surat': typeof AuthenticatedPengaturanNomorSuratRoute
@@ -1380,6 +1397,7 @@ export interface FileRoutesById {
   '/_authenticated/template-dokumen': typeof AuthenticatedTemplateDokumenRoute
   '/m/cari': typeof MCariRoute
   '/m/lapangan': typeof MLapanganRoute
+  '/m/lounge': typeof MLoungeRoute
   '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
@@ -1529,6 +1547,7 @@ export interface FileRouteTypes {
     | '/error-logs'
     | '/gis-lab'
     | '/jurnal-kegiatan'
+    | '/lounge'
     | '/manajemen-publikasi'
     | '/nphd'
     | '/pengaturan-nomor-surat'
@@ -1537,6 +1556,7 @@ export interface FileRouteTypes {
     | '/template-dokumen'
     | '/m/cari'
     | '/m/lapangan'
+    | '/m/lounge'
     | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
@@ -1682,6 +1702,7 @@ export interface FileRouteTypes {
     | '/error-logs'
     | '/gis-lab'
     | '/jurnal-kegiatan'
+    | '/lounge'
     | '/nphd'
     | '/pengaturan-nomor-surat'
     | '/pengaturan-sk'
@@ -1689,6 +1710,7 @@ export interface FileRouteTypes {
     | '/template-dokumen'
     | '/m/cari'
     | '/m/lapangan'
+    | '/m/lounge'
     | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
@@ -1837,6 +1859,7 @@ export interface FileRouteTypes {
     | '/_authenticated/error-logs'
     | '/_authenticated/gis-lab'
     | '/_authenticated/jurnal-kegiatan'
+    | '/_authenticated/lounge'
     | '/_authenticated/manajemen-publikasi'
     | '/_authenticated/nphd'
     | '/_authenticated/pengaturan-nomor-surat'
@@ -1845,6 +1868,7 @@ export interface FileRouteTypes {
     | '/_authenticated/template-dokumen'
     | '/m/cari'
     | '/m/lapangan'
+    | '/m/lounge'
     | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
@@ -2172,6 +2196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MNotifikasiRouteImport
       parentRoute: typeof MRouteRoute
     }
+    '/m/lounge': {
+      id: '/m/lounge'
+      path: '/lounge'
+      fullPath: '/m/lounge'
+      preLoaderRoute: typeof MLoungeRouteImport
+      parentRoute: typeof MRouteRoute
+    }
     '/m/lapangan': {
       id: '/m/lapangan'
       path: '/lapangan'
@@ -2226,6 +2257,13 @@ declare module '@tanstack/react-router' {
       path: '/manajemen-publikasi'
       fullPath: '/manajemen-publikasi'
       preLoaderRoute: typeof AuthenticatedManajemenPublikasiRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/lounge': {
+      id: '/_authenticated/lounge'
+      path: '/lounge'
+      fullPath: '/lounge'
+      preLoaderRoute: typeof AuthenticatedLoungeRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/jurnal-kegiatan': {
@@ -3074,6 +3112,7 @@ declare module '@tanstack/react-router' {
 interface MRouteRouteChildren {
   MCariRoute: typeof MCariRoute
   MLapanganRoute: typeof MLapanganRoute
+  MLoungeRoute: typeof MLoungeRoute
   MNotifikasiRoute: typeof MNotifikasiRoute
   MProfilRoute: typeof MProfilRoute
   MProgresRoute: typeof MProgresRoute
@@ -3085,6 +3124,7 @@ interface MRouteRouteChildren {
 const MRouteRouteChildren: MRouteRouteChildren = {
   MCariRoute: MCariRoute,
   MLapanganRoute: MLapanganRoute,
+  MLoungeRoute: MLoungeRoute,
   MNotifikasiRoute: MNotifikasiRoute,
   MProfilRoute: MProfilRoute,
   MProgresRoute: MProgresRoute,
@@ -3172,6 +3212,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedErrorLogsRoute: typeof AuthenticatedErrorLogsRoute
   AuthenticatedGisLabRoute: typeof AuthenticatedGisLabRoute
   AuthenticatedJurnalKegiatanRoute: typeof AuthenticatedJurnalKegiatanRoute
+  AuthenticatedLoungeRoute: typeof AuthenticatedLoungeRoute
   AuthenticatedManajemenPublikasiRoute: typeof AuthenticatedManajemenPublikasiRouteWithChildren
   AuthenticatedNphdRoute: typeof AuthenticatedNphdRoute
   AuthenticatedPengaturanNomorSuratRoute: typeof AuthenticatedPengaturanNomorSuratRoute
@@ -3290,6 +3331,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedErrorLogsRoute: AuthenticatedErrorLogsRoute,
   AuthenticatedGisLabRoute: AuthenticatedGisLabRoute,
   AuthenticatedJurnalKegiatanRoute: AuthenticatedJurnalKegiatanRoute,
+  AuthenticatedLoungeRoute: AuthenticatedLoungeRoute,
   AuthenticatedManajemenPublikasiRoute:
     AuthenticatedManajemenPublikasiRouteWithChildren,
   AuthenticatedNphdRoute: AuthenticatedNphdRoute,

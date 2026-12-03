@@ -37,7 +37,7 @@ export function UserAuthForm({
     const [isLoading, setIsLoading] = useState(false)
     const [showPassword, setShowPassword] = useState(false)
     const [destinationChoiceOpen, setDestinationChoiceOpen] = useState(false)
-    const [pendingPortalPath, setPendingPortalPath] = useState('/dashboard')
+    const [pendingPortalPath, setPendingPortalPath] = useState('/lounge')
     const navigate = useNavigate()
     const { auth } = useAuthStore()
 

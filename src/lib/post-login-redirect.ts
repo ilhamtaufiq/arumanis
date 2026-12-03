@@ -52,7 +52,7 @@ export function resolvePostLoginPath(roles: unknown, redirectTo?: string): strin
             return redirectTo
         }
 
-        return '/dashboard'
+        return '/lounge'
     }
 
     if (isAllowedPublicRedirect(redirectTo)) {

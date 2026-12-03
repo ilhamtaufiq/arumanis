@@ -5,6 +5,7 @@ import {
     Calculator,
     Camera,
     ClipboardCheck,
+    Coffee,
     Columns3,
     Command,
     Database,
@@ -49,13 +50,18 @@ export const sidebarData: SidebarData = {
             name: 'ARUMANIS',
             logo: '/arumanis.svg',
             plan: 'cianjur.space',
-            url: '/dashboard',
+            url: '/lounge',
         },
     ],
     navGroups: [
         {
             title: 'Dashboard',
             items: [
+                {
+                    title: 'Lounge',
+                    url: '/lounge',
+                    icon: Coffee,
+                },
                 {
                     title: 'Dashboard',
                     url: '/dashboard',

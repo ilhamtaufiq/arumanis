@@ -9,6 +9,8 @@ type RequestOptions = {
     params?: Record<string, string | number | undefined>
     headers?: Record<string, string>
     responseType?: 'json' | 'blob'
+    /** Untuk membatalkan request, mis. long-poll saat komponen dilepas. */
+    signal?: AbortSignal
     /** Dipanggil saat respons sukses sebelum body dibaca, mis. untuk membaca Content-Disposition. */
     onResponse?: (response: Response) => void
 }
@@ -54,6 +56,7 @@ async function request<T>(
         headers,
         body: requestBody,
         credentials: 'include',
+        signal: options.signal,
     })
 
     if (response.status === 204 || response.headers.get('content-length') === '0') {

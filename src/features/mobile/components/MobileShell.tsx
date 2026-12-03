@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
-import { Bell, Camera, Briefcase, Home, Menu, UserRound, type LucideIcon } from 'lucide-react'
+import { Bell, Camera, Coffee, Briefcase, Home, Menu, UserRound, type LucideIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { getNotifications } from '@/features/notifications/api/notifications'
 import { useAuthStore } from '@/stores/auth-stores'
@@ -11,6 +11,7 @@ type Tab = { to: string; label: string; icon: LucideIcon; aktifJika: (path: stri
 const TABS: Tab[] = [
     { to: '/m', label: 'Beranda', icon: Home, aktifJika: (p) => p === '/m' || p === '/m/' },
     { to: '/m/proyek', label: 'Pekerjaan', icon: Briefcase, aktifJika: (p) => p.startsWith('/m/proyek') || p.startsWith('/m/cari') },
+    { to: '/m/lounge', label: 'Lounge', icon: Coffee, aktifJika: (p) => p.startsWith('/m/lounge') },
     { to: '/m/lapangan', label: 'Lapangan', icon: Camera, aktifJika: (p) => p.startsWith('/m/lapangan') },
     { to: '/m/profil', label: 'Profil', icon: UserRound, aktifJika: (p) => p.startsWith('/m/profil') },
 ]
@@ -76,7 +77,7 @@ function BottomNav() {
             className="fixed inset-x-0 z-40 px-4"
             style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
         >
-            <ul className="mx-auto grid max-w-md grid-cols-4 rounded-full border bg-background/85 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl">
+            <ul className="mx-auto grid max-w-md grid-cols-5 rounded-full border bg-background/85 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl">
                 {TABS.map((t) => {
                     const aktif = t.aktifJika(path)
                     const Icon = t.icon
