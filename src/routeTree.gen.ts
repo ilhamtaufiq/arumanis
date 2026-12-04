@@ -159,7 +159,7 @@ import { Route as AuthenticatedKontrakIdEditRouteImport } from './routes/_authen
 import { Route as AuthenticatedKegiatanIdEditRouteImport } from './routes/_authenticated/kegiatan/$id.edit'
 import { Route as AuthenticatedKegiatanRoleIdEditRouteImport } from './routes/_authenticated/kegiatan-role/$id.edit'
 import { Route as AuthenticatedKecamatanIdEditRouteImport } from './routes/_authenticated/kecamatan/$id.edit'
-import { Route as AuthenticatedInformasiIdEditRouteImport } from './routes/_authenticated/informasi/$id.edit'
+import { Route as AuthenticatedInformasiIdEditRouteImport } from './routes/_authenticated/informasi/$id_.edit'
 import { Route as AuthenticatedFotoIdEditRouteImport } from './routes/_authenticated/foto/$id.edit'
 import { Route as AuthenticatedDocumentsOnlyofficeMediaIdRouteImport } from './routes/_authenticated/documents/onlyoffice/$mediaId'
 import { Route as AuthenticatedDesaIdEditRouteImport } from './routes/_authenticated/desa/$id.edit'
@@ -1013,9 +1013,9 @@ const AuthenticatedKecamatanIdEditRoute =
   } as any)
 const AuthenticatedInformasiIdEditRoute =
   AuthenticatedInformasiIdEditRouteImport.update({
-    id: '/edit',
-    path: '/edit',
-    getParentRoute: () => AuthenticatedInformasiIdRoute,
+    id: '/informasi/$id_/edit',
+    path: '/informasi/$id/edit',
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedFotoIdEditRoute = AuthenticatedFotoIdEditRouteImport.update({
   id: '/foto/$id/edit',
@@ -1098,7 +1098,7 @@ export interface FileRoutesByFullPath {
   '/desa/$id': typeof AuthenticatedDesaIdRouteWithChildren
   '/desa/new': typeof AuthenticatedDesaNewRoute
   '/foto/new': typeof AuthenticatedFotoNewRoute
-  '/informasi/$id': typeof AuthenticatedInformasiIdRouteWithChildren
+  '/informasi/$id': typeof AuthenticatedInformasiIdRoute
   '/informasi/tambah': typeof AuthenticatedInformasiTambahRoute
   '/kecamatan/new': typeof AuthenticatedKecamatanNewRoute
   '/kegiatan-role/new': typeof AuthenticatedKegiatanRoleNewRoute
@@ -1252,7 +1252,7 @@ export interface FileRoutesByTo {
   '/desa/$id': typeof AuthenticatedDesaIdRouteWithChildren
   '/desa/new': typeof AuthenticatedDesaNewRoute
   '/foto/new': typeof AuthenticatedFotoNewRoute
-  '/informasi/$id': typeof AuthenticatedInformasiIdRouteWithChildren
+  '/informasi/$id': typeof AuthenticatedInformasiIdRoute
   '/informasi/tambah': typeof AuthenticatedInformasiTambahRoute
   '/kecamatan/new': typeof AuthenticatedKecamatanNewRoute
   '/kegiatan-role/new': typeof AuthenticatedKegiatanRoleNewRoute
@@ -1411,7 +1411,7 @@ export interface FileRoutesById {
   '/_authenticated/desa/$id': typeof AuthenticatedDesaIdRouteWithChildren
   '/_authenticated/desa/new': typeof AuthenticatedDesaNewRoute
   '/_authenticated/foto/new': typeof AuthenticatedFotoNewRoute
-  '/_authenticated/informasi/$id': typeof AuthenticatedInformasiIdRouteWithChildren
+  '/_authenticated/informasi/$id': typeof AuthenticatedInformasiIdRoute
   '/_authenticated/informasi/tambah': typeof AuthenticatedInformasiTambahRoute
   '/_authenticated/kecamatan/new': typeof AuthenticatedKecamatanNewRoute
   '/_authenticated/kegiatan-role/new': typeof AuthenticatedKegiatanRoleNewRoute
@@ -1492,7 +1492,7 @@ export interface FileRoutesById {
   '/_authenticated/desa/$id/edit': typeof AuthenticatedDesaIdEditRoute
   '/_authenticated/documents/onlyoffice/$mediaId': typeof AuthenticatedDocumentsOnlyofficeMediaIdRoute
   '/_authenticated/foto/$id/edit': typeof AuthenticatedFotoIdEditRoute
-  '/_authenticated/informasi/$id/edit': typeof AuthenticatedInformasiIdEditRoute
+  '/_authenticated/informasi/$id_/edit': typeof AuthenticatedInformasiIdEditRoute
   '/_authenticated/kecamatan/$id/edit': typeof AuthenticatedKecamatanIdEditRoute
   '/_authenticated/kegiatan-role/$id/edit': typeof AuthenticatedKegiatanRoleIdEditRoute
   '/_authenticated/kegiatan/$id/edit': typeof AuthenticatedKegiatanIdEditRoute
@@ -1963,7 +1963,7 @@ export interface FileRouteTypes {
     | '/_authenticated/desa/$id/edit'
     | '/_authenticated/documents/onlyoffice/$mediaId'
     | '/_authenticated/foto/$id/edit'
-    | '/_authenticated/informasi/$id/edit'
+    | '/_authenticated/informasi/$id_/edit'
     | '/_authenticated/kecamatan/$id/edit'
     | '/_authenticated/kegiatan-role/$id/edit'
     | '/_authenticated/kegiatan/$id/edit'
@@ -3064,12 +3064,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKecamatanIdEditRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/informasi/$id/edit': {
-      id: '/_authenticated/informasi/$id/edit'
-      path: '/edit'
+    '/_authenticated/informasi/$id_/edit': {
+      id: '/_authenticated/informasi/$id_/edit'
+      path: '/informasi/$id/edit'
       fullPath: '/informasi/$id/edit'
       preLoaderRoute: typeof AuthenticatedInformasiIdEditRouteImport
-      parentRoute: typeof AuthenticatedInformasiIdRoute
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/foto/$id/edit': {
       id: '/_authenticated/foto/$id/edit'
@@ -3188,20 +3188,6 @@ const AuthenticatedDesaIdRouteChildren: AuthenticatedDesaIdRouteChildren = {
 const AuthenticatedDesaIdRouteWithChildren =
   AuthenticatedDesaIdRoute._addFileChildren(AuthenticatedDesaIdRouteChildren)
 
-interface AuthenticatedInformasiIdRouteChildren {
-  AuthenticatedInformasiIdEditRoute: typeof AuthenticatedInformasiIdEditRoute
-}
-
-const AuthenticatedInformasiIdRouteChildren: AuthenticatedInformasiIdRouteChildren =
-  {
-    AuthenticatedInformasiIdEditRoute: AuthenticatedInformasiIdEditRoute,
-  }
-
-const AuthenticatedInformasiIdRouteWithChildren =
-  AuthenticatedInformasiIdRoute._addFileChildren(
-    AuthenticatedInformasiIdRouteChildren,
-  )
-
 interface AuthenticatedRouteChildren {
   AuthenticatedAuditLogsRoute: typeof AuthenticatedAuditLogsRoute
   AuthenticatedBukuKontrakRoute: typeof AuthenticatedBukuKontrakRoute
@@ -3225,7 +3211,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDesaIdRoute: typeof AuthenticatedDesaIdRouteWithChildren
   AuthenticatedDesaNewRoute: typeof AuthenticatedDesaNewRoute
   AuthenticatedFotoNewRoute: typeof AuthenticatedFotoNewRoute
-  AuthenticatedInformasiIdRoute: typeof AuthenticatedInformasiIdRouteWithChildren
+  AuthenticatedInformasiIdRoute: typeof AuthenticatedInformasiIdRoute
   AuthenticatedInformasiTambahRoute: typeof AuthenticatedInformasiTambahRoute
   AuthenticatedKecamatanNewRoute: typeof AuthenticatedKecamatanNewRoute
   AuthenticatedKegiatanRoleNewRoute: typeof AuthenticatedKegiatanRoleNewRoute
@@ -3298,6 +3284,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedBerkasIdEditRoute: typeof AuthenticatedBerkasIdEditRoute
   AuthenticatedDocumentsOnlyofficeMediaIdRoute: typeof AuthenticatedDocumentsOnlyofficeMediaIdRoute
   AuthenticatedFotoIdEditRoute: typeof AuthenticatedFotoIdEditRoute
+  AuthenticatedInformasiIdEditRoute: typeof AuthenticatedInformasiIdEditRoute
   AuthenticatedKecamatanIdEditRoute: typeof AuthenticatedKecamatanIdEditRoute
   AuthenticatedKegiatanRoleIdEditRoute: typeof AuthenticatedKegiatanRoleIdEditRoute
   AuthenticatedKegiatanIdEditRoute: typeof AuthenticatedKegiatanIdEditRoute
@@ -3346,7 +3333,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDesaIdRoute: AuthenticatedDesaIdRouteWithChildren,
   AuthenticatedDesaNewRoute: AuthenticatedDesaNewRoute,
   AuthenticatedFotoNewRoute: AuthenticatedFotoNewRoute,
-  AuthenticatedInformasiIdRoute: AuthenticatedInformasiIdRouteWithChildren,
+  AuthenticatedInformasiIdRoute: AuthenticatedInformasiIdRoute,
   AuthenticatedInformasiTambahRoute: AuthenticatedInformasiTambahRoute,
   AuthenticatedKecamatanNewRoute: AuthenticatedKecamatanNewRoute,
   AuthenticatedKegiatanRoleNewRoute: AuthenticatedKegiatanRoleNewRoute,
@@ -3430,6 +3417,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDocumentsOnlyofficeMediaIdRoute:
     AuthenticatedDocumentsOnlyofficeMediaIdRoute,
   AuthenticatedFotoIdEditRoute: AuthenticatedFotoIdEditRoute,
+  AuthenticatedInformasiIdEditRoute: AuthenticatedInformasiIdEditRoute,
   AuthenticatedKecamatanIdEditRoute: AuthenticatedKecamatanIdEditRoute,
   AuthenticatedKegiatanRoleIdEditRoute: AuthenticatedKegiatanRoleIdEditRoute,
   AuthenticatedKegiatanIdEditRoute: AuthenticatedKegiatanIdEditRoute,

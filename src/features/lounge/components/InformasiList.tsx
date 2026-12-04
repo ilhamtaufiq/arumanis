@@ -4,6 +4,8 @@ import { ChevronRight, Megaphone, MessageCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { isiToHtml } from '@/features/informasi/lib/informasi-helpers'
+import { PublikasiContent } from '@/features/publikasi/components/PublikasiContent'
 import { cn } from '@/lib/utils'
 import { getInformasi, type Informasi } from '../api/informasi'
 import { getCounts, type LoungeCount } from '../api/lounge'
@@ -138,9 +140,7 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
                             </DialogDescription>
                         </DialogHeader>
 
-                        <div className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
-                            {detail.isi}
-                        </div>
+                        <PublikasiContent html={isiToHtml(detail.isi)} />
 
                         <div className="space-y-2 border-t border-border/60 pt-3">
                             <div className="flex items-center justify-between gap-2">
