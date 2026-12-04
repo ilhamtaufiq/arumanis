@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { MessageCircle, Megaphone } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import { getInformasi, type Informasi } from '../api/informasi'
 import { getCounts, type LoungeCount } from '../api/lounge'
 import { loungeKeys } from '../lib/query-keys'
@@ -17,7 +18,7 @@ const KATEGORI_LABEL: Record<string, string> = {
 }
 
 /** Daftar pengumuman yang terbit, lengkap dengan like dan komentar Lounge. */
-export function InformasiList() {
+export function InformasiList({ compact = false }: { compact?: boolean }) {
     const [terbuka, setTerbuka] = useState<number | null>(null)
     const feed = useQuery({
         queryKey: loungeKeys.informasi,
@@ -75,6 +76,7 @@ export function InformasiList() {
                             key={info.id}
                             informasi={info}
                             reaksi={perId.get(info.id)}
+                            compact={compact}
                             terbuka={terbuka === info.id}
                             onToggleKomentar={() =>
                                 setTerbuka((prev) => (prev === info.id ? null : info.id))
@@ -90,17 +92,19 @@ export function InformasiList() {
 function InformasiCard({
     informasi,
     reaksi,
+    compact,
     terbuka,
     onToggleKomentar,
 }: {
     informasi: Informasi
     reaksi: LoungeCount | undefined
+    compact: boolean
     terbuka: boolean
     onToggleKomentar: () => void
 }) {
     return (
-        <Card className="overflow-hidden">
-            <CardHeader className="space-y-2 pb-2">
+        <Card className={cn('overflow-hidden', compact && 'shadow-none')}>
+            <CardHeader className={cn('space-y-2 pb-2', compact && 'p-4 pb-2')}>
                 <div className="flex items-center justify-between gap-2">
                     <Badge variant="secondary">
                         {KATEGORI_LABEL[informasi.kategori] ?? 'Informasi'}
@@ -120,8 +124,13 @@ function InformasiCard({
                 </div>
                 <h3 className="text-base font-semibold leading-snug">{informasi.judul}</h3>
             </CardHeader>
-            <CardContent className="space-y-2">
-                <div className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+            <CardContent className={cn('space-y-2', compact && 'p-4 pt-0')}>
+                <div
+                    className={cn(
+                        'whitespace-pre-wrap text-sm leading-relaxed text-foreground/90',
+                        compact && 'line-clamp-4',
+                    )}
+                >
                     {informasi.isi}
                 </div>
                 <div className="flex items-center justify-between border-t border-border/60 pt-2">

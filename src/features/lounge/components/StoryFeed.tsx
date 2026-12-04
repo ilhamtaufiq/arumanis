@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Plus, Trash2 } from 'lucide-react'
+import { Loader2, PenLine, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth-stores'
@@ -28,11 +28,29 @@ function inisial(nama?: string | null) {
     return (nama ?? 'S').trim().charAt(0).toUpperCase() || 'S'
 }
 
+interface StoryFeedProps {
+    /** Bila diisi, status composer dikendalikan dari luar (mis. tombol di sidebar). */
+    composerOpen?: boolean
+    onComposerOpenChange?: (open: boolean) => void
+    /** Sembunyikan judul bawaan saat induk sudah menampilkan judulnya sendiri. */
+    showHeader?: boolean
+}
+
 /** Feed story bebas Lounge: semua pengguna bisa membagikan foto dan cerita. */
-export function StoryFeed() {
+export function StoryFeed({
+    composerOpen: composerOpenProp,
+    onComposerOpenChange,
+    showHeader = true,
+}: StoryFeedProps = {}) {
     const qc = useQueryClient()
     const userId = useAuthStore((s) => s.auth.user?.id)
-    const [composerTerbuka, setComposerTerbuka] = useState(false)
+    const [composerLokal, setComposerLokal] = useState(false)
+    const composerTerbuka = composerOpenProp ?? composerLokal
+
+    const setComposerTerbuka = (open: boolean) => {
+        if (composerOpenProp === undefined) setComposerLokal(open)
+        onComposerOpenChange?.(open)
+    }
 
     const feed = useInfiniteQuery({
         queryKey: loungeKeys.stories,
@@ -53,17 +71,35 @@ export function StoryFeed() {
 
     return (
         <section className="space-y-4" aria-label="Cerita Lounge">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 className="text-lg font-semibold">Cerita</h2>
-                    <p className="text-sm text-muted-foreground">
-                        Kabar dan momen dari semua pengguna
-                    </p>
+            {showHeader ? (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 className="text-lg font-semibold">Cerita</h2>
+                        <p className="text-sm text-muted-foreground">
+                            Kabar dan momen dari semua pengguna
+                        </p>
+                    </div>
+                    <Button type="button" size="sm" onClick={() => setComposerTerbuka(true)}>
+                        <Plus className="mr-1 h-4 w-4" aria-hidden /> Bagikan cerita
+                    </Button>
                 </div>
-                <Button type="button" size="sm" onClick={() => setComposerTerbuka(true)}>
-                    <Plus className="mr-1 h-4 w-4" aria-hidden /> Bagikan cerita
-                </Button>
-            </div>
+            ) : null}
+
+            <button
+                type="button"
+                onClick={() => setComposerTerbuka(true)}
+                className="flex w-full items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:bg-muted/50"
+            >
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                    <PenLine className="h-4 w-4" aria-hidden />
+                </span>
+                <span className="min-w-0">
+                    <span className="block text-sm font-medium">Ada kabar dari lapangan?</span>
+                    <span className="block text-xs text-muted-foreground">
+                        Bagikan cerita atau foto terbaru kepada rekan kerja.
+                    </span>
+                </span>
+            </button>
 
             {feed.isLoading ? (
                 <p className="py-8 text-center text-sm text-muted-foreground">Memuat cerita…</p>
@@ -85,7 +121,7 @@ export function StoryFeed() {
                     </p>
                 </div>
             ) : (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="flex flex-col gap-4">
                     {stories.map((story) => (
                         <StoryCard
                             key={story.id}
@@ -133,7 +169,7 @@ function StoryCard({
     const toggleKomentar = () => setKomentarTerbuka((v) => !v)
 
     return (
-        <article className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
+        <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             <header className="flex items-center justify-between gap-2 px-4 py-3">
                 <div className="flex min-w-0 items-center gap-3">
                     <span

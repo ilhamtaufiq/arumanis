@@ -76,13 +76,14 @@ export const toggleLike = (
 export const getComments = (
     commentableType: 'lounge_story' | 'informasi',
     commentableId: number,
-    params?: { page?: number },
+    params?: { page?: number; per_page?: number },
 ) =>
     api.get<LoungeCommentListResponse>('/lounge/comment', {
         params: {
             commentable_type: commentableType,
             commentable_id: commentableId,
             ...(params?.page !== undefined && { page: params.page }),
+            ...(params?.per_page !== undefined && { per_page: params.per_page }),
         } as Record<string, string | number | undefined>,
     })
 
