@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { MessageCircle, Megaphone } from 'lucide-react'
+import { ChevronRight, Megaphone, MessageCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import { getInformasi, type Informasi } from '../api/informasi'
 import { getCounts, type LoungeCount } from '../api/lounge'
@@ -17,9 +18,19 @@ const KATEGORI_LABEL: Record<string, string> = {
     lainnya: 'Informasi',
 }
 
-/** Daftar pengumuman yang terbit, lengkap dengan like dan komentar Lounge. */
+function tanggal(iso: string) {
+    return new Date(iso).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    })
+}
+
+/** Daftar pengumuman yang terbit; detail dibuka lewat dialog. */
 export function InformasiList({ compact = false }: { compact?: boolean }) {
-    const [terbuka, setTerbuka] = useState<number | null>(null)
+    const [detail, setDetail] = useState<Informasi | null>(null)
+    const [komentarTerbuka, setKomentarTerbuka] = useState(false)
+
     const feed = useQuery({
         queryKey: loungeKeys.informasi,
         queryFn: () => getInformasi({ per_page: 30 }),
@@ -45,11 +56,26 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
         return map
     }, [counts.data])
 
+    const bukaDetail = (informasi: Informasi) => {
+        setDetail(informasi)
+        setKomentarTerbuka(false)
+    }
+
+    const tutupDetail = () => {
+        setDetail(null)
+        setKomentarTerbuka(false)
+    }
+
     return (
-        <section className="space-y-4" aria-label="Pengumuman">
-            <div className="flex items-center gap-2">
-                <Megaphone className="h-5 w-5 text-primary" aria-hidden />
-                <h2 className="text-lg font-semibold">Pengumuman</h2>
+        <section className="space-y-4" aria-label="Informasi Arumanis">
+            <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                    <Megaphone className="h-5 w-5 text-primary" aria-hidden />
+                    <h2 className="text-lg font-semibold">Informasi Arumanis</h2>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                    Pengumuman, fitur baru, dan jadwal pemeliharaan sistem.
+                </p>
             </div>
 
             {feed.isLoading ? (
@@ -75,92 +101,115 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
                         <InformasiCard
                             key={info.id}
                             informasi={info}
-                            reaksi={perId.get(info.id)}
                             compact={compact}
-                            terbuka={terbuka === info.id}
-                            onToggleKomentar={() =>
-                                setTerbuka((prev) => (prev === info.id ? null : info.id))
-                            }
+                            onBuka={() => bukaDetail(info)}
                         />
                     ))}
                 </div>
             )}
+
+            <Dialog
+                open={detail !== null}
+                onOpenChange={(open) => {
+                    if (!open) tutupDetail()
+                }}
+            >
+                {detail ? (
+                    <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+                        <DialogHeader className="space-y-2 text-left">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Badge variant="secondary">
+                                    {KATEGORI_LABEL[detail.kategori] ?? 'Informasi'}
+                                </Badge>
+                                {detail.created_at ? (
+                                    <time
+                                        className="text-xs text-muted-foreground"
+                                        dateTime={detail.created_at}
+                                    >
+                                        {tanggal(detail.created_at)}
+                                    </time>
+                                ) : null}
+                            </div>
+                            <DialogTitle className="text-left text-xl leading-snug">
+                                {detail.judul}
+                            </DialogTitle>
+                            <DialogDescription className="sr-only">
+                                Detail informasi {detail.judul}
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <div className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+                            {detail.isi}
+                        </div>
+
+                        <div className="space-y-2 border-t border-border/60 pt-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <InteractionBar
+                                    likeableType="informasi"
+                                    likeableId={detail.id}
+                                    likesCount={perId.get(detail.id)?.likes_count ?? 0}
+                                    commentsCount={perId.get(detail.id)?.comments_count ?? 0}
+                                    likedByMe={perId.get(detail.id)?.liked_by_me ?? false}
+                                    onOpenComments={() => setKomentarTerbuka((v) => !v)}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setKomentarTerbuka((v) => !v)}
+                                    aria-label={
+                                        komentarTerbuka ? 'Tutup komentar' : 'Tampilkan komentar'
+                                    }
+                                    aria-expanded={komentarTerbuka}
+                                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                                >
+                                    <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+                                    {komentarTerbuka ? 'Tutup' : 'Komentar'}
+                                </button>
+                            </div>
+                            {komentarTerbuka ? (
+                                <CommentSection
+                                    commentableType="informasi"
+                                    commentableId={detail.id}
+                                    invalidateKeys={[loungeKeys.informasi]}
+                                />
+                            ) : null}
+                        </div>
+                    </DialogContent>
+                ) : null}
+            </Dialog>
         </section>
     )
 }
 
 function InformasiCard({
     informasi,
-    reaksi,
     compact,
-    terbuka,
-    onToggleKomentar,
+    onBuka,
 }: {
     informasi: Informasi
-    reaksi: LoungeCount | undefined
     compact: boolean
-    terbuka: boolean
-    onToggleKomentar: () => void
+    onBuka: () => void
 }) {
     return (
-        <Card className={cn('overflow-hidden', compact && 'shadow-none')}>
-            <CardHeader className={cn('space-y-2 pb-2', compact && 'p-4 pb-2')}>
-                <div className="flex items-center justify-between gap-2">
-                    <Badge variant="secondary">
-                        {KATEGORI_LABEL[informasi.kategori] ?? 'Informasi'}
-                    </Badge>
-                    {informasi.created_at ? (
-                        <time
-                            className="text-xs text-muted-foreground"
-                            dateTime={informasi.created_at}
-                        >
-                            {new Date(informasi.created_at).toLocaleDateString('id-ID', {
-                                day: 'numeric',
-                                month: 'short',
-                                year: 'numeric',
-                            })}
-                        </time>
-                    ) : null}
-                </div>
-                <h3 className="text-base font-semibold leading-snug">{informasi.judul}</h3>
-            </CardHeader>
-            <CardContent className={cn('space-y-2', compact && 'p-4 pt-0')}>
-                <div
+        <Card className="overflow-hidden py-0">
+            <button
+                type="button"
+                onClick={onBuka}
+                aria-label={`Lihat detail ${informasi.judul}`}
+                className={cn(
+                    'flex w-full items-center gap-3 text-left transition-colors hover:bg-muted/40',
+                    compact ? 'p-4' : 'p-5',
+                )}
+            >
+                <span
                     className={cn(
-                        'whitespace-pre-wrap text-sm leading-relaxed text-foreground/90',
-                        compact && 'line-clamp-4',
+                        'min-w-0 flex-1 font-semibold leading-snug',
+                        compact ? 'text-sm' : 'text-base',
                     )}
                 >
-                    {informasi.isi}
-                </div>
-                <div className="flex items-center justify-between border-t border-border/60 pt-2">
-                    <InteractionBar
-                        likeableType="informasi"
-                        likeableId={informasi.id}
-                        likesCount={reaksi?.likes_count ?? 0}
-                        commentsCount={reaksi?.comments_count ?? 0}
-                        likedByMe={reaksi?.liked_by_me ?? false}
-                        onOpenComments={onToggleKomentar}
-                    />
-                    <button
-                        type="button"
-                        onClick={onToggleKomentar}
-                        aria-label={terbuka ? 'Tutup komentar' : 'Tampilkan komentar'}
-                        aria-expanded={terbuka}
-                        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                    >
-                        <MessageCircle className="h-3.5 w-3.5" aria-hidden />
-                        {terbuka ? 'Tutup' : 'Komentar'}
-                    </button>
-                </div>
-                {terbuka ? (
-                    <CommentSection
-                        commentableType="informasi"
-                        commentableId={informasi.id}
-                        invalidateKeys={[loungeKeys.informasi]}
-                    />
-                ) : null}
-            </CardContent>
+                    {informasi.judul}
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            </button>
         </Card>
     )
 }
