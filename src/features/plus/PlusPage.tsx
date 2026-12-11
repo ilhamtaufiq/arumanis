@@ -139,7 +139,7 @@ function PerluPerhatian({ items }: { items: PaketPerhatian[] }) {
         <ul className='plus-perhatian'>
             {items.map((p) => (
                 <li key={p.paket_id}>
-                    <a href={`/pekerjaan/${p.paket_id}`}>{p.nama}</a>
+                    <a href={`/plus/pekerjaan/${p.paket_id}`}>{p.nama}</a>
                     <div className='plus-perhatian-meta'>
                         <span className='plus-chip warn'>{p.kode}</span>
                         <span>
@@ -491,7 +491,7 @@ export function PlusPage() {
                                     {pekerjaan.map((p) => (
                                         <tr key={p.id}>
                                             <td>
-                                                <a href={`/pekerjaan/${p.id}`}>{p.nama_paket}</a>
+                                                <a href={`/plus/pekerjaan/${p.id}`}>{p.nama_paket}</a>
                                             </td>
                                             <td>
                                                 <span className='plus-chip'>{p.kegiatan?.sub_bidang ?? '—'}</span>
