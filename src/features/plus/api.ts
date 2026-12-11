@@ -17,6 +17,28 @@ export type BidangRingkas = {
     progres_fisik: number
 }
 
+export type KurvaBulan = { bulan: number; rencana: number; realisasi: number }
+
+export type PaketPerhatian = {
+    paket_id: number
+    nama: string
+    kode: string
+    pagu: number
+    rencana: number
+    realisasi: number
+    deviasi: number
+}
+
+export type SebaranKecamatan = { nama: string; paket: number; pagu: number }
+
+export type DokumentasiFoto = {
+    media_id: number
+    url: string
+    keterangan: string | null
+    nama: string
+    tanggal: string | null
+}
+
 export type PlusRingkasan = {
     tahun: string
     bidang: BidangRingkas[]
@@ -28,6 +50,18 @@ export type PlusRingkasan = {
         sp2d: number
         persen_keuangan: number
     }
+    kurva: KurvaBulan[]
+    tahapan: {
+        perencanaan: number
+        pengadaan: number
+        pelaksanaan: number
+        pengawasan: number
+        serah_terima: number
+    }
+    jadwal: { terlambat: number; tepat: number; lebih_cepat: number; belum_progres: number }
+    perhatian: PaketPerhatian[]
+    sebaran_kecamatan: SebaranKecamatan[]
+    dokumentasi: DokumentasiFoto[]
 }
 
 /** Satu request untuk seluruh KPI dashboard arumanis+. */
