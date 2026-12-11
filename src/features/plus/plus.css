@@ -1,0 +1,522 @@
+/* Arumanis+ — layout mandiri (bukan sidebar aplikasi utama).
+   Semua selector di-scope ke .plus-root supaya tidak bentrok dengan tema Tailwind. */
+
+.plus-root {
+    --p-bg: #f6f1f9;
+    --p-surface: #ffffff;
+    --p-surface2: #f4eef8;
+    --p-ink: #2b2135;
+    --p-muted: #6f6179;
+    --p-line: #e6dcee;
+    --p-brand: #7c4dbd;
+    --p-brand-dark: #33204d;
+    --p-brand-soft: #efe7fb;
+    --p-pink: #d6336c;
+    --p-pink-soft: #fde7f0;
+    --p-green: #15803d;
+    --p-blue: #0369a1;
+    --p-amber: #d97706;
+    --p-shadow: 0 1px 2px rgba(51, 32, 77, 0.06), 0 8px 24px rgba(51, 32, 77, 0.07);
+
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    min-height: 100vh;
+    background: var(--p-bg);
+    color: var(--p-ink);
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (max-width: 1024px) {
+    .plus-root {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- sidebar ---------- */
+.plus-side {
+    align-self: stretch;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 22px 16px;
+    background: var(--p-brand-dark);
+    color: #f1e8fa;
+}
+
+@media (max-width: 1024px) {
+    .plus-side {
+        min-height: 0;
+        padding: 18px 16px;
+        gap: 16px;
+    }
+
+    .plus-side-card {
+        margin-top: 4px;
+    }
+}
+
+@media (max-width: 640px) {
+    /* Kartu realisasi sudah ada di KPI; di layar kecil sidebar cukup navigasi. */
+    .plus-side-card {
+        display: none;
+    }
+}
+
+.plus-brand {
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    padding: 2px 4px;
+}
+
+.plus-brand-logo {
+    width: 56px;
+    height: 56px;
+    flex: none;
+    border-radius: 16px;
+    background: #fdf3f8;
+    padding: 4px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.plus-brand-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.plus-brand b {
+    font-size: 23px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: block;
+}
+
+.plus-brand b i {
+    font-style: normal;
+    color: #f78fb8;
+}
+
+.plus-brand span {
+    font-size: 11px;
+    opacity: 0.8;
+    display: block;
+    margin-top: 5px;
+    line-height: 1.4;
+}
+
+.plus-bidang {
+    display: grid;
+    gap: 7px;
+    padding: 0 4px;
+}
+
+.plus-bidang small {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    opacity: 0.85;
+}
+
+.plus-bidang div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.plus-bidang i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex: none;
+}
+
+.plus-bidang b {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: 0.75;
+    white-space: nowrap;
+    padding-left: 8px;
+}
+
+.plus-nav {
+    display: grid;
+    gap: 4px;
+}
+
+.plus-nav a {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border-radius: 11px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: #d9c8ee;
+    min-height: 44px;
+}
+
+.plus-nav a:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.plus-nav a.plus-active {
+    background: #fff;
+    color: var(--p-brand-dark);
+}
+
+.plus-side-card {
+    margin-top: auto;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 12px;
+    line-height: 1.5;
+    display: grid;
+    gap: 9px;
+}
+
+.plus-side-card b {
+    font-size: 12.5px;
+    display: block;
+}
+
+.plus-side-card .plus-bar {
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+}
+
+.plus-side-card .plus-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: #f78fb8;
+}
+
+/* ---------- main ---------- */
+.plus-main {
+    min-width: 0;
+    padding: 26px 30px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+@media (max-width: 640px) {
+    .plus-main {
+        padding: 18px 16px 48px;
+    }
+}
+
+.plus-hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.plus-hero h1 {
+    margin: 0 0 6px;
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    max-width: 22ch;
+}
+
+.plus-hero p {
+    margin: 0;
+    color: var(--p-muted);
+    font-size: 13.5px;
+    max-width: 60ch;
+}
+
+.plus-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.plus-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 15px;
+    border-radius: 12px;
+    border: 1px solid var(--p-line);
+    background: var(--p-surface);
+    color: var(--p-ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.plus-btn:hover {
+    border-color: var(--p-brand);
+    color: var(--p-brand);
+}
+
+.plus-btn-primary {
+    background: var(--p-brand);
+    border-color: var(--p-brand);
+    color: #fff;
+}
+
+.plus-btn-primary:hover {
+    background: #6a3fa8;
+    border-color: #6a3fa8;
+    color: #fff;
+}
+
+/* KPI */
+.plus-kpi {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+    .plus-kpi {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.plus-card {
+    background: var(--p-surface);
+    border: 1px solid var(--p-line);
+    border-radius: 16px;
+    box-shadow: var(--p-shadow);
+    padding: 16px 18px;
+}
+
+.plus-kpi .plus-card small {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--p-muted);
+}
+
+.plus-kpi .plus-val {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-top: 8px;
+    line-height: 1.1;
+}
+
+.plus-kpi .plus-sub {
+    font-size: 11.5px;
+    color: var(--p-muted);
+    margin-top: 6px;
+}
+
+/* grid dua kolom */
+.plus-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+@media (max-width: 900px) {
+    .plus-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.plus-card h2 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.plus-card .plus-hint {
+    margin: 4px 0 14px;
+    font-size: 12px;
+    color: var(--p-muted);
+}
+
+/* bars per bidang */
+.plus-bars {
+    display: grid;
+    gap: 12px;
+}
+
+.plus-bar-row {
+    display: grid;
+    gap: 6px;
+}
+
+.plus-bar-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.plus-bar-top span {
+    color: var(--p-muted);
+    font-weight: 600;
+    font-size: 11.5px;
+}
+
+.plus-track {
+    height: 9px;
+    border-radius: 99px;
+    background: var(--p-surface2);
+    overflow: hidden;
+}
+
+.plus-track i {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--p-brand), #b98ef0);
+}
+
+.plus-track.keu {
+    height: 6px;
+    margin-top: 4px;
+}
+
+.plus-track.keu i {
+    background: #f78fb8;
+}
+
+.plus-target {
+    position: relative;
+    height: 0;
+}
+
+.plus-target em {
+    position: absolute;
+    top: -18px;
+    width: 2px;
+    height: 18px;
+    background: var(--p-pink);
+    border-radius: 2px;
+}
+
+/* tabel */
+.plus-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.plus-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.8px;
+}
+
+.plus-table th {
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--p-muted);
+    padding: 0 10px 9px;
+    border-bottom: 1px solid var(--p-line);
+    font-weight: 800;
+}
+
+.plus-table td {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--p-line);
+    vertical-align: top;
+}
+
+.plus-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.plus-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.plus-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--p-brand-soft);
+    color: var(--p-brand);
+}
+
+.plus-chip.ok {
+    background: #dcf2e3;
+    color: var(--p-green);
+}
+
+.plus-chip.warn {
+    background: var(--p-pink-soft);
+    color: var(--p-pink);
+}
+
+.plus-empty {
+    padding: 26px 0;
+    text-align: center;
+    color: var(--p-muted);
+    font-size: 13px;
+}
+
+.plus-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.plus-legend {
+    display: flex;
+    gap: 14px;
+    font-size: 11.5px;
+    color: var(--p-muted);
+    margin-top: 8px;
+}
+
+.plus-legend i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 99px;
+    margin-right: 5px;
+}
+
+.plus-foot {
+    font-size: 11.5px;
+    color: #5d5268;
+    text-align: center;
+}
+
+/* Ditaruh di akhir agar menang atas definisi dasar .plus-side-card. */
+@media (max-width: 640px) {
+    .plus-root .plus-side-card {
+        display: none;
+    }
+}

@@ -52,6 +52,13 @@ export const sidebarData: SidebarData = {
             plan: 'cianjur.space',
             url: '/lounge',
         },
+        {
+            name: 'ARUMANIS+',
+            logo: '/arumanis.svg',
+            plan: 'e-Monitoring',
+            url: '/plus',
+            routePrefix: '/plus',
+        },
     ],
     navGroups: [
         {
