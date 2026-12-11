@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
     ArrowLeft,
@@ -13,10 +13,9 @@ import {
 
 import api from '@/lib/api-client'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
-import { getCapaianBidang } from '@/features/laporan/api/capaian-bidang'
 import { getExecutiveProgress } from '@/features/dashboard/api/dashboard'
-import { useV2Stats } from '@/features/dashboard/hooks/use-v2-stats'
 import { formatCurrency, formatNumber } from '@/features/dashboard/lib/format'
+import { getPlusRingkasan } from '@/features/plus/api'
 import type { Pekerjaan } from '@/features/pekerjaan/types'
 import '@/features/plus/plus.css'
 
@@ -102,11 +101,11 @@ function KurvaS({ points }: { points: { month: string; fisik_avg: number }[] }) 
 
 export function PlusPage() {
     const { tahunAnggaran } = useAppSettingsValues()
-    const { stats, isLoading: statsLoading } = useV2Stats()
+    const [aktif, setAktif] = useState<string | null>(null)
 
-    const capaianQuery = useQuery({
-        queryKey: ['plus-capaian-bidang', tahunAnggaran],
-        queryFn: () => getCapaianBidang(tahunAnggaran),
+    const ringkasQuery = useQuery({
+        queryKey: ['plus-ringkasan', tahunAnggaran],
+        queryFn: () => getPlusRingkasan(tahunAnggaran),
         staleTime: 60_000,
     })
 
@@ -117,35 +116,47 @@ export function PlusPage() {
     })
 
     const pekerjaanQuery = useQuery({
-        queryKey: ['plus-pekerjaan', tahunAnggaran],
+        queryKey: ['plus-pekerjaan', tahunAnggaran, aktif],
         queryFn: () =>
             api.get<PekerjaanList>('/pekerjaan', {
-                params: { tahun: tahunAnggaran, per_page: 8, sort_by: 'pagu', sort_direction: 'desc' },
+                params: {
+                tahun: tahunAnggaran,
+                per_page: 8,
+                sort_by: 'pagu',
+                sort_direction: 'desc',
+                ...(aktif ? { bidang: aktif } : {}),
+            },
             }),
         staleTime: 60_000,
     })
 
-    const bidang = capaianQuery.data?.bidang ?? []
     const pekerjaan = pekerjaanQuery.data?.data ?? []
     const trend = trendQuery.data?.monthly_trend ?? []
 
-    const totalPaket = stats?.pekerjaanAktif ?? stats?.totalPekerjaan ?? 0
-    const berkontrak = stats?.pekerjaanBerkontrak ?? 0
-    const paguPaket = stats?.totalPaguPekerjaan ?? 0
-    const realisasi = trendQuery.data?.totals?.keuangan_total ?? 0
+    const semua = ringkasQuery.data?.bidang ?? []
+    const dipilih = aktif ? semua.find((b) => b.kode === aktif) : undefined
+    const total = ringkasQuery.data?.total
+    const totalPaket = dipilih?.paket ?? total?.paket ?? 0
+    const berkontrak = dipilih?.berkontrak ?? total?.berkontrak ?? 0
+    const paguPaket = dipilih?.pagu ?? total?.pagu ?? 0
+    const realisasi = dipilih?.sp2d ?? total?.sp2d ?? 0
+    const statsLoading = ringkasQuery.isLoading
+    const paguKegiatan = dipilih ? dipilih.pagu_kegiatan : semua.reduce((a, b) => a + b.pagu_kegiatan, 0)
 
     const pctKontrak = totalPaket > 0 ? Math.round((berkontrak / totalPaket) * 100) : 0
     const pctKeuangan = paguPaket > 0 ? Math.round((realisasi / paguPaket) * 100) : 0
 
     const bidangRingkas = useMemo(
         () =>
-            bidang.map((b) => ({
-                name: b.name,
+            (ringkasQuery.data?.bidang ?? []).map((b) => ({
+                kode: b.kode,
+                name: b.nama,
+                warna: b.warna,
                 paket: b.paket,
-                progres: b.progressFisik,
-                keuangan: b.realisasiKeuanganPersen,
+                progres: b.progres_fisik,
+                keuangan: b.persen_keuangan,
             })),
-        [bidang],
+        [ringkasQuery.data],
     )
 
     return (
@@ -168,17 +179,33 @@ export function PlusPage() {
                 </div>
 
                 <div className='plus-bidang'>
-                    <small>{bidang.length || 2} BIDANG PENGAMPU</small>
-                    {(bidangRingkas.length > 0 ? bidangRingkas : [
-                        { name: 'Air Minum', paket: 0, progres: 0, keuangan: 0 },
-                        { name: 'Sanitasi', paket: 0, progres: 0, keuangan: 0 },
-                    ]).map((b, i) => (
-                        <div key={b.name}>
-                            <i style={{ background: i === 0 ? '#38bdf8' : '#f78fb8' }} />
-                            {b.name}
+                    <small>{bidangRingkas.length || 3} BIDANG PENGAMPU</small>
+                    {(bidangRingkas.length > 0
+                        ? bidangRingkas
+                        : [
+                              { kode: 'AMS', name: 'Air Minum dan Sanitasi', warna: '#38bdf8', paket: 0, progres: 0, keuangan: 0 },
+                              { kode: 'PKP', name: 'Perumahan dan Kawasan Permukiman', warna: '#f78fb8', paket: 0, progres: 0, keuangan: 0 },
+                              { kode: 'BANGTAH', name: 'Bangunan Gedung dan Pertanahan', warna: '#fbbf24', paket: 0, progres: 0, keuangan: 0 },
+                          ]
+                    ).map((b) => (
+                        <button
+                            type='button'
+                            key={b.kode}
+                            onClick={() => setAktif(aktif === b.kode ? null : b.kode)}
+                            className={`plus-bidang-item${aktif === b.kode ? ' aktif' : ''}`}
+                            title={b.name}
+                            aria-pressed={aktif === b.kode}
+                        >
+                            <i style={{ background: b.warna }} />
+                            <span>{b.kode}</span>
                             <b>{b.paket}</b>
-                        </div>
+                        </button>
                     ))}
+                    {aktif ? (
+                        <button type='button' className='plus-bidang-reset' onClick={() => setAktif(null)}>
+                            Tampilkan semua bidang
+                        </button>
+                    ) : null}
                 </div>
 
                 <nav className='plus-nav'>
@@ -211,7 +238,8 @@ export function PlusPage() {
                         <h1>Pantau pekerjaan, dari perencanaan sampai serah terima</h1>
                         <p>
                             Ringkasan TA {tahunAnggaran} · {formatNumber(totalPaket)} paket aktif,{' '}
-                            {formatNumber(berkontrak)} berkontrak ({pctKontrak}%).
+                            {formatNumber(berkontrak)} berkontrak ({pctKontrak}%) di{' '}
+                            {dipilih ? `bidang ${dipilih.kode}` : `${bidangRingkas.length || 3} bidang`}.
                         </p>
                     </div>
                     <div className='plus-actions'>
@@ -235,7 +263,7 @@ export function PlusPage() {
                     <div className='plus-card'>
                         <small><Wallet size={13} /> Pagu paket</small>
                         <div className='plus-val'>{statsLoading ? '…' : formatCurrency(paguPaket)}</div>
-                        <div className='plus-sub'>pagu kegiatan {formatCurrency(stats?.totalPagu ?? 0)}</div>
+                        <div className='plus-sub'>pagu kegiatan {formatCurrency(paguKegiatan)}</div>
                     </div>
                     <div className='plus-card'>
                         <small><FileCheck2 size={13} /> Realisasi keuangan</small>
@@ -243,9 +271,15 @@ export function PlusPage() {
                         <div className='plus-sub'>{pctKeuangan}% dari pagu paket</div>
                     </div>
                     <div className='plus-card'>
-                        <small><Building2 size={13} /> Area terpantau</small>
-                        <div className='plus-val'>{formatNumber(stats?.pekerjaanPerKecamatan?.length ?? 0)}</div>
-                        <div className='plus-sub'>kecamatan dengan paket</div>
+                        <small><Building2 size={13} /> Kegiatan</small>
+                        <div className='plus-val'>
+                            {formatNumber(dipilih ? dipilih.kegiatan : total?.kegiatan ?? 0)}
+                        </div>
+                        <div className='plus-sub'>
+                            {dipilih
+                                ? `bidang ${dipilih.kode}`
+                                : `${formatNumber(bidangRingkas.length)} bidang pengampu`}
+                        </div>
                     </div>
                 </section>
 
@@ -293,7 +327,11 @@ export function PlusPage() {
 
                 <section className='plus-card' id='daftar'>
                     <h2>Daftar pekerjaan — pagu terbesar</h2>
-                    <p className='plus-hint'>Delapan paket dengan pagu tertinggi pada TA {tahunAnggaran}.</p>
+                    <p className='plus-hint'>
+                        {formatNumber(pekerjaan.length)} paket dengan pagu tertinggi pada TA{' '}
+                        {tahunAnggaran}
+                        {aktif ? ` di bidang ${aktif}` : ''}.
+                    </p>
                     {pekerjaanQuery.isLoading ? (
                         <div className='plus-empty'>Memuat pekerjaan…</div>
                     ) : pekerjaan.length === 0 ? (
