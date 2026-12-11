@@ -19,6 +19,7 @@ import { Route as RancangBangunInovasiRouteImport } from './routes/rancang-bangu
 import { Route as PublikasiRouteImport } from './routes/publikasi'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PlusRouteImport } from './routes/plus'
 import { Route as OauthCallbackRouteImport } from './routes/oauth-callback'
 import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
@@ -214,6 +215,11 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlusRoute = PlusRouteImport.update({
+  id: '/plus',
+  path: '/plus',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OauthCallbackRoute = OauthCallbackRouteImport.update({
@@ -1056,6 +1062,7 @@ export interface FileRoutesByFullPath {
   '/maintenance': typeof MaintenanceRoute
   '/masuk': typeof MasukRoute
   '/oauth-callback': typeof OauthCallbackRoute
+  '/plus': typeof PlusRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/publikasi': typeof PublikasiRouteWithChildren
@@ -1212,6 +1219,7 @@ export interface FileRoutesByTo {
   '/maintenance': typeof MaintenanceRoute
   '/masuk': typeof MasukRoute
   '/oauth-callback': typeof OauthCallbackRoute
+  '/plus': typeof PlusRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/rancang-bangun-inovasi': typeof RancangBangunInovasiRoute
@@ -1369,6 +1377,7 @@ export interface FileRoutesById {
   '/maintenance': typeof MaintenanceRoute
   '/masuk': typeof MasukRoute
   '/oauth-callback': typeof OauthCallbackRoute
+  '/plus': typeof PlusRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/publikasi': typeof PublikasiRouteWithChildren
@@ -1528,6 +1537,7 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/masuk'
     | '/oauth-callback'
+    | '/plus'
     | '/privacy'
     | '/privacy-policy'
     | '/publikasi'
@@ -1684,6 +1694,7 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/masuk'
     | '/oauth-callback'
+    | '/plus'
     | '/privacy'
     | '/privacy-policy'
     | '/rancang-bangun-inovasi'
@@ -1840,6 +1851,7 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/masuk'
     | '/oauth-callback'
+    | '/plus'
     | '/privacy'
     | '/privacy-policy'
     | '/publikasi'
@@ -1999,6 +2011,7 @@ export interface RootRouteChildren {
   MaintenanceRoute: typeof MaintenanceRoute
   MasukRoute: typeof MasukRoute
   OauthCallbackRoute: typeof OauthCallbackRoute
+  PlusRoute: typeof PlusRoute
   PrivacyRoute: typeof PrivacyRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   PublikasiRoute: typeof PublikasiRouteWithChildren
@@ -2082,6 +2095,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plus': {
+      id: '/plus'
+      path: '/plus'
+      fullPath: '/plus'
+      preLoaderRoute: typeof PlusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/oauth-callback': {
@@ -3475,6 +3495,7 @@ const rootRouteChildren: RootRouteChildren = {
   MaintenanceRoute: MaintenanceRoute,
   MasukRoute: MasukRoute,
   OauthCallbackRoute: OauthCallbackRoute,
+  PlusRoute: PlusRoute,
   PrivacyRoute: PrivacyRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   PublikasiRoute: PublikasiRouteWithChildren,
