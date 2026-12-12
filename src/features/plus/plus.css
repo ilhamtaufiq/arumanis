@@ -552,3 +552,529 @@
         display: none;
     }
 }
+
+/* ---------- tahapan pipeline ---------- */
+.plus-pipeline {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+    .plus-pipeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.plus-stage {
+    display: grid;
+    gap: 3px;
+    padding: 12px 13px;
+    border: 1px solid var(--p-line);
+    border-radius: 12px;
+    background: var(--p-surface2);
+}
+
+.plus-stage b {
+    font-size: 12.5px;
+    font-weight: 800;
+}
+
+.plus-stage-sub {
+    font-size: 10.5px;
+    color: var(--p-muted);
+}
+
+.plus-stage strong {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-top: 2px;
+}
+
+.plus-stage-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 99px;
+}
+
+.plus-stage-bar {
+    display: block;
+    height: 5px;
+    border-radius: 99px;
+    background: #e6dcee;
+    overflow: hidden;
+    margin-top: 4px;
+}
+
+.plus-stage-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+}
+
+/* ---------- status jadwal ---------- */
+.plus-jadwal {
+    display: grid;
+    gap: 12px;
+}
+
+.plus-jadwal-row {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+}
+
+.plus-jadwal-label {
+    font-size: 12px;
+    color: var(--p-muted);
+    margin-bottom: 5px;
+}
+
+.plus-chip.muted {
+    background: var(--p-surface2);
+    color: var(--p-muted);
+}
+
+/* ---------- perlu perhatian ---------- */
+.plus-perhatian {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 11px;
+}
+
+.plus-perhatian a {
+    font-size: 12.8px;
+    font-weight: 700;
+    text-decoration: none;
+    display: block;
+    line-height: 1.35;
+}
+
+.plus-perhatian a:hover {
+    color: var(--p-brand);
+    text-decoration: underline;
+}
+
+.plus-perhatian-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--p-muted);
+    margin-top: 3px;
+}
+
+.plus-perhatian-meta b {
+    color: var(--p-pink);
+    margin-left: auto;
+}
+
+/* ---------- dokumentasi ---------- */
+.plus-dok {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+    .plus-dok {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .plus-dok {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.plus-dok figure {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.plus-dok img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 10px;
+    background: var(--p-surface2);
+    display: block;
+}
+
+.plus-dok figcaption {
+    display: grid;
+    gap: 1px;
+    font-size: 10.8px;
+    line-height: 1.35;
+}
+
+.plus-dok figcaption b {
+    font-size: 11px;
+}
+
+.plus-dok figcaption span {
+    color: var(--p-muted);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+/* ---------- halaman detail paket ---------- */
+.pd-root {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.pd-root .plus-main {
+    max-width: 1180px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.pd-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--p-muted);
+}
+
+.pd-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--p-line);
+    background: var(--p-surface);
+    color: var(--p-ink);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pd-sep {
+    opacity: 0.5;
+}
+
+.pd-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 11.5px;
+}
+
+.pd-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.pd-hero {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.65fr);
+}
+
+@media (max-width: 900px) {
+    .pd-hero {
+        grid-template-columns: 1fr;
+    }
+}
+
+.pd-kode {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--p-muted);
+    text-transform: uppercase;
+}
+
+.pd-hero h1 {
+    margin: 6px 0 10px;
+    font-size: clamp(20px, 2.4vw, 27px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+}
+
+.pd-meta {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--p-muted);
+}
+
+.pd-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.pd-prog {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+}
+
+.pd-ring {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    margin: 0 auto;
+}
+
+.pd-ring-center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+}
+
+.pd-ring-center b {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.pd-ring-center span {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--p-muted);
+}
+
+.pd-dev {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--p-muted);
+}
+
+.pd-dev b {
+    color: var(--p-ink);
+}
+
+.pd-bar {
+    display: grid;
+    gap: 5px;
+}
+
+.pd-bar small {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--p-muted);
+}
+
+.pd-stepper {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 820px) {
+    .pd-stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.pd-step {
+    display: grid;
+    gap: 3px;
+    padding: 12px;
+    border: 1px solid var(--p-line);
+    border-radius: 12px;
+    background: var(--p-surface2);
+    font-size: 11.5px;
+}
+
+.pd-step b {
+    font-size: 12.5px;
+}
+
+.pd-step span:last-child {
+    color: var(--p-muted);
+    font-size: 10.5px;
+}
+
+.pd-step-dot {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 99px;
+    background: #fff;
+    border: 1px solid var(--p-line);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.pd-step.done .pd-step-dot {
+    background: #15803d;
+    border-color: #15803d;
+    color: #fff;
+}
+
+.pd-step.now {
+    background: var(--p-brand-soft);
+    border-color: #c9a7f5;
+}
+
+.pd-step.now .pd-step-dot {
+    background: var(--p-brand);
+    border-color: var(--p-brand);
+    color: #fff;
+}
+
+.pd-fin {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.pd-fin div {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    padding-bottom: 7px;
+    border-bottom: 1px dashed var(--p-line);
+}
+
+.pd-fin span {
+    color: var(--p-muted);
+}
+
+.pd-info {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.pd-info div {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 10px;
+    font-size: 12.5px;
+    padding-bottom: 7px;
+    border-bottom: 1px dashed var(--p-line);
+}
+
+.pd-info dt {
+    color: var(--p-muted);
+}
+
+.pd-info dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.pd-catatan {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.pd-dok-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pd-related {
+    display: grid;
+    gap: 9px;
+}
+
+.pd-related a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--p-line);
+    border-radius: 11px;
+    text-decoration: none;
+    font-size: 12.5px;
+}
+
+.pd-related a:hover {
+    border-color: var(--p-brand);
+}
+
+.pd-related span {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.pd-related small {
+    color: var(--p-muted);
+    font-size: 11px;
+}
+
+.pd-pct {
+    margin-left: auto;
+    font-weight: 800;
+    color: var(--p-brand);
+    white-space: nowrap;
+}
+
+.plus-track.pd-track-marker {
+    position: relative;
+    overflow: visible;
+}
+
+.pd-track-marker em {
+    position: absolute;
+    top: -3px;
+    height: calc(100% + 6px);
+    width: 2px;
+    background: #fff;
+    box-shadow: 0 0 0 1.5px rgba(51, 32, 77, 0.45);
+    border-radius: 2px;
+    z-index: 2;
+}
+
+.pd-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.pd-timeline li {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 9px;
+    align-items: start;
+    font-size: 12.5px;
+}
+
+.pd-tl-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 99px;
+    background: var(--p-brand);
+    margin-top: 4px;
+    box-shadow: 0 0 0 3px var(--p-brand-soft);
+}
+
+.pd-timeline b {
+    display: block;
+    font-size: 12.5px;
+}
+
+.pd-timeline span {
+    color: var(--p-muted);
+    font-size: 11.3px;
+}
