@@ -156,8 +156,15 @@ describe('petakanHrefAksi', () => {
         expect(petakanHrefAksi('/action-inbox', 'PKP')).toBe('/plus/butuh-tindakan?bidang=PKP')
     })
 
+    it('tiket klasik → tiket plus dengan detail + bidang', () => {
+        expect(petakanHrefAksi('/tiket?ticketId=3', 'AMS')).toBe('/plus/tiket?tiket=3&bidang=AMS')
+        expect(petakanHrefAksi('/tiket/3', null)).toBe('/plus/tiket?tiket=3')
+        expect(petakanHrefAksi('/tiket', 'PKP')).toBe('/plus/tiket?bidang=PKP')
+        expect(petakanHrefAksi('/tiket?ticketId=ngawur', null)).toBe('/plus/tiket')
+    })
+
     it('href lain dan URL eksternal tidak disentuh', () => {
-        expect(petakanHrefAksi('/tiket/3', 'AMS')).toBe('/tiket/3')
+        expect(petakanHrefAksi('/spam-unit', 'AMS')).toBe('/spam-unit')
         expect(petakanHrefAksi('https://contoh.id/pekerjaan/1', 'AMS')).toBe(
             'https://contoh.id/pekerjaan/1',
         )
@@ -166,18 +173,37 @@ describe('petakanHrefAksi', () => {
 })
 
 describe('navigasi seksi plus', () => {
-    it('seksi Admin hanya untuk admin', () => {
+    it('seksi Admin hanya untuk admin; Lapangan untuk semua', () => {
         expect(seksiNavTerlihat(false).map((s) => s.key)).toEqual([
             'utama',
             'monitoring',
+            'lapangan',
             'keuangan-pengadaan',
         ])
         expect(seksiNavTerlihat(true).map((s) => s.key)).toEqual([
             'utama',
             'monitoring',
+            'lapangan',
             'keuangan-pengadaan',
             'admin',
         ])
+    })
+
+    it('Sync SPSE dan Buku Kontrak hanya untuk admin', () => {
+        const kunciNonAdmin = seksiNavTerlihat(false).flatMap((s) => s.items.map((i) => i.key))
+        expect(kunciNonAdmin).not.toContain('spse')
+        expect(kunciNonAdmin).not.toContain('buku-kontrak')
+        expect(kunciNonAdmin).toEqual(
+            expect.arrayContaining([
+                'tiket',
+                'usulan-kegiatan',
+                'jurnal-kegiatan',
+                'checklist',
+                'penilaian-penyedia',
+            ]),
+        )
+        const kunciAdmin = seksiNavTerlihat(true).flatMap((s) => s.items.map((i) => i.key))
+        expect(kunciAdmin).toEqual(expect.arrayContaining(['spse', 'buku-kontrak']))
     })
 
     it('bottom-nav maks 4 item inti (+ tautan keluar = 5)', () => {
