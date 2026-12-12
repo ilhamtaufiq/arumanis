@@ -231,7 +231,7 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                 <span className='pd-sep' aria-hidden='true'>/</span>
                 <span className='pd-mono'>Paket #{d.id}</span>
                 <span className='pd-actions'>
-                    <a className='plus-btn' href={`/pekerjaan/${d.id}/progress`}>Input progres lapangan</a>
+                    <a className='plus-btn' href={`/plus/progres/${d.id}`}>Input progres lapangan</a>
                     <a className='plus-btn' href={`/pekerjaan/${d.id}`}>
                         Buka di Arumanis klasik <ExternalLink size={14} aria-hidden='true' />
                     </a>

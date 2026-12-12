@@ -1,10 +1,13 @@
 import {
+    Banknote,
     ClipboardList,
     FileSignature,
+    FileText,
     Inbox,
     LayoutGrid,
     ListChecks,
     RefreshCw,
+    TrendingUp,
     UserCog,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -71,6 +74,20 @@ export const SEKSI_NAV_PLUS: SeksiNavPlus[] = [
                 icon: Inbox,
             },
             {
+                key: 'progres',
+                href: '/plus/progres',
+                label: 'Input Progres',
+                labelPendek: 'Progres',
+                icon: TrendingUp,
+            },
+            {
+                key: 'laporan',
+                href: '/plus/laporan',
+                label: 'Laporan & Rekap',
+                labelPendek: 'Laporan',
+                icon: FileText,
+            },
+            {
                 key: 'kualitas-data',
                 href: '/plus/kualitas-data',
                 label: 'Kualitas Data',
@@ -83,6 +100,13 @@ export const SEKSI_NAV_PLUS: SeksiNavPlus[] = [
         key: 'keuangan-pengadaan',
         label: 'Keuangan & Pengadaan',
         items: [
+            {
+                key: 'keuangan',
+                href: '/plus/keuangan',
+                label: 'SP2D & Keuangan',
+                labelPendek: 'Keuangan',
+                icon: Banknote,
+            },
             { key: 'sipd', href: '/plus/sipd', label: 'Sync SIPD', labelPendek: 'SIPD', icon: RefreshCw },
         ],
     },
@@ -107,7 +131,10 @@ export type SideNav =
     | 'pekerjaan'
     | 'kontrak'
     | 'butuh-tindakan'
+    | 'progres'
+    | 'laporan'
     | 'kualitas-data'
+    | 'keuangan'
     | 'sipd'
     | 'pengaturan-bidang'
 
