@@ -7,6 +7,13 @@ import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { SkeletonDetail } from '@/features/plus/detail-shared'
 import { statusWaktu, tanggalPanjang, useBidangSide } from '@/features/plus/detail-helpers'
 import { PlusSide } from '@/features/plus/PlusSide'
+import { bidangEfektif, bolehAksesBidang } from '@/lib/user-bidang'
+import {
+    GerbangBelumDitugaskan,
+    PenolakanBidang,
+    PesanErrorPlus,
+} from '@/features/plus/akses-bidang'
+import { useAksesBidang } from '@/features/plus/use-akses-bidang'
 import {
     angka,
     kodeBidangTampil,
@@ -60,21 +67,37 @@ export function PlusKontrakDetail({
     const { tahunAnggaran } = useAppSettingsValues()
     const navigate = useNavigate()
     const { bidangSide, memuatBidang } = useBidangSide(tahunAnggaran)
+    const akses = useAksesBidang()
+    const belumDitugaskan = akses.mode === 'belum-ditugaskan'
+
+    const aktifDiminta = search.bidang?.trim() ? search.bidang.trim().toUpperCase() : null
+    const aktif = bidangEfektif(akses, aktifDiminta)
+    // Bidang kontrak hanya diketahui frontend dari state daftar yang terbawa
+    // (?bidang=): respons GET /kontrak/:id klasik tidak membawa kode bidang
+    // (hanya sub_bidang kegiatan). Bila bidang terbawa di luar izin, detail
+    // tidak diambil sama sekali. Tanpa ?bidang=, penegakan bidang kontrak
+    // bergantung pada server — lihat catatan di PR.
+    const luarIzinDariSearch =
+        akses.mode === 'terbatas' && aktifDiminta !== null && !bolehAksesBidang(akses, aktifDiminta)
 
     const query = useQuery({
         queryKey: ['kontrak', id],
         queryFn: () => getKontrakById(Number(id)),
         staleTime: 30_000,
+        enabled: !belumDitugaskan && !luarIzinDariSearch,
     })
     const k = query.data?.data
 
-    const aktif = search.bidang?.trim() ? search.bidang.trim().toUpperCase() : null
-    const keDaftar = () => navigate({ to: '/plus/kontrak', search })
-    const pilihBidang = (kode: string) =>
-        navigate({
+    const keDaftar = () =>
+        navigate({ to: '/plus/kontrak', search: { ...search, bidang: aktif ?? undefined } })
+    const pilihBidang = (kode: string) => {
+        const bersih = kode.toUpperCase()
+        if (akses.satuBidang || !bolehAksesBidang(akses, bersih)) return
+        void navigate({
             to: '/plus/kontrak',
-            search: { bidang: aktif === kode.toUpperCase() ? undefined : kode.toUpperCase() },
+            search: { bidang: aktif === bersih ? undefined : bersih },
         })
+    }
 
     const shell = (isi: ReactNode) => (
         <div className='plus-root pd-root'>
@@ -89,6 +112,12 @@ export function PlusKontrakDetail({
         </div>
     )
 
+    if (belumDitugaskan) {
+        return shell(<GerbangBelumDitugaskan />)
+    }
+    if (luarIzinDariSearch) {
+        return shell(<PenolakanBidang kode={aktifDiminta} jenis='kontrak' />)
+    }
     if (query.isLoading) {
         return shell(<SkeletonDetail label='Memuat detail kontrak' />)
     }
@@ -96,17 +125,16 @@ export function PlusKontrakDetail({
         return shell(
             <section className='plus-card'>
                 <h2>Detail kontrak tidak bisa dimuat</h2>
-                <p className='plus-hint'>
-                    {query.isError
-                        ? 'Permintaan ke server gagal. Periksa koneksi lalu coba lagi.'
-                        : 'Kontrak tidak ditemukan.'}
-                </p>
+                {query.isError ? (
+                    <PesanErrorPlus
+                        error={query.error}
+                        fallback='Permintaan ke server gagal. Periksa koneksi lalu coba lagi.'
+                        onRetry={() => void query.refetch()}
+                    />
+                ) : (
+                    <p className='plus-hint'>Kontrak tidak ditemukan.</p>
+                )}
                 <div className='pd-aksi-baris'>
-                    {query.isError ? (
-                        <button type='button' className='plus-btn plus-btn-primary' onClick={() => void query.refetch()}>
-                            Coba lagi
-                        </button>
-                    ) : null}
                     <button type='button' className='plus-btn' onClick={keDaftar}>
                         Kembali ke daftar kontrak
                     </button>

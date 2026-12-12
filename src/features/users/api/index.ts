@@ -17,6 +17,15 @@ export const updateUser = async ({ id, data }: { id: number; data: UserFormData 
     return api.put<User>(`/users/${id}`, data);
 };
 
+/**
+ * Penugasan bidang arumanis+ seorang user (khusus admin, multi-bidang).
+ * Body persis: `{ "bidang_ids": [1, 3] }` — daftar id bidang final;
+ * array kosong mencabut semua penugasan.
+ */
+export const updateUserBidangs = async (id: number, bidangIds: number[]) => {
+    return api.put<User>(`/users/${id}/bidangs`, { bidang_ids: bidangIds });
+};
+
 export const deleteUser = async (id: number) => {
     await api.delete(`/users/${id}`);
 };

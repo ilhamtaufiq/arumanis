@@ -7,6 +7,12 @@ import api from '@/lib/api-client'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { getPlusRingkasan } from '@/features/plus/api'
 import { PlusSide } from '@/features/plus/PlusSide'
+import { bidangEfektif, bolehAksesBidang, saringBidangDiizinkan } from '@/lib/user-bidang'
+import {
+    GerbangBelumDitugaskan,
+    PesanErrorPlus,
+} from '@/features/plus/akses-bidang'
+import { labelGabunganBidang, useAksesBidang } from '@/features/plus/use-akses-bidang'
 import { PlusFilterBar } from '@/features/plus/PlusFilterBar'
 import type { ChipFilterAktif } from '@/features/plus/PlusFilterBar'
 import { angka, kodeBidangTampil, labelBidangPenuh, persen, persenBertanda, rupiah, useJudulPlus } from '@/features/plus/format'
@@ -41,7 +47,12 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
     const { tahunAnggaran } = useAppSettingsValues()
     const navigate = useNavigate()
 
-    const aktif = search.bidang?.trim() ? search.bidang.trim().toUpperCase() : null
+    const akses = useAksesBidang()
+    const belumDitugaskan = akses.mode === 'belum-ditugaskan'
+    const aktifDiminta = search.bidang?.trim() ? search.bidang.trim().toUpperCase() : null
+    // ?bidang= di luar izin diabaikan ke lingkup user; satu bidang terkunci.
+    const aktif = bidangEfektif(akses, aktifDiminta)
+    const gabungan = labelGabunganBidang(akses)
     const q = search.q ?? ''
     const page = search.page && search.page > 0 ? search.page : 1
     const status = search.status ?? 'semua'
@@ -70,10 +81,21 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
         void navigate({ to: '/plus/pekerjaan', search: berikut })
     }
 
+    useEffect(() => {
+        if (belumDitugaskan || aktifDiminta === aktif) return
+        void navigate({
+            to: '/plus/pekerjaan',
+            search: { ...search, bidang: aktif ?? undefined, page: undefined },
+            replace: true,
+        })
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [aktif, aktifDiminta, belumDitugaskan])
+
     const ringkasQuery = useQuery({
         queryKey: ['plus-ringkasan', tahunAnggaran],
         queryFn: () => getPlusRingkasan(tahunAnggaran),
         staleTime: 60_000,
+        enabled: !belumDitugaskan,
     })
 
     const listQuery = useQuery({
@@ -94,9 +116,13 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
             }),
         staleTime: 30_000,
         placeholderData: (sebelumnya) => sebelumnya,
+        enabled: !belumDitugaskan,
     })
 
-    const bidang = useMemo(() => ringkasQuery.data?.bidang ?? [], [ringkasQuery.data])
+    const bidang = useMemo(
+        () => saringBidangDiizinkan(ringkasQuery.data?.bidang ?? [], akses),
+        [ringkasQuery.data, akses],
+    )
     const items = listQuery.data?.data ?? []
     const meta = listQuery.data?.meta
     const total = meta?.total ?? items.length
@@ -104,7 +130,8 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
     const dari = total === 0 ? 0 : (meta?.from ?? (page - 1) * PER_PAGE + 1)
     const sampai = meta?.to ?? Math.min(page * PER_PAGE, total)
     const memuatAwal = listQuery.isLoading
-    const adaFilter = Boolean(aktif || q.trim() || status !== 'semua' || kontrak)
+    // Bidang terkunci user satu bidang bukan "filter" yang bisa dicabut.
+    const adaFilter = Boolean((aktif && !akses.satuBidang) || q.trim() || status !== 'semua' || kontrak)
 
     const ringkasBidang = useMemo(
         () => bidang.map((b) => ({ kode: b.kode, nama: b.nama, warna: b.warna, paket: b.paket })),
@@ -113,8 +140,16 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
     const dipilih = aktif ? bidang.find((b) => b.kode.toUpperCase() === aktif) : undefined
 
     const pilihBidang = (kode: string) => {
-        ubah({ bidang: aktif === kode.toUpperCase() ? undefined : kode.toUpperCase() })
+        const bersih = kode.toUpperCase()
+        if (akses.satuBidang || !bolehAksesBidang(akses, bersih)) return
+        ubah({ bidang: aktif === bersih ? undefined : bersih })
     }
+
+    const resetFilter = () =>
+        void navigate({
+            to: '/plus/pekerjaan',
+            search: akses.satuBidang && aktif ? { bidang: aktif } : {},
+        })
 
     const urutkan = (kolom: 'pagu' | 'nama_paket') => {
         if (sort === kolom) {
@@ -125,7 +160,7 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
     }
 
     const chipAktif: ChipFilterAktif[] = [
-        ...(aktif
+        ...(aktif && !akses.satuBidang
             ? [
                   {
                       kunci: 'bidang',
@@ -169,6 +204,17 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
     const ikonUrut = (kolom: 'pagu' | 'nama_paket') =>
         sort === kolom ? (dir === 'desc' ? <ArrowDown size={13} /> : <ArrowUp size={13} />) : null
 
+    if (belumDitugaskan) {
+        return (
+            <div className='plus-root'>
+                <PlusSide bidang={[]} aktif={null} onToggle={() => undefined} nav='pekerjaan' />
+                <main className='plus-main'>
+                    <GerbangBelumDitugaskan />
+                </main>
+            </div>
+        )
+    }
+
     return (
         <div className='plus-root'>
             <PlusSide
@@ -183,7 +229,7 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
                         <span>
                             {ringkasQuery.isLoading
                                 ? 'memuat…'
-                                : `${angka(ringkasQuery.data?.total?.paket ?? 0)} paket aktif seluruh bidang (paket batal tidak dihitung)`}
+                                : `${angka(ringkasQuery.data?.total?.paket ?? 0)} paket aktif ${gabungan} (paket batal tidak dihitung)`}
                         </span>
                     </>
                 }
@@ -196,16 +242,13 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
                         <p aria-live='polite'>
                             {memuatAwal
                                 ? 'Memuat daftar paket…'
-                                : `${angka(total)} paket pada TA ${tahunAnggaran}${dipilih ? ` · ${labelBidangPenuh(dipilih.kode, dipilih.nama)}` : aktif ? ` · bidang ${kodeBidangTampil(aktif)}` : ' · seluruh bidang'}${status === 'semua' ? ' · termasuk paket batal' : status === 'canceled' ? ' · hanya paket batal' : ' · hanya paket aktif'}${q.trim() ? ` · pencarian "${q.trim()}"` : ''}.`}
+                                : `${angka(total)} paket pada TA ${tahunAnggaran}${dipilih ? ` · ${labelBidangPenuh(dipilih.kode, dipilih.nama)}` : aktif ? ` · bidang ${kodeBidangTampil(aktif)}` : ` · ${gabungan}`}${status === 'semua' ? ' · termasuk paket batal' : status === 'canceled' ? ' · hanya paket batal' : ' · hanya paket aktif'}${q.trim() ? ` · pencarian "${q.trim()}"` : ''}.`}
                         </p>
                     </div>
                 </header>
 
                 <section className='plus-card plus-card-daftar'>
-                    <PlusFilterBar
-                        chipAktif={chipAktif}
-                        onReset={() => void navigate({ to: '/plus/pekerjaan', search: {} })}
-                    >
+                    <PlusFilterBar chipAktif={chipAktif} onReset={resetFilter}>
                     <div className='plus-list-bar'>
                         <label className='plus-search'>
                             <Search size={15} />
@@ -227,19 +270,27 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
                             ) : null}
                         </label>
                         <div className='plus-filter-chips' role='group' aria-label='Filter bidang'>
-                            <button
-                                type='button'
-                                onClick={() => ubah({ bidang: undefined })}
-                                className={`plus-chip plus-chip-btn${aktif === null ? ' ok' : ''}`}
-                                aria-pressed={aktif === null}
-                            >
-                                Semua
-                            </button>
+                            {!akses.satuBidang ? (
+                                <button
+                                    type='button'
+                                    onClick={() => ubah({ bidang: undefined })}
+                                    className={`plus-chip plus-chip-btn${aktif === null ? ' ok' : ''}`}
+                                    aria-pressed={aktif === null}
+                                >
+                                    {akses.mode === 'terbatas' ? 'Semua bidang saya' : 'Semua'}
+                                </button>
+                            ) : null}
                             {ringkasBidang.map((b) => (
                                 <button
                                     type='button'
                                     key={b.kode}
                                     onClick={() => pilihBidang(b.kode)}
+                                    disabled={akses.satuBidang}
+                                    title={
+                                        akses.satuBidang
+                                            ? `${labelBidangPenuh(b.kode, b.nama)} — bidang Anda`
+                                            : labelBidangPenuh(b.kode, b.nama)
+                                    }
                                     className={`plus-chip plus-chip-btn${aktif === b.kode.toUpperCase() ? ' ok' : ''}`}
                                     aria-pressed={aktif === b.kode.toUpperCase()}
                                 >
@@ -292,12 +343,11 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
                             ))}
                         </div>
                     ) : listQuery.isError ? (
-                        <div className='plus-empty'>
-                            Daftar paket gagal dimuat.{' '}
-                            <button type='button' className='plus-tautan' onClick={() => void listQuery.refetch()}>
-                                Coba lagi
-                            </button>
-                        </div>
+                        <PesanErrorPlus
+                            error={listQuery.error}
+                            fallback='Daftar paket gagal dimuat.'
+                            onRetry={() => void listQuery.refetch()}
+                        />
                     ) : items.length === 0 ? (
                         <div className='plus-empty'>
                             <p>
@@ -306,11 +356,7 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
                                     : 'Tidak ada paket yang cocok dengan filter ini.'}
                             </p>
                             {adaFilter ? (
-                                <button
-                                    type='button'
-                                    className='plus-btn'
-                                    onClick={() => void navigate({ to: '/plus/pekerjaan', search: {} })}
-                                >
+                                <button type='button' className='plus-btn' onClick={resetFilter}>
                                     Reset semua filter
                                 </button>
                             ) : null}
