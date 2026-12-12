@@ -391,11 +391,12 @@ export function PlusPage() {
                     <h2>Sebaran pekerjaan per kecamatan</h2>
                     <p className='plus-hint'>
                         Batas kecamatan dari GeoJSON BPS 2020; makin gelap = makin banyak paket. Angka paket &amp;
-                        pagu dari basis data, bukan koordinat paket. Arahkan kursor ke peta untuk detail.
+                        pagu dari basis data, bukan koordinat paket. Arahkan kursor ke peta untuk detail; daftar di
+                        kanan hanya 8 kecamatan teratas.
                     </p>
                     <div className='plus-map-grid'>
                         <PlusPeta items={ringkas?.sebaran_kecamatan ?? []} />
-                        <Sebaran items={ringkas?.sebaran_kecamatan ?? []} />
+                        <Sebaran items={(ringkas?.sebaran_kecamatan ?? []).slice(0, 8)} />
                     </div>
                 </section>
 
