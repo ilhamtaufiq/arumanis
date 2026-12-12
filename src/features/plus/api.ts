@@ -67,3 +67,34 @@ export type PlusRingkasan = {
 /** Satu request untuk seluruh KPI dashboard arumanis+. */
 export const getPlusRingkasan = (tahun: string) =>
     api.get<PlusRingkasan>('/plus/ringkasan', { params: { tahun } })
+
+export type PlusKontrakItem = {
+    id: number
+    spk: string
+    penyedia: string
+    tgl_spk: string | null
+    tgl_selesai: string | null
+    nilai: number
+    paket: number
+    bidang: string
+    addendum: number
+}
+
+export type PlusKontrakResponse = {
+    tahun: string
+    page: number
+    per_page: number
+    total: number
+    last_page: number
+    nilai: number
+    data: PlusKontrakItem[]
+}
+
+/** Daftar kontrak TA terpilih, sudah dipaginasi & difilter di server. */
+export const getPlusKontrak = (params: {
+    tahun: string
+    page?: number
+    search?: string
+    bidang?: string
+}) => api.get<PlusKontrakResponse>('/plus/kontrak', { params })
+

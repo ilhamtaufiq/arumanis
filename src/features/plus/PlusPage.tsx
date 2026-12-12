@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Building2, ClipboardList, Download, FileCheck2, LayoutGrid, Wallet } from 'lucide-react'
+import { Building2, ClipboardList, Download, FileCheck2, Wallet } from 'lucide-react'
 
 import api from '@/lib/api-client'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { formatCurrency, formatNumber } from '@/features/dashboard/lib/format'
 import { getPlusRingkasan } from '@/features/plus/api'
+import { PlusSide } from '@/features/plus/PlusSide'
 import type { DokumentasiFoto, KurvaBulan, PaketPerhatian, SebaranKecamatan } from '@/features/plus/api'
 import type { Pekerjaan } from '@/features/pekerjaan/types'
 import '@/features/plus/plus.css'
@@ -14,11 +15,6 @@ type PekerjaanList = {
     data: Pekerjaan[]
     meta?: { total?: number }
 }
-
-const NAV = [
-    { label: 'Ringkasan', href: '#ringkasan', icon: LayoutGrid },
-    { label: 'Daftar Pekerjaan', href: '/plus/pekerjaan', icon: ClipboardList },
-]
 
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des']
 
@@ -239,80 +235,23 @@ export function PlusPage() {
 
     return (
         <div className='plus-root'>
-            <aside className='plus-side'>
-                <div className='plus-brand'>
-                    <div className='plus-brand-logo'>
-                        <img src='/arumanis.svg' alt='Logo Arumanis' width={500} height={500} />
-                    </div>
-                    <div>
-                        <b>
-                            arumanis<i>+</i>
-                        </b>
+            <PlusSide
+                bidang={bidangRingkas.length > 0 ? bidangRingkas.map((b) => ({ kode: b.kode, nama: b.name, warna: b.warna, paket: b.paket })) : []}
+                aktif={aktif}
+                onToggle={(kode) => setAktif(aktif === kode ? null : kode)}
+                nav='ringkasan'
+                footer={
+                    <>
+                        <b>Realisasi keuangan TA {tahunAnggaran}</b>
+                        <div className='plus-bar'>
+                            <i style={{ width: `${Math.min(pctKeuangan, 100)}%` }} />
+                        </div>
                         <span>
-                            e-Monitoring Pekerjaan Terpadu
-                            <br />
-                            Disperkim Kab. Cianjur
+                            {formatCurrency(realisasi)} dari {formatCurrency(paguPaket)} ({pctKeuangan}%)
                         </span>
-                    </div>
-                </div>
-
-                <div className='plus-bidang'>
-                    <small>{bidangRingkas.length || 3} BIDANG PENGAMPU</small>
-                    {(bidangRingkas.length > 0
-                        ? bidangRingkas
-                        : [
-                              { kode: 'AMS', name: 'Air Minum dan Sanitasi', warna: '#38bdf8', paket: 0, progres: 0, keuangan: 0 },
-                              { kode: 'PKP', name: 'Perumahan dan Kawasan Permukiman', warna: '#f78fb8', paket: 0, progres: 0, keuangan: 0 },
-                              { kode: 'BANGTAH', name: 'Bangunan Gedung dan Pertanahan', warna: '#fbbf24', paket: 0, progres: 0, keuangan: 0 },
-                          ]
-                    ).map((b) => (
-                        <button
-                            type='button'
-                            key={b.kode}
-                            onClick={() => setAktif(aktif === b.kode ? null : b.kode)}
-                            className={`plus-bidang-item${aktif === b.kode ? ' aktif' : ''}`}
-                            title={b.name}
-                            aria-pressed={aktif === b.kode}
-                        >
-                            <i style={{ background: b.warna }} />
-                            <span>{b.kode}</span>
-                            <b>{b.paket}</b>
-                        </button>
-                    ))}
-                    {aktif ? (
-                        <button type='button' className='plus-bidang-reset' onClick={() => setAktif(null)}>
-                            Tampilkan semua bidang
-                        </button>
-                    ) : null}
-                </div>
-
-                <nav className='plus-nav'>
-                    {NAV.map((item) => (
-                        <a
-                            key={item.href}
-                            href={item.href}
-                            className={item.href === '#ringkasan' ? 'plus-active' : undefined}
-                        >
-                            <item.icon size={17} />
-                            {item.label}
-                        </a>
-                    ))}
-                    <a href='/dashboard'>
-                        <ArrowLeft size={17} />
-                        Kembali ke Arumanis
-                    </a>
-                </nav>
-
-                <div className='plus-side-card'>
-                    <b>Realisasi keuangan TA {tahunAnggaran}</b>
-                    <div className='plus-bar'>
-                        <i style={{ width: `${Math.min(pctKeuangan, 100)}%` }} />
-                    </div>
-                    <span>
-                        {formatCurrency(realisasi)} dari {formatCurrency(paguPaket)} ({pctKeuangan}%)
-                    </span>
-                </div>
-            </aside>
+                    </>
+                }
+            />
 
             <main className='plus-main'>
                 <header className='plus-hero' id='ringkasan'>

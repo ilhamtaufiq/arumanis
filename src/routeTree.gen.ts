@@ -33,6 +33,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as PublikasiIndexRouteImport } from './routes/publikasi/index'
 import { Route as MIndexRouteImport } from './routes/m/index'
 import { Route as PublikasiSlugRouteImport } from './routes/publikasi/$slug'
+import { Route as PlusKontrakRouteImport } from './routes/plus_.kontrak'
 import { Route as MProgresRouteImport } from './routes/m/progres'
 import { Route as MProfilRouteImport } from './routes/m/profil'
 import { Route as MNotifikasiRouteImport } from './routes/m/notifikasi'
@@ -287,6 +288,11 @@ const PublikasiSlugRoute = PublikasiSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => PublikasiRoute,
+} as any)
+const PlusKontrakRoute = PlusKontrakRouteImport.update({
+  id: '/plus_/kontrak',
+  path: '/plus/kontrak',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const MProgresRoute = MProgresRouteImport.update({
   id: '/progres',
@@ -1107,6 +1113,7 @@ export interface FileRoutesByFullPath {
   '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
+  '/plus/kontrak': typeof PlusKontrakRoute
   '/publikasi/$slug': typeof PublikasiSlugRoute
   '/m/': typeof MIndexRoute
   '/publikasi/': typeof PublikasiIndexRoute
@@ -1264,6 +1271,7 @@ export interface FileRoutesByTo {
   '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
+  '/plus/kontrak': typeof PlusKontrakRoute
   '/publikasi/$slug': typeof PublikasiSlugRoute
   '/m': typeof MIndexRoute
   '/publikasi': typeof PublikasiIndexRoute
@@ -1426,6 +1434,7 @@ export interface FileRoutesById {
   '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
+  '/plus_/kontrak': typeof PlusKontrakRoute
   '/publikasi/$slug': typeof PublikasiSlugRoute
   '/m/': typeof MIndexRoute
   '/publikasi/': typeof PublikasiIndexRoute
@@ -1588,6 +1597,7 @@ export interface FileRouteTypes {
     | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
+    | '/plus/kontrak'
     | '/publikasi/$slug'
     | '/m/'
     | '/publikasi/'
@@ -1745,6 +1755,7 @@ export interface FileRouteTypes {
     | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
+    | '/plus/kontrak'
     | '/publikasi/$slug'
     | '/m'
     | '/publikasi'
@@ -1906,6 +1917,7 @@ export interface FileRouteTypes {
     | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
+    | '/plus_/kontrak'
     | '/publikasi/$slug'
     | '/m/'
     | '/publikasi/'
@@ -2046,6 +2058,7 @@ export interface RootRouteChildren {
   ToolsRoute: typeof ToolsRoute
   TujuanManfaatHasilRoute: typeof TujuanManfaatHasilRoute
   UnauthorizedRoute: typeof UnauthorizedRoute
+  PlusKontrakRoute: typeof PlusKontrakRoute
   KelembagaanSpamFormTokenRoute: typeof KelembagaanSpamFormTokenRoute
   PlusPekerjaanIdRoute: typeof PlusPekerjaanIdRoute
   PlusPekerjaanIndexRoute: typeof PlusPekerjaanIndexRoute
@@ -2220,6 +2233,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/publikasi/$slug'
       preLoaderRoute: typeof PublikasiSlugRouteImport
       parentRoute: typeof PublikasiRoute
+    }
+    '/plus_/kontrak': {
+      id: '/plus_/kontrak'
+      path: '/plus/kontrak'
+      fullPath: '/plus/kontrak'
+      preLoaderRoute: typeof PlusKontrakRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/m/progres': {
       id: '/m/progres'
@@ -3546,6 +3566,7 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsRoute: ToolsRoute,
   TujuanManfaatHasilRoute: TujuanManfaatHasilRoute,
   UnauthorizedRoute: UnauthorizedRoute,
+  PlusKontrakRoute: PlusKontrakRoute,
   KelembagaanSpamFormTokenRoute: KelembagaanSpamFormTokenRoute,
   PlusPekerjaanIdRoute: PlusPekerjaanIdRoute,
   PlusPekerjaanIndexRoute: PlusPekerjaanIndexRoute,
