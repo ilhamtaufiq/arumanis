@@ -1,13 +1,24 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Building2, ClipboardList, Download, FileCheck2, Wallet } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
+import { AlertTriangle, Building2, ClipboardList, FileCheck2, FileText, Wallet } from 'lucide-react'
 
 import api from '@/lib/api-client'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
-import { formatCurrency, formatNumber } from '@/features/dashboard/lib/format'
 import { getPlusRingkasan } from '@/features/plus/api'
 import { PlusPeta } from '@/features/plus/PlusPeta'
-import { PlusSide } from '@/features/plus/PlusSide'
+import { BadgeSeluruhBidang, PlusSide } from '@/features/plus/PlusSide'
+import {
+    angka,
+    kodeBidangTampil,
+    labelBidangPenuh,
+    namaBidangTampil,
+    persen,
+    persenBertanda,
+    rupiah,
+    tanggalSingkat,
+    useJudulPlus,
+} from '@/features/plus/format'
 import type { DokumentasiFoto, KurvaBulan, PaketPerhatian, SebaranKecamatan } from '@/features/plus/api'
 import type { Pekerjaan } from '@/features/pekerjaan/types'
 import '@/features/plus/plus.css'
@@ -19,24 +30,44 @@ type PekerjaanList = {
 
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des']
 
-/** Kurva S: rencana (garis putus) vs realisasi (garis penuh) per bulan. */
+/**
+ * Kurva S: rencana (pink putus-putus) vs realisasi (ungu penuh) per bulan.
+ * API mengisi bulan tanpa laporan dengan 0; nilai 0 ditampilkan sebagai celah
+ * (bukan garis jatuh ke nol) karena persen kumulatif tidak mungkin kembali ke 0.
+ */
 function KurvaS({ kurva }: { kurva: KurvaBulan[] }) {
     const w = 680
     const h = 230
     const pad = 24
     const left = 40
-    const data = kurva.slice(0, 12)
-    if (data.length === 0) {
-        return <div className='plus-empty'>Belum ada data rencana/realisasi fisik.</div>
+    const data = [...kurva].sort((a, b) => a.bulan - b.bulan).slice(0, 12)
+    const adaData = data.some((d) => d.rencana > 0 || d.realisasi > 0)
+    if (!adaData) {
+        return <div className='plus-empty'>Belum ada laporan rencana/realisasi fisik tahun ini.</div>
     }
-    const stepX = data.length > 1 ? (w - pad - left) / (data.length - 1) : 0
+    const stepX = (w - pad - left) / 11
+    const x = (bulan: number) => left + (bulan - 1) * stepX
     const y = (v: number) => h - pad - (Math.min(v, 100) / 100) * (h - pad * 2)
-    const line = (key: 'rencana' | 'realisasi') =>
-        data.map((d, i) => `${left + i * stepX},${y(d[key])}`).join(' ')
+
+    /** Pecah garis menjadi segmen; bulan bernilai 0 = tidak ada laporan = celah. */
+    const segmen = (key: 'rencana' | 'realisasi') => {
+        const hasil: string[][] = []
+        let jalan: string[] = []
+        for (const d of data) {
+            if (d[key] > 0) {
+                jalan.push(`${x(d.bulan)},${y(d[key])}`)
+            } else if (jalan.length) {
+                hasil.push(jalan)
+                jalan = []
+            }
+        }
+        if (jalan.length) hasil.push(jalan)
+        return hasil
+    }
 
     return (
         <>
-            <svg className='plus-svg' viewBox={`0 0 ${w} ${h}`} role='img' aria-label='Kurva S rencana dan realisasi'>
+            <svg className='plus-svg' viewBox={`0 0 ${w} ${h}`} role='img' aria-label='Kurva S rencana dan realisasi fisik'>
                 {[0, 25, 50, 75, 100].map((g) => (
                     <g key={g}>
                         <line x1={left} x2={w - pad} y1={y(g)} y2={y(g)} style={{ stroke: 'var(--p-line)' }} strokeWidth='1' strokeDasharray={g === 0 ? '0' : '3 4'} />
@@ -45,44 +76,86 @@ function KurvaS({ kurva }: { kurva: KurvaBulan[] }) {
                         </text>
                     </g>
                 ))}
-                <polyline points={line('rencana')} fill='none' stroke='#d6336c' strokeWidth='2' strokeDasharray='5 4' strokeLinecap='round' />
-                <polyline points={line('realisasi')} fill='none' stroke='#7c4dbd' strokeWidth='2.5' strokeLinejoin='round' strokeLinecap='round' />
-                {data.map((d, i) => (
-                    <text key={d.bulan} x={left + i * stepX} y={h - 6} textAnchor='middle' fontSize='10' style={{ fill: 'var(--p-muted)' }}>
-                        {BULAN[d.bulan - 1]}
-                    </text>
+                {segmen('rencana').map((pts, i) =>
+                    pts.length > 1 ? (
+                        <polyline key={`ren-${i}`} points={pts.join(' ')} fill='none' stroke='#d6336c' strokeWidth='2' strokeDasharray='5 4' strokeLinecap='round' />
+                    ) : null,
+                )}
+                {segmen('realisasi').map((pts, i) =>
+                    pts.length > 1 ? (
+                        <polyline key={`real-${i}`} points={pts.join(' ')} fill='none' stroke='#7c4dbd' strokeWidth='2.5' strokeLinejoin='round' strokeLinecap='round' />
+                    ) : null,
+                )}
+                {data.map((d) => (
+                    <g key={d.bulan}>
+                        {d.rencana > 0 ? (
+                            <circle cx={x(d.bulan)} cy={y(d.rencana)} r='3' fill='#d6336c'>
+                                <title>{`${BULAN[d.bulan - 1]} — rencana ${persen(d.rencana, 1)}`}</title>
+                            </circle>
+                        ) : null}
+                        {d.realisasi > 0 ? (
+                            <circle cx={x(d.bulan)} cy={y(d.realisasi)} r='3.5' fill='#7c4dbd'>
+                                <title>{`${BULAN[d.bulan - 1]} — realisasi ${persen(d.realisasi, 1)}`}</title>
+                            </circle>
+                        ) : null}
+                        <text x={x(d.bulan)} y={h - 6} textAnchor='middle' fontSize='10' style={{ fill: 'var(--p-muted)' }}>
+                            {BULAN[d.bulan - 1]}
+                        </text>
+                    </g>
                 ))}
             </svg>
             <div className='plus-legend'>
                 <span><i style={{ background: '#d6336c' }} />Rencana</span>
                 <span><i style={{ background: '#7c4dbd' }} />Realisasi</span>
             </div>
+            <p className='plus-footnote'>
+                Rata-rata persen dari paket yang melapor pada bulan tersebut. Bulan tanpa laporan ditampilkan
+                sebagai celah, bukan nol — jadi garis tidak jatuh hanya karena belum ada yang melapor.
+            </p>
         </>
     )
 }
 
-function TahapanBar({ tahapan }: { tahapan: { perencanaan: number; pengadaan: number; pelaksanaan: number; pengawasan: number; serah_terima: number } }) {
+function TahapanBar({
+    tahapan,
+    hrefTahap,
+}: {
+    tahapan: { perencanaan: number; pengadaan: number; pelaksanaan: number; pengawasan: number; serah_terima: number }
+    hrefTahap: (tahap: string) => string | null
+}) {
     const items = [
-        { label: 'Perencanaan', sub: 'DED, RAB & survei', value: tahapan.perencanaan, warna: '#94a3b8' },
-        { label: 'Pengadaan', sub: 'Lelang / SPK', value: tahapan.pengadaan, warna: '#0369a1' },
-        { label: 'Pelaksanaan', sub: 'Konstruksi', value: tahapan.pelaksanaan, warna: '#7c4dbd' },
-        { label: 'Pengawasan', sub: 'Opname & uji mutu', value: tahapan.pengawasan, warna: '#d97706' },
-        { label: 'Serah terima', sub: 'PHO / FHO', value: tahapan.serah_terima, warna: '#15803d' },
+        { key: 'perencanaan', label: 'Perencanaan', sub: 'DED, RAB & survei', value: tahapan.perencanaan, warna: '#94a3b8' },
+        { key: 'pengadaan', label: 'Pengadaan', sub: 'Lelang / SPK', value: tahapan.pengadaan, warna: '#0369a1' },
+        { key: 'pelaksanaan', label: 'Pelaksanaan', sub: 'Konstruksi', value: tahapan.pelaksanaan, warna: '#7c4dbd' },
+        { key: 'pengawasan', label: 'Pengawasan', sub: 'Opname & uji mutu', value: tahapan.pengawasan, warna: '#d97706' },
+        { key: 'serah_terima', label: 'Serah terima', sub: 'PHO / FHO', value: tahapan.serah_terima, warna: '#15803d' },
     ]
     const total = items.reduce((a, b) => a + b.value, 0)
     return (
         <div className='plus-pipeline'>
-            {items.map((it) => (
-                <div className='plus-stage' key={it.label}>
-                    <span className='plus-stage-dot' style={{ background: it.warna }} />
-                    <b>{it.label}</b>
-                    <span className='plus-stage-sub'>{it.sub}</span>
-                    <strong>{formatNumber(it.value)}</strong>
-                    <span className='plus-stage-bar'>
-                        <i style={{ width: `${total ? (it.value / total) * 100 : 0}%`, background: it.warna }} />
-                    </span>
-                </div>
-            ))}
+            {items.map((it) => {
+                const href = hrefTahap(it.key)
+                const isi = (
+                    <>
+                        <span className='plus-stage-dot' style={{ background: it.warna }} />
+                        <b>{it.label}</b>
+                        <span className='plus-stage-sub'>{it.sub}</span>
+                        <strong>{angka(it.value)}</strong>
+                        <span className='plus-stage-bar'>
+                            <i style={{ width: `${total ? (it.value / total) * 100 : 0}%`, background: it.warna }} />
+                        </span>
+                    </>
+                )
+                return href ? (
+                    <a key={it.key} className='plus-stage plus-stage-link' href={href} title={`Lihat paket tahap ${it.label.toLowerCase()}`}>
+                        {isi}
+                    </a>
+                ) : (
+                    <div className='plus-stage' key={it.key}>
+                        {isi}
+                    </div>
+                )
+            })}
         </div>
     )
 }
@@ -99,10 +172,10 @@ function StatusJadwal({ jadwal }: { jadwal: { terlambat: number; tepat: number; 
         <div className='plus-jadwal'>
             {rows.map((r) => (
                 <div key={r.label} className='plus-jadwal-row'>
-                    <span className={`plus-chip ${r.cls}`}>{formatNumber(r.value)}</span>
+                    <span className={`plus-chip ${r.cls}`}>{angka(r.value)}</span>
                     <div>
                         <div className='plus-jadwal-label'>
-                            {r.label} · {total ? Math.round((r.value / total) * 100) : 0}%
+                            {r.label} · {total ? persen((r.value / total) * 100) : '—'}
                         </div>
                         <div className='plus-track'>
                             <i style={{ width: `${total ? (r.value / total) * 100 : 0}%` }} />
@@ -114,21 +187,21 @@ function StatusJadwal({ jadwal }: { jadwal: { terlambat: number; tepat: number; 
     )
 }
 
-function PerluPerhatian({ items }: { items: PaketPerhatian[] }) {
+function PerluPerhatian({ items, lingkupKosong }: { items: PaketPerhatian[]; lingkupKosong: string }) {
     if (items.length === 0) {
-        return <div className='plus-empty'>Tidak ada paket dengan deviasi berarti.</div>
+        return <div className='plus-empty'>Tidak ada paket terlambat lebih dari 5% {lingkupKosong}.</div>
     }
     return (
         <ul className='plus-perhatian'>
-            {items.map((p) => (
+            {items.slice(0, 5).map((p) => (
                 <li key={p.paket_id}>
                     <a href={`/plus/pekerjaan/${p.paket_id}`}>{p.nama}</a>
                     <div className='plus-perhatian-meta'>
-                        <span className='plus-chip warn'>{p.kode}</span>
+                        <span className='plus-chip warn'>{kodeBidangTampil(p.kode)}</span>
                         <span>
-                            realisasi {p.realisasi}% vs rencana {p.rencana}%
+                            realisasi {persen(p.realisasi, 1)} vs rencana {persen(p.rencana, 1)} · pagu {rupiah(p.pagu)}
                         </span>
-                        <b>{p.deviasi}%</b>
+                        <b>{persenBertanda(p.deviasi)}</b>
                     </div>
                 </li>
             ))}
@@ -136,7 +209,7 @@ function PerluPerhatian({ items }: { items: PaketPerhatian[] }) {
     )
 }
 
-function Sebaran({ items }: { items: SebaranKecamatan[] }) {
+function Sebaran({ items, bidangAktif }: { items: SebaranKecamatan[]; bidangAktif: string | null }) {
     if (items.length === 0) {
         return <div className='plus-empty'>Belum ada paket dengan kecamatan terisi.</div>
     }
@@ -144,34 +217,61 @@ function Sebaran({ items }: { items: SebaranKecamatan[] }) {
     return (
         <div className='plus-bars'>
             {items.map((i) => (
-                <div className='plus-bar-row' key={i.nama}>
+                <a
+                    className='plus-bar-row plus-bar-link'
+                    key={i.nama}
+                    href={`/plus/pekerjaan?q=${encodeURIComponent(i.nama)}${bidangAktif ? `&bidang=${encodeURIComponent(bidangAktif)}` : ''}`}
+                    title={`Lihat paket di Kecamatan ${i.nama}`}
+                >
                     <div className='plus-bar-top'>
                         <span style={{ color: 'var(--p-ink)', fontWeight: 800 }}>{i.nama}</span>
                         <span>
-                            {i.paket} paket · {formatCurrency(i.pagu)}
+                            {angka(i.paket)} paket · {rupiah(i.pagu)}
                         </span>
                     </div>
                     <div className='plus-track'>
                         <i style={{ width: `${(i.paket / max) * 100}%` }} />
                     </div>
-                </div>
+                </a>
             ))}
         </div>
     )
 }
 
 function Dokumentasi({ items }: { items: DokumentasiFoto[] }) {
-    if (items.length === 0) {
+    // Satu foto terbaru per paket: strip "terbaru" tidak boleh diisi tahapan
+    // progres paket yang sama. Endpoint belum mengirim id paket, jadi
+    // pengelompokan memakai nama paket dan tautan menuju pencarian nama itu.
+    const perPaket = useMemo(() => {
+        const terlihat = new Set<string>()
+        const hasil: DokumentasiFoto[] = []
+        for (const f of items) {
+            const kunci = f.nama.trim().toLowerCase()
+            if (terlihat.has(kunci)) continue
+            terlihat.add(kunci)
+            hasil.push(f)
+        }
+        return hasil
+    }, [items])
+
+    if (perPaket.length === 0) {
         return <div className='plus-empty'>Belum ada foto terdokumentasi pada tahun ini.</div>
     }
     return (
         <div className='plus-dok'>
-            {items.map((f) => (
+            {perPaket.map((f) => (
                 <figure key={f.media_id}>
-                    <img src={f.url} alt={f.keterangan ?? f.nama} loading='lazy' />
+                    <a href={`/plus/pekerjaan?q=${encodeURIComponent(f.nama)}`} title={`Cari paket: ${f.nama}`}>
+                        <img
+                            src={f.url}
+                            alt={`Foto ${f.keterangan ?? 'pekerjaan'} — ${f.nama}${f.tanggal ? `, ${tanggalSingkat(f.tanggal)}` : ''}`}
+                            loading='lazy'
+                        />
+                    </a>
                     <figcaption>
-                        <b>{f.keterangan ?? 'Foto'}</b>
+                        <b>{f.keterangan ?? 'Foto pekerjaan'}</b>
                         <span>{f.nama}</span>
+                        {f.tanggal ? <span className='plus-dok-tanggal'>{tanggalSingkat(f.tanggal)}</span> : null}
                     </figcaption>
                 </figure>
             ))}
@@ -179,9 +279,26 @@ function Dokumentasi({ items }: { items: DokumentasiFoto[] }) {
     )
 }
 
-export function PlusPage() {
+function SkeletonKartu({ baris = 3 }: { baris?: number }) {
+    return (
+        <div className='plus-skeleton-blok' aria-hidden='true'>
+            {Array.from({ length: baris }).map((_, i) => (
+                <span key={i} className='plus-skeleton plus-skeleton-line' style={{ width: `${92 - i * 14}%` }} />
+            ))}
+        </div>
+    )
+}
+
+export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
+    useJudulPlus('arumanis+ — Ringkasan')
     const { tahunAnggaran } = useAppSettingsValues()
-    const [aktif, setAktif] = useState<string | null>(null)
+    const navigate = useNavigate()
+    const aktif = bidangAwal?.trim() ? bidangAwal.trim().toUpperCase() : null
+
+    const pilihBidang = (kode: string) => {
+        const berikut = aktif === kode ? undefined : kode
+        void navigate({ to: '/plus', search: berikut ? { bidang: berikut } : {} })
+    }
 
     const ringkasQuery = useQuery({
         queryKey: ['plus-ringkasan', tahunAnggaran],
@@ -198,32 +315,33 @@ export function PlusPage() {
                     per_page: 8,
                     sort_by: 'pagu',
                     sort_direction: 'desc',
+                    status: 'active',
                     ...(aktif ? { bidang: aktif } : {}),
                 },
             }),
         staleTime: 60_000,
+        placeholderData: (sebelumnya) => sebelumnya,
     })
 
     const pekerjaan = pekerjaanQuery.data?.data ?? []
     const ringkas = ringkasQuery.data
+    const memuat = ringkasQuery.isLoading
     const semua = ringkas?.bidang ?? []
-    const dipilih = aktif ? semua.find((b) => b.kode === aktif) : undefined
+    const dipilih = aktif ? semua.find((b) => b.kode.toUpperCase() === aktif) : undefined
     const total = ringkas?.total
     const totalPaket = dipilih?.paket ?? total?.paket ?? 0
     const berkontrak = dipilih?.berkontrak ?? total?.berkontrak ?? 0
     const paguPaket = dipilih?.pagu ?? total?.pagu ?? 0
     const realisasi = dipilih?.sp2d ?? total?.sp2d ?? 0
-    const statsLoading = ringkasQuery.isLoading
     const paguKegiatan = dipilih ? dipilih.pagu_kegiatan : semua.reduce((a, b) => a + b.pagu_kegiatan, 0)
-
-    const pctKontrak = totalPaket > 0 ? Math.round((berkontrak / totalPaket) * 100) : 0
-    const pctKeuangan = paguPaket > 0 ? Math.round((realisasi / paguPaket) * 100) : 0
+    const pctKontrak = totalPaket > 0 ? (berkontrak / totalPaket) * 100 : 0
+    const pctKeuangan = paguPaket > 0 ? (realisasi / paguPaket) * 100 : 0
 
     const bidangRingkas = useMemo(
         () =>
             (ringkas?.bidang ?? []).map((b) => ({
                 kode: b.kode,
-                name: b.nama,
+                name: namaBidangTampil(b.kode, b.nama),
                 warna: b.warna,
                 paket: b.paket,
                 progres: b.progres_fisik,
@@ -232,184 +350,279 @@ export function PlusPage() {
         [ringkas],
     )
 
-    const lingkup = dipilih ? `bidang ${dipilih.kode}` : 'seluruh bidang'
+    // Widget ringkasan (tahapan, kurva, jadwal, sebaran, foto) datang dari
+    // endpoint yang belum mendukung filter bidang: saat satu bidang dipilih,
+    // widget itu diberi badge "Seluruh bidang" dan caption-nya tidak diubah
+    // seolah-olah datanya milik bidang terpilih. Perhatian bisa difilter di
+    // klien karena setiap item membawa kode bidangnya.
+    const perhatian = (ringkas?.perhatian ?? []).filter(
+        (p) => !aktif || p.kode.toUpperCase() === aktif,
+    )
+    const bidangKosong = !memuat && dipilih !== undefined && dipilih.paket === 0
+    const lingkup = dipilih ? labelBidangPenuh(dipilih.kode, dipilih.nama) : 'seluruh bidang'
+
+    const hrefTahap = (tahap: string) => {
+        // Hanya tahap perencanaan yang punya padanan filter persis di daftar
+        // (belum berkontrak); tahap lain belum bisa difilter dari parameter
+        // yang tersedia, jadi tidak dibuat tautan yang menyesatkan.
+        if (tahap !== 'perencanaan') return null
+        const params = new URLSearchParams({ kontrak: 'belum', status: 'active' })
+        if (aktif) params.set('bidang', aktif)
+        return `/plus/pekerjaan?${params.toString()}`
+    }
 
     return (
         <div className='plus-root'>
             <PlusSide
-                bidang={bidangRingkas.length > 0 ? bidangRingkas.map((b) => ({ kode: b.kode, nama: b.name, warna: b.warna, paket: b.paket })) : []}
+                bidang={bidangRingkas.map((b) => ({ kode: b.kode, nama: b.name, warna: b.warna, paket: b.paket }))}
                 aktif={aktif}
-                onToggle={(kode) => setAktif(aktif === kode ? null : kode)}
+                onToggle={pilihBidang}
                 nav='ringkasan'
+                memuatBidang={memuat}
                 footer={
-                    <>
-                        <b>Realisasi keuangan TA {tahunAnggaran}</b>
-                        <div className='plus-bar'>
-                            <i style={{ width: `${Math.min(pctKeuangan, 100)}%` }} />
-                        </div>
-                        <span>
-                            {formatCurrency(realisasi)} dari {formatCurrency(paguPaket)} ({pctKeuangan}%)
-                        </span>
-                    </>
+                    memuat ? (
+                        <SkeletonKartu baris={2} />
+                    ) : (
+                        <>
+                            <b>Realisasi keuangan TA {tahunAnggaran}</b>
+                            <div className='plus-bar'>
+                                <i style={{ width: `${Math.min(pctKeuangan, 100)}%` }} />
+                            </div>
+                            <span>
+                                {rupiah(realisasi)} dari pagu paket {rupiah(paguPaket)} ({persen(pctKeuangan)})
+                                {dipilih ? ` · ${kodeBidangTampil(dipilih.kode)}` : ' · seluruh bidang'}
+                            </span>
+                        </>
+                    )
                 }
             />
 
             <main className='plus-main'>
-                <header className='plus-hero' id='ringkasan'>
+                <header className='plus-hero plus-hero-ringkas' id='ringkasan'>
                     <div>
-                        <h1>Pantau pekerjaan, dari perencanaan sampai serah terima</h1>
-                        <p>
-                            Ringkasan TA {tahunAnggaran} · {formatNumber(totalPaket)} paket aktif,{' '}
-                            {formatNumber(berkontrak)} berkontrak ({pctKontrak}%) di {lingkup}.
-                        </p>
+                        <h1>Ringkasan pekerjaan TA {tahunAnggaran}</h1>
+                        {memuat ? (
+                            <p aria-live='polite'>Memuat data {lingkup}…</p>
+                        ) : ringkasQuery.isError ? (
+                            <p>
+                                Data ringkasan gagal dimuat.{' '}
+                                <button type='button' className='plus-tautan' onClick={() => void ringkasQuery.refetch()}>
+                                    Coba lagi
+                                </button>
+                            </p>
+                        ) : bidangKosong && dipilih ? (
+                            <p>
+                                Belum ada paket {labelBidangPenuh(dipilih.kode, dipilih.nama)} pada TA{' '}
+                                {tahunAnggaran}. Angka di bawah yang bertanda “Seluruh bidang” adalah gabungan
+                                ketiga bidang, bukan data {kodeBidangTampil(dipilih.kode)}.
+                            </p>
+                        ) : (
+                            <p>
+                                {angka(totalPaket)} paket aktif (tidak termasuk paket batal), {angka(berkontrak)}{' '}
+                                sudah berkontrak ({persen(pctKontrak)}) di {lingkup}.
+                            </p>
+                        )}
                     </div>
                     <div className='plus-actions'>
                         <a className='plus-btn plus-btn-primary' href='/progress'>
                             <FileCheck2 size={16} />
-                            Input Progress
+                            Buka Input Progres
                         </a>
                         <a className='plus-btn' href='/laporan'>
-                            <Download size={16} />
-                            Unduh Rekap
+                            <FileText size={16} />
+                            Lihat Laporan Rekap
                         </a>
                     </div>
                 </header>
 
-                <section className='plus-card' id='tahapan'>
-                    <h2>Alur tahapan pekerjaan</h2>
-                    <p className='plus-hint'>
-                        Aturan: belum berkontrak → Perencanaan; berkontrak tanpa realisasi → Pengadaan;
-                        realisasi 1–79% → Pelaksanaan; 80–99% → Pengawasan; ≥100% → Serah terima.
-                    </p>
-                    <TahapanBar
-                        tahapan={
-                            ringkas?.tahapan ?? {
-                                perencanaan: 0,
-                                pengadaan: 0,
-                                pelaksanaan: 0,
-                                pengawasan: 0,
-                                serah_terima: 0,
-                            }
-                        }
-                    />
-                </section>
-
-                <section className='plus-kpi'>
+                <section className='plus-kpi' aria-label='Indikator utama'>
                     <div className='plus-card'>
                         <small><ClipboardList size={13} /> Paket aktif</small>
-                        <div className='plus-val'>{statsLoading ? '…' : formatNumber(totalPaket)}</div>
-                        <div className='plus-sub'>{formatNumber(berkontrak)} sudah berkontrak</div>
+                        <div className='plus-val'>{memuat ? <span className='plus-skeleton plus-skeleton-val' /> : angka(totalPaket)}</div>
+                        <div className='plus-sub'>
+                            {memuat ? 'memuat…' : `${angka(berkontrak)} berkontrak · paket batal tidak dihitung`}
+                        </div>
                     </div>
                     <div className='plus-card'>
                         <small><Wallet size={13} /> Pagu paket</small>
-                        <div className='plus-val'>{statsLoading ? '…' : formatCurrency(paguPaket)}</div>
-                        <div className='plus-sub'>pagu kegiatan {formatCurrency(paguKegiatan)}</div>
+                        <div className='plus-val'>{memuat ? <span className='plus-skeleton plus-skeleton-val' /> : rupiah(paguPaket)}</div>
+                        <div className='plus-sub'>
+                            {memuat ? 'memuat…' : `pagu kegiatan induk ${rupiah(paguKegiatan)}`}
+                        </div>
                     </div>
                     <div className='plus-card'>
                         <small><FileCheck2 size={13} /> Realisasi keuangan</small>
-                        <div className='plus-val'>{formatCurrency(realisasi)}</div>
-                        <div className='plus-sub'>{pctKeuangan}% dari pagu paket</div>
+                        <div className='plus-val'>{memuat ? <span className='plus-skeleton plus-skeleton-val' /> : rupiah(realisasi)}</div>
+                        <div className='plus-sub'>{memuat ? 'memuat…' : `${persen(pctKeuangan)} dari pagu paket`}</div>
                     </div>
                     <div className='plus-card'>
                         <small><Building2 size={13} /> Kegiatan</small>
                         <div className='plus-val'>
-                            {formatNumber(dipilih ? dipilih.kegiatan : total?.kegiatan ?? 0)}
+                            {memuat ? <span className='plus-skeleton plus-skeleton-val' /> : angka(dipilih ? dipilih.kegiatan : (total?.kegiatan ?? 0))}
                         </div>
                         <div className='plus-sub'>
-                            {dipilih ? `bidang ${dipilih.kode}` : `${formatNumber(bidangRingkas.length)} bidang pengampu`}
+                            {dipilih ? labelBidangPenuh(dipilih.kode, dipilih.nama) : '3 bidang pengampu'}
                         </div>
                     </div>
+                </section>
+                <p className='plus-footnote plus-footnote-kpi'>
+                    Pagu paket adalah total pagu paket aktif; pagu kegiatan adalah anggaran kegiatan induknya
+                    (termasuk belanja di luar paket), jadi keduanya memang berbeda.
+                </p>
+
+                <section className='plus-grid plus-grid-utama'>
+                    <div className='plus-card plus-card-perhatian'>
+                        <h2>
+                            <AlertTriangle size={16} /> Perlu perhatian
+                        </h2>
+                        <p className='plus-hint'>
+                            Paket terlambat lebih dari 5% dari rencana, deviasi terbesar lebih dulu · {lingkup}.
+                        </p>
+                        {memuat ? (
+                            <SkeletonKartu />
+                        ) : (
+                            <PerluPerhatian items={perhatian} lingkupKosong={dipilih ? `di ${lingkup}` : ''} />
+                        )}
+                    </div>
+
+                    <div className='plus-card'>
+                        <h2>
+                            Status jadwal paket <BadgeSeluruhBidang tampil={Boolean(dipilih)} />
+                        </h2>
+                        <p className='plus-hint'>Deviasi realisasi fisik terhadap rencana terbaru, seluruh bidang.</p>
+                        {memuat ? (
+                            <SkeletonKartu baris={4} />
+                        ) : (
+                            <StatusJadwal
+                                jadwal={ringkas?.jadwal ?? { terlambat: 0, tepat: 0, lebih_cepat: 0, belum_progres: 0 }}
+                            />
+                        )}
+                    </div>
+                </section>
+
+                <section className='plus-card' id='tahapan'>
+                    <h2>
+                        Alur tahapan pekerjaan <BadgeSeluruhBidang tampil={Boolean(dipilih)} />
+                    </h2>
+                    {memuat ? (
+                        <SkeletonKartu baris={2} />
+                    ) : (
+                        <TahapanBar
+                            tahapan={
+                                ringkas?.tahapan ?? {
+                                    perencanaan: 0,
+                                    pengadaan: 0,
+                                    pelaksanaan: 0,
+                                    pengawasan: 0,
+                                    serah_terima: 0,
+                                }
+                            }
+                            hrefTahap={hrefTahap}
+                        />
+                    )}
+                    <details className='plus-aturan'>
+                        <summary>Bagaimana tahap ditentukan?</summary>
+                        <p>
+                            Belum berkontrak → Perencanaan; berkontrak tanpa realisasi → Pengadaan; realisasi
+                            1–79% → Pelaksanaan; 80–99% → Pengawasan; ≥100% → Serah terima. Angka tahapan adalah
+                            gabungan seluruh bidang.
+                        </p>
+                    </details>
                 </section>
 
                 <section className='plus-grid' id='kurva'>
                     <div className='plus-card'>
-                        <h2>Kurva S — rencana vs realisasi fisik</h2>
-                        <p className='plus-hint'>
-                            Rata-rata persen paket per bulan, TA {tahunAnggaran} · {lingkup}.
-                        </p>
-                        <KurvaS kurva={ringkas?.kurva ?? []} />
+                        <h2>
+                            Kurva S — rencana vs realisasi fisik <BadgeSeluruhBidang tampil={Boolean(dipilih)} />
+                        </h2>
+                        <p className='plus-hint'>TA {tahunAnggaran}, gabungan seluruh bidang.</p>
+                        {memuat ? <SkeletonKartu baris={5} /> : <KurvaS kurva={ringkas?.kurva ?? []} />}
                     </div>
 
-                    <div className='plus-card'>
-                        <h2>Status jadwal paket</h2>
-                        <p className='plus-hint'>Deviasi realisasi fisik terhadap rencana terbaru.</p>
-                        <StatusJadwal
-                            jadwal={
-                                ringkas?.jadwal ?? { terlambat: 0, tepat: 0, lebih_cepat: 0, belum_progres: 0 }
-                            }
-                        />
-                    </div>
-                </section>
-
-                <section className='plus-grid' id='bidang'>
-                    <div className='plus-card'>
-                        <h2>Progress per bidang</h2>
-                        <p className='plus-hint'>Rata-rata fisik paket dan serapan keuangan.</p>
-                        <div className='plus-bars'>
-                            {bidangRingkas.length === 0 ? (
-                                <div className='plus-empty'>Belum ada paket pada tahun ini.</div>
-                            ) : (
-                                bidangRingkas.map((b) => (
-                                    <div className='plus-bar-row' key={b.kode}>
+                    <div className='plus-card' id='bidang'>
+                        <h2>Progres per bidang</h2>
+                        <p className='plus-hint'>Rata-rata fisik paket dan serapan keuangan. Klik bidang untuk memfilter.</p>
+                        {memuat ? (
+                            <SkeletonKartu baris={4} />
+                        ) : (
+                            <div className='plus-bars'>
+                                {bidangRingkas.map((b) => (
+                                    <button
+                                        type='button'
+                                        key={b.kode}
+                                        className={`plus-bar-row plus-bar-btn${aktif === b.kode.toUpperCase() ? ' aktif' : ''}`}
+                                        onClick={() => pilihBidang(b.kode.toUpperCase())}
+                                        aria-pressed={aktif === b.kode.toUpperCase()}
+                                    >
                                         <div className='plus-bar-top'>
-                                            <span style={{ color: 'var(--p-ink)', fontWeight: 800 }}>{b.name}</span>
+                                            <span style={{ color: 'var(--p-ink)', fontWeight: 800 }}>
+                                                <i className='plus-dot-bidang' style={{ background: b.warna }} />
+                                                {kodeBidangTampil(b.kode)} — {b.name}
+                                            </span>
                                             <span>
-                                                {b.paket} paket · fisik {Math.round(b.progres)}% · keu{' '}
-                                                {Math.round(b.keuangan)}%
+                                                {b.paket === 0
+                                                    ? `belum ada paket TA ${tahunAnggaran}`
+                                                    : `${angka(b.paket)} paket · fisik ${persen(b.progres)} · keuangan ${persen(b.keuangan)}`}
                                             </span>
                                         </div>
-                                        <div className='plus-track' title={`Fisik ${Math.round(b.progres)}%`}>
-                                            <i style={{ width: `${Math.min(b.progres, 100)}%` }} />
+                                        <div className='plus-track' title={`Fisik ${persen(b.progres)}`}>
+                                            <i style={{ width: `${Math.min(b.progres, 100)}%`, background: b.warna }} />
                                         </div>
-                                        <div className='plus-track keu' title={`Keuangan ${Math.round(b.keuangan)}%`}>
+                                        <div className='plus-track keu' title={`Keuangan ${persen(b.keuangan)}`}>
                                             <i style={{ width: `${Math.min(b.keuangan, 100)}%` }} />
                                         </div>
-                                    </div>
-                                ))
-                            )}
-                        </div>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                         <div className='plus-legend' style={{ marginTop: 10 }}>
-                            <span><i style={{ background: '#7c4dbd' }} />Fisik</span>
+                            <span><i style={{ background: '#7c4dbd' }} />Fisik (warna bidang)</span>
                             <span><i style={{ background: '#f78fb8' }} />Keuangan</span>
                         </div>
                     </div>
-
-                    <div className='plus-card'>
-                        <h2>Perlu perhatian pimpinan</h2>
-                        <p className='plus-hint'>Deviasi terbesar terhadap rencana · {lingkup}.</p>
-                        <PerluPerhatian items={ringkas?.perhatian ?? []} />
-                    </div>
-                </section>
-
-                <section className='plus-card' id='dokumentasi'>
-                    <h2>Dokumentasi foto &amp; dokumen pekerjaan</h2>
-                    <p className='plus-hint'>Foto terbaru dari lapangan · {lingkup}.</p>
-                    <Dokumentasi items={ringkas?.dokumentasi ?? []} />
                 </section>
 
                 <section className='plus-card' id='peta'>
-                    <h2>Sebaran pekerjaan per kecamatan</h2>
+                    <h2>
+                        Sebaran pekerjaan per kecamatan <BadgeSeluruhBidang tampil={Boolean(dipilih)} />
+                    </h2>
                     <p className='plus-hint'>
-                        Batas kecamatan dari GeoJSON BPS 2020; makin gelap = makin banyak paket. Angka paket &amp;
-                        pagu dari basis data, bukan koordinat paket. Arahkan kursor ke peta untuk detail; daftar di
-                        kanan hanya 8 kecamatan teratas.
+                        Batas kecamatan dari GeoJSON BPS 2020; makin gelap = makin banyak paket, seluruh bidang.
+                        Klik nama kecamatan untuk melihat paketnya. Daftar di kanan hanya 8 kecamatan teratas.
                     </p>
-                    <div className='plus-map-grid'>
-                        <PlusPeta items={ringkas?.sebaran_kecamatan ?? []} />
-                        <Sebaran items={(ringkas?.sebaran_kecamatan ?? []).slice(0, 8)} />
-                    </div>
+                    {memuat ? (
+                        <SkeletonKartu baris={5} />
+                    ) : (
+                        <div className='plus-map-grid'>
+                            <PlusPeta items={ringkas?.sebaran_kecamatan ?? []} />
+                            <Sebaran items={(ringkas?.sebaran_kecamatan ?? []).slice(0, 8)} bidangAktif={aktif} />
+                        </div>
+                    )}
+                </section>
+
+                <section className='plus-card' id='dokumentasi'>
+                    <h2>
+                        Dokumentasi foto lapangan <BadgeSeluruhBidang tampil={Boolean(dipilih)} />
+                    </h2>
+                    <p className='plus-hint'>Foto terbaru, satu per paket, seluruh bidang.</p>
+                    {memuat ? <SkeletonKartu baris={3} /> : <Dokumentasi items={ringkas?.dokumentasi ?? []} />}
                 </section>
 
                 <section className='plus-card' id='daftar'>
                     <h2>Daftar pekerjaan — pagu terbesar</h2>
                     <p className='plus-hint'>
-                        {formatNumber(pekerjaan.length)} paket dengan pagu tertinggi pada TA {tahunAnggaran}
-                        {aktif ? ` di bidang ${aktif}` : ''}.
+                        {pekerjaanQuery.isLoading
+                            ? 'Memuat paket…'
+                            : `${angka(pekerjaan.length)} paket aktif dengan pagu tertinggi pada TA ${tahunAnggaran}${dipilih ? ` di ${lingkup}` : ''}.`}
                     </p>
                     {pekerjaanQuery.isLoading ? (
-                        <div className='plus-empty'>Memuat pekerjaan…</div>
+                        <SkeletonKartu baris={5} />
                     ) : pekerjaan.length === 0 ? (
-                        <div className='plus-empty'>Belum ada pekerjaan pada tahun ini.</div>
+                        <div className='plus-empty'>
+                            {dipilih
+                                ? `Belum ada paket ${lingkup} pada TA ${tahunAnggaran}.`
+                                : 'Belum ada pekerjaan pada tahun ini.'}
+                        </div>
                     ) : (
                         <div className='plus-table-wrap'>
                             <table className='plus-table'>
@@ -418,6 +631,8 @@ export function PlusPage() {
                                         <th>Paket</th>
                                         <th>Bidang</th>
                                         <th className='num'>Pagu</th>
+                                        <th className='num'>Fisik</th>
+                                        <th className='num'>Deviasi</th>
                                         <th>Status</th>
                                     </tr>
                                 </thead>
@@ -430,7 +645,19 @@ export function PlusPage() {
                                             <td>
                                                 <span className='plus-chip'>{p.kegiatan?.sub_bidang ?? '—'}</span>
                                             </td>
-                                            <td className='num'>{formatCurrency(Number(p.pagu) || 0)}</td>
+                                            <td className='num'>{rupiah(Number(p.pagu) || 0)}</td>
+                                            <td className='num'>
+                                                {typeof p.progress_total === 'number' ? persen(p.progress_total, 1) : '—'}
+                                            </td>
+                                            <td className='num'>
+                                                {typeof p.deviasi === 'number' ? (
+                                                    <span className={p.deviasi < -5 ? 'plus-deviasi-buruk' : undefined}>
+                                                        {persenBertanda(p.deviasi)}
+                                                    </span>
+                                                ) : (
+                                                    '—'
+                                                )}
+                                            </td>
                                             <td>
                                                 {p.has_kontrak ? (
                                                     <span className='plus-chip ok'>Berkontrak</span>
@@ -444,10 +671,15 @@ export function PlusPage() {
                             </table>
                         </div>
                     )}
+                    <p className='plus-footnote'>
+                        <a href={`/plus/pekerjaan${aktif ? `?bidang=${encodeURIComponent(aktif)}` : ''}`}>
+                            Lihat semua paket{dipilih ? ` ${kodeBidangTampil(dipilih.kode)}` : ''} →
+                        </a>
+                    </p>
                 </section>
 
                 <p className='plus-foot'>
-                    arumanis+ · data langsung dari API Arumanis · TA {tahunAnggaran}
+                    arumanis+ · e-Monitoring Pekerjaan Terpadu Disperkim Kab. Cianjur · TA {tahunAnggaran}
                 </p>
             </main>
         </div>

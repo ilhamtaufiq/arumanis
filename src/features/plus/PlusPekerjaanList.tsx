@@ -1,27 +1,72 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Search } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
+import { ArrowDown, ArrowUp, Search, X } from 'lucide-react'
 
 import api from '@/lib/api-client'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
-import { formatCurrency, formatNumber } from '@/features/dashboard/lib/format'
 import { getPlusRingkasan } from '@/features/plus/api'
 import { PlusSide } from '@/features/plus/PlusSide'
+import { angka, kodeBidangTampil, labelBidangPenuh, persen, persenBertanda, rupiah, useJudulPlus } from '@/features/plus/format'
 import type { Pekerjaan } from '@/features/pekerjaan/types'
 import '@/features/plus/plus.css'
 
 type PekerjaanListResponse = {
     data: Pekerjaan[]
-    meta?: { current_page?: number; last_page?: number; total?: number }
+    meta?: { current_page?: number; last_page?: number; total?: number; from?: number; to?: number }
+}
+
+export type PlusPekerjaanSearch = {
+    bidang?: string
+    q?: string
+    page?: number
+    status?: 'active' | 'canceled' | 'semua'
+    kontrak?: 'sudah' | 'belum'
+    sort?: 'pagu' | 'nama_paket'
+    dir?: 'asc' | 'desc'
 }
 
 const PER_PAGE = 20
 
-export function PlusPekerjaanList() {
+const STATUS_OPSI: { key: NonNullable<PlusPekerjaanSearch['status']>; label: string }[] = [
+    { key: 'semua', label: 'Semua status' },
+    { key: 'active', label: 'Aktif' },
+    { key: 'canceled', label: 'Batal' },
+]
+
+export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
+    useJudulPlus('arumanis+ — Daftar Pekerjaan')
     const { tahunAnggaran } = useAppSettingsValues()
-    const [aktif, setAktif] = useState<string | null>(null)
-    const [cari, setCari] = useState('')
-    const [page, setPage] = useState(1)
+    const navigate = useNavigate()
+
+    const aktif = search.bidang?.trim() ? search.bidang.trim().toUpperCase() : null
+    const q = search.q ?? ''
+    const page = search.page && search.page > 0 ? search.page : 1
+    const status = search.status ?? 'semua'
+    const kontrak = search.kontrak
+    const sort = search.sort ?? 'pagu'
+    const dir = search.dir ?? 'desc'
+
+    const [cariLokal, setCariLokal] = useState(q)
+    useEffect(() => setCariLokal(q), [q])
+    useEffect(() => {
+        if (cariLokal === q) return
+        const t = window.setTimeout(() => {
+            void navigate({
+                to: '/plus/pekerjaan',
+                search: { ...search, q: cariLokal.trim() || undefined, page: undefined },
+                replace: true,
+            })
+        }, 400)
+        return () => window.clearTimeout(t)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [cariLokal])
+
+    const ubah = (patch: Partial<PlusPekerjaanSearch>) => {
+        const berikut: PlusPekerjaanSearch = { ...search, ...patch }
+        if (patch.page === undefined && !('page' in patch)) berikut.page = undefined
+        void navigate({ to: '/plus/pekerjaan', search: berikut })
+    }
 
     const ringkasQuery = useQuery({
         queryKey: ['plus-ringkasan', tahunAnggaran],
@@ -30,36 +75,55 @@ export function PlusPekerjaanList() {
     })
 
     const listQuery = useQuery({
-        queryKey: ['plus-pekerjaan-list', tahunAnggaran, aktif, cari, page],
+        queryKey: ['plus-pekerjaan-list', tahunAnggaran, aktif, q, page, status, kontrak, sort, dir],
         queryFn: () =>
             api.get<PekerjaanListResponse>('/pekerjaan', {
                 params: {
                     tahun: tahunAnggaran,
                     per_page: PER_PAGE,
                     page,
-                    sort_by: 'pagu',
-                    sort_direction: 'desc',
+                    sort_by: sort,
+                    sort_direction: dir,
                     ...(aktif ? { bidang: aktif } : {}),
-                    ...(cari.trim() ? { search: cari.trim() } : {}),
+                    ...(q.trim() ? { search: q.trim() } : {}),
+                    ...(status !== 'semua' ? { status } : {}),
+                    ...(kontrak ? { has_kontrak: kontrak === 'sudah' ? 1 : 0 } : {}),
                 },
             }),
         staleTime: 30_000,
+        placeholderData: (sebelumnya) => sebelumnya,
     })
 
-    const bidang = ringkasQuery.data?.bidang ?? []
+    const bidang = useMemo(() => ringkasQuery.data?.bidang ?? [], [ringkasQuery.data])
     const items = listQuery.data?.data ?? []
     const meta = listQuery.data?.meta
+    const total = meta?.total ?? items.length
     const lastPage = meta?.last_page ?? 1
+    const dari = total === 0 ? 0 : (meta?.from ?? (page - 1) * PER_PAGE + 1)
+    const sampai = meta?.to ?? Math.min(page * PER_PAGE, total)
+    const memuatAwal = listQuery.isLoading
+    const adaFilter = Boolean(aktif || q.trim() || status !== 'semua' || kontrak)
 
     const ringkasBidang = useMemo(
         () => bidang.map((b) => ({ kode: b.kode, nama: b.nama, warna: b.warna, paket: b.paket })),
         [bidang],
     )
+    const dipilih = aktif ? bidang.find((b) => b.kode.toUpperCase() === aktif) : undefined
 
     const pilihBidang = (kode: string) => {
-        setAktif(aktif === kode ? null : kode)
-        setPage(1)
+        ubah({ bidang: aktif === kode.toUpperCase() ? undefined : kode.toUpperCase() })
     }
+
+    const urutkan = (kolom: 'pagu' | 'nama_paket') => {
+        if (sort === kolom) {
+            ubah({ dir: dir === 'desc' ? 'asc' : 'desc' })
+        } else {
+            ubah({ sort: kolom, dir: kolom === 'pagu' ? 'desc' : 'asc' })
+        }
+    }
+
+    const ikonUrut = (kolom: 'pagu' | 'nama_paket') =>
+        sort === kolom ? (dir === 'desc' ? <ArrowDown size={13} /> : <ArrowUp size={13} />) : null
 
     return (
         <div className='plus-root'>
@@ -68,22 +132,27 @@ export function PlusPekerjaanList() {
                 aktif={aktif}
                 onToggle={pilihBidang}
                 nav='pekerjaan'
+                memuatBidang={ringkasQuery.isLoading}
                 footer={
                     <>
                         <b>Total paket TA {tahunAnggaran}</b>
-                        <span>{formatNumber(ringkasQuery.data?.total?.paket ?? 0)} paket aktif</span>
+                        <span>
+                            {ringkasQuery.isLoading
+                                ? 'memuat…'
+                                : `${angka(ringkasQuery.data?.total?.paket ?? 0)} paket aktif seluruh bidang (paket batal tidak dihitung)`}
+                        </span>
                     </>
                 }
             />
 
             <main className='plus-main'>
-                <header className='plus-hero'>
+                <header className='plus-hero plus-hero-ringkas'>
                     <div>
                         <h1>Daftar pekerjaan</h1>
-                        <p>
-                            {formatNumber(meta?.total ?? items.length)} paket pada TA {tahunAnggaran}
-                            {aktif ? ` · bidang ${aktif}` : ' · seluruh bidang'}
-                            {cari.trim() ? ` · pencarian "${cari.trim()}"` : ''}.
+                        <p aria-live='polite'>
+                            {memuatAwal
+                                ? 'Memuat daftar paket…'
+                                : `${angka(total)} paket pada TA ${tahunAnggaran}${dipilih ? ` · ${labelBidangPenuh(dipilih.kode, dipilih.nama)}` : aktif ? ` · bidang ${kodeBidangTampil(aktif)}` : ' · seluruh bidang'}${status === 'semua' ? ' · termasuk paket batal' : status === 'canceled' ? ' · hanya paket batal' : ' · hanya paket aktif'}${q.trim() ? ` · pencarian "${q.trim()}"` : ''}.`}
                         </p>
                     </div>
                 </header>
@@ -93,79 +162,183 @@ export function PlusPekerjaanList() {
                         <label className='plus-search'>
                             <Search size={15} />
                             <input
-                                value={cari}
-                                onChange={(e) => {
-                                    setCari(e.target.value)
-                                    setPage(1)
-                                }}
+                                value={cariLokal}
+                                onChange={(e) => setCariLokal(e.target.value)}
                                 placeholder='Cari nama paket, desa, kecamatan…'
                                 aria-label='Cari paket'
                             />
+                            {cariLokal ? (
+                                <button
+                                    type='button'
+                                    className='plus-search-clear'
+                                    aria-label='Bersihkan pencarian'
+                                    onClick={() => setCariLokal('')}
+                                >
+                                    <X size={15} />
+                                </button>
+                            ) : null}
                         </label>
-                        <div className='plus-filter-chips'>
+                        <div className='plus-filter-chips' role='group' aria-label='Filter bidang'>
+                            <button
+                                type='button'
+                                onClick={() => ubah({ bidang: undefined })}
+                                className={`plus-chip plus-chip-btn${aktif === null ? ' ok' : ''}`}
+                                aria-pressed={aktif === null}
+                            >
+                                Semua
+                            </button>
                             {ringkasBidang.map((b) => (
                                 <button
                                     type='button'
                                     key={b.kode}
                                     onClick={() => pilihBidang(b.kode)}
-                                    className={`plus-chip${aktif === b.kode ? ' ok' : ''}`}
+                                    className={`plus-chip plus-chip-btn${aktif === b.kode.toUpperCase() ? ' ok' : ''}`}
+                                    aria-pressed={aktif === b.kode.toUpperCase()}
                                 >
-                                    {b.kode}
+                                    {kodeBidangTampil(b.kode)}
                                 </button>
                             ))}
                         </div>
                     </div>
 
-                    {listQuery.isLoading ? (
-                        <div className='plus-empty'>Memuat pekerjaan…</div>
-                    ) : items.length === 0 ? (
-                        <div className='plus-empty'>Tidak ada paket yang cocok.</div>
-                    ) : (
-                        <div className='plus-table-wrap'>
-                            <table className='plus-table'>
-                                <thead>
-                                    <tr>
-                                        <th>Paket</th>
-                                        <th>Bidang</th>
-                                        <th>Kecamatan</th>
-                                        <th className='num'>Pagu</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {items.map((p) => (
-                                        <tr key={p.id}>
-                                            <td>
-                                                <a href={`/plus/pekerjaan/${p.id}`}>{p.nama_paket}</a>
-                                            </td>
-                                            <td>
-                                                <span className='plus-chip'>{p.kegiatan?.sub_bidang ?? '—'}</span>
-                                            </td>
-                                            <td>{p.kecamatan?.nama_kecamatan ?? '—'}</td>
-                                            <td className='num'>{formatCurrency(Number(p.pagu) || 0)}</td>
-                                            <td>
-                                                {p.status === 'canceled' ? (
-                                                    <span className='plus-chip warn'>Batal</span>
-                                                ) : p.has_kontrak ? (
-                                                    <span className='plus-chip ok'>Berkontrak</span>
-                                                ) : (
-                                                    <span className='plus-chip muted'>Belum kontrak</span>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                    <div className='plus-list-bar plus-list-bar-kedua'>
+                        <div className='plus-filter-chips' role='group' aria-label='Filter status paket'>
+                            {STATUS_OPSI.map((opsi) => (
+                                <button
+                                    type='button'
+                                    key={opsi.key}
+                                    onClick={() => ubah({ status: opsi.key === 'semua' ? undefined : opsi.key })}
+                                    className={`plus-chip plus-chip-btn${status === opsi.key ? ' ok' : ''}`}
+                                    aria-pressed={status === opsi.key}
+                                >
+                                    {opsi.label}
+                                </button>
+                            ))}
                         </div>
+                        <div className='plus-filter-chips' role='group' aria-label='Filter kontrak'>
+                            <button
+                                type='button'
+                                onClick={() => ubah({ kontrak: kontrak === 'sudah' ? undefined : 'sudah' })}
+                                className={`plus-chip plus-chip-btn${kontrak === 'sudah' ? ' ok' : ''}`}
+                                aria-pressed={kontrak === 'sudah'}
+                            >
+                                Sudah berkontrak
+                            </button>
+                            <button
+                                type='button'
+                                onClick={() => ubah({ kontrak: kontrak === 'belum' ? undefined : 'belum' })}
+                                className={`plus-chip plus-chip-btn${kontrak === 'belum' ? ' ok' : ''}`}
+                                aria-pressed={kontrak === 'belum'}
+                            >
+                                Belum berkontrak
+                            </button>
+                        </div>
+                    </div>
+
+                    {memuatAwal ? (
+                        <div className='plus-skeleton-blok' aria-label='Memuat daftar pekerjaan'>
+                            {Array.from({ length: 6 }).map((_, i) => (
+                                <span key={i} className='plus-skeleton plus-skeleton-line' style={{ width: `${96 - i * 6}%` }} />
+                            ))}
+                        </div>
+                    ) : listQuery.isError ? (
+                        <div className='plus-empty'>
+                            Daftar paket gagal dimuat.{' '}
+                            <button type='button' className='plus-tautan' onClick={() => void listQuery.refetch()}>
+                                Coba lagi
+                            </button>
+                        </div>
+                    ) : items.length === 0 ? (
+                        <div className='plus-empty'>
+                            <p>
+                                {dipilih && dipilih.paket === 0 && !q.trim()
+                                    ? `Belum ada paket ${labelBidangPenuh(dipilih.kode, dipilih.nama)} pada TA ${tahunAnggaran}.`
+                                    : 'Tidak ada paket yang cocok dengan filter ini.'}
+                            </p>
+                            {adaFilter ? (
+                                <button
+                                    type='button'
+                                    className='plus-btn'
+                                    onClick={() => void navigate({ to: '/plus/pekerjaan', search: {} })}
+                                >
+                                    Reset semua filter
+                                </button>
+                            ) : null}
+                        </div>
+                    ) : (
+                        <>
+                            <p className='plus-range' aria-live='polite'>
+                                Menampilkan {angka(dari)}–{angka(sampai)} dari {angka(total)} paket
+                                {listQuery.isFetching ? ' · memperbarui…' : ''}
+                            </p>
+                            <div className='plus-table-wrap'>
+                                <table className='plus-table'>
+                                    <thead>
+                                        <tr>
+                                            <th aria-sort={sort === 'nama_paket' ? (dir === 'desc' ? 'descending' : 'ascending') : undefined}>
+                                                <button type='button' className='plus-th-btn' onClick={() => urutkan('nama_paket')}>
+                                                    Paket {ikonUrut('nama_paket')}
+                                                </button>
+                                            </th>
+                                            <th>Bidang</th>
+                                            <th>Kecamatan</th>
+                                            <th className='num' aria-sort={sort === 'pagu' ? (dir === 'desc' ? 'descending' : 'ascending') : undefined}>
+                                                <button type='button' className='plus-th-btn' onClick={() => urutkan('pagu')}>
+                                                    Pagu {ikonUrut('pagu')}
+                                                </button>
+                                            </th>
+                                            <th className='num'>Fisik</th>
+                                            <th className='num'>Deviasi</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {items.map((p) => (
+                                            <tr key={p.id}>
+                                                <td>
+                                                    <a href={`/plus/pekerjaan/${p.id}`}>{p.nama_paket}</a>
+                                                </td>
+                                                <td>
+                                                    <span className='plus-chip'>{p.kegiatan?.sub_bidang ?? '—'}</span>
+                                                </td>
+                                                <td>{p.kecamatan?.nama_kecamatan ?? '—'}</td>
+                                                <td className='num'>{rupiah(Number(p.pagu) || 0)}</td>
+                                                <td className='num'>
+                                                    {typeof p.progress_total === 'number' ? persen(p.progress_total, 1) : '—'}
+                                                </td>
+                                                <td className='num'>
+                                                    {typeof p.deviasi === 'number' ? (
+                                                        <span className={p.deviasi < -5 ? 'plus-deviasi-buruk' : undefined}>
+                                                            {persenBertanda(p.deviasi)}
+                                                        </span>
+                                                    ) : (
+                                                        '—'
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {p.status === 'canceled' ? (
+                                                        <span className='plus-chip warn'>Batal</span>
+                                                    ) : p.has_kontrak ? (
+                                                        <span className='plus-chip ok'>Berkontrak</span>
+                                                    ) : (
+                                                        <span className='plus-chip muted'>Belum kontrak</span>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </>
                     )}
 
-                    {lastPage > 1 ? (
+                    {lastPage > 1 && !memuatAwal ? (
                         <div className='plus-pager'>
                             <button
                                 type='button'
                                 className='plus-btn'
                                 disabled={page <= 1}
-                                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                                onClick={() => ubah({ page: Math.max(1, page - 1) })}
                             >
                                 ← Sebelumnya
                             </button>
@@ -176,7 +349,7 @@ export function PlusPekerjaanList() {
                                 type='button'
                                 className='plus-btn'
                                 disabled={page >= lastPage}
-                                onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
+                                onClick={() => ubah({ page: Math.min(lastPage, page + 1) })}
                             >
                                 Berikutnya →
                             </button>
