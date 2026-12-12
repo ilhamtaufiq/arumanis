@@ -1900,3 +1900,286 @@
 /* Target sentuh breadcrumb/aksi detail ≥40px. */
 .pd-back { min-height: 40px; }
 .pd-actions .plus-btn { min-height: 40px; }
+
+/* ============================================================
+   Layout ruang kendali + panel 3 bidang + filter lengket
+   (implementasi 3 rekomendasi teratas, 12 Des 2026 malam).
+   Semua tetap ter-scope ke .plus-root.
+   ============================================================ */
+
+.plus-root {
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- 1. Ruang kendali: KPI 2x2 di kiri, Perlu perhatian sejajar --- */
+.plus-kendali {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    align-items: stretch;
+}
+.plus-kendali-kiri {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+}
+.plus-kpi-kendali {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.plus-kendali .plus-card-perhatian {
+    display: flex;
+    flex-direction: column;
+}
+.plus-kendali .plus-card-perhatian .plus-empty {
+    margin: auto 0;
+}
+@media (max-width: 1024px) {
+    .plus-kendali {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 520px) {
+    .plus-kpi-kendali {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .plus-kpi-kendali .plus-val {
+        font-size: 20px;
+    }
+}
+
+/* --- 2. Panel perbandingan 3 bidang --- */
+.plus-panel-bidang-kepala {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+.plus-panel-bidang-kepala .plus-hint {
+    margin-bottom: 0;
+}
+.plus-btn-ringkas {
+    min-height: 40px;
+    font-size: 12.5px;
+}
+.plus-bidang-panel {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 16px;
+}
+.plus-bidang-kolom {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    width: 100%;
+    min-height: 44px;
+    padding: 16px;
+    border: 1px solid var(--p-line);
+    border-radius: 14px;
+    background: var(--p-surface2);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.plus-bidang-kolom:hover {
+    border-color: var(--p-brand);
+}
+.plus-bidang-kolom:focus-visible {
+    outline: 2px solid var(--p-brand);
+    outline-offset: 2px;
+}
+.plus-bidang-kolom.aktif {
+    background: var(--p-brand-soft);
+    border-color: var(--p-brand);
+    box-shadow: inset 0 0 0 1px var(--p-brand);
+}
+.plus-bidang-kolom.kosong {
+    background: var(--p-surface);
+    border-style: dashed;
+}
+.plus-bidang-kolom-kepala {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+.plus-bidang-kolom-kepala .plus-dot-bidang {
+    margin-right: 0;
+    width: 12px;
+    height: 12px;
+}
+.plus-bidang-kolom-kepala .plus-chip {
+    margin-left: auto;
+}
+.plus-bidang-kolom-nama {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--p-muted);
+    line-height: 1.35;
+}
+.plus-bidang-kolom-besar {
+    display: grid;
+    gap: 2px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-top: 4px;
+}
+.plus-bidang-kolom-besar small {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--p-muted);
+    letter-spacing: 0;
+}
+.plus-bidang-kolom-baris {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--p-muted);
+    margin-top: 4px;
+}
+.plus-bidang-kolom-baris b {
+    color: var(--p-ink);
+}
+.plus-bidang-kolom-meta {
+    font-size: 11.5px;
+    color: var(--p-muted);
+    margin-top: 4px;
+}
+.plus-bidang-kolom-kosong {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--p-muted);
+}
+@media (max-width: 900px) {
+    .plus-bidang-panel {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- Tahapan menjadi strip ringkas di bawah ruang kendali --- */
+.plus-tahapan-strip {
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+.plus-tahapan-strip h2 {
+    margin-bottom: 10px;
+}
+.plus-tahapan-strip .plus-pipeline {
+    gap: 8px;
+}
+.plus-tahapan-strip .plus-stage {
+    padding: 9px 11px;
+    gap: 1px;
+}
+.plus-tahapan-strip .plus-stage strong {
+    font-size: 17px;
+    margin-top: 0;
+}
+.plus-tahapan-strip .plus-aturan {
+    margin-top: 8px;
+}
+@media (max-width: 900px) {
+    .plus-tahapan-strip .plus-pipeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* --- 3. Filter bar lengket di halaman daftar --- */
+.plus-card-daftar {
+    /* Kartu daftar menjadi konteks sticky bilah filter di dalamnya. */
+    overflow: visible;
+}
+.plus-filter-sticky {
+    position: sticky;
+    top: 12px;
+    z-index: 30;
+    margin: -6px -8px 14px;
+    padding: 10px 8px;
+    border: 1px solid var(--p-line);
+    border-radius: 14px;
+    background: var(--p-surface);
+    box-shadow: 0 10px 28px rgba(51, 32, 77, 0.13);
+}
+.plus-filter-sticky .plus-list-bar {
+    margin-bottom: 0;
+}
+.plus-filter-sticky .plus-list-bar-kedua {
+    margin-top: 10px;
+}
+.plus-filter-aktif {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--p-line);
+}
+.plus-filter-aktif-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--p-muted);
+}
+.plus-chip-aktif {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--p-brand);
+    border-radius: 999px;
+    background: var(--p-brand-soft);
+    color: var(--p-brand);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.plus-chip-aktif:hover {
+    background: var(--p-pink-soft);
+    border-color: var(--p-pink);
+    color: var(--p-pink);
+}
+.plus-chip-aktif:focus-visible,
+.plus-filter-reset:focus-visible {
+    outline: 2px solid var(--p-brand);
+    outline-offset: 2px;
+}
+.plus-filter-reset {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    color: var(--p-pink);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: underline;
+    cursor: pointer;
+}
+@media (max-width: 768px) {
+    /* Bilah lengket ringkas di ponsel: menempel di atas, tidak menutupi
+       bottom-nav (yang fixed di bawah), dan tidak memakan separuh layar. */
+    .plus-filter-sticky {
+        top: 8px;
+        margin: -4px -6px 12px;
+        padding: 8px 6px;
+    }
+    .plus-filter-sticky .plus-search {
+        flex-basis: 100%;
+    }
+    .plus-filter-aktif {
+        margin-top: 8px;
+        padding-top: 8px;
+    }
+}

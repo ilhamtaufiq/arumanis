@@ -7,6 +7,8 @@ import api from '@/lib/api-client'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { getPlusRingkasan } from '@/features/plus/api'
 import { PlusSide } from '@/features/plus/PlusSide'
+import { PlusFilterBar } from '@/features/plus/PlusFilterBar'
+import type { ChipFilterAktif } from '@/features/plus/PlusFilterBar'
 import { angka, kodeBidangTampil, labelBidangPenuh, persen, persenBertanda, rupiah, useJudulPlus } from '@/features/plus/format'
 import type { Pekerjaan } from '@/features/pekerjaan/types'
 import '@/features/plus/plus.css'
@@ -122,6 +124,48 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
         }
     }
 
+    const chipAktif: ChipFilterAktif[] = [
+        ...(aktif
+            ? [
+                  {
+                      kunci: 'bidang',
+                      label: dipilih ? labelBidangPenuh(dipilih.kode, dipilih.nama) : `Bidang ${kodeBidangTampil(aktif)}`,
+                      onCabut: () => ubah({ bidang: undefined }),
+                  },
+              ]
+            : []),
+        ...(q.trim()
+            ? [
+                  {
+                      kunci: 'q',
+                      label: `Pencarian “${q.trim()}”`,
+                      onCabut: () => {
+                          setCariLokal('')
+                          ubah({ q: undefined })
+                      },
+                  },
+              ]
+            : []),
+        ...(status !== 'semua'
+            ? [
+                  {
+                      kunci: 'status',
+                      label: status === 'canceled' ? 'Hanya paket batal' : 'Hanya paket aktif',
+                      onCabut: () => ubah({ status: undefined }),
+                  },
+              ]
+            : []),
+        ...(kontrak
+            ? [
+                  {
+                      kunci: 'kontrak',
+                      label: kontrak === 'sudah' ? 'Sudah berkontrak' : 'Belum berkontrak',
+                      onCabut: () => ubah({ kontrak: undefined }),
+                  },
+              ]
+            : []),
+    ]
+
     const ikonUrut = (kolom: 'pagu' | 'nama_paket') =>
         sort === kolom ? (dir === 'desc' ? <ArrowDown size={13} /> : <ArrowUp size={13} />) : null
 
@@ -157,7 +201,11 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
                     </div>
                 </header>
 
-                <section className='plus-card'>
+                <section className='plus-card plus-card-daftar'>
+                    <PlusFilterBar
+                        chipAktif={chipAktif}
+                        onReset={() => void navigate({ to: '/plus/pekerjaan', search: {} })}
+                    >
                     <div className='plus-list-bar'>
                         <label className='plus-search'>
                             <Search size={15} />
@@ -234,6 +282,8 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
                             </button>
                         </div>
                     </div>
+
+                    </PlusFilterBar>
 
                     {memuatAwal ? (
                         <div className='plus-skeleton-blok' aria-label='Memuat daftar pekerjaan'>

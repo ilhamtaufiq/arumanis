@@ -6,6 +6,8 @@ import { Search, X } from 'lucide-react'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { getPlusKontrak, getPlusRingkasan } from '@/features/plus/api'
 import { PlusSide } from '@/features/plus/PlusSide'
+import { PlusFilterBar } from '@/features/plus/PlusFilterBar'
+import type { ChipFilterAktif } from '@/features/plus/PlusFilterBar'
 import { angka, kodeBidangTampil, labelBidangPenuh, rupiah, tanggalSingkat, useJudulPlus } from '@/features/plus/format'
 import type { PlusKontrakItem } from '@/features/plus/api'
 import '@/features/plus/plus.css'
@@ -107,6 +109,30 @@ export function PlusKontrak({ search }: { search: PlusKontrakSearch }) {
         ubah({ bidang: aktif === kode.toUpperCase() ? undefined : kode.toUpperCase() })
     }
 
+    const chipAktif: ChipFilterAktif[] = [
+        ...(aktif
+            ? [
+                  {
+                      kunci: 'bidang',
+                      label: dipilih ? labelBidangPenuh(dipilih.kode, dipilih.nama) : `Bidang ${kodeBidangTampil(aktif)}`,
+                      onCabut: () => ubah({ bidang: undefined }),
+                  },
+              ]
+            : []),
+        ...(q.trim()
+            ? [
+                  {
+                      kunci: 'q',
+                      label: `Pencarian “${q.trim()}”`,
+                      onCabut: () => {
+                          setCariLokal('')
+                          ubah({ q: undefined })
+                      },
+                  },
+              ]
+            : []),
+    ]
+
     return (
         <div className='plus-root'>
             <PlusSide
@@ -146,7 +172,11 @@ export function PlusKontrak({ search }: { search: PlusKontrakSearch }) {
                     </div>
                 </header>
 
-                <section className='plus-card'>
+                <section className='plus-card plus-card-daftar'>
+                    <PlusFilterBar
+                        chipAktif={chipAktif}
+                        onReset={() => void navigate({ to: '/plus/kontrak', search: {} })}
+                    >
                     <div className='plus-list-bar'>
                         <label className='plus-search'>
                             <Search size={15} />
@@ -189,6 +219,8 @@ export function PlusKontrak({ search }: { search: PlusKontrakSearch }) {
                             ))}
                         </div>
                     </div>
+
+                    </PlusFilterBar>
 
                     {memuatAwal ? (
                         <div className='plus-skeleton-blok' aria-label='Memuat daftar kontrak'>
