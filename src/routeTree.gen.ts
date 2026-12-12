@@ -34,7 +34,10 @@ import { Route as PublikasiIndexRouteImport } from './routes/publikasi/index'
 import { Route as MIndexRouteImport } from './routes/m/index'
 import { Route as PublikasiSlugRouteImport } from './routes/publikasi/$slug'
 import { Route as PlusSipdRouteImport } from './routes/plus_.sipd'
+import { Route as PlusPengaturanBidangRouteImport } from './routes/plus_.pengaturan-bidang'
+import { Route as PlusKualitasDataRouteImport } from './routes/plus_.kualitas-data'
 import { Route as PlusKontrakRouteImport } from './routes/plus_.kontrak'
+import { Route as PlusButuhTindakanRouteImport } from './routes/plus_.butuh-tindakan'
 import { Route as MProgresRouteImport } from './routes/m/progres'
 import { Route as MProfilRouteImport } from './routes/m/profil'
 import { Route as MNotifikasiRouteImport } from './routes/m/notifikasi'
@@ -298,9 +301,24 @@ const PlusSipdRoute = PlusSipdRouteImport.update({
   path: '/plus/sipd',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlusPengaturanBidangRoute = PlusPengaturanBidangRouteImport.update({
+  id: '/plus_/pengaturan-bidang',
+  path: '/plus/pengaturan-bidang',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlusKualitasDataRoute = PlusKualitasDataRouteImport.update({
+  id: '/plus_/kualitas-data',
+  path: '/plus/kualitas-data',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlusKontrakRoute = PlusKontrakRouteImport.update({
   id: '/plus_/kontrak',
   path: '/plus/kontrak',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlusButuhTindakanRoute = PlusButuhTindakanRouteImport.update({
+  id: '/plus_/butuh-tindakan',
+  path: '/plus/butuh-tindakan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MProgresRoute = MProgresRouteImport.update({
@@ -1137,7 +1155,10 @@ export interface FileRoutesByFullPath {
   '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
+  '/plus/butuh-tindakan': typeof PlusButuhTindakanRoute
   '/plus/kontrak': typeof PlusKontrakRoute
+  '/plus/kualitas-data': typeof PlusKualitasDataRoute
+  '/plus/pengaturan-bidang': typeof PlusPengaturanBidangRoute
   '/plus/sipd': typeof PlusSipdRoute
   '/publikasi/$slug': typeof PublikasiSlugRoute
   '/m/': typeof MIndexRoute
@@ -1299,7 +1320,10 @@ export interface FileRoutesByTo {
   '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
+  '/plus/butuh-tindakan': typeof PlusButuhTindakanRoute
   '/plus/kontrak': typeof PlusKontrakRoute
+  '/plus/kualitas-data': typeof PlusKualitasDataRoute
+  '/plus/pengaturan-bidang': typeof PlusPengaturanBidangRoute
   '/plus/sipd': typeof PlusSipdRoute
   '/publikasi/$slug': typeof PublikasiSlugRoute
   '/m': typeof MIndexRoute
@@ -1466,7 +1490,10 @@ export interface FileRoutesById {
   '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
+  '/plus_/butuh-tindakan': typeof PlusButuhTindakanRoute
   '/plus_/kontrak': typeof PlusKontrakRoute
+  '/plus_/kualitas-data': typeof PlusKualitasDataRoute
+  '/plus_/pengaturan-bidang': typeof PlusPengaturanBidangRoute
   '/plus_/sipd': typeof PlusSipdRoute
   '/publikasi/$slug': typeof PublikasiSlugRoute
   '/m/': typeof MIndexRoute
@@ -1633,7 +1660,10 @@ export interface FileRouteTypes {
     | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
+    | '/plus/butuh-tindakan'
     | '/plus/kontrak'
+    | '/plus/kualitas-data'
+    | '/plus/pengaturan-bidang'
     | '/plus/sipd'
     | '/publikasi/$slug'
     | '/m/'
@@ -1795,7 +1825,10 @@ export interface FileRouteTypes {
     | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
+    | '/plus/butuh-tindakan'
     | '/plus/kontrak'
+    | '/plus/kualitas-data'
+    | '/plus/pengaturan-bidang'
     | '/plus/sipd'
     | '/publikasi/$slug'
     | '/m'
@@ -1961,7 +1994,10 @@ export interface FileRouteTypes {
     | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
+    | '/plus_/butuh-tindakan'
     | '/plus_/kontrak'
+    | '/plus_/kualitas-data'
+    | '/plus_/pengaturan-bidang'
     | '/plus_/sipd'
     | '/publikasi/$slug'
     | '/m/'
@@ -2106,7 +2142,10 @@ export interface RootRouteChildren {
   ToolsRoute: typeof ToolsRoute
   TujuanManfaatHasilRoute: typeof TujuanManfaatHasilRoute
   UnauthorizedRoute: typeof UnauthorizedRoute
+  PlusButuhTindakanRoute: typeof PlusButuhTindakanRoute
   PlusKontrakRoute: typeof PlusKontrakRoute
+  PlusKualitasDataRoute: typeof PlusKualitasDataRoute
+  PlusPengaturanBidangRoute: typeof PlusPengaturanBidangRoute
   PlusSipdRoute: typeof PlusSipdRoute
   KelembagaanSpamFormTokenRoute: typeof KelembagaanSpamFormTokenRoute
   PlusKontrakIdRoute: typeof PlusKontrakIdRoute
@@ -2293,11 +2332,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlusSipdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/plus_/pengaturan-bidang': {
+      id: '/plus_/pengaturan-bidang'
+      path: '/plus/pengaturan-bidang'
+      fullPath: '/plus/pengaturan-bidang'
+      preLoaderRoute: typeof PlusPengaturanBidangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plus_/kualitas-data': {
+      id: '/plus_/kualitas-data'
+      path: '/plus/kualitas-data'
+      fullPath: '/plus/kualitas-data'
+      preLoaderRoute: typeof PlusKualitasDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plus_/kontrak': {
       id: '/plus_/kontrak'
       path: '/plus/kontrak'
       fullPath: '/plus/kontrak'
       preLoaderRoute: typeof PlusKontrakRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plus_/butuh-tindakan': {
+      id: '/plus_/butuh-tindakan'
+      path: '/plus/butuh-tindakan'
+      fullPath: '/plus/butuh-tindakan'
+      preLoaderRoute: typeof PlusButuhTindakanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/m/progres': {
@@ -3646,7 +3706,10 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsRoute: ToolsRoute,
   TujuanManfaatHasilRoute: TujuanManfaatHasilRoute,
   UnauthorizedRoute: UnauthorizedRoute,
+  PlusButuhTindakanRoute: PlusButuhTindakanRoute,
   PlusKontrakRoute: PlusKontrakRoute,
+  PlusKualitasDataRoute: PlusKualitasDataRoute,
+  PlusPengaturanBidangRoute: PlusPengaturanBidangRoute,
   PlusSipdRoute: PlusSipdRoute,
   KelembagaanSpamFormTokenRoute: KelembagaanSpamFormTokenRoute,
   PlusKontrakIdRoute: PlusKontrakIdRoute,

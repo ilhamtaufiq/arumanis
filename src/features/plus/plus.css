@@ -2350,3 +2350,306 @@
     .plus-sipd-select { flex: 1 1 150px; }
     .plus-hero .plus-sipd-aksi { margin-top: 12px; }
 }
+
+/* ============================================================
+   Navigasi seksi + Monitoring (Butuh Tindakan, Kualitas Data)
+   + Pengaturan Bidang. Semua ter-scope ke .plus-root.
+   ============================================================ */
+
+/* Sidebar: label seksi navigasi (Utama/Monitoring/Keuangan/Admin). */
+.plus-nav-seksi {
+    display: grid;
+    gap: 4px;
+}
+.plus-nav-seksi + .plus-nav-seksi {
+    margin-top: 14px;
+}
+.plus-nav-seksi-label {
+    padding: 0 12px 2px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #a98fc9;
+}
+.plus-nav > a {
+    margin-top: 16px;
+}
+
+/* Catatan lingkup bidang di bawah hero. */
+.plus-hero .plus-hint-bidang {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--p-muted);
+}
+.plus-filter-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--p-muted);
+}
+.plus-skeleton-list {
+    display: grid;
+    gap: 10px;
+    padding: 6px 0;
+}
+.plus-skeleton-blok {
+    height: 64px;
+}
+.plus-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+.plus-peringatan {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border: 1px solid #f2c94c;
+    border-radius: 12px;
+    background: #fff8e1;
+    color: #6b5310;
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+.dark .plus-root .plus-peringatan {
+    background: rgba(242, 201, 76, 0.12);
+    color: #f2d492;
+}
+.plus-empty svg {
+    margin: 0 auto 8px;
+    color: var(--p-green);
+}
+.plus-empty .plus-btn {
+    margin-top: 10px;
+}
+
+/* Butuh Tindakan: kelompok per sumber + item aksi. */
+.plus-aksi-kelompok {
+    margin-top: 18px;
+}
+.plus-aksi-kelompok:first-of-type {
+    margin-top: 4px;
+}
+.plus-aksi-kelompok-judul {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 800;
+}
+.plus-aksi-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.plus-aksi-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border: 1px solid var(--p-line);
+    border-radius: 14px;
+    background: var(--p-surface);
+}
+.plus-aksi-isi {
+    min-width: 0;
+}
+.plus-aksi-isi b {
+    display: block;
+    margin-top: 7px;
+    font-size: 14px;
+}
+.plus-aksi-isi p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--p-muted);
+}
+.plus-aksi-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.plus-chip-tinggi {
+    background: var(--p-pink-soft);
+    color: var(--p-pink);
+}
+.plus-chip-sedang {
+    background: #fdf0dc;
+    color: var(--p-amber);
+}
+.dark .plus-root .plus-chip-sedang {
+    background: rgba(217, 119, 6, 0.18);
+    color: #f5b96b;
+}
+.plus-aksi-tangani {
+    flex: none;
+    min-height: 44px;
+}
+.plus-perhatian-lanjut {
+    margin: 12px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+}
+.plus-perhatian-lanjut a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    color: var(--p-brand);
+    text-decoration: none;
+}
+.plus-perhatian-lanjut a:hover {
+    text-decoration: underline;
+}
+
+/* Kualitas Data: tautan baris + tombol kecil target sentuh ≥40px. */
+.plus-row-link {
+    color: var(--p-ink);
+    font-weight: 700;
+    text-decoration: none;
+}
+.plus-row-link:hover {
+    color: var(--p-brand);
+    text-decoration: underline;
+}
+.plus-cell-sub {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--p-muted);
+}
+.plus-btn-kecil {
+    min-height: 40px;
+    padding: 0 13px;
+    font-size: 12.5px;
+}
+
+/* Pengaturan Bidang: daftar user + centang bidang. */
+.plus-user-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.plus-user-row {
+    display: grid;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--p-line);
+    border-radius: 14px;
+    background: var(--p-surface);
+}
+.plus-user-identitas {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    min-width: 0;
+}
+.plus-user-avatar-gelap {
+    flex: none;
+    background: var(--p-brand-soft);
+    color: var(--p-brand);
+}
+.plus-user-chip-bidang {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+}
+.plus-user-admin-catatan {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--p-muted);
+}
+.plus-user-atur {
+    display: grid;
+    gap: 10px;
+}
+.plus-bidang-centang {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.plus-centang {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 8px 13px;
+    border: 1px solid var(--p-line);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13px;
+}
+.plus-centang.aktif {
+    border-color: var(--p-brand);
+    background: var(--p-brand-soft);
+}
+.plus-centang input {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--p-brand);
+    flex: none;
+}
+.plus-centang span {
+    display: grid;
+    line-height: 1.3;
+}
+.plus-centang small {
+    color: var(--p-muted);
+    font-size: 11px;
+}
+.plus-user-simpan {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+.plus-user-simpan .plus-btn {
+    min-height: 44px;
+}
+.plus-user-simpan .plus-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.plus-umpan-balik {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+.plus-umpan-balik.sukses {
+    color: var(--p-green);
+}
+.plus-umpan-balik.gagal {
+    color: var(--p-pink);
+}
+
+@media (max-width: 640px) {
+    .plus-aksi-item {
+        flex-direction: column;
+    }
+    .plus-aksi-tangani {
+        align-self: stretch;
+        justify-content: center;
+    }
+    .plus-centang {
+        flex: 1 1 100%;
+    }
+}

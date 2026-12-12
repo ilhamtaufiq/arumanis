@@ -533,6 +533,11 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
                         ) : (
                             <PerluPerhatian items={perhatian} lingkupKosong={dipilih ? `di ${lingkup}` : ''} />
                         )}
+                        <p className='plus-perhatian-lanjut'>
+                            <a href={`/plus/butuh-tindakan${aktif ? `?bidang=${encodeURIComponent(aktif)}` : ''}`}>
+                                Lihat semua di Butuh Tindakan →
+                            </a>
+                        </p>
                     </div>
                 </section>
 

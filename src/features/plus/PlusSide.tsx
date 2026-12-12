@@ -1,21 +1,16 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, ClipboardList, FileSignature, LayoutGrid, Layers, RefreshCw } from 'lucide-react'
+import { ArrowLeft, Layers } from 'lucide-react'
 
 import { useAuthStore } from '@/stores/auth-stores'
 import { saringBidangDiizinkan } from '@/lib/user-bidang'
 import { angka, kodeBidangTampil, namaBidangTampil } from '@/features/plus/format'
 import { labelKodeBidangUser, useAksesBidang } from '@/features/plus/use-akses-bidang'
+import { navBawahTerlihat, seksiNavTerlihat } from '@/features/plus/plus-nav'
+import type { SideNav } from '@/features/plus/plus-nav'
 
 export type SideBidang = { kode: string; nama: string; warna: string; paket: number }
 
-const NAV = [
-    { key: 'ringkasan', href: '/plus', label: 'Ringkasan', icon: LayoutGrid },
-    { key: 'pekerjaan', href: '/plus/pekerjaan', label: 'Daftar Pekerjaan', icon: ClipboardList },
-    { key: 'kontrak', href: '/plus/kontrak', label: 'Daftar Kontrak', icon: FileSignature },
-    { key: 'sipd', href: '/plus/sipd', label: 'Sync SIPD', icon: RefreshCw },
-] as const
-
-export type SideNav = (typeof NAV)[number]['key']
+export type { SideNav }
 
 /**
  * Chip pengguna yang sedang masuk (nama + role + bidang dari sesi).
@@ -189,16 +184,21 @@ export function PlusSide({
                 </div>
 
                 <nav className='plus-nav' aria-label='Navigasi arumanis+'>
-                    {NAV.map((item) => (
-                        <a
-                            key={item.key}
-                            href={hrefNav(item.href)}
-                            className={item.key === nav ? 'plus-active' : undefined}
-                            aria-current={item.key === nav ? 'page' : undefined}
-                        >
-                            <item.icon size={17} />
-                            {item.label}
-                        </a>
+                    {seksiNavTerlihat(akses.isAdmin).map((seksi) => (
+                        <div key={seksi.key} className='plus-nav-seksi'>
+                            <small className='plus-nav-seksi-label'>{seksi.label}</small>
+                            {seksi.items.map((item) => (
+                                <a
+                                    key={item.key}
+                                    href={hrefNav(item.href)}
+                                    className={item.key === nav ? 'plus-active' : undefined}
+                                    aria-current={item.key === nav ? 'page' : undefined}
+                                >
+                                    <item.icon size={17} />
+                                    {item.label}
+                                </a>
+                            ))}
+                        </div>
                     ))}
                     <a href='/dashboard'>
                         <ArrowLeft size={17} />
@@ -211,7 +211,7 @@ export function PlusSide({
 
             {/* Navigasi bawah untuk layar sempit (sidebar menjadi bilah atas). */}
             <nav className='plus-bottom-nav' aria-label='Navigasi arumanis+ (seluler)'>
-                {NAV.map((item) => (
+                {navBawahTerlihat(akses.isAdmin).map((item) => (
                     <a
                         key={item.key}
                         href={hrefNav(item.href)}
@@ -219,7 +219,7 @@ export function PlusSide({
                         aria-current={item.key === nav ? 'page' : undefined}
                     >
                         <item.icon size={19} />
-                        <span>{item.key === 'ringkasan' ? 'Ringkasan' : item.key === 'pekerjaan' ? 'Pekerjaan' : item.key === 'kontrak' ? 'Kontrak' : 'SIPD'}</span>
+                        <span>{item.labelPendek ?? item.label}</span>
                     </a>
                 ))}
                 <a href='/dashboard'>
