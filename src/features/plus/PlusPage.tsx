@@ -1,16 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import {
-    ArrowLeft,
-    Building2,
-    ClipboardList,
-    Download,
-    FileCheck2,
-    ImageIcon,
-    LayoutGrid,
-    ListChecks,
-    Wallet,
-} from 'lucide-react'
+import { ArrowLeft, Building2, ClipboardList, Download, FileCheck2, LayoutGrid, Wallet } from 'lucide-react'
 
 import api from '@/lib/api-client'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
@@ -27,11 +17,7 @@ type PekerjaanList = {
 
 const NAV = [
     { label: 'Ringkasan', href: '#ringkasan', icon: LayoutGrid },
-    { label: 'Tahapan', href: '#tahapan', icon: ListChecks },
-    { label: 'Kurva S', href: '#kurva', icon: ListChecks },
-    { label: 'Per Bidang', href: '#bidang', icon: Building2 },
-    { label: 'Dokumentasi', href: '#dokumentasi', icon: ImageIcon },
-    { label: 'Daftar Pekerjaan', href: '#daftar', icon: ClipboardList },
+    { label: 'Daftar Pekerjaan', href: '/plus/pekerjaan', icon: ClipboardList },
 ]
 
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des']
@@ -56,8 +42,8 @@ function KurvaS({ kurva }: { kurva: KurvaBulan[] }) {
             <svg className='plus-svg' viewBox={`0 0 ${w} ${h}`} role='img' aria-label='Kurva S rencana dan realisasi'>
                 {[0, 25, 50, 75, 100].map((g) => (
                     <g key={g}>
-                        <line x1={left} x2={w - pad} y1={y(g)} y2={y(g)} stroke='#d9cde6' strokeWidth='1' strokeDasharray={g === 0 ? '0' : '3 4'} />
-                        <text x={left - 8} y={y(g) + 3} textAnchor='end' fontSize='9.5' fill='#6f6179'>
+                        <line x1={left} x2={w - pad} y1={y(g)} y2={y(g)} style={{ stroke: 'var(--p-line)' }} strokeWidth='1' strokeDasharray={g === 0 ? '0' : '3 4'} />
+                        <text x={left - 8} y={y(g) + 3} textAnchor='end' fontSize='9.5' style={{ fill: 'var(--p-muted)' }}>
                             {g}
                         </text>
                     </g>
@@ -65,7 +51,7 @@ function KurvaS({ kurva }: { kurva: KurvaBulan[] }) {
                 <polyline points={line('rencana')} fill='none' stroke='#d6336c' strokeWidth='2' strokeDasharray='5 4' strokeLinecap='round' />
                 <polyline points={line('realisasi')} fill='none' stroke='#7c4dbd' strokeWidth='2.5' strokeLinejoin='round' strokeLinecap='round' />
                 {data.map((d, i) => (
-                    <text key={d.bulan} x={left + i * stepX} y={h - 6} textAnchor='middle' fontSize='10' fill='#6f6179'>
+                    <text key={d.bulan} x={left + i * stepX} y={h - 6} textAnchor='middle' fontSize='10' style={{ fill: 'var(--p-muted)' }}>
                         {BULAN[d.bulan - 1]}
                     </text>
                 ))}
@@ -301,8 +287,12 @@ export function PlusPage() {
                 </div>
 
                 <nav className='plus-nav'>
-                    {NAV.map((item, i) => (
-                        <a key={item.href} href={item.href} className={i === 0 ? 'plus-active' : undefined}>
+                    {NAV.map((item) => (
+                        <a
+                            key={item.href}
+                            href={item.href}
+                            className={item.href === '#ringkasan' ? 'plus-active' : undefined}
+                        >
                             <item.icon size={17} />
                             {item.label}
                         </a>

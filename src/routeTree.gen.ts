@@ -55,6 +55,7 @@ import { Route as AuthenticatedChecklistRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCatatanRouteImport } from './routes/_authenticated/catatan'
 import { Route as AuthenticatedBukuKontrakRouteImport } from './routes/_authenticated/buku-kontrak'
 import { Route as AuthenticatedAuditLogsRouteImport } from './routes/_authenticated/audit-logs'
+import { Route as PlusPekerjaanIndexRouteImport } from './routes/plus_.pekerjaan.index'
 import { Route as MProyekIndexRouteImport } from './routes/m/proyek/index'
 import { Route as AuthenticatedUsulanKegiatanIndexRouteImport } from './routes/_authenticated/usulan-kegiatan/index'
 import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
@@ -403,6 +404,11 @@ const AuthenticatedAuditLogsRoute = AuthenticatedAuditLogsRouteImport.update({
   id: '/audit-logs',
   path: '/audit-logs',
   getParentRoute: () => AuthenticatedRoute,
+} as any)
+const PlusPekerjaanIndexRoute = PlusPekerjaanIndexRouteImport.update({
+  id: '/plus_/pekerjaan/',
+  path: '/plus/pekerjaan/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const MProyekIndexRoute = MProyekIndexRouteImport.update({
   id: '/proyek/',
@@ -1189,6 +1195,7 @@ export interface FileRoutesByFullPath {
   '/users/': typeof AuthenticatedUsersIndexRoute
   '/usulan-kegiatan/': typeof AuthenticatedUsulanKegiatanIndexRoute
   '/m/proyek/': typeof MProyekIndexRoute
+  '/plus/pekerjaan/': typeof PlusPekerjaanIndexRoute
   '/berkas/$id/edit': typeof AuthenticatedBerkasIdEditRoute
   '/desa/$id/edit': typeof AuthenticatedDesaIdEditRoute
   '/documents/onlyoffice/$mediaId': typeof AuthenticatedDocumentsOnlyofficeMediaIdRoute
@@ -1345,6 +1352,7 @@ export interface FileRoutesByTo {
   '/users': typeof AuthenticatedUsersIndexRoute
   '/usulan-kegiatan': typeof AuthenticatedUsulanKegiatanIndexRoute
   '/m/proyek': typeof MProyekIndexRoute
+  '/plus/pekerjaan': typeof PlusPekerjaanIndexRoute
   '/berkas/$id/edit': typeof AuthenticatedBerkasIdEditRoute
   '/desa/$id/edit': typeof AuthenticatedDesaIdEditRoute
   '/documents/onlyoffice/$mediaId': typeof AuthenticatedDocumentsOnlyofficeMediaIdRoute
@@ -1506,6 +1514,7 @@ export interface FileRoutesById {
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
   '/_authenticated/usulan-kegiatan/': typeof AuthenticatedUsulanKegiatanIndexRoute
   '/m/proyek/': typeof MProyekIndexRoute
+  '/plus_/pekerjaan/': typeof PlusPekerjaanIndexRoute
   '/_authenticated/berkas/$id/edit': typeof AuthenticatedBerkasIdEditRoute
   '/_authenticated/desa/$id/edit': typeof AuthenticatedDesaIdEditRoute
   '/_authenticated/documents/onlyoffice/$mediaId': typeof AuthenticatedDocumentsOnlyofficeMediaIdRoute
@@ -1667,6 +1676,7 @@ export interface FileRouteTypes {
     | '/users/'
     | '/usulan-kegiatan/'
     | '/m/proyek/'
+    | '/plus/pekerjaan/'
     | '/berkas/$id/edit'
     | '/desa/$id/edit'
     | '/documents/onlyoffice/$mediaId'
@@ -1823,6 +1833,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/usulan-kegiatan'
     | '/m/proyek'
+    | '/plus/pekerjaan'
     | '/berkas/$id/edit'
     | '/desa/$id/edit'
     | '/documents/onlyoffice/$mediaId'
@@ -1983,6 +1994,7 @@ export interface FileRouteTypes {
     | '/_authenticated/users/'
     | '/_authenticated/usulan-kegiatan/'
     | '/m/proyek/'
+    | '/plus_/pekerjaan/'
     | '/_authenticated/berkas/$id/edit'
     | '/_authenticated/desa/$id/edit'
     | '/_authenticated/documents/onlyoffice/$mediaId'
@@ -2036,6 +2048,7 @@ export interface RootRouteChildren {
   UnauthorizedRoute: typeof UnauthorizedRoute
   KelembagaanSpamFormTokenRoute: typeof KelembagaanSpamFormTokenRoute
   PlusPekerjaanIdRoute: typeof PlusPekerjaanIdRoute
+  PlusPekerjaanIndexRoute: typeof PlusPekerjaanIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2361,6 +2374,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/audit-logs'
       preLoaderRoute: typeof AuthenticatedAuditLogsRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/plus_/pekerjaan/': {
+      id: '/plus_/pekerjaan/'
+      path: '/plus/pekerjaan'
+      fullPath: '/plus/pekerjaan/'
+      preLoaderRoute: typeof PlusPekerjaanIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/m/proyek/': {
       id: '/m/proyek/'
@@ -3528,6 +3548,7 @@ const rootRouteChildren: RootRouteChildren = {
   UnauthorizedRoute: UnauthorizedRoute,
   KelembagaanSpamFormTokenRoute: KelembagaanSpamFormTokenRoute,
   PlusPekerjaanIdRoute: PlusPekerjaanIdRoute,
+  PlusPekerjaanIndexRoute: PlusPekerjaanIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
