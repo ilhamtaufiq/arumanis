@@ -1,12 +1,18 @@
 import {
     Banknote,
+    BookOpen,
+    CheckSquare,
     ClipboardList,
     FileSignature,
     FileText,
     Inbox,
     LayoutGrid,
     ListChecks,
+    Medal,
+    MessageSquare,
+    NotebookPen,
     RefreshCw,
+    Send,
     TrendingUp,
     UserCog,
 } from 'lucide-react'
@@ -15,10 +21,10 @@ import type { LucideIcon } from 'lucide-react'
 /**
  * Struktur navigasi arumanis+ berkelompok seksi.
  *
- * Fondasi untuk paket fitur berikutnya: seksi baru (mis. "Lapangan" untuk
- * Tiket/Usulan/Jurnal/Checklist) cukup ditambahkan sebagai entri di
- * `SEKSI_NAV_PLUS` — seksi tanpa item yang boleh dilihat user tidak
- * dirender, jadi seksi kosong tidak perlu didaftarkan lebih dulu.
+ * Seksi: Utama, Monitoring (termasuk Penilaian Penyedia), Lapangan
+ * (Tiket/Usulan/Jurnal/Checklist), Keuangan & Pengadaan (SP2D, Sync SIPD,
+ * Sync SPSE khusus admin), Admin (Pengaturan Bidang, Buku Kontrak).
+ * Seksi tanpa item yang boleh dilihat user tidak dirender.
  *
  * `adminOnly` menyembunyikan item dari non-admin di sidebar; penolakan
  * route-nya sendiri tetap wajib ada di halaman tujuan (menu tersembunyi
@@ -94,6 +100,47 @@ export const SEKSI_NAV_PLUS: SeksiNavPlus[] = [
                 labelPendek: 'Kualitas',
                 icon: ListChecks,
             },
+            {
+                key: 'penilaian-penyedia',
+                href: '/plus/penilaian-penyedia',
+                label: 'Penilaian Penyedia',
+                labelPendek: 'Penilaian',
+                icon: Medal,
+            },
+        ],
+    },
+    {
+        key: 'lapangan',
+        label: 'Lapangan',
+        items: [
+            {
+                key: 'tiket',
+                href: '/plus/tiket',
+                label: 'Tiket & Laporan',
+                labelPendek: 'Tiket',
+                icon: MessageSquare,
+            },
+            {
+                key: 'usulan-kegiatan',
+                href: '/plus/usulan-kegiatan',
+                label: 'Usulan Kegiatan',
+                labelPendek: 'Usulan',
+                icon: Send,
+            },
+            {
+                key: 'jurnal-kegiatan',
+                href: '/plus/jurnal-kegiatan',
+                label: 'Jurnal Kegiatan',
+                labelPendek: 'Jurnal',
+                icon: NotebookPen,
+            },
+            {
+                key: 'checklist',
+                href: '/plus/checklist',
+                label: 'Checklist Pekerjaan',
+                labelPendek: 'Checklist',
+                icon: CheckSquare,
+            },
         ],
     },
     {
@@ -108,6 +155,16 @@ export const SEKSI_NAV_PLUS: SeksiNavPlus[] = [
                 icon: Banknote,
             },
             { key: 'sipd', href: '/plus/sipd', label: 'Sync SIPD', labelPendek: 'SIPD', icon: RefreshCw },
+            {
+                // Sync SPSE global (sesi bersama, tarik semua paket PPK,
+                // staging tanpa dimensi bidang) — khusus admin di plus.
+                key: 'spse',
+                href: '/plus/spse',
+                label: 'Sync SPSE',
+                labelPendek: 'SPSE',
+                icon: RefreshCw,
+                adminOnly: true,
+            },
         ],
     },
     {
@@ -119,6 +176,14 @@ export const SEKSI_NAV_PLUS: SeksiNavPlus[] = [
                 href: '/plus/pengaturan-bidang',
                 label: 'Pengaturan Bidang',
                 icon: UserCog,
+                adminOnly: true,
+            },
+            {
+                // Klasiknya pun khusus admin (route requireAdmin).
+                key: 'buku-kontrak',
+                href: '/plus/buku-kontrak',
+                label: 'Buku Kontrak',
+                icon: BookOpen,
                 adminOnly: true,
             },
         ],
@@ -134,9 +199,16 @@ export type SideNav =
     | 'progres'
     | 'laporan'
     | 'kualitas-data'
+    | 'penilaian-penyedia'
+    | 'tiket'
+    | 'usulan-kegiatan'
+    | 'jurnal-kegiatan'
+    | 'checklist'
     | 'keuangan'
     | 'sipd'
+    | 'spse'
     | 'pengaturan-bidang'
+    | 'buku-kontrak'
 
 /**
  * Item inti bottom-nav seluler (di luar tautan keluar "Arumanis").
