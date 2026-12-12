@@ -46,6 +46,7 @@ export function SipdRincianTableRow({
     sipdParent,
     lokasi,
     kodeSubGiat,
+    hrefPekerjaan,
 }: {
     row: SipdRincianRow
     pekerjaanList: SipdPekerjaanLookup[]
@@ -59,6 +60,11 @@ export function SipdRincianTableRow({
     lokasi: HasilLokasi | null
     /** Kode sub kegiatan induk, dipakai untuk format "Rincian X Rekening Y". */
     kodeSubGiat?: string | null
+    /**
+     * Tautan detail pekerjaan versi pemanggil (mis. arumanis+ memakai
+     * `/plus/pekerjaan/:id`). Tanpa prop ini perilaku klasik tidak berubah.
+     */
+    hrefPekerjaan?: (pekerjaanId: number) => string
 }) {
     const koefClass = sipdRincianCellClass(row.koefisien_murni, row.koefisien)
     const hargaClass = sipdRincianCellClass(row.harga_satuan_murni, row.harga_satuan)
@@ -100,14 +106,24 @@ export function SipdRincianTableRow({
             <TableCell className="max-w-[200px] whitespace-normal align-top">
                 {linkedPekerjaan && arumanisStatus ? (
                     <div className="space-y-1">
-                        <Link
-                            to="/pekerjaan/$id"
-                            params={{ id: linkedPekerjaan.id.toString() }}
-                            className="text-xs font-medium text-primary hover:underline"
-                            title={linkedPekerjaan.nama_paket}
-                        >
-                            {linkedPekerjaan.nama_paket}
-                        </Link>
+                        {hrefPekerjaan ? (
+                            <a
+                                href={hrefPekerjaan(linkedPekerjaan.id)}
+                                className="text-xs font-medium text-primary hover:underline"
+                                title={linkedPekerjaan.nama_paket}
+                            >
+                                {linkedPekerjaan.nama_paket}
+                            </a>
+                        ) : (
+                            <Link
+                                to="/pekerjaan/$id"
+                                params={{ id: linkedPekerjaan.id.toString() }}
+                                className="text-xs font-medium text-primary hover:underline"
+                                title={linkedPekerjaan.nama_paket}
+                            >
+                                {linkedPekerjaan.nama_paket}
+                            </Link>
+                        )}
                         <Badge variant={arumanisBadgeVariant(arumanisStatus.tone)} className="text-[10px]">
                             {arumanisStatus.label}
                         </Badge>

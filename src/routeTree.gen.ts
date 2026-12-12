@@ -33,6 +33,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as PublikasiIndexRouteImport } from './routes/publikasi/index'
 import { Route as MIndexRouteImport } from './routes/m/index'
 import { Route as PublikasiSlugRouteImport } from './routes/publikasi/$slug'
+import { Route as PlusSipdRouteImport } from './routes/plus_.sipd'
 import { Route as PlusKontrakRouteImport } from './routes/plus_.kontrak'
 import { Route as MProgresRouteImport } from './routes/m/progres'
 import { Route as MProfilRouteImport } from './routes/m/profil'
@@ -106,6 +107,8 @@ import { Route as AuthenticatedBuatLaporanIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedBerkasIndexRouteImport } from './routes/_authenticated/berkas/index'
 import { Route as AuthenticatedApiKeysIndexRouteImport } from './routes/_authenticated/api-keys/index'
 import { Route as AuthenticatedActionInboxIndexRouteImport } from './routes/_authenticated/action-inbox/index'
+import { Route as PlusSipdSyncKegiatanRouteImport } from './routes/plus_.sipd_.sync-kegiatan'
+import { Route as PlusSipdIdSubBlRouteImport } from './routes/plus_.sipd_.$idSubBl'
 import { Route as PlusPekerjaanIdRouteImport } from './routes/plus_.pekerjaan.$id'
 import { Route as PlusKontrakIdRouteImport } from './routes/plus_.kontrak_.$id'
 import { Route as MProyekIdRouteImport } from './routes/m/proyek/$id'
@@ -289,6 +292,11 @@ const PublikasiSlugRoute = PublikasiSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => PublikasiRoute,
+} as any)
+const PlusSipdRoute = PlusSipdRouteImport.update({
+  id: '/plus_/sipd',
+  path: '/plus/sipd',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PlusKontrakRoute = PlusKontrakRouteImport.update({
   id: '/plus_/kontrak',
@@ -704,6 +712,16 @@ const AuthenticatedActionInboxIndexRoute =
     path: '/action-inbox/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const PlusSipdSyncKegiatanRoute = PlusSipdSyncKegiatanRouteImport.update({
+  id: '/plus_/sipd_/sync-kegiatan',
+  path: '/plus/sipd/sync-kegiatan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlusSipdIdSubBlRoute = PlusSipdIdSubBlRouteImport.update({
+  id: '/plus_/sipd_/$idSubBl',
+  path: '/plus/sipd/$idSubBl',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlusPekerjaanIdRoute = PlusPekerjaanIdRouteImport.update({
   id: '/plus_/pekerjaan/$id',
   path: '/plus/pekerjaan/$id',
@@ -1120,6 +1138,7 @@ export interface FileRoutesByFullPath {
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
   '/plus/kontrak': typeof PlusKontrakRoute
+  '/plus/sipd': typeof PlusSipdRoute
   '/publikasi/$slug': typeof PublikasiSlugRoute
   '/m/': typeof MIndexRoute
   '/publikasi/': typeof PublikasiIndexRoute
@@ -1160,6 +1179,8 @@ export interface FileRoutesByFullPath {
   '/m/proyek/$id': typeof MProyekIdRoute
   '/plus/kontrak/$id': typeof PlusKontrakIdRoute
   '/plus/pekerjaan/$id': typeof PlusPekerjaanIdRoute
+  '/plus/sipd/$idSubBl': typeof PlusSipdIdSubBlRoute
+  '/plus/sipd/sync-kegiatan': typeof PlusSipdSyncKegiatanRoute
   '/action-inbox/': typeof AuthenticatedActionInboxIndexRoute
   '/api-keys/': typeof AuthenticatedApiKeysIndexRoute
   '/berkas/': typeof AuthenticatedBerkasIndexRoute
@@ -1279,6 +1300,7 @@ export interface FileRoutesByTo {
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
   '/plus/kontrak': typeof PlusKontrakRoute
+  '/plus/sipd': typeof PlusSipdRoute
   '/publikasi/$slug': typeof PublikasiSlugRoute
   '/m': typeof MIndexRoute
   '/publikasi': typeof PublikasiIndexRoute
@@ -1319,6 +1341,8 @@ export interface FileRoutesByTo {
   '/m/proyek/$id': typeof MProyekIdRoute
   '/plus/kontrak/$id': typeof PlusKontrakIdRoute
   '/plus/pekerjaan/$id': typeof PlusPekerjaanIdRoute
+  '/plus/sipd/$idSubBl': typeof PlusSipdIdSubBlRoute
+  '/plus/sipd/sync-kegiatan': typeof PlusSipdSyncKegiatanRoute
   '/action-inbox': typeof AuthenticatedActionInboxIndexRoute
   '/api-keys': typeof AuthenticatedApiKeysIndexRoute
   '/berkas': typeof AuthenticatedBerkasIndexRoute
@@ -1443,6 +1467,7 @@ export interface FileRoutesById {
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
   '/plus_/kontrak': typeof PlusKontrakRoute
+  '/plus_/sipd': typeof PlusSipdRoute
   '/publikasi/$slug': typeof PublikasiSlugRoute
   '/m/': typeof MIndexRoute
   '/publikasi/': typeof PublikasiIndexRoute
@@ -1483,6 +1508,8 @@ export interface FileRoutesById {
   '/m/proyek/$id': typeof MProyekIdRoute
   '/plus_/kontrak_/$id': typeof PlusKontrakIdRoute
   '/plus_/pekerjaan/$id': typeof PlusPekerjaanIdRoute
+  '/plus_/sipd_/$idSubBl': typeof PlusSipdIdSubBlRoute
+  '/plus_/sipd_/sync-kegiatan': typeof PlusSipdSyncKegiatanRoute
   '/_authenticated/action-inbox/': typeof AuthenticatedActionInboxIndexRoute
   '/_authenticated/api-keys/': typeof AuthenticatedApiKeysIndexRoute
   '/_authenticated/berkas/': typeof AuthenticatedBerkasIndexRoute
@@ -1607,6 +1634,7 @@ export interface FileRouteTypes {
     | '/m/profil'
     | '/m/progres'
     | '/plus/kontrak'
+    | '/plus/sipd'
     | '/publikasi/$slug'
     | '/m/'
     | '/publikasi/'
@@ -1647,6 +1675,8 @@ export interface FileRouteTypes {
     | '/m/proyek/$id'
     | '/plus/kontrak/$id'
     | '/plus/pekerjaan/$id'
+    | '/plus/sipd/$idSubBl'
+    | '/plus/sipd/sync-kegiatan'
     | '/action-inbox/'
     | '/api-keys/'
     | '/berkas/'
@@ -1766,6 +1796,7 @@ export interface FileRouteTypes {
     | '/m/profil'
     | '/m/progres'
     | '/plus/kontrak'
+    | '/plus/sipd'
     | '/publikasi/$slug'
     | '/m'
     | '/publikasi'
@@ -1806,6 +1837,8 @@ export interface FileRouteTypes {
     | '/m/proyek/$id'
     | '/plus/kontrak/$id'
     | '/plus/pekerjaan/$id'
+    | '/plus/sipd/$idSubBl'
+    | '/plus/sipd/sync-kegiatan'
     | '/action-inbox'
     | '/api-keys'
     | '/berkas'
@@ -1929,6 +1962,7 @@ export interface FileRouteTypes {
     | '/m/profil'
     | '/m/progres'
     | '/plus_/kontrak'
+    | '/plus_/sipd'
     | '/publikasi/$slug'
     | '/m/'
     | '/publikasi/'
@@ -1969,6 +2003,8 @@ export interface FileRouteTypes {
     | '/m/proyek/$id'
     | '/plus_/kontrak_/$id'
     | '/plus_/pekerjaan/$id'
+    | '/plus_/sipd_/$idSubBl'
+    | '/plus_/sipd_/sync-kegiatan'
     | '/_authenticated/action-inbox/'
     | '/_authenticated/api-keys/'
     | '/_authenticated/berkas/'
@@ -2071,9 +2107,12 @@ export interface RootRouteChildren {
   TujuanManfaatHasilRoute: typeof TujuanManfaatHasilRoute
   UnauthorizedRoute: typeof UnauthorizedRoute
   PlusKontrakRoute: typeof PlusKontrakRoute
+  PlusSipdRoute: typeof PlusSipdRoute
   KelembagaanSpamFormTokenRoute: typeof KelembagaanSpamFormTokenRoute
   PlusKontrakIdRoute: typeof PlusKontrakIdRoute
   PlusPekerjaanIdRoute: typeof PlusPekerjaanIdRoute
+  PlusSipdIdSubBlRoute: typeof PlusSipdIdSubBlRoute
+  PlusSipdSyncKegiatanRoute: typeof PlusSipdSyncKegiatanRoute
   PlusPekerjaanIndexRoute: typeof PlusPekerjaanIndexRoute
 }
 
@@ -2246,6 +2285,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/publikasi/$slug'
       preLoaderRoute: typeof PublikasiSlugRouteImport
       parentRoute: typeof PublikasiRoute
+    }
+    '/plus_/sipd': {
+      id: '/plus_/sipd'
+      path: '/plus/sipd'
+      fullPath: '/plus/sipd'
+      preLoaderRoute: typeof PlusSipdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/plus_/kontrak': {
       id: '/plus_/kontrak'
@@ -2757,6 +2803,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/action-inbox/'
       preLoaderRoute: typeof AuthenticatedActionInboxIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/plus_/sipd_/sync-kegiatan': {
+      id: '/plus_/sipd_/sync-kegiatan'
+      path: '/plus/sipd/sync-kegiatan'
+      fullPath: '/plus/sipd/sync-kegiatan'
+      preLoaderRoute: typeof PlusSipdSyncKegiatanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plus_/sipd_/$idSubBl': {
+      id: '/plus_/sipd_/$idSubBl'
+      path: '/plus/sipd/$idSubBl'
+      fullPath: '/plus/sipd/$idSubBl'
+      preLoaderRoute: typeof PlusSipdIdSubBlRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/plus_/pekerjaan/$id': {
       id: '/plus_/pekerjaan/$id'
@@ -3587,9 +3647,12 @@ const rootRouteChildren: RootRouteChildren = {
   TujuanManfaatHasilRoute: TujuanManfaatHasilRoute,
   UnauthorizedRoute: UnauthorizedRoute,
   PlusKontrakRoute: PlusKontrakRoute,
+  PlusSipdRoute: PlusSipdRoute,
   KelembagaanSpamFormTokenRoute: KelembagaanSpamFormTokenRoute,
   PlusKontrakIdRoute: PlusKontrakIdRoute,
   PlusPekerjaanIdRoute: PlusPekerjaanIdRoute,
+  PlusSipdIdSubBlRoute: PlusSipdIdSubBlRoute,
+  PlusSipdSyncKegiatanRoute: PlusSipdSyncKegiatanRoute,
   PlusPekerjaanIndexRoute: PlusPekerjaanIndexRoute,
 }
 export const routeTree = rootRouteImport

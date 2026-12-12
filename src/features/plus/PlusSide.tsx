@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, ClipboardList, FileSignature, LayoutGrid, Layers } from 'lucide-react'
+import { ArrowLeft, ClipboardList, FileSignature, LayoutGrid, Layers, RefreshCw } from 'lucide-react'
 
 import { useAuthStore } from '@/stores/auth-stores'
 import { saringBidangDiizinkan } from '@/lib/user-bidang'
@@ -12,6 +12,7 @@ const NAV = [
     { key: 'ringkasan', href: '/plus', label: 'Ringkasan', icon: LayoutGrid },
     { key: 'pekerjaan', href: '/plus/pekerjaan', label: 'Daftar Pekerjaan', icon: ClipboardList },
     { key: 'kontrak', href: '/plus/kontrak', label: 'Daftar Kontrak', icon: FileSignature },
+    { key: 'sipd', href: '/plus/sipd', label: 'Sync SIPD', icon: RefreshCw },
 ] as const
 
 export type SideNav = (typeof NAV)[number]['key']
@@ -218,7 +219,7 @@ export function PlusSide({
                         aria-current={item.key === nav ? 'page' : undefined}
                     >
                         <item.icon size={19} />
-                        <span>{item.key === 'ringkasan' ? 'Ringkasan' : item.key === 'pekerjaan' ? 'Pekerjaan' : 'Kontrak'}</span>
+                        <span>{item.key === 'ringkasan' ? 'Ringkasan' : item.key === 'pekerjaan' ? 'Pekerjaan' : item.key === 'kontrak' ? 'Kontrak' : 'SIPD'}</span>
                     </a>
                 ))}
                 <a href='/dashboard'>

@@ -1626,7 +1626,7 @@
     }
     .plus-bottom-nav {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         position: fixed;
         left: 0;
         right: 0;
@@ -2237,4 +2237,116 @@
 .plus-error p {
     margin: 0 auto 10px;
     max-width: 60ch;
+}
+
+/* ---------- Sync SIPD di arumanis+ ---------- */
+.plus-sipd-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+}
+.plus-hero .plus-sipd-aksi { margin-top: 0; }
+.plus-sipd-aksi .plus-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    text-decoration: none;
+}
+.plus-sipd-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+}
+.plus-sipd-sub {
+    display: block;
+    color: var(--p-muted);
+    font-size: 11.5px;
+    line-height: 1.45;
+    margin-top: 2px;
+}
+.plus-sipd-coret { text-decoration: line-through; }
+.plus-sipd-kpi { margin-bottom: 16px; }
+.plus-sipd-subjudul {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--p-muted);
+    margin: 0 0 10px;
+}
+.plus-sipd-lokasi {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 12px;
+}
+.plus-sipd-select {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--p-line);
+    border-radius: 11px;
+    background: var(--p-surface);
+    color: var(--p-ink);
+    font: inherit;
+    font-size: 13px;
+}
+.plus-sipd-rincian-wrap { overflow-x: auto; }
+.plus-sipd-rincian { min-width: 1180px; }
+.plus-sipd-rincian td { vertical-align: top; }
+.plus-sipd-sync { min-width: 860px; }
+.plus-sipd-sync td { vertical-align: top; }
+.plus-sipd-check {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--p-brand);
+    cursor: pointer;
+}
+.plus-sipd-field {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 4px 0;
+    cursor: pointer;
+    font-size: 12.5px;
+}
+.plus-sipd-konfirmasi {
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid var(--p-brand);
+    border-radius: 14px;
+    background: var(--p-brand-soft);
+    font-size: 13.5px;
+}
+.plus-sipd-peringatan {
+    margin: 12px 0;
+    padding: 12px 14px;
+    border: 1px solid #f2c94c;
+    border-radius: 12px;
+    background: #fff8e1;
+    color: #6b5310;
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+.dark .plus-root .plus-sipd-peringatan {
+    background: rgba(242, 201, 76, 0.12);
+    color: #f2d492;
+}
+.plus-sipd-hasil { margin-top: 14px; }
+.plus-sipd-hasil ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+.plus-sipd-hasil li.gagal { color: #b3261e; }
+.dark .plus-root .plus-sipd-hasil li.gagal { color: #f2b8b5; }
+@media (max-width: 768px) {
+    .plus-sipd-lokasi { grid-template-columns: 1fr; }
+    .plus-sipd-select { flex: 1 1 150px; }
+    .plus-hero .plus-sipd-aksi { margin-top: 12px; }
 }
