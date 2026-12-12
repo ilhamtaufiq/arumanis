@@ -93,16 +93,11 @@ const TRUSTED_EXTERNAL_ORIGINS = new Set([
     'http://127.0.0.1:4321', // eSurvey dev lokal (alternatif)
 ])
 
-const TRUSTED_EXTERNAL_ORIGIN_PATTERNS = [
-    // Preview deployments Cloudflare Pages (ami-asisten)
-    /^https:\/\/[a-z0-9-]+\.pages\.dev$/,
-    // Preview deployments Cloudflare Workers (esurvey)
-    /^https:\/\/[a-z0-9-]+\.workers\.dev$/,
-]
 
 export function isTrustedExternalOrigin(origin: string): boolean {
+    // Origin persis saja. Wildcard *.pages.dev/*.workers.dev ditolak:
+    // siapa pun bisa deploy ke subdomain itu dan memanen handoff code.
     return TRUSTED_EXTERNAL_ORIGINS.has(origin)
-        || TRUSTED_EXTERNAL_ORIGIN_PATTERNS.some((pattern) => pattern.test(origin))
 }
 
 export function isExternalRedirectUrl(url: string | undefined): boolean {

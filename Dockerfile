@@ -41,8 +41,6 @@ ARG VITE_REVERB_SCHEME=https
 # VITE_REVERB_APP_KEY is a public Pusher-style key (embedded in client bundle by design).
 # check=skip=SecretsUsedInArgOrEnv
 ARG VITE_REVERB_APP_KEY=
-# check=skip=SecretsUsedInArgOrEnv
-ARG VITE_OPENROUTER_API_KEY=
 
 # --- Cache berlapis: SPA dulu, docs MDX menyusul ---
 # `docs/user-guide/*.md` ikut lapis SPA karena di-glob oleh src/lib/user-guide.ts.
@@ -80,7 +78,6 @@ RUN VITE_API_BASE_URL="$VITE_API_BASE_URL" \
     VITE_REVERB_HOST="$VITE_REVERB_HOST" \
     VITE_REVERB_PORT="$VITE_REVERB_PORT" \
     VITE_REVERB_SCHEME="$VITE_REVERB_SCHEME" \
-    VITE_OPENROUTER_API_KEY="$VITE_OPENROUTER_API_KEY" \
     NODE_ENV=production \
     node ./node_modules/vite/bin/vite.js build
 
