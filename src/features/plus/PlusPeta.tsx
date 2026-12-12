@@ -64,10 +64,14 @@ export function PlusPeta({ items }: { items: SebaranKecamatan[] }) {
 
     const onEach = (f: { properties: Properti }, layer: L.Layer) => {
         const nama = f.properties.district
-        const paket = perKec.get(kunci(nama)) ?? 0
-        const rinci = items.find((i) => kunci(i.nama) === kunci(nama))
+        // Konten sebagai fungsi: tooltip dibaca saat hover, bukan saat layer dibuat —
+        // GeoJSON sering selesai dimuat sebelum ringkasan API, jadi angka bisa terkunci 0.
         layer.bindTooltip(
-            `<b>${nama}</b><br/>${paket} paket${rinci ? ` · ${new Intl.NumberFormat('id-ID').format(rinci.pagu)}` : ''}`,
+            () => {
+                const paket = perKec.get(kunci(nama)) ?? 0
+                const rinci = items.find((i) => kunci(i.nama) === kunci(nama))
+                return `<b>${nama}</b><br/>${paket} paket${rinci ? ` · ${new Intl.NumberFormat('id-ID').format(rinci.pagu)}` : ''}`
+            },
             { sticky: true },
         )
     }
@@ -88,7 +92,7 @@ export function PlusPeta({ items }: { items: SebaranKecamatan[] }) {
                 {geo.data ? (
                     <>
                         <FitKabupaten data={geo.data} />
-                        <GeoJSON data={geo.data} style={style} onEachFeature={onEach} />
+                        <GeoJSON key={`${items.length}-${max}`} data={geo.data} style={style} onEachFeature={onEach} />
                     </>
                 ) : null}
             </MapContainer>
