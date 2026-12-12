@@ -73,12 +73,12 @@ function KurvaPaket({ kurva }: { kurva: { bulan: number; tipe: string; nilai: nu
             <svg className='plus-svg' viewBox={`0 0 ${w} ${h}`} role='img' aria-label='Kurva S paket'>
                 {[0, 25, 50, 75, 100].map((g) => (
                     <g key={g}>
-                        <line x1={left} x2={w - pad} y1={y(g)} y2={y(g)} stroke='#d9cde6' strokeDasharray={g === 0 ? '0' : '3 4'} />
-                        <text x={left - 8} y={y(g) + 3} textAnchor='end' fontSize='9.5' fill='#6f6179'>{g}</text>
+                        <line x1={left} x2={w - pad} y1={y(g)} y2={y(g)} style={{ stroke: 'var(--p-line)' }} strokeDasharray={g === 0 ? '0' : '3 4'} />
+                        <text x={left - 8} y={y(g) + 3} textAnchor='end' fontSize='9.5' style={{ fill: 'var(--p-muted)' }}>{g}</text>
                     </g>
                 ))}
                 {BULAN.map((b, i) => (
-                    <text key={b} x={left + i * stepX} y={h - 6} textAnchor='middle' fontSize='9.5' fill='#6f6179'>{b}</text>
+                    <text key={b} x={left + i * stepX} y={h - 6} textAnchor='middle' fontSize='9.5' style={{ fill: 'var(--p-muted)' }}>{b}</text>
                 ))}
                 <polyline points={point('rencana')} fill='none' stroke='#d97706' strokeWidth='2' strokeDasharray='5 4' />
                 <polyline points={point('realisasi')} fill='none' stroke='#7c4dbd' strokeWidth='2.5' strokeLinejoin='round' />
