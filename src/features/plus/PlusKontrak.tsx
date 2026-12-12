@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Search, X } from 'lucide-react'
 
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
@@ -244,7 +244,13 @@ export function PlusKontrak({ search }: { search: PlusKontrakSearch }) {
                                         {items.map((k) => (
                                             <tr key={k.id}>
                                                 <td>
-                                                    <a href={`/kontrak/${k.id}`}>{k.spk}</a>
+                                                    <Link
+                                                        to='/plus/kontrak/$id'
+                                                        params={{ id: String(k.id) }}
+                                                        search={search}
+                                                    >
+                                                        {k.spk}
+                                                    </Link>
                                                 </td>
                                                 <td>{k.penyedia}</td>
                                                 <td>

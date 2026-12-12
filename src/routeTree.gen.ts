@@ -107,6 +107,7 @@ import { Route as AuthenticatedBerkasIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedApiKeysIndexRouteImport } from './routes/_authenticated/api-keys/index'
 import { Route as AuthenticatedActionInboxIndexRouteImport } from './routes/_authenticated/action-inbox/index'
 import { Route as PlusPekerjaanIdRouteImport } from './routes/plus_.pekerjaan.$id'
+import { Route as PlusKontrakIdRouteImport } from './routes/plus_.kontrak_.$id'
 import { Route as MProyekIdRouteImport } from './routes/m/proyek/$id'
 import { Route as KelembagaanSpamFormTokenRouteImport } from './routes/kelembagaan-spam/form.$token'
 import { Route as AuthenticatedUsersNewRouteImport } from './routes/_authenticated/users/new'
@@ -708,6 +709,11 @@ const PlusPekerjaanIdRoute = PlusPekerjaanIdRouteImport.update({
   path: '/plus/pekerjaan/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlusKontrakIdRoute = PlusKontrakIdRouteImport.update({
+  id: '/plus_/kontrak_/$id',
+  path: '/plus/kontrak/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MProyekIdRoute = MProyekIdRouteImport.update({
   id: '/proyek/$id',
   path: '/proyek/$id',
@@ -1152,6 +1158,7 @@ export interface FileRoutesByFullPath {
   '/users/new': typeof AuthenticatedUsersNewRoute
   '/kelembagaan-spam/form/$token': typeof KelembagaanSpamFormTokenRoute
   '/m/proyek/$id': typeof MProyekIdRoute
+  '/plus/kontrak/$id': typeof PlusKontrakIdRoute
   '/plus/pekerjaan/$id': typeof PlusPekerjaanIdRoute
   '/action-inbox/': typeof AuthenticatedActionInboxIndexRoute
   '/api-keys/': typeof AuthenticatedApiKeysIndexRoute
@@ -1310,6 +1317,7 @@ export interface FileRoutesByTo {
   '/users/new': typeof AuthenticatedUsersNewRoute
   '/kelembagaan-spam/form/$token': typeof KelembagaanSpamFormTokenRoute
   '/m/proyek/$id': typeof MProyekIdRoute
+  '/plus/kontrak/$id': typeof PlusKontrakIdRoute
   '/plus/pekerjaan/$id': typeof PlusPekerjaanIdRoute
   '/action-inbox': typeof AuthenticatedActionInboxIndexRoute
   '/api-keys': typeof AuthenticatedApiKeysIndexRoute
@@ -1473,6 +1481,7 @@ export interface FileRoutesById {
   '/_authenticated/users/new': typeof AuthenticatedUsersNewRoute
   '/kelembagaan-spam/form/$token': typeof KelembagaanSpamFormTokenRoute
   '/m/proyek/$id': typeof MProyekIdRoute
+  '/plus_/kontrak_/$id': typeof PlusKontrakIdRoute
   '/plus_/pekerjaan/$id': typeof PlusPekerjaanIdRoute
   '/_authenticated/action-inbox/': typeof AuthenticatedActionInboxIndexRoute
   '/_authenticated/api-keys/': typeof AuthenticatedApiKeysIndexRoute
@@ -1636,6 +1645,7 @@ export interface FileRouteTypes {
     | '/users/new'
     | '/kelembagaan-spam/form/$token'
     | '/m/proyek/$id'
+    | '/plus/kontrak/$id'
     | '/plus/pekerjaan/$id'
     | '/action-inbox/'
     | '/api-keys/'
@@ -1794,6 +1804,7 @@ export interface FileRouteTypes {
     | '/users/new'
     | '/kelembagaan-spam/form/$token'
     | '/m/proyek/$id'
+    | '/plus/kontrak/$id'
     | '/plus/pekerjaan/$id'
     | '/action-inbox'
     | '/api-keys'
@@ -1956,6 +1967,7 @@ export interface FileRouteTypes {
     | '/_authenticated/users/new'
     | '/kelembagaan-spam/form/$token'
     | '/m/proyek/$id'
+    | '/plus_/kontrak_/$id'
     | '/plus_/pekerjaan/$id'
     | '/_authenticated/action-inbox/'
     | '/_authenticated/api-keys/'
@@ -2060,6 +2072,7 @@ export interface RootRouteChildren {
   UnauthorizedRoute: typeof UnauthorizedRoute
   PlusKontrakRoute: typeof PlusKontrakRoute
   KelembagaanSpamFormTokenRoute: typeof KelembagaanSpamFormTokenRoute
+  PlusKontrakIdRoute: typeof PlusKontrakIdRoute
   PlusPekerjaanIdRoute: typeof PlusPekerjaanIdRoute
   PlusPekerjaanIndexRoute: typeof PlusPekerjaanIndexRoute
 }
@@ -2750,6 +2763,13 @@ declare module '@tanstack/react-router' {
       path: '/plus/pekerjaan/$id'
       fullPath: '/plus/pekerjaan/$id'
       preLoaderRoute: typeof PlusPekerjaanIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plus_/kontrak_/$id': {
+      id: '/plus_/kontrak_/$id'
+      path: '/plus/kontrak/$id'
+      fullPath: '/plus/kontrak/$id'
+      preLoaderRoute: typeof PlusKontrakIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/m/proyek/$id': {
@@ -3568,6 +3588,7 @@ const rootRouteChildren: RootRouteChildren = {
   UnauthorizedRoute: UnauthorizedRoute,
   PlusKontrakRoute: PlusKontrakRoute,
   KelembagaanSpamFormTokenRoute: KelembagaanSpamFormTokenRoute,
+  PlusKontrakIdRoute: PlusKontrakIdRoute,
   PlusPekerjaanIdRoute: PlusPekerjaanIdRoute,
   PlusPekerjaanIndexRoute: PlusPekerjaanIndexRoute,
 }
