@@ -4,11 +4,23 @@ import { GeoJSON, MapContainer, TileLayer, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
-import { choroplethFillColor } from '@/features/map/utils/map-utils'
 import type { SebaranKecamatan } from '@/features/plus/api'
 import geoUrl from '@/assets/geojson/kecamatan/id3203_cianjur_simplified.geojson?url'
 
 type Properti = { district: string; village: string }
+
+/**
+ * Ramp choropleth arumanis+: ungu muda → pink-ungu pekat (brand), menggantikan
+ * ramp biru peta klasik khusus di scope plus.
+ */
+function warnaSebaran(intensitas: number): string {
+    const t = Math.max(0, Math.min(1, intensitas))
+    // Interpolasi hue 275 (ungu) → 330 (pink) sambil menggelapkan.
+    const hue = 275 + t * 55
+    const saturasi = 45 + t * 35
+    const terang = 90 - t * 48
+    return `hsl(${hue} ${saturasi}% ${terang}%)`
+}
 
 /** Zoom ke batas kabupaten begitu GeoJSON siap. */
 function FitKabupaten({ data }: { data: object }) {
@@ -55,7 +67,7 @@ export function PlusPeta({ items }: { items: SebaranKecamatan[] }) {
         const paket = perKec.get(kunci(f?.properties?.district ?? '')) ?? 0
         return {
             // akar: kecamatan 1–3 paket jangan sampai nyaris putih
-            fillColor: paket === 0 ? '#d9d2e2' : choroplethFillColor(Math.sqrt(paket / max), false, false),
+            fillColor: paket === 0 ? '#d9d2e2' : warnaSebaran(Math.sqrt(paket / max)),
             fillOpacity: paket === 0 ? 0.25 : 0.9,
             weight: 0,
             stroke: false,
@@ -100,10 +112,10 @@ export function PlusPeta({ items }: { items: SebaranKecamatan[] }) {
                 <b>Jumlah paket</b>
                 <span>0</span>
                 <i style={{ background: '#d9d2e2' }} />
-                <i style={{ background: choroplethFillColor(0.25, false, false) }} />
-                <i style={{ background: choroplethFillColor(0.5, false, false) }} />
-                <i style={{ background: choroplethFillColor(0.75, false, false) }} />
-                <i style={{ background: choroplethFillColor(1, false, false) }} />
+                <i style={{ background: warnaSebaran(0.25) }} />
+                <i style={{ background: warnaSebaran(0.5) }} />
+                <i style={{ background: warnaSebaran(0.75) }} />
+                <i style={{ background: warnaSebaran(1) }} />
                 <span>{max} paket</span>
             </div>
         </div>

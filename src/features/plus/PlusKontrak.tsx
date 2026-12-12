@@ -1,28 +1,68 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Search } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
+import { Search, X } from 'lucide-react'
 
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
-import { formatCurrency, formatNumber } from '@/features/dashboard/lib/format'
 import { getPlusKontrak, getPlusRingkasan } from '@/features/plus/api'
 import { PlusSide } from '@/features/plus/PlusSide'
+import { angka, kodeBidangTampil, labelBidangPenuh, rupiah, tanggalSingkat, useJudulPlus } from '@/features/plus/format'
+import type { PlusKontrakItem } from '@/features/plus/api'
 import '@/features/plus/plus.css'
 
-const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des']
-
-/** `2026-11-18` → `18 Nov 2026`. */
-function tglSingkat(iso: string | null): string {
-    if (!iso) return '—'
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso)
-    if (!m) return iso
-    return `${Number(m[3])} ${BULAN[Number(m[2]) - 1] ?? m[2]} ${m[1]}`
+export type PlusKontrakSearch = {
+    bidang?: string
+    q?: string
+    page?: number
 }
 
-export function PlusKontrak() {
+/**
+ * Tanggal kontrak dari respons API. Nama field utama `tgl_spk`/`tgl_selesai`;
+ * alias lain diterima sebagai cadangan bila serializer berubah. Bila API
+ * mengirim null (saat ini terjadi — lihat catatan di PR), tampil "—", bukan
+ * tanggal karangan.
+ */
+function tanggalKontrak(item: PlusKontrakItem, jenis: 'mulai' | 'selesai'): string {
+    const mentah = item as unknown as Record<string, unknown>
+    const kandidat =
+        jenis === 'mulai'
+            ? [item.tgl_spk, mentah.tanggal_spk, mentah.tgl_mulai, mentah.tanggal_mulai, mentah.tgl_kontrak]
+            : [item.tgl_selesai, mentah.tanggal_selesai, mentah.tgl_akhir, mentah.tanggal_akhir]
+    for (const nilai of kandidat) {
+        if (typeof nilai === 'string' && nilai.trim()) return tanggalSingkat(nilai)
+    }
+    return '—'
+}
+
+export function PlusKontrak({ search }: { search: PlusKontrakSearch }) {
+    useJudulPlus('arumanis+ — Daftar Kontrak')
     const { tahunAnggaran } = useAppSettingsValues()
-    const [aktif, setAktif] = useState<string | null>(null)
-    const [cari, setCari] = useState('')
-    const [page, setPage] = useState(1)
+    const navigate = useNavigate()
+
+    const aktif = search.bidang?.trim() ? search.bidang.trim().toUpperCase() : null
+    const q = search.q ?? ''
+    const page = search.page && search.page > 0 ? search.page : 1
+
+    const [cariLokal, setCariLokal] = useState(q)
+    useEffect(() => setCariLokal(q), [q])
+    useEffect(() => {
+        if (cariLokal === q) return
+        const t = window.setTimeout(() => {
+            void navigate({
+                to: '/plus/kontrak',
+                search: { ...search, q: cariLokal.trim() || undefined, page: undefined },
+                replace: true,
+            })
+        }, 400)
+        return () => window.clearTimeout(t)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [cariLokal])
+
+    const ubah = (patch: Partial<PlusKontrakSearch>) => {
+        const berikut: PlusKontrakSearch = { ...search, ...patch }
+        if (!('page' in patch)) berikut.page = undefined
+        void navigate({ to: '/plus/kontrak', search: berikut })
+    }
 
     const ringkasQuery = useQuery({
         queryKey: ['plus-ringkasan', tahunAnggaran],
@@ -31,15 +71,16 @@ export function PlusKontrak() {
     })
 
     const listQuery = useQuery({
-        queryKey: ['plus-kontrak', tahunAnggaran, aktif, cari, page],
+        queryKey: ['plus-kontrak', tahunAnggaran, aktif, q, page],
         queryFn: () =>
             getPlusKontrak({
                 tahun: tahunAnggaran,
                 page,
                 ...(aktif ? { bidang: aktif } : {}),
-                ...(cari.trim() ? { search: cari.trim() } : {}),
+                ...(q.trim() ? { search: q.trim() } : {}),
             }),
         staleTime: 30_000,
+        placeholderData: (sebelumnya) => sebelumnya,
     })
 
     const bidang = (ringkasQuery.data?.bidang ?? []).map((b) => ({
@@ -48,13 +89,22 @@ export function PlusKontrak() {
         warna: b.warna,
         paket: b.paket,
     }))
+    const dipilih = aktif ? bidang.find((b) => b.kode.toUpperCase() === aktif) : undefined
     const list = listQuery.data
     const items = list?.data ?? []
+    const total = list?.total ?? 0
     const lastPage = list?.last_page ?? 1
+    const perPage = list?.per_page ?? 20
+    const dari = total === 0 ? 0 : (page - 1) * perPage + 1
+    const sampai = Math.min(page * perPage, total)
+    const memuatAwal = listQuery.isLoading
+    const adaFilter = Boolean(aktif || q.trim())
+    const paketBerkontrak = dipilih?.paket !== undefined
+        ? (ringkasQuery.data?.bidang.find((b) => b.kode.toUpperCase() === aktif)?.berkontrak ?? null)
+        : (ringkasQuery.data?.total?.berkontrak ?? null)
 
     const pilihBidang = (kode: string) => {
-        setAktif(aktif === kode ? null : kode)
-        setPage(1)
+        ubah({ bidang: aktif === kode.toUpperCase() ? undefined : kode.toUpperCase() })
     }
 
     return (
@@ -64,26 +114,35 @@ export function PlusKontrak() {
                 aktif={aktif}
                 onToggle={pilihBidang}
                 nav='kontrak'
+                memuatBidang={ringkasQuery.isLoading}
                 footer={
                     <>
                         <b>Kontrak TA {tahunAnggaran}</b>
                         <span>
-                            {formatNumber(list?.total ?? 0)} kontrak · {formatCurrency(list?.nilai ?? 0)}
+                            {memuatAwal
+                                ? 'memuat…'
+                                : `${angka(total)} kontrak · ${rupiah(list?.nilai ?? 0)}${dipilih ? ` · ${kodeBidangTampil(dipilih.kode)}` : ' · seluruh bidang'}`}
                         </span>
                     </>
                 }
             />
 
             <main className='plus-main'>
-                <header className='plus-hero'>
+                <header className='plus-hero plus-hero-ringkas'>
                     <div>
                         <h1>Daftar kontrak</h1>
-                        <p>
-                            {formatNumber(list?.total ?? 0)} kontrak senilai {formatCurrency(list?.nilai ?? 0)} pada TA{' '}
-                            {tahunAnggaran}
-                            {aktif ? ` · bidang ${aktif}` : ' · seluruh bidang'}
-                            {cari.trim() ? ` · pencarian "${cari.trim()}"` : ''}.
+                        <p aria-live='polite'>
+                            {memuatAwal
+                                ? 'Memuat daftar kontrak…'
+                                : `${angka(total)} kontrak senilai ${rupiah(list?.nilai ?? 0)} pada TA ${tahunAnggaran}${dipilih ? ` · ${labelBidangPenuh(dipilih.kode, dipilih.nama)}` : aktif ? ` · bidang ${kodeBidangTampil(aktif)}` : ' · seluruh bidang'}${q.trim() ? ` · pencarian "${q.trim()}"` : ''}.`}
                         </p>
+                        {!memuatAwal && paketBerkontrak !== null ? (
+                            <p className='plus-hero-sub'>
+                                Jumlah kontrak ({angka(total)}) berbeda dari jumlah paket berkontrak (
+                                {angka(paketBerkontrak)}) karena satu kontrak dapat menaungi beberapa paket, dan
+                                nilai kontrak dihitung dari kontraknya, bukan pagu paket.
+                            </p>
+                        ) : null}
                     </div>
                 </header>
 
@@ -92,83 +151,131 @@ export function PlusKontrak() {
                         <label className='plus-search'>
                             <Search size={15} />
                             <input
-                                value={cari}
-                                onChange={(e) => {
-                                    setCari(e.target.value)
-                                    setPage(1)
-                                }}
+                                value={cariLokal}
+                                onChange={(e) => setCariLokal(e.target.value)}
                                 placeholder='Cari nomor SPK, penyedia, paket…'
                                 aria-label='Cari kontrak'
                             />
+                            {cariLokal ? (
+                                <button
+                                    type='button'
+                                    className='plus-search-clear'
+                                    aria-label='Bersihkan pencarian'
+                                    onClick={() => setCariLokal('')}
+                                >
+                                    <X size={15} />
+                                </button>
+                            ) : null}
                         </label>
-                        <div className='plus-filter-chips'>
+                        <div className='plus-filter-chips' role='group' aria-label='Filter bidang'>
+                            <button
+                                type='button'
+                                onClick={() => ubah({ bidang: undefined })}
+                                className={`plus-chip plus-chip-btn${aktif === null ? ' ok' : ''}`}
+                                aria-pressed={aktif === null}
+                            >
+                                Semua
+                            </button>
                             {bidang.map((b) => (
                                 <button
                                     type='button'
                                     key={b.kode}
                                     onClick={() => pilihBidang(b.kode)}
-                                    className={`plus-chip${aktif === b.kode ? ' ok' : ''}`}
+                                    className={`plus-chip plus-chip-btn${aktif === b.kode.toUpperCase() ? ' ok' : ''}`}
+                                    aria-pressed={aktif === b.kode.toUpperCase()}
                                 >
-                                    {b.kode}
+                                    {kodeBidangTampil(b.kode)}
                                 </button>
                             ))}
                         </div>
                     </div>
 
-                    {listQuery.isLoading ? (
-                        <div className='plus-empty'>Memuat kontrak…</div>
-                    ) : items.length === 0 ? (
-                        <div className='plus-empty'>Tidak ada kontrak yang cocok.</div>
-                    ) : (
-                        <div className='plus-table-wrap'>
-                            <table className='plus-table'>
-                                <thead>
-                                    <tr>
-                                        <th>Nomor SPK</th>
-                                        <th>Penyedia</th>
-                                        <th>Bidang</th>
-                                        <th className='num'>Paket</th>
-                                        <th>Tanggal</th>
-                                        <th>Selesai</th>
-                                        <th className='num'>Nilai</th>
-                                        <th className='num'>Addendum</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {items.map((k) => (
-                                        <tr key={k.id}>
-                                            <td>
-                                                <a href={`/kontrak/${k.id}`}>{k.spk}</a>
-                                            </td>
-                                            <td>{k.penyedia}</td>
-                                            <td>
-                                                <span className='plus-chip'>{k.bidang}</span>
-                                            </td>
-                                            <td className='num'>{k.paket}</td>
-                                            <td>{tglSingkat(k.tgl_spk)}</td>
-                                            <td>{tglSingkat(k.tgl_selesai)}</td>
-                                            <td className='num'>{formatCurrency(k.nilai)}</td>
-                                            <td className='num'>
-                                                {k.addendum > 0 ? (
-                                                    <span className='plus-chip warn'>{k.addendum}×</span>
-                                                ) : (
-                                                    <span className='plus-chip muted'>—</span>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                    {memuatAwal ? (
+                        <div className='plus-skeleton-blok' aria-label='Memuat daftar kontrak'>
+                            {Array.from({ length: 6 }).map((_, i) => (
+                                <span key={i} className='plus-skeleton plus-skeleton-line' style={{ width: `${96 - i * 6}%` }} />
+                            ))}
                         </div>
+                    ) : listQuery.isError ? (
+                        <div className='plus-empty'>
+                            Daftar kontrak gagal dimuat.{' '}
+                            <button type='button' className='plus-tautan' onClick={() => void listQuery.refetch()}>
+                                Coba lagi
+                            </button>
+                        </div>
+                    ) : items.length === 0 ? (
+                        <div className='plus-empty'>
+                            <p>
+                                {dipilih && dipilih.paket === 0 && !q.trim()
+                                    ? `Belum ada kontrak ${labelBidangPenuh(dipilih.kode, dipilih.nama)} pada TA ${tahunAnggaran}.`
+                                    : 'Tidak ada kontrak yang cocok dengan filter ini.'}
+                            </p>
+                            {adaFilter ? (
+                                <button
+                                    type='button'
+                                    className='plus-btn'
+                                    onClick={() => void navigate({ to: '/plus/kontrak', search: {} })}
+                                >
+                                    Reset semua filter
+                                </button>
+                            ) : null}
+                        </div>
+                    ) : (
+                        <>
+                            <p className='plus-range' aria-live='polite'>
+                                Menampilkan {angka(dari)}–{angka(sampai)} dari {angka(total)} kontrak
+                                {listQuery.isFetching ? ' · memperbarui…' : ''}
+                            </p>
+                            <div className='plus-table-wrap'>
+                                <table className='plus-table'>
+                                    <thead>
+                                        <tr>
+                                            <th>Nomor SPK</th>
+                                            <th>Penyedia</th>
+                                            <th>Bidang</th>
+                                            <th className='num'>Paket dinaungi</th>
+                                            <th>Tanggal SPK</th>
+                                            <th>Target selesai</th>
+                                            <th className='num'>Nilai kontrak</th>
+                                            <th className='num'>Addendum</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {items.map((k) => (
+                                            <tr key={k.id}>
+                                                <td>
+                                                    <a href={`/kontrak/${k.id}`}>{k.spk}</a>
+                                                </td>
+                                                <td>{k.penyedia}</td>
+                                                <td>
+                                                    <span className='plus-chip'>{kodeBidangTampil(k.bidang)}</span>
+                                                </td>
+                                                <td className='num'>{angka(k.paket)} paket</td>
+                                                <td>{tanggalKontrak(k, 'mulai')}</td>
+                                                <td>{tanggalKontrak(k, 'selesai')}</td>
+                                                <td className='num'>{rupiah(k.nilai)}</td>
+                                                <td className='num'>
+                                                    {k.addendum > 0 ? (
+                                                        <span className='plus-chip warn'>{angka(k.addendum)}×</span>
+                                                    ) : (
+                                                        <span className='plus-chip muted'>—</span>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </>
                     )}
 
-                    {lastPage > 1 ? (
+                    {lastPage > 1 && !memuatAwal ? (
                         <div className='plus-pager'>
                             <button
                                 type='button'
                                 className='plus-btn'
                                 disabled={page <= 1}
-                                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                                onClick={() => ubah({ page: Math.max(1, page - 1) })}
                             >
                                 ← Sebelumnya
                             </button>
@@ -179,7 +286,7 @@ export function PlusKontrak() {
                                 type='button'
                                 className='plus-btn'
                                 disabled={page >= lastPage}
-                                onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
+                                onClick={() => ubah({ page: Math.min(lastPage, page + 1) })}
                             >
                                 Berikutnya →
                             </button>
