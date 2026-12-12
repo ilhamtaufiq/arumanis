@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, LayoutGrid, Search, Users } from 'lucide-react'
+import { Search } from 'lucide-react'
 
 import api from '@/lib/api-client'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { formatCurrency, formatNumber } from '@/features/dashboard/lib/format'
 import { getPlusRingkasan } from '@/features/plus/api'
+import { PlusSide } from '@/features/plus/PlusSide'
 import type { Pekerjaan } from '@/features/pekerjaan/types'
 import '@/features/plus/plus.css'
 
@@ -62,66 +63,18 @@ export function PlusPekerjaanList() {
 
     return (
         <div className='plus-root'>
-            <aside className='plus-side'>
-                <div className='plus-brand'>
-                    <div className='plus-brand-logo'>
-                        <img src='/arumanis.svg' alt='Logo Arumanis' width={500} height={500} />
-                    </div>
-                    <div>
-                        <b>
-                            arumanis<i>+</i>
-                        </b>
-                        <span>
-                            e-Monitoring Pekerjaan Terpadu
-                            <br />
-                            Disperkim Kab. Cianjur
-                        </span>
-                    </div>
-                </div>
-
-                <div className='plus-bidang'>
-                    <small>{ringkasBidang.length || 3} BIDANG PENGAMPU</small>
-                    {ringkasBidang.map((b) => (
-                        <button
-                            type='button'
-                            key={b.kode}
-                            onClick={() => pilihBidang(b.kode)}
-                            className={`plus-bidang-item${aktif === b.kode ? ' aktif' : ''}`}
-                            title={b.nama}
-                            aria-pressed={aktif === b.kode}
-                        >
-                            <i style={{ background: b.warna }} />
-                            <span>{b.kode}</span>
-                            <b>{b.paket}</b>
-                        </button>
-                    ))}
-                    {aktif ? (
-                        <button type='button' className='plus-bidang-reset' onClick={() => setAktif(null)}>
-                            Tampilkan semua bidang
-                        </button>
-                    ) : null}
-                </div>
-
-                <nav className='plus-nav'>
-                    <a href='/plus'>
-                        <LayoutGrid size={17} />
-                        Ringkasan
-                    </a>
-                    <a href='/plus/pekerjaan' className='plus-active'>
-                        <Users size={17} />
-                        Daftar Pekerjaan
-                    </a>
-                    <a href='/dashboard'>
-                        <ArrowLeft size={17} />
-                        Kembali ke Arumanis
-                    </a>
-                </nav>
-
-                <div className='plus-side-card'>
-                    <b>Total paket TA {tahunAnggaran}</b>
-                    <span>{formatNumber(ringkasQuery.data?.total?.paket ?? 0)} paket aktif</span>
-                </div>
-            </aside>
+            <PlusSide
+                bidang={ringkasBidang}
+                aktif={aktif}
+                onToggle={pilihBidang}
+                nav='pekerjaan'
+                footer={
+                    <>
+                        <b>Total paket TA {tahunAnggaran}</b>
+                        <span>{formatNumber(ringkasQuery.data?.total?.paket ?? 0)} paket aktif</span>
+                    </>
+                }
+            />
 
             <main className='plus-main'>
                 <header className='plus-hero'>
