@@ -1136,6 +1136,79 @@
     border-color: var(--p-line);
 }
 
+
+/* ---------- peta sebaran kecamatan ---------- */
+.plus-map-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .plus-map-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.plus-map {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--p-line);
+}
+
+.plus-map-canvas {
+    height: 380px;
+    width: 100%;
+    background: var(--p-surface2);
+}
+
+.dark .plus-map-canvas {
+    background: #1a1424;
+}
+
+.plus-map-legend {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    z-index: 500;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.95);
+    font-size: 11px;
+    color: #2b2135;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+}
+
+.plus-map-legend b {
+    flex-basis: 100%;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #6f6179;
+    margin-bottom: 2px;
+}
+
+.plus-map-legend i {
+    width: 20px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+}
+
+/* tooltip leaflet di dalam arumanis+ */
+.plus-root .leaflet-tooltip {
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: #2b2135;
+}
+
 /* ---------- filter & pager halaman daftar ---------- */
 .plus-list-bar {
     display: flex;

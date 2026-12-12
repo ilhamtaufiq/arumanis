@@ -6,6 +6,7 @@ import api from '@/lib/api-client'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { formatCurrency, formatNumber } from '@/features/dashboard/lib/format'
 import { getPlusRingkasan } from '@/features/plus/api'
+import { PlusPeta } from '@/features/plus/PlusPeta'
 import { PlusSide } from '@/features/plus/PlusSide'
 import type { DokumentasiFoto, KurvaBulan, PaketPerhatian, SebaranKecamatan } from '@/features/plus/api'
 import type { Pekerjaan } from '@/features/pekerjaan/types'
@@ -389,10 +390,13 @@ export function PlusPage() {
                 <section className='plus-card' id='peta'>
                     <h2>Sebaran pekerjaan per kecamatan</h2>
                     <p className='plus-hint'>
-                        Peta titik belum bisa dibuat: tabel `tbl_kecamatan`/`tbl_desa` tidak menyimpan koordinat.
-                        Sementara ditampilkan peringkat paket per kecamatan.
+                        Batas kecamatan dari GeoJSON BPS 2020; makin gelap = makin banyak paket. Angka paket &amp;
+                        pagu dari basis data, bukan koordinat paket. Arahkan kursor ke peta untuk detail.
                     </p>
-                    <Sebaran items={ringkas?.sebaran_kecamatan ?? []} />
+                    <div className='plus-map-grid'>
+                        <PlusPeta items={ringkas?.sebaran_kecamatan ?? []} />
+                        <Sebaran items={ringkas?.sebaran_kecamatan ?? []} />
+                    </div>
                 </section>
 
                 <section className='plus-card' id='daftar'>
