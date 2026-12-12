@@ -2183,3 +2183,58 @@
         padding-top: 8px;
     }
 }
+
+/* User per bidang: chip bidang pengguna, bidang terkunci, gerbang akses. */
+.plus-user-bidang {
+    font-weight: 700;
+    text-transform: none;
+}
+.plus-bidang-terkunci {
+    cursor: default;
+}
+.plus-bidang-belum {
+    margin: 0;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #e3d3f7;
+}
+.plus-gerbang {
+    max-width: 640px;
+    margin: 48px auto;
+    padding: 36px 32px;
+    text-align: center;
+}
+.plus-gerbang-ikon {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: var(--p-pink-soft);
+    color: var(--p-pink);
+}
+.plus-gerbang h1 {
+    margin: 0 0 12px;
+    font-size: 22px;
+    line-height: 1.3;
+}
+.plus-gerbang p {
+    margin: 0 auto 12px;
+    max-width: 52ch;
+    color: var(--p-muted);
+    font-size: 14px;
+    line-height: 1.65;
+}
+.plus-gerbang-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+}
+.plus-error p {
+    margin: 0 auto 10px;
+    max-width: 60ch;
+}

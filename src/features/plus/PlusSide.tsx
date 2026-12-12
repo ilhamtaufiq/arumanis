@@ -2,7 +2,9 @@ import type { ReactNode } from 'react'
 import { ArrowLeft, ClipboardList, FileSignature, LayoutGrid, Layers } from 'lucide-react'
 
 import { useAuthStore } from '@/stores/auth-stores'
+import { saringBidangDiizinkan } from '@/lib/user-bidang'
 import { angka, kodeBidangTampil, namaBidangTampil } from '@/features/plus/format'
+import { labelKodeBidangUser, useAksesBidang } from '@/features/plus/use-akses-bidang'
 
 export type SideBidang = { kode: string; nama: string; warna: string; paket: number }
 
@@ -14,19 +16,36 @@ const NAV = [
 
 export type SideNav = (typeof NAV)[number]['key']
 
-/** Chip pengguna yang sedang masuk (nama + role dari sesi yang sudah ada). */
+/**
+ * Chip pengguna yang sedang masuk (nama + role + bidang dari sesi).
+ * Admin: "Semua bidang"; user terbatas: kode bidangnya; belum ditugaskan
+ * dinyatakan apa adanya. Pada API lama (`bidangs` absen, bukan admin)
+ * bidang tidak diklaim — hanya role yang ditampilkan.
+ */
 function ChipPengguna() {
     const user = useAuthStore((s) => s.auth.user)
+    const akses = useAksesBidang()
     if (!user) return null
     const role = user.roles?.length ? user.roles.join(', ') : 'pengguna'
+    const bidangLabel = akses.isAdmin
+        ? 'Semua bidang'
+        : akses.mode === 'belum-ditugaskan'
+          ? 'Belum ditugaskan ke bidang'
+          : akses.mode === 'terbatas'
+            ? labelKodeBidangUser(akses)
+            : null
     return (
-        <div className='plus-user-chip' title={`${user.name} · ${role}`}>
+        <div
+            className='plus-user-chip'
+            title={`${user.name} · ${role}${bidangLabel ? ` · ${bidangLabel}` : ''}`}
+        >
             <span className='plus-user-avatar' aria-hidden='true'>
                 {user.name?.trim().charAt(0).toUpperCase() || '?'}
             </span>
             <span className='plus-user-meta'>
                 <b>{user.name}</b>
                 <small>{role}</small>
+                {bidangLabel ? <small className='plus-user-bidang'>{bidangLabel}</small> : null}
             </span>
         </div>
     )
@@ -36,6 +55,11 @@ function ChipPengguna() {
  * Sidebar bersama seluruh halaman arumanis+.
  * Filter bidang adalah struktur utama halaman: pilihan "Semua bidang" selalu
  * eksplisit, dan bidang terpilih terbawa ke halaman lain lewat `?bidang=`.
+ *
+ * User per bidang: daftar bidang disaring ke milik user di sini (satu tempat
+ * untuk semua halaman plus, termasuk detail). User satu bidang tidak diberi
+ * pemilih — bidangnya ditampilkan terkunci aktif agar konteksnya tetap jelas.
+ * User belum ditugaskan tidak melihat pemilih sama sekali.
  */
 export function PlusSide({
     bidang,
@@ -54,8 +78,14 @@ export function PlusSide({
     /** Data bidang belum tiba: tampilkan placeholder, bukan angka 0 palsu. */
     memuatBidang?: boolean
 }) {
+    const akses = useAksesBidang()
+    const bidangTampil = saringBidangDiizinkan(bidang, akses)
     const hrefNav = (href: string) => (aktif ? `${href}?bidang=${encodeURIComponent(aktif)}` : href)
-    const totalPaket = bidang.reduce((a, b) => a + b.paket, 0)
+    const totalPaket = bidangTampil.reduce((a, b) => a + b.paket, 0)
+    const judulBidang =
+        akses.mode === 'semua' ? '3 BIDANG PENGAMPU' : akses.satuBidang ? 'BIDANG ANDA' : 'BIDANG PENGAMPU ANDA'
+    const labelSemua = akses.mode === 'terbatas' ? 'Semua bidang saya' : 'Semua bidang'
+    const jumlahSkeleton = akses.mode === 'terbatas' ? akses.bidangs.length : 3
 
     return (
         <>
@@ -79,41 +109,82 @@ export function PlusSide({
                 <ChipPengguna />
 
                 <div className='plus-bidang' role='group' aria-label='Filter bidang pengampu'>
-                    <small>3 BIDANG PENGAMPU</small>
-                    <button
-                        type='button'
-                        onClick={() => aktif && onToggle(aktif)}
-                        className={`plus-bidang-item${aktif === null ? ' aktif' : ''}`}
-                        aria-pressed={aktif === null}
-                    >
-                        <Layers size={14} aria-hidden='true' />
-                        <span>Semua bidang</span>
-                        <b>{memuatBidang ? '…' : angka(totalPaket)}</b>
-                    </button>
-                    {memuatBidang && bidang.length === 0
-                        ? [0, 1, 2].map((i) => (
-                              <div key={i} className='plus-bidang-item plus-skeleton-row' aria-hidden='true'>
-                                  <span className='plus-skeleton plus-skeleton-dot' />
-                                  <span className='plus-skeleton plus-skeleton-line' />
-                              </div>
-                          ))
-                        : bidang.map((b) => (
-                              <button
-                                  type='button'
-                                  key={b.kode}
-                                  onClick={() => onToggle(b.kode)}
-                                  className={`plus-bidang-item${aktif === b.kode ? ' aktif' : ''}`}
-                                  title={`Bidang ${namaBidangTampil(b.kode, b.nama)}`}
-                                  aria-pressed={aktif === b.kode}
-                              >
-                                  <i style={{ background: b.warna }} />
-                                  <span>
-                                      {kodeBidangTampil(b.kode)}
-                                      <small className='plus-bidang-nama'>{namaBidangTampil(b.kode, b.nama)}</small>
-                                  </span>
-                                  <b>{angka(b.paket)}</b>
-                              </button>
-                          ))}
+                    <small>{judulBidang}</small>
+                    {akses.mode === 'belum-ditugaskan' ? (
+                        <p className='plus-bidang-belum'>
+                            Akun Anda belum ditugaskan ke bidang mana pun. Hubungi admin untuk meminta
+                            penugasan.
+                        </p>
+                    ) : (
+                        <>
+                            {!akses.satuBidang ? (
+                                <button
+                                    type='button'
+                                    onClick={() => aktif && onToggle(aktif)}
+                                    className={`plus-bidang-item${aktif === null ? ' aktif' : ''}`}
+                                    aria-pressed={aktif === null}
+                                >
+                                    <Layers size={14} aria-hidden='true' />
+                                    <span>{labelSemua}</span>
+                                    <b>{memuatBidang ? '…' : angka(totalPaket)}</b>
+                                </button>
+                            ) : null}
+                            {memuatBidang && bidangTampil.length === 0
+                                ? Array.from({ length: jumlahSkeleton }).map((_, i) => (
+                                      <div key={i} className='plus-bidang-item plus-skeleton-row' aria-hidden='true'>
+                                          <span className='plus-skeleton plus-skeleton-dot' />
+                                          <span className='plus-skeleton plus-skeleton-line' />
+                                      </div>
+                                  ))
+                                : bidangTampil.map((b) =>
+                                      akses.satuBidang ? (
+                                          <div
+                                              key={b.kode}
+                                              className='plus-bidang-item aktif plus-bidang-terkunci'
+                                              aria-current='true'
+                                              title={`Bidang ${namaBidangTampil(b.kode, b.nama)} — satu-satunya bidang Anda`}
+                                          >
+                                              <i style={{ background: b.warna }} />
+                                              <span>
+                                                  {kodeBidangTampil(b.kode)}
+                                                  <small className='plus-bidang-nama'>
+                                                      {namaBidangTampil(b.kode, b.nama)}
+                                                  </small>
+                                              </span>
+                                              <b>{angka(b.paket)}</b>
+                                          </div>
+                                      ) : (
+                                          <button
+                                              type='button'
+                                              key={b.kode}
+                                              onClick={() => onToggle(b.kode)}
+                                              className={`plus-bidang-item${aktif === b.kode.toUpperCase() ? ' aktif' : ''}`}
+                                              title={`Bidang ${namaBidangTampil(b.kode, b.nama)}`}
+                                              aria-pressed={aktif === b.kode.toUpperCase()}
+                                          >
+                                              <i style={{ background: b.warna }} />
+                                              <span>
+                                                  {kodeBidangTampil(b.kode)}
+                                                  <small className='plus-bidang-nama'>
+                                                      {namaBidangTampil(b.kode, b.nama)}
+                                                  </small>
+                                              </span>
+                                              <b>{angka(b.paket)}</b>
+                                          </button>
+                                      ),
+                                  )}
+                            {akses.satuBidang && !memuatBidang && bidangTampil.length === 0 ? (
+                                <div className='plus-bidang-item aktif plus-bidang-terkunci' aria-current='true'>
+                                    <span>
+                                        {labelKodeBidangUser(akses)}
+                                        <small className='plus-bidang-nama'>
+                                            {namaBidangTampil(akses.bidangs[0]?.kode, akses.bidangs[0]?.nama)}
+                                        </small>
+                                    </span>
+                                </div>
+                            ) : null}
+                        </>
+                    )}
                 </div>
 
                 <nav className='plus-nav' aria-label='Navigasi arumanis+'>
@@ -159,12 +230,23 @@ export function PlusSide({
     )
 }
 
-/** Badge jujur untuk widget yang datanya memang seluruh bidang. */
-export function BadgeSeluruhBidang({ tampil }: { tampil: boolean }) {
+/**
+ * Badge jujur untuk widget yang datanya gabungan (bukan bidang terpilih):
+ * "Seluruh bidang" untuk admin/API lama, "Semua bidang Anda" untuk user
+ * multi-bidang. User satu bidang tidak memerlukannya — gabungannya memang
+ * bidangnya sendiri.
+ */
+export function BadgeSeluruhBidang({
+    tampil,
+    label = 'Seluruh bidang',
+}: {
+    tampil: boolean
+    label?: string
+}) {
     if (!tampil) return null
     return (
         <span className='plus-badge-global' title='Endpoint ringkasan belum mendukung filter bidang untuk bagian ini'>
-            Seluruh bidang
+            {label}
         </span>
     )
 }

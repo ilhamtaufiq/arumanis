@@ -10,6 +10,13 @@ import type { PlusPekerjaanDetail as DetailPaket } from '@/features/plus/detail-
 import { KurvaSDetail, SkeletonDetail } from '@/features/plus/detail-shared'
 import { statusWaktu, tanggalPanjang, useBidangSide } from '@/features/plus/detail-helpers'
 import { PlusSide } from '@/features/plus/PlusSide'
+import { bidangEfektif, bolehAksesBidang } from '@/lib/user-bidang'
+import {
+    GerbangBelumDitugaskan,
+    PenolakanBidang,
+    PesanErrorPlus,
+} from '@/features/plus/akses-bidang'
+import { useAksesBidang } from '@/features/plus/use-akses-bidang'
 import {
     angka,
     kodeBidangTampil,
@@ -118,26 +125,38 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
     const [tab, setTab] = useState<TabDetail>('penerima')
     const [panelTerbuka, setPanelTerbuka] = useState(false)
 
+    const akses = useAksesBidang()
+    const belumDitugaskan = akses.mode === 'belum-ditugaskan'
     const query = useQuery({
         queryKey: ['plus-pekerjaan-detail', id],
         queryFn: () => getPlusPekerjaanDetail(id),
         staleTime: 30_000,
+        enabled: !belumDitugaskan,
     })
     const d = query.data
+    // Bidang paket diketahui dari respons detail plus (kode_bidang). Data
+    // klasik (penerima/foto/berkas) hanya diambil bila bidangnya diizinkan,
+    // agar paket bidang lain tidak ikut terunduh ke klien.
+    const bidangDiizinkan = d ? bolehAksesBidang(akses, d.kode_bidang) : false
     const pekerjaanQuery = useQuery({
         queryKey: ['pekerjaan', id],
         queryFn: () => getPekerjaanById(Number(id)),
         staleTime: 30_000,
+        enabled: Boolean(d) && bidangDiizinkan,
     })
     const pekerjaan = pekerjaanQuery.data?.data
     const { bidangSide, memuatBidang } = useBidangSide(tahunAnggaran)
 
-    const kodeAktif = d?.kode_bidang && d.kode_bidang !== '-' ? d.kode_bidang.toUpperCase() : null
+    const kodePaket = d?.kode_bidang && d.kode_bidang !== '-' ? d.kode_bidang.toUpperCase() : null
+    const kodeAktif = kodePaket && bidangDiizinkan ? kodePaket : bidangEfektif(akses, null)
     const kembali = () => navigate({ to: '/plus', search: kodeAktif ? { bidang: kodeAktif } : {} })
     const keDaftar = () =>
         navigate({ to: '/plus/pekerjaan', search: kodeAktif ? { bidang: kodeAktif } : {} })
-    const pilihBidang = (kode: string) =>
-        navigate({ to: '/plus', search: kodeAktif === kode.toUpperCase() ? {} : { bidang: kode.toUpperCase() } })
+    const pilihBidang = (kode: string) => {
+        const bersih = kode.toUpperCase()
+        if (akses.satuBidang || !bolehAksesBidang(akses, bersih)) return
+        void navigate({ to: '/plus', search: kodeAktif === bersih ? {} : { bidang: bersih } })
+    }
 
     const shell = (isi: ReactNode) => (
         <div className='plus-root pd-root'>
@@ -152,6 +171,9 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
         </div>
     )
 
+    if (belumDitugaskan) {
+        return shell(<GerbangBelumDitugaskan />)
+    }
     if (query.isLoading) {
         return shell(<SkeletonDetail label='Memuat detail paket' />)
     }
@@ -159,23 +181,26 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
         return shell(
             <section className='plus-card'>
                 <h2>Detail paket tidak bisa dimuat</h2>
-                <p className='plus-hint'>
-                    {query.isError
-                        ? 'Permintaan ke server gagal. Periksa koneksi lalu coba lagi.'
-                        : 'Paket tidak ditemukan.'}
-                </p>
+                {query.isError ? (
+                    <PesanErrorPlus
+                        error={query.error}
+                        fallback='Permintaan ke server gagal. Periksa koneksi lalu coba lagi.'
+                        onRetry={() => void query.refetch()}
+                    />
+                ) : (
+                    <p className='plus-hint'>Paket tidak ditemukan.</p>
+                )}
                 <div className='pd-aksi-baris'>
-                    {query.isError ? (
-                        <button type='button' className='plus-btn plus-btn-primary' onClick={() => void query.refetch()}>
-                            Coba lagi
-                        </button>
-                    ) : null}
                     <button type='button' className='plus-btn' onClick={keDaftar}>
                         Kembali ke daftar pekerjaan
                     </button>
                 </div>
             </section>,
         )
+    }
+    if (!bidangDiizinkan) {
+        // Jangan tampilkan data paket bidang lain yang terlanjur terunduh.
+        return shell(<PenolakanBidang kode={kodePaket} jenis='paket' />)
     }
 
     const batal = d.status === 'canceled'

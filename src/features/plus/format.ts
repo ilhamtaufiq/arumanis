@@ -61,6 +61,13 @@ const BIDANG_RESMI: Record<string, { kodeTampil: string; nama: string }> = {
     BANGTAH: { kodeTampil: 'Bangtah', nama: 'Bangunan Gedung dan Pertanahan' },
 }
 
+/** Katalog 3 bidang resmi (kode API + nama resmi), urutan tampil. */
+export const BIDANG_RESMI_LIST: { kode: string; nama: string }[] = [
+    { kode: 'AMS', nama: BIDANG_RESMI.AMS.nama },
+    { kode: 'PKP', nama: BIDANG_RESMI.PKP.nama },
+    { kode: 'BANGTAH', nama: BIDANG_RESMI.BANGTAH.nama },
+]
+
 /** Kode bidang untuk ditampilkan: "BANGTAH" → "Bangtah", lainnya apa adanya. */
 export function kodeBidangTampil(kode: string | null | undefined): string {
     if (!kode) return '—'

@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
+import { normalisasiBidangs, tandaTanganBidangs } from '@/lib/user-bidang'
+import type { BidangUser } from '@/lib/user-bidang'
 
 const USER_DATA = 'auth_user_data'
 
@@ -13,6 +15,11 @@ interface AuthUser {
     /** URL avatar hasil upload (media library) — prioritas di atas `avatar` (preset 3D). */
     avatar_url?: string | null
     gender?: string | null
+    /**
+     * Bidang pengampu user di arumanis+ (admin = 3, belum ditugaskan = []).
+     * Absen (API lama) ≠ [] — lihat `@/lib/user-bidang`.
+     */
+    bidangs?: BidangUser[]
 }
 
 const normalizeRoles = (roles: any[] | undefined | null): string[] => {
@@ -43,11 +50,20 @@ const normalizePermissions = (permissions: any[] | undefined | null): string[] =
 
 const normalizeUser = (user: any): AuthUser | null => {
     if (!user) return null;
-    return {
+    const bidangs = normalisasiBidangs(user.bidangs);
+    const normalized: AuthUser = {
         ...user,
         roles: normalizeRoles(user.roles),
         permissions: normalizePermissions(user.permissions),
     };
+    // Pertahankan beda absen (API lama) vs [] (belum ditugaskan): jangan
+    // mengubah bidangs yang tidak dikirim menjadi array kosong.
+    if (bidangs === undefined) {
+        delete normalized.bidangs;
+    } else {
+        normalized.bidangs = bidangs;
+    }
+    return normalized;
 };
 
 interface AuthState {
@@ -149,6 +165,13 @@ export const useAuthStore = create<AuthState>()((set, get) => {
                 const sameUser =
                     (current.user?.id ?? null) === (normalizedUser?.id ?? null) &&
                     current.isSessionActive === Boolean(normalizedUser) &&
+                    // Penugasan bidang/role bisa berubah untuk user yang sama;
+                    // tanpa ini cookie sesi lama menahan bidangs lama (atau
+                    // ketiadaannya) dan gerbang bidang tidak pernah berubah.
+                    tandaTanganBidangs(current.user?.bidangs) ===
+                        tandaTanganBidangs(normalizedUser?.bidangs) &&
+                    (current.user?.roles ?? []).join(',') ===
+                        (normalizedUser?.roles ?? []).join(',') &&
                     current.isImpersonating === nextIsImpersonating &&
                     (current.impersonator?.user?.id ?? null) === (nextImpersonator?.user?.id ?? null)
 

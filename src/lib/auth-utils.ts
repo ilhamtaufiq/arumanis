@@ -14,3 +14,13 @@ export function requireAdmin() {
         throw redirect({ to: '/dashboard' })
     }
 }
+// Helper akses bidang per user (arumanis+) — implementasi murni di
+// `@/lib/user-bidang` agar bisa diuji tanpa router; di-re-export di sini
+// bersama helper auth lain.
+export {
+    bidangEfektif,
+    bolehAksesBidang,
+    resolveAksesBidang,
+    saringBidangDiizinkan,
+} from '@/lib/user-bidang'
+export type { AksesBidang, BidangUser, ModeAksesBidang } from '@/lib/user-bidang'

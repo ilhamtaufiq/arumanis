@@ -1,5 +1,7 @@
 import { useAuthStore } from '@/stores/auth-stores'
 import { API_BASE } from '@/lib/api-base'
+import { tandaTanganBidangs } from '@/lib/user-bidang'
+import type { BidangUser } from '@/lib/user-bidang'
 
 const ME_ENDPOINT = `${API_BASE}/auth/me`
 /** How long a successful /me response is reused for navigations and preloads. */
@@ -13,6 +15,11 @@ export type SessionUser = {
   permissions?: string[] | Array<{ name: string }>
   avatar?: string | null
   gender?: string | null
+  /**
+   * Bidang pengampu user di arumanis+ (admin = 3 bidang, belum ditugaskan = []).
+   * Absen pada API lama = perilaku lama semua bidang — lihat `@/lib/user-bidang`.
+   */
+  bidangs?: BidangUser[]
 }
 
 export type SessionPayload = {
@@ -38,7 +45,7 @@ function sessionUserId(user: SessionUser | null | undefined): number | null {
 
 function isSameSession(
   current: {
-    user: { id: number } | null
+    user: { id: number; bidangs?: BidangUser[] } | null
     isSessionActive: boolean
     isImpersonating: boolean
     impersonator: { user: { id: number } | null } | null
@@ -52,6 +59,10 @@ function isSameSession(
   return (
     Boolean(current.isSessionActive) === Boolean(next.user) &&
     (current.user?.id ?? null) === nextUserId &&
+    // Penugasan bidang bisa berubah tanpa user berganti (admin menugaskan
+    // bidang, lalu /auth/me berikutnya membawa bidangs baru) — sesi lama
+    // di cookie/store tidak boleh menahan nilai lama, termasuk absen vs [].
+    tandaTanganBidangs(current.user?.bidangs) === tandaTanganBidangs(next.user?.bidangs) &&
     Boolean(current.isImpersonating) === Boolean(next.isImpersonating) &&
     currentImpersonatorId === nextImpersonatorId
   )

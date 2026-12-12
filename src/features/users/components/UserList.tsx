@@ -26,6 +26,8 @@ import { ListRowActions } from '@/components/shared/ListRowActions';
 import { DashboardStatCard } from '@/features/dashboard/components/DashboardStatCard';
 import { formatDate } from '@/lib/format';
 import { useDeleteUser, useUsersList } from '../hooks/useUsers';
+import { kodeBidangTampil, namaBidangTampil } from '@/features/plus/format';
+import type { BidangUser } from '../types';
 
 export default function UserList() {
     const [page, setPage] = useState(1);
@@ -175,7 +177,7 @@ export default function UserList() {
                     </CardHeader>
                     <CardContent>
                         {isLoading ? (
-                            <TableSkeleton columns={7} rows={10} />
+                            <TableSkeleton columns={8} rows={10} />
                         ) : data?.data.length === 0 ? (
                             <div className="text-center py-12 text-muted-foreground">
                                 Tidak ada data user
@@ -190,6 +192,7 @@ export default function UserList() {
                                             <TableHead className="min-w-[150px]">NIP</TableHead>
                                             <TableHead className="min-w-[150px]">Jabatan</TableHead>
                                             <TableHead className="min-w-[150px]">Roles</TableHead>
+                                            <TableHead className="min-w-[150px]">Bidang arumanis+</TableHead>
                                             <TableHead className="min-w-[130px] whitespace-nowrap">Dibuat</TableHead>
                                             <TableHead className="text-right sticky right-0 bg-background shadow-[-10px_0_10px_-5px_rgba(0,0,0,0.1)] z-10">Aksi</TableHead>
                                         </TableRow>
@@ -209,6 +212,32 @@ export default function UserList() {
                                                             (user.roles ?? []).map((role) => (
                                                                 <Badge key={role.id} variant="secondary">
                                                                     {role.name}
+                                                                </Badge>
+                                                            ))
+                                                        )}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="flex flex-wrap gap-1">
+                                                        {(user.roles ?? []).some((r: { name: string }) => r.name === 'admin') ? (
+                                                            <Badge variant="secondary">Semua bidang</Badge>
+                                                        ) : user.bidangs === undefined ? (
+                                                            <span
+                                                                className="text-xs text-muted-foreground"
+                                                                title="Server belum mengirim data penugasan bidang"
+                                                            >
+                                                                —
+                                                            </span>
+                                                        ) : user.bidangs.length === 0 ? (
+                                                            <Badge variant="outline">Belum ditugaskan</Badge>
+                                                        ) : (
+                                                            user.bidangs.map((bidang: BidangUser) => (
+                                                                <Badge
+                                                                    key={bidang.id}
+                                                                    variant="secondary"
+                                                                    title={`Bidang ${namaBidangTampil(bidang.kode, bidang.nama)}`}
+                                                                >
+                                                                    {kodeBidangTampil(bidang.kode)}
                                                                 </Badge>
                                                             ))
                                                         )}

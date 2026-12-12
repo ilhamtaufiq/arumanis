@@ -1,4 +1,7 @@
 import type { Role } from '@/features/roles/types';
+import type { BidangUser } from '@/lib/user-bidang';
+
+export type { BidangUser };
 import type { Permission } from '@/features/permissions/types';
 
 export type UserGender = 'male' | 'female' | 'other';
@@ -19,6 +22,11 @@ export interface User {
     pangkat_golongan?: string | null;
     roles: Role[];
     permissions: Permission[];
+    /**
+     * Bidang pengampu arumanis+ user ini (admin = 3 bidang, belum
+     * ditugaskan = []). Absen pada API lama.
+     */
+    bidangs?: BidangUser[];
     is_protected_from_deletion?: boolean;
     created_at: string;
     updated_at: string;

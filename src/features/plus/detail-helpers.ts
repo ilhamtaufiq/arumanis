@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { getPlusRingkasan } from '@/features/plus/api'
+import { saringBidangDiizinkan } from '@/lib/user-bidang'
+import { useAksesBidang } from '@/features/plus/use-akses-bidang'
 import { persen } from '@/features/plus/format'
 import type { SideBidang } from '@/features/plus/PlusSide'
 
@@ -85,13 +87,17 @@ export function statusWaktu({
 
 /** Data 3 bidang untuk sidebar bersama (dari ringkasan TA terpilih). */
 export function useBidangSide(tahunAnggaran: string): { bidangSide: SideBidang[]; memuatBidang: boolean } {
+    const akses = useAksesBidang()
     const ringkasQuery = useQuery({
         queryKey: ['plus-ringkasan', tahunAnggaran],
         queryFn: () => getPlusRingkasan(tahunAnggaran),
         staleTime: 60_000,
+        // User belum ditugaskan akan ditolak server (403); gerbang halaman
+        // yang menjelaskan, jadi request-nya tidak perlu dikirim.
+        enabled: akses.mode !== 'belum-ditugaskan',
     })
     return {
-        bidangSide: (ringkasQuery.data?.bidang ?? []).map((b) => ({
+        bidangSide: saringBidangDiizinkan(ringkasQuery.data?.bidang ?? [], akses).map((b) => ({
             kode: b.kode,
             nama: b.nama,
             warna: b.warna,

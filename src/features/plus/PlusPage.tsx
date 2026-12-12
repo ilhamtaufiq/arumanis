@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { AlertTriangle, Building2, ClipboardList, FileCheck2, FileText, Wallet } from 'lucide-react'
@@ -8,6 +8,12 @@ import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { getPlusRingkasan } from '@/features/plus/api'
 import { PlusPeta } from '@/features/plus/PlusPeta'
 import { BadgeSeluruhBidang, PlusSide } from '@/features/plus/PlusSide'
+import { bidangEfektif, bolehAksesBidang, saringBidangDiizinkan } from '@/lib/user-bidang'
+import {
+    GerbangBelumDitugaskan,
+    PesanErrorPlus,
+} from '@/features/plus/akses-bidang'
+import { labelGabunganBidang, useAksesBidang } from '@/features/plus/use-akses-bidang'
 import {
     angka,
     kodeBidangTampil,
@@ -293,10 +299,22 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
     useJudulPlus('arumanis+ — Ringkasan')
     const { tahunAnggaran } = useAppSettingsValues()
     const navigate = useNavigate()
-    const aktif = bidangAwal?.trim() ? bidangAwal.trim().toUpperCase() : null
+    const akses = useAksesBidang()
+    const belumDitugaskan = akses.mode === 'belum-ditugaskan'
+    const aktifDiminta = bidangAwal?.trim() ? bidangAwal.trim().toUpperCase() : null
+    // ?bidang= di luar izin diabaikan (multi-bidang → gabungan miliknya;
+    // satu bidang → terkunci bidangnya), bukan layar kosong/403 membingungkan.
+    const aktif = bidangEfektif(akses, aktifDiminta)
+
+    useEffect(() => {
+        if (belumDitugaskan || aktifDiminta === aktif) return
+        void navigate({ to: '/plus', search: aktif ? { bidang: aktif } : {}, replace: true })
+    }, [akses, aktif, aktifDiminta, belumDitugaskan, navigate])
 
     const pilihBidang = (kode: string) => {
-        const berikut = aktif === kode ? undefined : kode
+        const bersih = kode.toUpperCase()
+        if (akses.satuBidang || !bolehAksesBidang(akses, bersih)) return
+        const berikut = aktif === bersih ? undefined : bersih
         void navigate({ to: '/plus', search: berikut ? { bidang: berikut } : {} })
     }
 
@@ -304,6 +322,7 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
         queryKey: ['plus-ringkasan', tahunAnggaran],
         queryFn: () => getPlusRingkasan(tahunAnggaran),
         staleTime: 60_000,
+        enabled: !belumDitugaskan,
     })
 
     const pekerjaanQuery = useQuery({
@@ -321,12 +340,15 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
             }),
         staleTime: 60_000,
         placeholderData: (sebelumnya) => sebelumnya,
+        enabled: !belumDitugaskan,
     })
 
     const pekerjaan = pekerjaanQuery.data?.data ?? []
     const ringkas = ringkasQuery.data
     const memuat = ringkasQuery.isLoading
-    const semua = ringkas?.bidang ?? []
+    // Server sudah men-scope ringkasan ke bidang user; saringan klien ini
+    // pertahanan kedua (mis. frontend baru bertemu backend lama).
+    const semua = saringBidangDiizinkan(ringkas?.bidang ?? [], akses)
     const dipilih = aktif ? semua.find((b) => b.kode.toUpperCase() === aktif) : undefined
     const total = ringkas?.total
     const totalPaket = dipilih?.paket ?? total?.paket ?? 0
@@ -339,7 +361,7 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
 
     const bidangRingkas = useMemo(
         () =>
-            (ringkas?.bidang ?? []).map((b) => ({
+            saringBidangDiizinkan(ringkas?.bidang ?? [], akses).map((b) => ({
                 kode: b.kode,
                 name: namaBidangTampil(b.kode, b.nama),
                 warna: b.warna,
@@ -350,7 +372,7 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
                 progres: b.progres_fisik,
                 keuangan: b.persen_keuangan,
             })),
-        [ringkas],
+        [ringkas, akses],
     )
 
     // Widget ringkasan (tahapan, kurva, jadwal, sebaran, foto) datang dari
@@ -359,10 +381,15 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
     // seolah-olah datanya milik bidang terpilih. Perhatian bisa difilter di
     // klien karena setiap item membawa kode bidangnya.
     const perhatian = (ringkas?.perhatian ?? []).filter(
-        (p) => !aktif || p.kode.toUpperCase() === aktif,
+        (p) => bolehAksesBidang(akses, p.kode) && (!aktif || p.kode.toUpperCase() === aktif),
     )
     const bidangKosong = !memuat && dipilih !== undefined && dipilih.paket === 0
-    const lingkup = dipilih ? labelBidangPenuh(dipilih.kode, dipilih.nama) : 'seluruh bidang'
+    const gabungan = labelGabunganBidang(akses)
+    const lingkup = dipilih ? labelBidangPenuh(dipilih.kode, dipilih.nama) : gabungan
+    // Badge gabungan hanya perlu saat satu bidang dipilih dari beberapa yang
+    // boleh dilihat; user satu bidang memang hanya melihat bidangnya.
+    const tampilBadgeGabungan = Boolean(dipilih) && !akses.satuBidang
+    const labelBadgeGabungan = akses.mode === 'terbatas' ? 'Semua bidang Anda' : 'Seluruh bidang'
 
     const hrefTahap = (tahap: string) => {
         // Hanya tahap perencanaan yang punya padanan filter persis di daftar
@@ -372,6 +399,17 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
         const params = new URLSearchParams({ kontrak: 'belum', status: 'active' })
         if (aktif) params.set('bidang', aktif)
         return `/plus/pekerjaan?${params.toString()}`
+    }
+
+    if (belumDitugaskan) {
+        return (
+            <div className='plus-root'>
+                <PlusSide bidang={[]} aktif={null} onToggle={() => undefined} nav='ringkasan' />
+                <main className='plus-main'>
+                    <GerbangBelumDitugaskan />
+                </main>
+            </div>
+        )
     }
 
     return (
@@ -393,7 +431,7 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
                             </div>
                             <span>
                                 {rupiah(realisasi)} dari pagu paket {rupiah(paguPaket)} ({persen(pctKeuangan)})
-                                {dipilih ? ` · ${kodeBidangTampil(dipilih.kode)}` : ' · seluruh bidang'}
+                                {dipilih ? ` · ${kodeBidangTampil(dipilih.kode)}` : ` · ${gabungan}`}
                             </span>
                         </>
                     )
@@ -407,17 +445,18 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
                         {memuat ? (
                             <p aria-live='polite'>Memuat data {lingkup}…</p>
                         ) : ringkasQuery.isError ? (
-                            <p>
-                                Data ringkasan gagal dimuat.{' '}
-                                <button type='button' className='plus-tautan' onClick={() => void ringkasQuery.refetch()}>
-                                    Coba lagi
-                                </button>
-                            </p>
+                            <PesanErrorPlus
+                                error={ringkasQuery.error}
+                                fallback='Data ringkasan gagal dimuat.'
+                                onRetry={() => void ringkasQuery.refetch()}
+                            />
                         ) : bidangKosong && dipilih ? (
                             <p>
                                 Belum ada paket {labelBidangPenuh(dipilih.kode, dipilih.nama)} pada TA{' '}
-                                {tahunAnggaran}. Angka di bawah yang bertanda “Seluruh bidang” adalah gabungan
-                                ketiga bidang, bukan data {kodeBidangTampil(dipilih.kode)}.
+                                {tahunAnggaran}.
+                                {tampilBadgeGabungan
+                                    ? ` Angka di bawah yang bertanda “${labelBadgeGabungan}” adalah gabungan ${gabungan}, bukan data ${kodeBidangTampil(dipilih.kode)}.`
+                                    : ''}
                             </p>
                         ) : (
                             <p>
@@ -468,7 +507,11 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
                                     {memuat ? <span className='plus-skeleton plus-skeleton-val' /> : angka(dipilih ? dipilih.kegiatan : (total?.kegiatan ?? 0))}
                                 </div>
                                 <div className='plus-sub'>
-                                    {dipilih ? labelBidangPenuh(dipilih.kode, dipilih.nama) : '3 bidang pengampu'}
+                                    {dipilih
+                                        ? labelBidangPenuh(dipilih.kode, dipilih.nama)
+                                        : akses.mode === 'semua'
+                                          ? '3 bidang pengampu'
+                                          : 'Bidang pengampu Anda'}
                                 </div>
                             </div>
                         </div>
@@ -496,22 +539,29 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
                 {/* Panel perbandingan 3 bidang: struktur utama arumanis+.
                     Menyerap panel "Progres per bidang" lama agar tidak ada dua
                     panel berisi sama. Klik kolom = filter bidang (URL ?bidang=). */}
-                <section className='plus-card' id='bidang' aria-label='Perbandingan tiga bidang pengampu'>
+                <section
+                    className='plus-card'
+                    id='bidang'
+                    aria-label={akses.mode === 'semua' ? 'Perbandingan tiga bidang pengampu' : 'Bidang pengampu Anda'}
+                >
                     <div className='plus-panel-bidang-kepala'>
                         <div>
-                            <h2>Tiga bidang pengampu</h2>
+                            <h2>{akses.mode === 'semua' ? 'Tiga bidang pengampu' : 'Bidang pengampu Anda'}</h2>
                             <p className='plus-hint'>
-                                Perbandingan AMS, PKP, dan Bangtah pada TA {tahunAnggaran}. Klik bidang untuk
-                                memfilter halaman ini; klik lagi untuk melepasnya.
+                                {akses.mode === 'semua'
+                                    ? `Perbandingan AMS, PKP, dan Bangtah pada TA ${tahunAnggaran}. Klik bidang untuk memfilter halaman ini; klik lagi untuk melepasnya.`
+                                    : akses.satuBidang
+                                      ? `Data arumanis+ Anda hanya untuk ${lingkup} pada TA ${tahunAnggaran}.`
+                                      : `Bidang yang menjadi akses Anda pada TA ${tahunAnggaran}. Klik bidang untuk memfilter halaman ini; klik lagi untuk melepasnya.`}
                             </p>
                         </div>
-                        {aktif ? (
+                        {aktif && !akses.satuBidang ? (
                             <button
                                 type='button'
                                 className='plus-btn plus-btn-ringkas'
                                 onClick={() => pilihBidang(aktif)}
                             >
-                                Tampilkan semua bidang
+                                {akses.mode === 'terbatas' ? 'Tampilkan semua bidang saya' : 'Tampilkan semua bidang'}
                             </button>
                         ) : null}
                     </div>
@@ -528,13 +578,18 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
                                         key={b.kode}
                                         className={`plus-bidang-kolom${terpilih ? ' aktif' : ''}${kosong ? ' kosong' : ''}`}
                                         onClick={() => pilihBidang(b.kode.toUpperCase())}
+                                        disabled={akses.satuBidang}
                                         aria-pressed={terpilih}
-                                        aria-label={`${labelBidangPenuh(b.kode, b.name)}${terpilih ? ', filter aktif, klik untuk melepas' : ', klik untuk memfilter'}`}
+                                        aria-label={`${labelBidangPenuh(b.kode, b.name)}${akses.satuBidang ? ', bidang Anda' : terpilih ? ', filter aktif, klik untuk melepas' : ', klik untuk memfilter'}`}
                                     >
                                         <span className='plus-bidang-kolom-kepala'>
                                             <i className='plus-dot-bidang' style={{ background: b.warna }} />
                                             <b>{kodeBidangTampil(b.kode)}</b>
-                                            {terpilih ? <span className='plus-chip ok'>Filter aktif</span> : null}
+                                            {terpilih ? (
+                                                <span className='plus-chip ok'>
+                                                    {akses.satuBidang ? 'Bidang Anda' : 'Filter aktif'}
+                                                </span>
+                                            ) : null}
                                         </span>
                                         <span className='plus-bidang-kolom-nama'>{b.name}</span>
                                         {kosong ? (
@@ -582,7 +637,7 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
 
                 <section className='plus-card plus-tahapan-strip' id='tahapan'>
                     <h2>
-                        Alur tahapan pekerjaan <BadgeSeluruhBidang tampil={Boolean(dipilih)} />
+                        Alur tahapan pekerjaan <BadgeSeluruhBidang tampil={tampilBadgeGabungan} label={labelBadgeGabungan} />
                     </h2>
                     {memuat ? (
                         <SkeletonKartu baris={2} />
@@ -605,7 +660,7 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
                         <p>
                             Belum berkontrak → Perencanaan; berkontrak tanpa realisasi → Pengadaan; realisasi
                             1–79% → Pelaksanaan; 80–99% → Pengawasan; ≥100% → Serah terima. Angka tahapan adalah
-                            gabungan seluruh bidang.
+                            gabungan {gabungan}.
                         </p>
                     </details>
                 </section>
@@ -613,17 +668,17 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
                 <section className='plus-grid' id='kurva'>
                     <div className='plus-card'>
                         <h2>
-                            Kurva S — rencana vs realisasi fisik <BadgeSeluruhBidang tampil={Boolean(dipilih)} />
+                            Kurva S — rencana vs realisasi fisik <BadgeSeluruhBidang tampil={tampilBadgeGabungan} label={labelBadgeGabungan} />
                         </h2>
-                        <p className='plus-hint'>TA {tahunAnggaran}, gabungan seluruh bidang.</p>
+                        <p className='plus-hint'>TA {tahunAnggaran}, gabungan {gabungan}.</p>
                         {memuat ? <SkeletonKartu baris={5} /> : <KurvaS kurva={ringkas?.kurva ?? []} />}
                     </div>
 
                     <div className='plus-card'>
                         <h2>
-                            Status jadwal paket <BadgeSeluruhBidang tampil={Boolean(dipilih)} />
+                            Status jadwal paket <BadgeSeluruhBidang tampil={tampilBadgeGabungan} label={labelBadgeGabungan} />
                         </h2>
-                        <p className='plus-hint'>Deviasi realisasi fisik terhadap rencana terbaru, seluruh bidang.</p>
+                        <p className='plus-hint'>Deviasi realisasi fisik terhadap rencana terbaru, {gabungan}.</p>
                         {memuat ? (
                             <SkeletonKartu baris={4} />
                         ) : (
@@ -636,10 +691,10 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
 
                 <section className='plus-card' id='peta'>
                     <h2>
-                        Sebaran pekerjaan per kecamatan <BadgeSeluruhBidang tampil={Boolean(dipilih)} />
+                        Sebaran pekerjaan per kecamatan <BadgeSeluruhBidang tampil={tampilBadgeGabungan} label={labelBadgeGabungan} />
                     </h2>
                     <p className='plus-hint'>
-                        Batas kecamatan dari GeoJSON BPS 2020; makin gelap = makin banyak paket, seluruh bidang.
+                        Batas kecamatan dari GeoJSON BPS 2020; makin gelap = makin banyak paket, {gabungan}.
                         Klik nama kecamatan untuk melihat paketnya. Daftar di kanan hanya 8 kecamatan teratas.
                     </p>
                     {memuat ? (
@@ -654,9 +709,9 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
 
                 <section className='plus-card' id='dokumentasi'>
                     <h2>
-                        Dokumentasi foto lapangan <BadgeSeluruhBidang tampil={Boolean(dipilih)} />
+                        Dokumentasi foto lapangan <BadgeSeluruhBidang tampil={tampilBadgeGabungan} label={labelBadgeGabungan} />
                     </h2>
-                    <p className='plus-hint'>Foto terbaru, satu per paket, seluruh bidang.</p>
+                    <p className='plus-hint'>Foto terbaru, satu per paket, {gabungan}.</p>
                     {memuat ? <SkeletonKartu baris={3} /> : <Dokumentasi items={ringkas?.dokumentasi ?? []} />}
                 </section>
 
@@ -669,6 +724,12 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
                     </p>
                     {pekerjaanQuery.isLoading ? (
                         <SkeletonKartu baris={5} />
+                    ) : pekerjaanQuery.isError ? (
+                        <PesanErrorPlus
+                            error={pekerjaanQuery.error}
+                            fallback='Daftar paket gagal dimuat.'
+                            onRetry={() => void pekerjaanQuery.refetch()}
+                        />
                     ) : pekerjaan.length === 0 ? (
                         <div className='plus-empty'>
                             {dipilih
