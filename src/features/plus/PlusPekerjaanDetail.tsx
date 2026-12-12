@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, Download } from 'lucide-react'
@@ -7,6 +8,7 @@ import { getPekerjaanById } from '@/features/pekerjaan/api/pekerjaan'
 import PenerimaTabContent from '@/features/pekerjaan/components/PenerimaTabContent'
 import FotoTabContent from '@/features/pekerjaan/components/FotoTabContent'
 import BerkasTabContent from '@/features/pekerjaan/components/BerkasTabContent'
+import OutputTabContent from '@/features/pekerjaan/components/OutputTabContent'
 import '@/features/plus/plus.css'
 
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des']
@@ -116,8 +118,18 @@ function Linimasa({ d }: { d: { kontrak: { tgl_spk: string | null; tgl_selesai: 
     )
 }
 
+const TAB_DETAIL = [
+    { key: 'penerima', label: 'Penerima' },
+    { key: 'foto', label: 'Foto' },
+    { key: 'berkas', label: 'Berkas' },
+    { key: 'komponen', label: 'Komponen' },
+] as const
+
+type TabDetail = (typeof TAB_DETAIL)[number]['key']
+
 export function PlusPekerjaanDetail({ id }: { id: string }) {
     const navigate = useNavigate()
+    const [tab, setTab] = useState<TabDetail>('penerima')
     const query = useQuery({
         queryKey: ['plus-pekerjaan-detail', id],
         queryFn: () => getPlusPekerjaanDetail(id),
@@ -346,25 +358,40 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                 </section>
 
                 <section className='plus-card'>
-                    <h2>Penerima manfaat</h2>
-                    <p className='plus-hint'>KK &amp; jiwa penerima paket ini</p>
-                    <PenerimaTabContent pekerjaanId={d.id} pekerjaanName={d.nama} />
-                </section>
+                    <div className='pd-tabs' role='tablist' aria-label='Data pendukung paket'>
+                        {TAB_DETAIL.map((t) => (
+                            <button
+                                key={t.key}
+                                type='button'
+                                role='tab'
+                                aria-selected={tab === t.key}
+                                className={`pd-tab${tab === t.key ? ' aktif' : ''}`}
+                                onClick={() => setTab(t.key)}
+                            >
+                                {t.label}
+                            </button>
+                        ))}
+                    </div>
 
-                <section className='plus-card'>
-                    <h2>Foto pekerjaan</h2>
-                    <p className='plus-hint'>Unggah dan kelola dokumentasi foto (0%, 25%, 50%, 75%, 100%)</p>
-                    {pekerjaan ? (
-                        <FotoTabContent pekerjaanId={d.id} pekerjaan={pekerjaan} />
-                    ) : (
-                        <div className='plus-empty'>Memuat data paket…</div>
-                    )}
-                </section>
+                    <div className='pd-tab-body'>
+                        {tab === 'penerima' ? (
+                            <PenerimaTabContent pekerjaanId={d.id} pekerjaanName={d.nama} />
+                        ) : null}
 
-                <section className='plus-card'>
-                    <h2>Berkas</h2>
-                    <p className='plus-hint'>Unggah dan kelola dokumen paket</p>
-                    <BerkasTabContent pekerjaanId={d.id} namaPaket={d.nama} />
+                        {tab === 'foto' ? (
+                            pekerjaan ? (
+                                <FotoTabContent pekerjaanId={d.id} pekerjaan={pekerjaan} />
+                            ) : (
+                                <div className='plus-empty'>Memuat data paket…</div>
+                            )
+                        ) : null}
+
+                        {tab === 'berkas' ? (
+                            <BerkasTabContent pekerjaanId={d.id} namaPaket={d.nama} />
+                        ) : null}
+
+                        {tab === 'komponen' ? <OutputTabContent pekerjaanId={d.id} /> : null}
+                    </div>
                 </section>
 
                 <footer className='plus-foot'>
