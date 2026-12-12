@@ -122,7 +122,7 @@ const TAB_DETAIL = [
     { key: 'penerima', label: 'Penerima' },
     { key: 'foto', label: 'Foto' },
     { key: 'berkas', label: 'Berkas' },
-    { key: 'komponen', label: 'Komponen' },
+    { key: 'komponen', label: 'Output' },
 ] as const
 
 type TabDetail = (typeof TAB_DETAIL)[number]['key']
