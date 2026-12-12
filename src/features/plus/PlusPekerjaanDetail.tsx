@@ -3,6 +3,10 @@ import { useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, Download } from 'lucide-react'
 import { formatCurrency, formatNumber } from '@/features/dashboard/lib/format'
 import { getPlusPekerjaanDetail } from '@/features/plus/detail-api'
+import { getPekerjaanById } from '@/features/pekerjaan/api/pekerjaan'
+import PenerimaTabContent from '@/features/pekerjaan/components/PenerimaTabContent'
+import FotoTabContent from '@/features/pekerjaan/components/FotoTabContent'
+import BerkasTabContent from '@/features/pekerjaan/components/BerkasTabContent'
 import '@/features/plus/plus.css'
 
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des']
@@ -121,6 +125,12 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
     })
 
     const d = query.data
+    const pekerjaanQuery = useQuery({
+        queryKey: ['pekerjaan', id],
+        queryFn: () => getPekerjaanById(Number(id)),
+        staleTime: 30_000,
+    })
+    const pekerjaan = pekerjaanQuery.data?.data
     const kembali = () => navigate({ to: '/plus' })
 
     if (query.isLoading) {
@@ -256,23 +266,6 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                     </div>
                 </section>
 
-                <section className='plus-card'>
-                    <h2>Foto dokumentasi</h2>
-                    <p className='plus-hint'>{d.foto.length} foto terakhir dari lapangan.</p>
-                    {d.foto.length === 0 ? (
-                        <div className='plus-empty'>Belum ada foto untuk paket ini.</div>
-                    ) : (
-                        <div className='plus-dok'>
-                            {d.foto.map((f) => (
-                                <figure key={f.media_id}>
-                                    <img src={f.url} alt={f.keterangan ?? 'Foto pekerjaan'} loading='lazy' />
-                                    <figcaption><b>{f.keterangan ?? 'Foto'}</b></figcaption>
-                                </figure>
-                            ))}
-                        </div>
-                    )}
-                </section>
-
                 <section className='plus-grid'>
                     <div className='plus-card'>
                         <h2>Kurva S paket ini</h2>
@@ -353,23 +346,25 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                 </section>
 
                 <section className='plus-card'>
-                    <h2>Paket terkait</h2>
-                    <p className='plus-hint'>Kecamatan atau kegiatan yang sama</p>
-                    {d.terkait.length === 0 ? (
-                        <div className='plus-empty'>Tidak ada paket terkait.</div>
+                    <h2>Penerima manfaat</h2>
+                    <p className='plus-hint'>KK &amp; jiwa penerima paket ini</p>
+                    <PenerimaTabContent pekerjaanId={d.id} pekerjaanName={d.nama} />
+                </section>
+
+                <section className='plus-card'>
+                    <h2>Foto pekerjaan</h2>
+                    <p className='plus-hint'>Unggah dan kelola dokumentasi foto (0%, 25%, 50%, 75%, 100%)</p>
+                    {pekerjaan ? (
+                        <FotoTabContent pekerjaanId={d.id} pekerjaan={pekerjaan} />
                     ) : (
-                        <div className='pd-related'>
-                            {d.terkait.map((t) => (
-                                <a key={t.id} href={`/plus/pekerjaan/${t.id}`}>
-                                    <span>
-                                        <b>{t.nama}</b>
-                                        <small>{t.desa}, Kec. {t.kecamatan}</small>
-                                    </span>
-                                    <span className='pd-pct'>{Math.round(t.fisik)}%</span>
-                                </a>
-                            ))}
-                        </div>
+                        <div className='plus-empty'>Memuat data paket…</div>
                     )}
+                </section>
+
+                <section className='plus-card'>
+                    <h2>Berkas</h2>
+                    <p className='plus-hint'>Unggah dan kelola dokumen paket</p>
+                    <BerkasTabContent pekerjaanId={d.id} namaPaket={d.nama} />
                 </section>
 
                 <footer className='plus-foot'>
