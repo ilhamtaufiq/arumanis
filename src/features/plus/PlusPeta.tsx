@@ -54,7 +54,8 @@ export function PlusPeta({ items }: { items: SebaranKecamatan[] }) {
     const style = (f?: { properties?: Partial<Properti> }) => {
         const paket = perKec.get(kunci(f?.properties?.district ?? '')) ?? 0
         return {
-            fillColor: paket === 0 ? '#d9d2e2' : choroplethFillColor(paket / max, false, false),
+            // akar: kecamatan 1–3 paket jangan sampai nyaris putih
+            fillColor: paket === 0 ? '#d9d2e2' : choroplethFillColor(Math.sqrt(paket / max), false, false),
             fillOpacity: paket === 0 ? 0.25 : 0.9,
             weight: 0,
             stroke: false,
