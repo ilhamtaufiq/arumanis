@@ -1,8 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowLeft, Layers, Menu, X } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { ArrowLeft, CalendarRange, Layers, Menu, X } from 'lucide-react'
 
 import { useAuthStore } from '@/stores/auth-stores'
+import { useAppSettingsStore } from '@/stores/app-settings-store'
+import { useAppSettingsValues } from '@/hooks/use-app-settings'
+import { getDashboardStats } from '@/features/dashboard/api/dashboard'
+import { daftarTahunAnggaran } from '@/features/plus/tahun-anggaran'
 import { saringBidangDiizinkan } from '@/lib/user-bidang'
 import { angka, kodeBidangTampil, namaBidangTampil } from '@/features/plus/format'
 import { labelKodeBidangUser, useAksesBidang } from '@/features/plus/use-akses-bidang'
@@ -44,6 +49,58 @@ function ChipPengguna() {
                 <small>{role}</small>
                 {bidangLabel ? <small className='plus-user-bidang'>{bidangLabel}</small> : null}
             </span>
+        </div>
+    )
+}
+
+/**
+ * Dropdown Tahun Anggaran bersama seluruh halaman arumanis+.
+ * Mengubah store global yang sama dengan yang dibaca semua halaman plus
+ * (persist di localStorage), jadi ganti tahun sekali memuat ulang semuanya.
+ * Untuk semua role yang bisa masuk plus; tanpa opsi "Semua Tahun" karena
+ * endpoint plus menyaring per tahun spesifik. Daftar tahun menggabungkan
+ * `availableYears` statistik dashboard (bila bisa diakses akun ini) dengan
+ * tahun terpilih/pengaturan/berjalan dan rentang ±5 tahun — lihat
+ * tahun-anggaran.ts. User belum ditugaskan tidak melihatnya: gerbang bidang
+ * tetap gerbang, tidak ada data yang bisa ia lihat di tahun mana pun.
+ */
+function DropdownTahunAnggaran() {
+    const akses = useAksesBidang()
+    const { tahunAnggaran } = useAppSettingsValues()
+    const setTahunAnggaran = useAppSettingsStore((s) => s.setTahunAnggaran)
+    const tersediaQuery = useQuery({
+        queryKey: ['plus-tahun-tersedia'],
+        queryFn: () => getDashboardStats(),
+        retry: false,
+        staleTime: 60 * 60 * 1000,
+        enabled: akses.mode !== 'belum-ditugaskan',
+    })
+    const daftar = useMemo(
+        () =>
+            daftarTahunAnggaran({
+                terpilih: tahunAnggaran,
+                tersedia: tersediaQuery.data?.availableYears ?? [],
+            }),
+        [tahunAnggaran, tersediaQuery.data?.availableYears],
+    )
+    if (akses.mode === 'belum-ditugaskan') return null
+    return (
+        <div className='plus-tahun'>
+            <label htmlFor='plus-tahun-anggaran'>
+                <CalendarRange size={14} aria-hidden='true' />
+                Tahun Anggaran
+            </label>
+            <select
+                id='plus-tahun-anggaran'
+                value={tahunAnggaran}
+                onChange={(e) => setTahunAnggaran(e.target.value)}
+            >
+                {daftar.map((tahun) => (
+                    <option key={tahun} value={tahun}>
+                        TA {tahun}
+                    </option>
+                ))}
+            </select>
         </div>
     )
 }
@@ -114,6 +171,8 @@ export function PlusSide({
                 </div>
 
                 <ChipPengguna />
+
+                <DropdownTahunAnggaran />
 
                 <div className='plus-bidang' role='group' aria-label='Filter bidang pengampu'>
                     <small>{judulBidang}</small>
