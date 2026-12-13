@@ -15,6 +15,10 @@ interface InteractionBarProps {
     commentsCount: number
     likedByMe: boolean
     onOpenComments: () => void
+    /** 'utas': bar aksi ikonik ringkas ala feed utas (tanpa label teks). */
+    variant?: 'default' | 'utas'
+    /** Status komentar terbuka, untuk aria-expanded pada varian utas. */
+    commentsOpen?: boolean
 }
 
 /** Tombol like + komentar untuk satu konten Lounge (story atau pengumuman). */
@@ -25,7 +29,10 @@ export function InteractionBar({
     commentsCount,
     likedByMe,
     onOpenComments,
+    variant = 'default',
+    commentsOpen = false,
 }: InteractionBarProps) {
+    const utas = variant === 'utas'
     const qc = useQueryClient()
 
     // Cermin lokal supaya tombol langsung berubah, lalu diselaraskan data server.
@@ -60,7 +67,7 @@ export function InteractionBar({
     })
 
     return (
-        <div className="flex items-center gap-1">
+        <div className={cn('flex items-center', utas ? '-ml-2.5 gap-0.5' : 'gap-1')}>
             <button
                 type="button"
                 aria-pressed={suka}
@@ -68,24 +75,32 @@ export function InteractionBar({
                 disabled={like.isPending}
                 onClick={() => like.mutate()}
                 className={cn(
-                    'flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
+                    'flex min-h-11 items-center gap-1.5 rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                    utas ? 'min-w-11 justify-center px-2.5' : 'px-3.5 py-2',
                     suka
                         ? 'text-red-600 hover:bg-red-500/10'
-                        : 'text-muted-foreground hover:bg-muted',
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )}
             >
-                <Heart className={cn('h-5 w-5', suka && 'fill-current')} aria-hidden />
-                <span>Suka</span>
+                <Heart
+                    className={cn('h-5 w-5 transition-transform', suka && 'fill-current scale-110')}
+                    aria-hidden
+                />
+                {utas ? null : <span>Suka</span>}
                 <span className="tabular-nums">{jumlah}</span>
             </button>
             <button
                 type="button"
-                aria-label="Buka komentar"
+                aria-label={commentsOpen ? 'Tutup komentar' : 'Buka komentar'}
+                aria-expanded={utas ? commentsOpen : undefined}
                 onClick={onOpenComments}
-                className="flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
+                className={cn(
+                    'flex min-h-11 items-center gap-1.5 rounded-full text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                    utas ? 'min-w-11 justify-center px-2.5' : 'px-3.5 py-2',
+                )}
             >
                 <MessageCircle className="h-5 w-5" aria-hidden />
-                <span>Komentar</span>
+                {utas ? null : <span>Komentar</span>}
                 <span className="tabular-nums">{commentsCount}</span>
             </button>
         </div>

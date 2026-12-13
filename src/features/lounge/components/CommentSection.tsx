@@ -6,12 +6,15 @@ import { useAuthStore } from '@/stores/auth-stores'
 import { cn } from '@/lib/utils'
 import { createComment, deleteComment, getComments, type LikeableType } from '../api/lounge'
 import { loungeKeys } from '../lib/query-keys'
+import { waktuLengkap, waktuRelatif } from '../lib/waktu-relatif'
 
 interface CommentSectionProps {
     commentableType: LikeableType
     commentableId: number
     /** Query induk (feed/hitungan) yang ikut disegarkan saat komentar berubah. */
     invalidateKeys?: string[][]
+    /** 'utas': balasan berutas ala feed utas (tanpa gelembung, ada garis penghubung). */
+    variant?: 'default' | 'utas'
 }
 
 /** Daftar komentar + input untuk satu konten Lounge. */
@@ -19,9 +22,12 @@ export function CommentSection({
     commentableType,
     commentableId,
     invalidateKeys = [],
+    variant = 'default',
 }: CommentSectionProps) {
+    const utas = variant === 'utas'
     const qc = useQueryClient()
     const userId = useAuthStore((s) => s.auth.user?.id)
+    const pengguna = useAuthStore((s) => s.auth.user)
     const [teks, setTeks] = useState('')
     const key = loungeKeys.comments(commentableType, commentableId)
 
@@ -54,7 +60,7 @@ export function CommentSection({
     const items = daftar.data?.data ?? []
 
     return (
-        <div className="flex flex-col gap-3 border-t border-border/60 pt-3">
+        <div className={cn('flex flex-col gap-3', utas ? 'pt-1' : 'border-t border-border/60 pt-3')}>
             {daftar.isLoading ? (
                 <div className="flex items-center justify-center py-4">
                     <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -67,35 +73,72 @@ export function CommentSection({
                     </button>
                 </p>
             ) : items.length === 0 ? (
-                <p className="rounded-2xl bg-muted/50 px-4 py-3 text-center text-sm text-muted-foreground">
+                <p
+                    className={cn(
+                        'text-sm text-muted-foreground',
+                        utas
+                            ? 'py-1'
+                            : 'rounded-2xl bg-muted/50 px-4 py-3 text-center',
+                    )}
+                >
                     Belum ada komentar. Mulai obrolannya di bawah.
                 </p>
             ) : (
-                <ul className="flex flex-col gap-3">
-                    {items.map((c) => (
-                        <li key={c.id} className="flex items-start gap-2.5">
+                <ul className={cn('flex flex-col', utas ? 'gap-4' : 'gap-3')}>
+                    {items.map((c, indeks) => (
+                        <li key={c.id} className="relative flex items-start gap-2.5">
+                            {utas && indeks < items.length - 1 ? (
+                                <span
+                                    aria-hidden
+                                    className="absolute bottom-[-1rem] left-4 top-9 w-px -translate-x-1/2 bg-border"
+                                />
+                            ) : null}
                             <span
                                 aria-hidden
-                                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary"
+                                className={cn(
+                                    'relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 font-bold text-primary',
+                                    utas ? 'h-8 w-8 text-xs' : 'h-8 w-8 text-xs',
+                                )}
                             >
-                                {(c.user_name ?? 'S').trim().charAt(0).toUpperCase() || 'S'}
+                                {c.user_avatar ? (
+                                    <img src={c.user_avatar} alt="" className="h-full w-full object-cover" />
+                                ) : (
+                                    (c.user_name ?? 'S').trim().charAt(0).toUpperCase() || 'S'
+                                )}
                             </span>
-                            <div className="min-w-0 flex-1 rounded-2xl bg-muted/60 px-3.5 py-2.5">
-                                <p className="text-sm leading-relaxed">
-                                    <span className="font-semibold">{c.user_name ?? 'Seseorang'}</span>{' '}
-                                    <span className="text-muted-foreground">{c.body}</span>
-                                </p>
-                                {c.created_at ? (
-                                    <p className="mt-0.5 text-[11px] text-muted-foreground/70">
-                                        {new Date(c.created_at).toLocaleString('id-ID', {
-                                            day: '2-digit',
-                                            month: 'short',
-                                            hour: '2-digit',
-                                            minute: '2-digit',
-                                        })}
+                            {utas ? (
+                                <div className="min-w-0 flex-1 pt-0.5">
+                                    <p className="flex flex-wrap items-baseline gap-x-2">
+                                        <span className="text-sm font-semibold">
+                                            {c.user_name ?? 'Seseorang'}
+                                        </span>
+                                        {c.created_at ? (
+                                            <time
+                                                className="text-xs text-muted-foreground"
+                                                dateTime={c.created_at}
+                                                title={waktuLengkap(c.created_at)}
+                                            >
+                                                {waktuRelatif(c.created_at)}
+                                            </time>
+                                        ) : null}
                                     </p>
-                                ) : null}
-                            </div>
+                                    <p className="mt-0.5 whitespace-pre-wrap break-words text-sm leading-relaxed">
+                                        {c.body}
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="min-w-0 flex-1 rounded-2xl bg-muted/60 px-3.5 py-2.5">
+                                    <p className="text-sm leading-relaxed">
+                                        <span className="font-semibold">{c.user_name ?? 'Seseorang'}</span>{' '}
+                                        <span className="text-muted-foreground">{c.body}</span>
+                                    </p>
+                                    {c.created_at ? (
+                                        <p className="mt-0.5 text-[11px] text-muted-foreground/70">
+                                            {waktuLengkap(c.created_at)}
+                                        </p>
+                                    ) : null}
+                                </div>
+                            )}
                             {userId !== undefined && c.user_id === userId ? (
                                 <button
                                     type="button"
@@ -115,20 +158,36 @@ export function CommentSection({
             )}
 
             <form
-                className="flex items-center gap-2"
+                className="flex items-center gap-2.5"
                 onSubmit={(e) => {
                     e.preventDefault()
                     const isi = teks.trim()
                     if (isi) kirim.mutate(isi)
                 }}
             >
+                {utas ? (
+                    <span
+                        aria-hidden
+                        className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xs font-bold text-primary"
+                    >
+                        {pengguna?.avatar_url || pengguna?.avatar ? (
+                            <img
+                                src={pengguna.avatar_url ?? pengguna.avatar ?? ''}
+                                alt=""
+                                className="h-full w-full object-cover"
+                            />
+                        ) : (
+                            (pengguna?.name ?? 'S').trim().charAt(0).toUpperCase() || 'S'
+                        )}
+                    </span>
+                ) : null}
                 <input
                     type="text"
                     value={teks}
                     maxLength={1000}
                     onChange={(e) => setTeks(e.target.value)}
-                    placeholder="Tulis komentar…"
-                    aria-label="Tulis komentar"
+                    placeholder={utas ? 'Balas…' : 'Tulis komentar…'}
+                    aria-label={utas ? 'Balas cerita' : 'Tulis komentar'}
                     className={cn(
                         'h-11 min-w-0 flex-1 rounded-full border border-border bg-card px-4 text-sm outline-none',
                         'focus:border-primary focus:ring-2 focus:ring-ring/30',
