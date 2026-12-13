@@ -1,285 +1,160 @@
-<div align="center">
-
-<img src="public/arumanis.svg" alt="Arumanis" width="120" />
+<img src="public/arumanis.svg" alt="Arumanis" width="72" />
 
 # Arumanis
 
-### Satu data air minum & sanitasi · Kabupaten Cianjur
+Portal operasional Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur untuk perencanaan, pelaksanaan, dan pemantauan program air minum, sanitasi, perumahan, serta bangunan gedung. Repo ini berisi frontend React dan BFF (backend-for-frontend) Bun/Hono; data dan otorisasi dikelola backend [APIAMIS](https://github.com/ilhamtaufiq/apiamis).
 
-Portal operasional untuk perencanaan, pelaksanaan, dokumentasi lapangan, dan pengawasan program air minum & sanitasi. Frontend + BFF berpasangan dengan backend [**APIAMIS**](https://github.com/ilhamtaufiq/apiamis).
+Produksi: [arumanis.cianjur.space](https://arumanis.cianjur.space) · Panduan pengguna: [arumanis.cianjur.space/docs](https://arumanis.cianjur.space/docs) · Catatan perubahan: [CHANGELOG.md](CHANGELOG.md)
 
-[![version](https://img.shields.io/badge/version-0.8.0-674bb5?style=for-the-badge&labelColor=111111)](package.json)
-[![bun](https://img.shields.io/badge/runtime-Bun_1.2-f9f1e1?style=for-the-badge&labelColor=111111&logo=bun&logoColor=f9f1e1)](https://bun.sh/)
-[![react](https://img.shields.io/badge/UI-React_19-61dafb?style=for-the-badge&labelColor=111111&logo=react&logoColor=61dafb)](https://react.dev/)
-[![license](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge&labelColor=111111)](LICENSE)
+## Fitur utama
 
-<p>
-  <a href="https://arumanis.cianjur.space"><strong>Production</strong></a>
-  ·
-  <a href="https://arumanis.cianjur.space/docs"><strong>Docs</strong></a>
-  ·
-  <a href="https://arumanis.cianjur.space/changelog"><strong>Changelog</strong></a>
-  ·
-  <a href="AGENTS.md"><strong>AGENTS</strong></a>
-</p>
+- **Portal operasional** — kegiatan, pekerjaan, kontrak, penyedia, penerima manfaat, foto progres lapangan, berkas, checklist, tiket, dan laporan.
+- **arumanis+ (`/plus`)** — dashboard pemantauan untuk tiga bidang: AMS (Air Minum dan Sanitasi), PKP (Perumahan dan Permukiman), dan Bangtah (Bangunan Gedung dan Pertanahan). Berisi ringkasan, daftar pekerjaan dan kontrak, input progres, laporan dan rekap, kualitas data, SP2D dan keuangan, sinkronisasi SIPD dan SPSE, tiket, usulan kegiatan, jurnal, penilaian penyedia, dan buku kontrak. Pengguna hanya melihat bidang yang ditugaskan kepadanya; admin melihat ketiganya.
+- **Data SPAM dan SPM** — unit SPAM, capaian SPM air minum dan sanitasi, serta peta sebaran.
+- **Dokumen dan integrasi** — berkas dan arsip, editor dokumen OnlyOffice, sinkronisasi SIPD Renja, dan impor data pengadaan SPSE.
+- **Halaman publik** — publikasi, capaian SPM, dan panduan pengguna di `/docs`.
+- **Administrasi** — pengguna dan peran, penugasan pengawas lapangan, audit log, dan pengaturan akses per bidang.
 
-| Branch | Runtime | Backend | Maintainer |
-|:------:|:-------:|:-------:|:----------:|
-| `main` | Bun | [apiamis](https://github.com/ilhamtaufiq/apiamis) (Rust) | [@ilhamtaufiq](https://github.com/ilhamtaufiq) |
+## Arsitektur
 
-</div>
+Frontend adalah SPA yang memanggil APIAMIS langsung dari browser (`VITE_API_BASE_URL`) dengan cookie sesi httpOnly; token tidak disimpan di browser storage. BFF terutama menyajikan berkas statis hasil build dan panduan `/docs`, menangani SEO dan gambar pratinjau publikasi, serta proxy khusus di `/bff/*` (antara lain SIPD, OnlyOffice, dan handoff antar-aplikasi). APIAMIS adalah sumber kebenaran data dan otorisasi.
 
----
+```mermaid
+flowchart LR
+    Browser["Browser (SPA React)"]
+    BFF["BFF Bun/Hono<br/>server/"]
+    API["APIAMIS (Rust)<br/>apiamis.cianjur.space"]
+    SIPD["SIPD lite"]
+    Office["OnlyOffice"]
 
-## Apa ini?
-
-Arumanis adalah SPA + BFF untuk staf dinas, operator, dan pengawas lapangan. Data bisnis hidup di backend APIAMIS (Rust); repo ini mengurus UI, session cookie, dan proxy aman ke API.
-
-```text
-  👤 Operator / Pengawas
-           │
-           ▼
-  ┌────────────────────┐     /bff/*      ┌─────────────────┐     REST      ┌──────────────┐
-  │  React SPA         │ ──────────────► │  BFF (Hono/Bun) │ ────────────► │  APIAMIS     │
-  │  Vite · :5173      │ ◄────────────── │  server/ :8787  │ ◄──────────── │  Rust (Axum) │
-  └────────────────────┘  httpOnly cookie└─────────────────┘   token       └──────┬───────┘
-                                                                                   │
-                              Fumadocs → /docs                                     ▼
-                                                                                 MySQL · Redis · storage
+    Browser -->|"halaman, /docs, /bff/*"| BFF
+    Browser -->|"REST langsung, cookie httpOnly"| API
+    BFF -->|"proxy SIPD"| SIPD
+    BFF -->|"proxy dokumen"| Office
+    BFF -->|"endpoint auth khusus"| API
 ```
 
-Token API **tidak** disimpan di `localStorage`. Auth lewat session cookie httpOnly dari BFF.
+Saat pengembangan lokal, Vite mem-proxy `/api` ke APIAMIS (`VITE_API_PROXY_TARGET`) agar cookie sesi tetap satu origin, dan `/bff` ke BFF lokal.
 
----
+## Stack
 
-## Modul
+| Bagian | Teknologi |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite 6, TanStack Router dan Query, Zustand, Tailwind CSS 4, Radix UI |
+| Peta dan grafik | Leaflet, Recharts |
+| BFF | Bun, Hono 4 |
+| Panduan | Fumadocs (`docs-site/`, dibangun ke `dist/docs`) |
+| Pengujian | Vitest, ESLint |
 
-| Area | Isi |
-|------|-----|
-| **Proyek** | Kegiatan, pekerjaan, kontrak, output, penerima, RKA, master fase |
-| **Lapangan** | Foto progress 0–100%, geo-fence desa, watermark GPS, berkas, checklist |
-| **Dokumen** | OnlyOffice di browser, unduhan ZIP, import SPSE, cache SIPD Renja · **Drive Saya** (user-drive + arsip Spatie) · sync **Paperless-ngx** |
-| **Pengawasan** | Panel `/pengawasan` (SSO), penugasan, laporan, tiket |
-| **Intel** | Dashboard, peta, PUSPEN, RAB analyzer, executive view · halaman **Keuangan**, **Program**, **Laporan** (Excel/PDF) |
-| **Ops** | RBAC (CASL), audit log, backup, WhatsApp inbox, asisten AI |
-| **Publik** | Publikasi, capaian SPM, panduan Fumadocs di `/docs` |
+Versi persis dependensi ada di `package.json` dan `bun.lock`. Image Docker memakai Bun 1.2.17 dan Node 22 untuk build.
 
-Stack ringkas: React 19 · TypeScript · Vite · TanStack Router/Query · Zustand · Tailwind 4 · Radix · Hono · Leaflet · Recharts.
+## Menjalankan lokal
 
----
-
-## Mulai lokal
-
-**Butuh:** [Bun](https://bun.sh/) · APIAMIS yang bisa di-hit · Git
-
-```text
-C:\laragon\www\
-  bun\        ← repo ini (frontend + BFF)
-  apiamis\    ← backend Rust
-```
+Prasyarat: [Bun](https://bun.sh/), Git, dan APIAMIS yang dapat diakses (lokal atau staging) untuk login dan data.
 
 ```bash
 git clone https://github.com/ilhamtaufiq/arumanis.git
 cd arumanis
 bun install
 cp .env.example .env
-# set APIAMIS_BASE_URL → API apiamis (Rust) kamu
+# sesuaikan APIAMIS_BASE_URL dan VITE_API_PROXY_TARGET di .env
 
 bun run dev
 ```
 
-| Service | URL |
-|---------|-----|
-| SPA (Vite) | http://localhost:5173 |
-| BFF | http://localhost:8787 |
-| Health | http://localhost:8787/health/live |
-| Docs (dev) | `bun run docs:dev` → Fumadocs |
+| Layanan | Alamat |
+| --- | --- |
+| SPA (Vite) | <http://localhost:5173> |
+| BFF | <http://localhost:8787> |
+| Health check BFF | <http://localhost:8787/health/live> |
 
-Vite mem-proxy `/bff` ke BFF. Login butuh backend apiamis hidup.
+Proses dapat dijalankan terpisah dengan `bun run dev:client` (Vite saja) dan `bun run dev:server` (BFF dengan watch). Panduan pengguna dijalankan dengan `bun run docs:dev`.
 
-Pisah proses:
+## Variabel lingkungan
 
-```bash
-bun run dev:client   # Vite saja
-bun run dev:server   # BFF watch
-```
+Salin `.env.example` menjadi `.env`. Nama variabel berikut yang dipakai; nilai produksi diatur di server, bukan di repo.
 
----
+Server (BFF, dibaca saat runtime):
 
-## Konfigurasi
+| Variabel | Keterangan |
+| --- | --- |
+| `APIAMIS_BASE_URL` | Base URL REST APIAMIS |
+| `SIPD_BASE_URL`, `SIPD_SERVICE_TOKEN` | Layanan SIPD lite dan token layanannya |
+| `PORT`, `HOST`, `BUN_ENV` | Alamat dengar dan mode BFF |
+| `SESSION_COOKIE_NAME`, `SESSION_COOKIE_SECURE` | Cookie sesi |
+| `PUBLIC_SITE_URL` | URL publik untuk SEO dan sitemap |
+| `ONLYOFFICE_DOCUMENT_SERVER_URL` | Server dokumen OnlyOffice |
 
-Salin `.env.example` → `.env`.
+Client (diawali `VITE_`, tertanam di bundle saat build — jangan isi rahasia):
 
-### Server (BFF)
+| Variabel | Keterangan |
+| --- | --- |
+| `VITE_API_BASE_URL` | Base URL APIAMIS yang dipanggil browser |
+| `VITE_API_PROXY_TARGET` | Target proxy `/api` saat pengembangan lokal |
+| `VITE_PENGAWAS_APP_BASE_URL` | Alamat panel pengawas lapangan |
+| `VITE_GIS_APP_BASE_URL`, `VITE_ESURVEY_URL`, `VITE_SIPD_WEB_URL` | Tautan aplikasi terkait |
+| `VITE_REVERB_APP_KEY`, `VITE_REVERB_HOST`, `VITE_REVERB_PORT`, `VITE_REVERB_SCHEME` | Realtime |
+| `VITE_UMAMI_SCRIPT_URL`, `VITE_UMAMI_WEBSITE_ID`, `VITE_UMAMI_DOMAINS` | Analitik Umami |
+| `VITE_GIPHY_API_KEY` | Pemilih GIF |
 
-| Variabel | Fungsi | Default tipikal |
-|----------|--------|-----------------|
-| `APIAMIS_BASE_URL` | Base REST apiamis (tanpa `/` akhir) | `http://localhost:8000/api` |
-| `PORT` | Port BFF | `8787` |
-| `SESSION_COOKIE_NAME` | Nama cookie | `arumanis_session` |
-| `SESSION_COOKIE_SECURE` | Flag `Secure` | `false` di dev |
+Mengubah variabel `VITE_*` memerlukan build ulang.
 
-### Client (`VITE_*`, di-bake saat build)
-
-| Variabel | Fungsi |
-|----------|--------|
-| `VITE_PENGAWAS_APP_BASE_URL` | Base panel pengawasan |
-| `VITE_API_BASE_URL` | Override API (prod build) |
-| `VITE_REVERB_*` | Realtime Echo/Reverb |
-| `VITE_OPENROUTER_API_KEY` | Fitur AI (opsional) |
-| `VITE_UMAMI_*` | Analytics (opsional) |
-
-Ubah `VITE_*` → build ulang (`bun run build`).
-
----
-
-## Peta repositori
+## Struktur direktori
 
 ```text
 .
-├── server/           BFF Hono: auth, proxy, static prod, /docs
-├── docs-site/        Fumadocs (React Router) → dist/docs
-├── scripts/          dev, health, docs:build, proposal/SOP generators
-├── public/           aset SPA + logo
-├── docs/             user-guide, runbook, artefak proposal
-└── src/
-    ├── features/     domain feature-first (pekerjaan, foto, kontrak, …)
-    ├── routes/       TanStack Router
-    ├── components/   UI bersama
-    ├── lib/          api-client, geo, wilayah, auth helpers
-    ├── stores/       Zustand
-    └── config/       CASL ability, tema
+├── src/
+│   ├── features/     # modul per domain (pekerjaan, kontrak, plus, sipd-renja, ...)
+│   ├── routes/       # rute TanStack Router, termasuk /plus
+│   ├── components/   # komponen UI bersama
+│   ├── lib/          # api-client dan utilitas bersama
+│   └── stores/       # state global Zustand
+├── server/           # BFF Hono: statis, SEO, proxy khusus
+├── docs-site/        # panduan pengguna Fumadocs
+├── docs/             # sumber panduan dan runbook
+├── public/           # aset statis dan logo
+└── scripts/          # skrip dev, build docs, dan pemeriksaan
 ```
 
-| Concern | Tempat |
-|---------|--------|
-| HTTP ke backend | `@/lib/api-client` → `/bff/api/*` |
-| API / UI / types per domain | `src/features/<domain>/` |
-| Server state | TanStack Query |
-| UI global | Zustand |
-| Onboarding agent | [AGENTS.md](AGENTS.md) · [.agent/](.agent/) |
+Panggilan HTTP ke backend melalui `src/lib/api-client.ts`. Modul domain baru ditempatkan di `src/features/<nama>/`.
 
----
+## Verifikasi lokal
 
-## Performa & bundle
+Tidak ada CI; perubahan diverifikasi lokal sebelum merge.
 
-Aturan agar load awal dan navigasi tetap ringan:
+```bash
+bun run lint                    # ESLint
+bunx vitest run <file.test.ts>  # test Vitest yang terkait perubahan
+bun run build:spa               # build SPA saja
+bun run build                   # build SPA + panduan ke dist/
+```
 
-| Aturan | Kenapa |
-|--------|--------|
-| Router memakai `autoCodeSplitting` (`vite.config.ts`) | Tiap route jadi chunk sendiri. Entry ~290 KB, bukan ~3,3 MB |
-| `manualChunks` berbentuk **fungsi** dan hanya mencocokkan nama paket persis (`VENDOR_CHUNK_GROUPS`) | Bentuk objek ikut menyeret dependency bersama (mis. `clsx`), sehingga entry mem-preload chunk berat |
-| Helper Vite (`preload-helper`, `commonjsHelpers`) → `vendor-runtime`; `clsx`/`tailwind-merge`/`cva` → `vendor-utils` | Supaya `vendor-pdf`/`vendor-charts`/`vendor-xlsx`/`vendor-maps` hanya dimuat di halaman yang memakainya |
-| Library berat (jsPDF, xlsx, exceljs) di-`import()` di handler, bukan di top-level | Tidak masuk chunk route |
-| `__root.tsx` hanya menahan shell saat **load pertama** | Kalau ditahan tiap navigasi, layout/sidebar di-unmount lalu di-mount ulang (kedip & lag) |
-| Nilai context provider global dibungkus `useMemo` | Root render ulang tiap perubahan lokasi, jadi context tanpa memo memicu re-render semua consumer |
+Setelah build, `bun run smoke` memeriksa artefak hasil build dan `bun run audit:routes` mengaudit izin rute. Skrip `test` dan `test:e2e` di `package.json` saat ini placeholder yang melewati pengujian; jalankan Vitest langsung untuk file terkait.
 
-Cek cepat setelah `bun run build:spa`: `dist/index.html` hanya boleh mem-preload `vendor-react`, `vendor-tanstack`, `vendor-radix`, `vendor-utils`, dan `vendor-runtime`.
+## Deployment
 
----
+Produksi berjalan sebagai image Docker dari `Dockerfile` (build SPA dan panduan, lalu BFF menyajikan `dist/`). Deploy dilakukan manual setelah perubahan masuk `main`: build image, atur variabel runtime BFF dan build arg `VITE_*`, lalu jalankan container. Health check tersedia di `/health/live`. Build arg `SKIP_DOCS=true` dapat dipakai untuk melewati build panduan dalam keadaan darurat.
 
-## Skrip
-
-| Perintah | Apa yang terjadi |
-|----------|------------------|
-| `bun run dev` | Vite + BFF bareng |
-| `bun run build` | SPA + Fumadocs → `dist/` (+ `dist/docs`) |
-| `bun run build:spa` | SPA saja, tanpa docs (iterasi harian; heap Node 6GB otomatis) |
-| `bun run start` | BFF production serve `dist/` |
-| `bun run docs:dev` / `docs:build` | Situs panduan |
-| `bun run lint` | ESLint |
-| `bun run smoke` | Cek artefak post-build |
-| `bun run audit:routes` | Audit route permission |
-| `bun run version:release` | Bump platform lintas repo (lihat `platform.version.json`) |
-
-Generator dokumen (proposal, SOP, kemanfaatan) ada di skrip `proposal:*` dan `docs:*` di `package.json`.
-
----
-
-## Deploy
-
-**Production lokal**
+Tanpa Docker:
 
 ```bash
 bun run build
-bun run start
+bun run start   # BFF menyajikan dist/ pada PORT
 ```
 
-**Docker**
+## Repo terkait
 
-```bash
-docker build -t arumanis-frontend .
-docker run -d -p 80:80 \
-  -e APIAMIS_BASE_URL=https://apiamis.example/api \
-  arumanis-frontend
-```
-
-Builder memakai Bun 1.2.17 + Node untuk prerender docs. Context Docker harus memuat `docs-site/content/**` dan `docs/user-guide/**` (lihat `.dockerignore`).
-
-Dockerfile memakai **cache berlapis**: lapis SPA dulu, lapis docs (`docs-site`, `docs`) menyusul — deploy biasa tidak mengulang keduanya. Darurat: `--build-arg SKIP_DOCS=true` lewati build docs (`dist/docs` kosong, server toleran).
-
-**Coolify / PaaS**
-
-Production di [paas.cianjur.space](https://paas.cianjur.space): webhook GitHub → image Docker → deploy. Set `APIAMIS_BASE_URL`, cookie secure, dan domain publik.
-
-```text
-git push origin dev  →  Coolify build  →  arumanis.cianjur.space
-```
-
-GitHub Actions CI saat ini **manual only** (`workflow_dispatch`) sampai billing akun GitHub dibuka lagi. CD tetap di Coolify.
-
----
-
-## Platform (tiga repo)
-
-| Repo | Peran | Versi platform |
-|------|--------|----------------|
-| [arumanis](https://github.com/ilhamtaufiq/arumanis) | Frontend + BFF (ini) | **0.8.0** |
-| [apiamis](https://github.com/ilhamtaufiq/apiamis) | Backend Rust (Axum) | 0.8.0 |
-| [arumanis-pengawasan](https://github.com/ilhamtaufiq/arumanis-pengawasan) | Panel lapangan | 0.8.0 |
-
-Versi diselaraskan lewat `platform.version.json`. Ubah kontrak API di **kedua** sisi (apiamis + arumanis).
-
----
-
-## Docs & referensi
-
-| Link | Untuk |
-|------|--------|
-| [/docs](https://arumanis.cianjur.space/docs) | Panduan pengguna (Fumadocs) |
-| [docs/user-guide/](docs/user-guide/) | Sumber Markdown modul |
-| [docs/runbooks/](docs/runbooks/) | OnlyOffice, WhatsApp, SPSE |
-| [AGENTS.md](AGENTS.md) | Agent / kontributor AI |
-| [CHANGELOG.md](CHANGELOG.md) | Riwayat rilis |
-| [LINEAGE.md](LINEAGE.md) | sandb → amspro → Arumanis |
-
----
+| Repo | Peran | Produksi |
+| --- | --- | --- |
+| [arumanis](https://github.com/ilhamtaufiq/arumanis) | Portal utama dan dashboard arumanis+ | arumanis.cianjur.space |
+| [apiamis](https://github.com/ilhamtaufiq/apiamis) | Backend API dan sumber kebenaran data | apiamis.cianjur.space |
+| [arumanis-pengawasan](https://github.com/ilhamtaufiq/arumanis-pengawasan) | Panel pengawas lapangan | pengawasan.arumanis.cianjur.space |
+| [arsgis](https://github.com/ilhamtaufiq/arsgis) | WebGIS perpipaan SPAM | arsgis.cianjur.space |
 
 ## Kontribusi
 
-Maintainer: [@ilhamtaufiq](https://github.com/ilhamtaufiq). Issue teknis lewat GitHub Issues.
+Buat branch dari `main`, jaga perubahan tetap pada domainnya, dan jalankan verifikasi lokal di atas sebelum membuka pull request. Perubahan kontrak API perlu diselesaikan bersama di repo apiamis. Lihat [AGENTS.md](AGENTS.md) untuk konvensi kerja repo ini.
 
-1. Branch dari `main`.
-2. Domain baru → `src/features/<nama>/`, jangan tumpuk di `components/` global.
-3. Semua HTTP lewat `@/lib/api-client`.
-4. Cek: `bun run lint` · `bun run build` · smoke/audit bila relevan.
-5. Kontrak API: selesaikan apiamis + frontend bareng.
-6. Trailer `Co-authored-by` (termasuk bot/AI) boleh dipakai di commit.
+## Lisensi
 
----
-
-## Lisensi dan atribusi
-
-Kode Arumanis berlisensi [MIT](LICENSE) · Copyright (c) ARUMANIS.
-
-Aplikasi ini dibangun di atas library open source pihak ketiga. Daftar dependensi beserta versi dan lisensinya ada di [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Terima kasih kepada para pengembang dan komunitas yang membuatnya.
-
-<div align="center">
-
-<br />
-
-<img src="public/arumanis.svg" alt="" width="48" opacity="0.9" />
-
-<sub>Air Minum &amp; Sanitasi · Kabupaten Cianjur</sub>
-
-</div>
+[MIT](LICENSE). Daftar dependensi pihak ketiga beserta lisensinya ada di [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
