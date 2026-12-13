@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { AlertTriangle, Building2, ClipboardList, FileCheck2, FileText, Wallet } from 'lucide-react'
@@ -7,6 +7,7 @@ import api from '@/lib/api-client'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { getPlusRingkasan } from '@/features/plus/api'
 import { PlusPeta } from '@/features/plus/PlusPeta'
+import { PlusPreviewFoto } from '@/features/plus/PlusPreviewFoto'
 import { BadgeSeluruhBidang, PlusSide } from '@/features/plus/PlusSide'
 import { bidangEfektif, bolehAksesBidang, saringBidangDiizinkan } from '@/lib/user-bidang'
 import {
@@ -245,6 +246,7 @@ function Sebaran({ items, bidangAktif }: { items: SebaranKecamatan[]; bidangAkti
 }
 
 function Dokumentasi({ items }: { items: DokumentasiFoto[] }) {
+    const [previewFoto, setPreviewFoto] = useState<number | null>(null)
     // Satu foto terbaru per paket: strip "terbaru" tidak boleh diisi tahapan
     // progres paket yang sama. Endpoint belum mengirim id paket, jadi
     // pengelompokan memakai nama paket dan tautan menuju pencarian nama itu.
@@ -265,22 +267,40 @@ function Dokumentasi({ items }: { items: DokumentasiFoto[] }) {
     }
     return (
         <div className='plus-dok'>
-            {perPaket.map((f) => (
+            {perPaket.map((f, i) => (
                 <figure key={f.media_id}>
-                    <a href={`/plus/pekerjaan?q=${encodeURIComponent(f.nama)}`} title={`Cari paket: ${f.nama}`}>
+                    <button
+                        type='button'
+                        className='pd-foto-tombol'
+                        onClick={() => setPreviewFoto(i)}
+                        title='Klik untuk pratinjau besar'
+                        aria-label={`Pratinjau foto ${f.nama}`}
+                    >
                         <img
                             src={f.url}
                             alt={`Foto ${f.keterangan ?? 'pekerjaan'} — ${f.nama}${f.tanggal ? `, ${tanggalSingkat(f.tanggal)}` : ''}`}
                             loading='lazy'
                         />
-                    </a>
+                    </button>
                     <figcaption>
                         <b>{f.keterangan ?? 'Foto pekerjaan'}</b>
-                        <span>{f.nama}</span>
+                        <a href={`/plus/pekerjaan?q=${encodeURIComponent(f.nama)}`} title={`Cari paket: ${f.nama}`}>
+                            {f.nama}
+                        </a>
                         {f.tanggal ? <span className='plus-dok-tanggal'>{tanggalSingkat(f.tanggal)}</span> : null}
                     </figcaption>
                 </figure>
             ))}
+            <PlusPreviewFoto
+                foto={perPaket.map((f) => ({
+                    url: f.url,
+                    keterangan: f.keterangan ?? 'Foto pekerjaan',
+                    sub: `${f.nama}${f.tanggal ? ` · ${tanggalSingkat(f.tanggal)}` : ''}`,
+                }))}
+                indeks={previewFoto}
+                onIndeks={setPreviewFoto}
+                onTutup={() => setPreviewFoto(null)}
+            />
         </div>
     )
 }
