@@ -68,12 +68,12 @@ export function NotificationBell({ variant = 'default' }: { variant?: 'default' 
         <Popover>
             <PopoverTrigger asChild>{trigger}</PopoverTrigger>
 
-            <PopoverContent className="w-96 p-0" align="end">
-                <div className="border-b bg-gradient-to-r from-primary/8 to-background p-4">
+            <PopoverContent className="w-[min(24rem,calc(100vw-1rem))] overflow-hidden rounded-2xl p-0 shadow-xl" align="end" sideOffset={8}>
+                <div className="border-b bg-gradient-to-r from-primary/10 via-background to-background px-4 py-3.5">
                     <div className="flex items-center justify-between gap-2">
                         <div>
-                            <h4 className="text-sm font-semibold">Notifikasi</h4>
-                            <p className="text-[11px] text-muted-foreground">
+                            <h4 className="flex items-center gap-2 text-base font-bold tracking-tight"><span className="grid h-8 w-8 place-items-center rounded-full bg-primary/10 text-primary"><Bell className="h-4 w-4" aria-hidden /></span>Notifikasi</h4>
+                            <p className="mt-1 pl-10 text-xs text-muted-foreground">
                                 {unreadCount > 0
                                     ? `${unreadCount} belum dibaca`
                                     : 'Semua sudah dibaca'}
@@ -83,19 +83,19 @@ export function NotificationBell({ variant = 'default' }: { variant?: 'default' 
                             <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-8 text-[10px]"
+                                className="h-9 shrink-0 rounded-full px-3 text-xs font-semibold text-primary hover:bg-primary/10 hover:text-primary"
                                 onClick={() => markAllRead.mutate()}
                                 disabled={markAllRead.isPending}
                             >
-                                <CheckCheck className="mr-1 h-3 w-3" />
+                                <CheckCheck className="mr-1.5 h-4 w-4" />
                                 Tandai semua
                             </Button>
                         ) : null}
                     </div>
                 </div>
 
-                <ScrollArea className="h-[380px]">
-                    <div className="p-2">
+                <ScrollArea className="h-[min(420px,65dvh)]">
+                    <div className="px-2 py-1.5">
                         <NotificationList
                             notifications={notifications}
                             isLoading={isLoading}
@@ -107,8 +107,8 @@ export function NotificationBell({ variant = 'default' }: { variant?: 'default' 
                     </div>
                 </ScrollArea>
 
-                <div className="border-t p-2 text-center">
-                    <Button variant="ghost" size="sm" className="w-full text-xs" asChild>
+                <div className="border-t bg-muted/30 p-2 text-center">
+                    <Button variant="ghost" size="sm" className="h-10 w-full rounded-xl text-sm font-semibold text-primary hover:bg-primary/10 hover:text-primary" asChild>
                         <Link to="/notifications">Lihat Semua Notifikasi</Link>
                     </Button>
                 </div>

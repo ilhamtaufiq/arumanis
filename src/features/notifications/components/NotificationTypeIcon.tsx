@@ -13,14 +13,14 @@ type NotificationTypeIconProps = {
 }
 
 const sizeMap = {
-    sm: 'h-3.5 w-3.5',
+    sm: 'h-4 w-4',
     md: 'h-4 w-4',
     lg: 'h-5 w-5',
 }
 
 const containerSizeMap = {
-    sm: 'h-7 w-7',
-    md: 'h-8 w-8',
+    sm: 'h-9 w-9',
+    md: 'h-10 w-10',
     lg: 'h-10 w-10',
 }
 
@@ -41,7 +41,7 @@ export function NotificationTypeIcon({
     return (
         <div
             className={cn(
-                'flex shrink-0 items-center justify-center rounded-full border',
+                'flex shrink-0 items-center justify-center rounded-xl border',
                 containerSizeMap[size],
                 config.badgeClassName,
                 className

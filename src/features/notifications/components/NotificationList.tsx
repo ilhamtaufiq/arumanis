@@ -26,7 +26,7 @@ export function NotificationList({
                 {Array.from({ length: compact ? 3 : 4 }).map((_, index) => (
                     <div key={index} className="rounded-xl border p-4">
                         <div className="flex gap-3">
-                            <Skeleton className="h-8 w-8 rounded-full" />
+                            <Skeleton className="h-9 w-9 rounded-xl" />
                             <div className="flex-1 space-y-2">
                                 <Skeleton className="h-4 w-2/3" />
                                 <Skeleton className="h-3 w-full" />
@@ -44,7 +44,7 @@ export function NotificationList({
     }
 
     return (
-        <div className={compact ? 'flex flex-col' : 'flex flex-col gap-3'}>
+        <div className={compact ? 'flex flex-col divide-y divide-border/60' : 'flex flex-col gap-3'}>
             {notifications.map((notification) => (
                 <NotificationItem
                     key={notification.id}
