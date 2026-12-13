@@ -10,7 +10,6 @@ import {
     ListChecks,
     Medal,
     MessageSquare,
-    NotebookPen,
     RefreshCw,
     Send,
     TrendingUp,
@@ -22,7 +21,7 @@ import type { LucideIcon } from 'lucide-react'
  * Struktur navigasi arumanis+ berkelompok seksi.
  *
  * Seksi: Utama, Monitoring (termasuk Penilaian Penyedia), Lapangan
- * (Tiket/Usulan/Jurnal/Checklist), Keuangan & Pengadaan (SP2D, Sync SIPD,
+ * (Tiket/Usulan/Checklist), Keuangan & Pengadaan (SP2D, Sync SIPD,
  * Sync SPSE khusus admin), Admin (Pengaturan Bidang, Buku Kontrak).
  * Seksi tanpa item yang boleh dilihat user tidak dirender.
  *
@@ -128,13 +127,6 @@ export const SEKSI_NAV_PLUS: SeksiNavPlus[] = [
                 icon: Send,
             },
             {
-                key: 'jurnal-kegiatan',
-                href: '/plus/jurnal-kegiatan',
-                label: 'Jurnal Kegiatan',
-                labelPendek: 'Jurnal',
-                icon: NotebookPen,
-            },
-            {
                 key: 'checklist',
                 href: '/plus/checklist',
                 label: 'Checklist Pekerjaan',
@@ -202,7 +194,6 @@ export type SideNav =
     | 'penilaian-penyedia'
     | 'tiket'
     | 'usulan-kegiatan'
-    | 'jurnal-kegiatan'
     | 'checklist'
     | 'keuangan'
     | 'sipd'
