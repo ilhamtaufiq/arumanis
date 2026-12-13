@@ -43,6 +43,9 @@ const CtaSection = lazy(() =>
 const FooterSection = lazy(() =>
   import('@/features/landing-v2/components/footer-section').then((m) => ({ default: m.FooterSection }))
 )
+const InformasiPublikModal = lazy(() =>
+  import('@/features/informasi/components/InformasiPublikModal').then((m) => ({ default: m.InformasiPublikModal }))
+)
 const LandingContactSection = lazy(() =>
   import('@/features/public/components/landing-contact-section').then((m) => ({ default: m.LandingContactSection }))
 )
@@ -85,6 +88,9 @@ function LandingPage() {
       </main>
       <Suspense fallback={null}>
         <FooterSection />
+      </Suspense>
+      <Suspense fallback={null}>
+        <InformasiPublikModal />
       </Suspense>
     </div>
   )
