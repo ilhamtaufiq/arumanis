@@ -38,11 +38,18 @@ export function NotificationItem({
     return (
         <div
             className={cn(
-                'group relative flex items-start gap-3 rounded-xl border transition-all duration-200',
-                compact ? 'p-3' : 'gap-4 p-4',
+                'group relative flex items-start gap-3 transition-colors duration-200',
+                compact
+                    ? 'min-h-16 rounded-xl px-3 py-3'
+                    : 'gap-4 rounded-2xl border p-4 shadow-sm',
+                compact && onClick && 'cursor-pointer hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 isRead
-                    ? 'bg-card/80 opacity-90'
-                    : 'border-primary/20 bg-primary/5 shadow-sm'
+                    ? compact
+                        ? 'text-muted-foreground'
+                        : 'bg-card/80'
+                    : compact
+                      ? 'bg-primary/[0.06] before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-full before:bg-primary'
+                      : 'border-primary/25 bg-primary/[0.06]'
             )}
             onClick={onClick}
             role={onClick ? 'button' : undefined}
@@ -57,14 +64,14 @@ export function NotificationItem({
                         <div className="flex flex-wrap items-center gap-2">
                             <h4
                                 className={cn(
-                                    'truncate text-sm font-semibold leading-tight',
-                                    !isRead && 'text-primary'
+                                    'text-sm leading-snug',
+                                    isRead ? 'font-medium text-foreground/80' : 'font-bold text-foreground'
                                 )}
                             >
                                 {notification.data.title}
                             </h4>
                             {!isRead ? (
-                                <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+                                <Badge className="h-5 rounded-full bg-primary px-2 text-[10px] font-bold text-primary-foreground hover:bg-primary">
                                     Baru
                                 </Badge>
                             ) : null}
@@ -78,7 +85,7 @@ export function NotificationItem({
                             </Badge>
                         ) : null}
                     </div>
-                    <span className="shrink-0 text-[10px] font-medium text-muted-foreground">
+                    <span className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[11px] font-medium text-muted-foreground">{!isRead ? <span className="h-2 w-2 rounded-full bg-primary" aria-label="Belum dibaca" /> : null}
                         {formatTimeAgo(notification.created_at)}
                     </span>
                 </div>
@@ -86,7 +93,7 @@ export function NotificationItem({
                 <p
                     className={cn(
                         'text-muted-foreground leading-relaxed',
-                        compact ? 'line-clamp-2 text-[11px]' : 'text-sm'
+                        compact ? 'line-clamp-2 text-xs' : 'text-sm'
                     )}
                 >
                     {notification.data.message}
