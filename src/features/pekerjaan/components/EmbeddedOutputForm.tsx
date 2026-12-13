@@ -11,20 +11,19 @@ import { Save, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { SelectTambahBaru } from './SelectTambahBaru';
 
-const KOMPONEN_BAWAAN = [
-    'Sambungan Rumah', 'MCK', 'MCK Individu', 'MCK Komunal', 'Pipa', 'Kran Umum', 'Hidran Umum',
-    'Broncaptering', 'Reservoir', 'Tangki Septik Individu', 'Tangki Septik Komunal', 'Sumur Bor', 'Pompa',
-];
-const SATUAN_BAWAAN = ['Unit', 'Meter', 'Meter Persegi', 'Meter Kubik'];
+import { outputUntukBidang } from './output-bidang';
 
 interface EmbeddedOutputFormProps {
     pekerjaanId: number;
+    /** Kode bidang paket (AMS/PKP/BANGTAH); menentukan komponen bawaan. */
+    kodeBidang?: string | null;
     onSuccess?: () => void;
     initialData?: Output | null;
     onCancel?: () => void;
 }
 
-export default function EmbeddedOutputForm({ pekerjaanId, onSuccess, initialData, onCancel }: EmbeddedOutputFormProps) {
+export default function EmbeddedOutputForm({ pekerjaanId, kodeBidang, onSuccess, initialData, onCancel }: EmbeddedOutputFormProps) {
+    const outputBidang = outputUntukBidang(kodeBidang);
     const queryClient = useQueryClient();
     const [formData, setFormData] = useState({
         pekerjaan_id: pekerjaanId,
@@ -121,7 +120,7 @@ export default function EmbeddedOutputForm({ pekerjaanId, onSuccess, initialData
                             id="komponen"
                             value={formData.komponen}
                             onChange={(value) => setFormData((prev) => ({ ...prev, komponen: value }))}
-                            bawaan={KOMPONEN_BAWAAN}
+                            bawaan={outputBidang.komponen}
                             placeholder="Pilih komponen"
                             labelTambah="+ Tambah komponen"
                             placeholderTambah="Nama komponen baru"
@@ -135,7 +134,7 @@ export default function EmbeddedOutputForm({ pekerjaanId, onSuccess, initialData
                                 id="satuan"
                                 value={formData.satuan}
                                 onChange={(value) => setFormData((prev) => ({ ...prev, satuan: value }))}
-                                bawaan={SATUAN_BAWAAN}
+                                bawaan={outputBidang.satuan}
                                 placeholder="Pilih satuan"
                                 labelTambah="+ Tambah satuan"
                                 placeholderTambah="Nama satuan baru"
