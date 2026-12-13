@@ -28,6 +28,7 @@ import {
     useJudulPlus,
 } from '@/features/plus/format'
 import { getPekerjaanById } from '@/features/pekerjaan/api/pekerjaan'
+import { getMasaPemeliharaan } from '@/features/laporan/api/masa-pemeliharaan'
 import PenerimaTabContent from '@/features/pekerjaan/components/PenerimaTabContent'
 import FotoTabContent from '@/features/pekerjaan/components/FotoTabContent'
 import BerkasTabContent from '@/features/pekerjaan/components/BerkasTabContent'
@@ -40,7 +41,7 @@ const TAHAP = [
     { nama: 'Pengadaan', ket: 'Lelang / SPK' },
     { nama: 'Pelaksanaan', ket: 'Konstruksi' },
     { nama: 'Pengawasan', ket: 'Opname & uji mutu' },
-    { nama: 'Serah terima', ket: 'PHO / FHO' },
+    { nama: 'Serah terima', ket: 'BAST & masa pemeliharaan' },
 ]
 
 function Ring({ value, color }: { value: number; color: string }) {
@@ -147,6 +148,15 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
         enabled: Boolean(d) && bidangDiizinkan,
     })
     const pekerjaan = pekerjaanQuery.data?.data
+    // BAST (register BASTP kontrak) adalah awal masa pemeliharaan; datanya
+    // sudah ada di apiamis lewat rekap masa pemeliharaan (nomor + tanggal).
+    const masaQuery = useQuery({
+        queryKey: ['plus-masa-pemeliharaan', String(tahunAnggaran)],
+        queryFn: () => getMasaPemeliharaan(String(tahunAnggaran)),
+        staleTime: 30_000,
+        enabled: Boolean(d) && bidangDiizinkan && (d?.fisik ?? 0) >= 100,
+    })
+    const bast = masaQuery.data?.data.find((r) => r.paket.some((pk) => pk.pekerjaan_id === d?.id))
     const { bidangSide, memuatBidang } = useBidangSide(tahunAnggaran)
 
     const kodePaket = d?.kode_bidang && d.kode_bidang !== '-' ? d.kode_bidang.toUpperCase() : null
@@ -342,15 +352,45 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                             <div key={t.nama} className={`pd-step ${cls}`} aria-current={!batal && i === tahapIdx ? 'step' : undefined}>
                                 <span className='pd-step-dot' aria-hidden='true'>{!batal && i < tahapIdx ? '✓' : i + 1}</span>
                                 <b>{t.nama}</b>
-                                <span>{t.ket}</span>
+                                <span>
+                                    {i === TAHAP.length - 1 && bast
+                                        ? `BAST ${bast.nomor_bastp ?? ''} · ${tanggalPanjang(bast.tanggal_bastp)}`
+                                        : t.ket}
+                                </span>
                                 <span className='pd-step-status'>
-                                    {batal ? '—' : i < tahapIdx ? 'Selesai' : i === tahapIdx ? 'Berlangsung' : 'Menunggu'}
+                                    {batal
+                                        ? '—'
+                                        : i < tahapIdx
+                                          ? 'Selesai'
+                                          : i === tahapIdx
+                                            ? i === TAHAP.length - 1
+                                                ? bast
+                                                    ? bast.status === 'berjalan'
+                                                        ? 'Dalam masa pemeliharaan'
+                                                        : 'Masa pemeliharaan berakhir'
+                                                    : 'BAST belum diinput'
+                                                : 'Berlangsung'
+                                            : 'Menunggu'}
                                 </span>
                             </div>
                         )
                     })}
                 </div>
                 {batal ? <p className='plus-footnote'>Paket berstatus batal; tahapan tidak dilanjutkan.</p> : null}
+                {!batal && tahapIdx === TAHAP.length - 1 && bast ? (
+                    <p className='plus-footnote'>
+                        Serah terima selesai lewat BAST{bast.nomor_bastp ? ` nomor ${bast.nomor_bastp}` : ''} tanggal{' '}
+                        {tanggalPanjang(bast.tanggal_bastp)}; masa pemeliharaan berjalan sejak tanggal BAST sampai{' '}
+                        {tanggalPanjang(bast.tanggal_akhir)}
+                        {masaQuery.data ? ` (${masaQuery.data.masa_pemeliharaan_hari} hari)` : ''}.
+                    </p>
+                ) : null}
+                {!batal && tahapIdx === TAHAP.length - 1 && !bast && !masaQuery.isLoading ? (
+                    <p className='plus-peringatan' role='alert'>
+                        Fisik sudah 100% tetapi BAST belum diinput. Masa pemeliharaan baru mulai berjalan sejak
+                        tanggal BAST, jadi segera input nomor dan tanggal BAST pada register dokumen kontrak.
+                    </p>
+                ) : null}
             </section>
 
             {/* ---------- Kurva S + kartu kontrak ---------- */}
