@@ -39,15 +39,12 @@ import type {
     ProcurementSyncRun,
     SpseSessionStatus,
 } from '@/features/procurement-sync/types'
-import { BadgeSeluruhBidang } from '@/features/plus/PlusSide'
 import { PlusShell } from '@/features/plus/plus-shell'
 import { useAksesBidang } from '@/features/plus/use-akses-bidang'
 import { PlusFilterBar } from '@/features/plus/PlusFilterBar'
 import type { ChipFilterAktif } from '@/features/plus/PlusFilterBar'
-import { angka, labelBidangPenuh, useJudulPlus } from '@/features/plus/format'
+import { angka, useJudulPlus } from '@/features/plus/format'
 import { CariPlus, PagerPlus } from '@/features/plus/paket-shared'
-import { PenolakanAdminPlus } from '@/features/plus/lapangan-shared'
-import { usePeranPlus } from '@/features/plus/lapangan-hooks'
 
 export type PlusSpseSearch = {
     bidang?: string
@@ -71,23 +68,17 @@ function ChipMatch({ status }: { status: string }) {
 }
 
 /**
- * Sync SPSE di arumanis+ (klasik /procurement-sync) — khusus admin.
- *
- * Alasan admin-only: sync ini global dan tidak bisa disaring per bidang
- * dari frontend. Session SPSE dipakai bersama, tombol sync menarik seluruh
- * paket PPK (semua bidang), baris staging tidak membawa bidang (paket
- * belum cocok bahkan belum punya pekerjaan), Apply menulis kode_paket ke
- * kontrak yang cocok, dan Promote Draft membuat draft pekerjaan+kontrak
- * baru. User satu bidang tidak boleh men-sync/meng-apply data bidang lain,
- * jadi di plus halaman ini hanya untuk admin (menu tersembunyi + route
- * menolak + tidak memanggil API SPSE untuk non-admin), bertanda
- * "Seluruh bidang". Bookmarklet versi plus kembali ke /plus/spse.
+ * Sync SPSE di arumanis+ — per user. Session SPSE, sync run, dan staging
+ * terikat akun masing-masing di server; pencocokan dan apply hanya ke
+ * pekerjaan bidang user (admin semua bidang), ditegakkan apiamis.
+ * User belum ditugaskan bidang ditolak gerbang bidang seperti halaman plus
+ * lain. Bookmarklet versi plus kembali ke /plus/spse.
  */
 export function PlusSpse({ search }: { search: PlusSpseSearch }) {
     useJudulPlus('arumanis+ — Sync SPSE')
     const navigate = useNavigate()
     const akses = useAksesBidang()
-    const { isAdmin } = usePeranPlus()
+    const bolehSync = akses.mode !== 'belum-ditugaskan'
     const belumDitugaskan = akses.mode === 'belum-ditugaskan'
     const { tahunAnggaran } = useAppSettingsValues()
     const aktifDiminta = search.bidang?.trim() ? search.bidang.trim().toUpperCase() : null
@@ -212,19 +203,19 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
     }, [])
 
     useEffect(() => {
-        if (isAdmin) void loadStatus()
-    }, [isAdmin, loadStatus])
+        if (bolehSync) void loadStatus()
+    }, [bolehSync, loadStatus])
 
     useEffect(() => {
-        if (isAdmin && connected) {
+        if (bolehSync && connected) {
             void loadStaging()
             void loadSyncRuns()
         }
-    }, [isAdmin, connected, loadStaging, loadSyncRuns])
+    }, [bolehSync, connected, loadStaging, loadSyncRuns])
 
     // Auto-import session dari bookmarklet (?spse_session= / ?spse_cookie=).
     useEffect(() => {
-        if (!isAdmin) return
+        if (!bolehSync) return
         const payload = readSpseSessionFromSearchParams({
             spse_session: search.spse_session,
             spse_cookie: search.spse_cookie,
@@ -254,11 +245,11 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
         return () => {
             cancelled = true
         }
-    }, [isAdmin, search, persistSession, clearSessionQuery])
+    }, [bolehSync, search, persistSession, clearSessionQuery])
 
     // Bookmarklet fallback: SPSE_SESSION tak terbaca dari JS (HttpOnly).
     useEffect(() => {
-        if (!isAdmin) return
+        if (!bolehSync) return
         const flag = search.spse_diagnose
         if (flag === undefined) return
         if (lastImportedKey.current === `diagnose:${flag}`) return
@@ -275,7 +266,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
         )
         setManualOpen(true)
         clearSessionQuery()
-    }, [isAdmin, search.spse_diagnose, clearSessionQuery])
+    }, [bolehSync, search.spse_diagnose, clearSessionQuery])
 
     const matchedIds = useMemo(
         () => staging.filter((row) => row.match_status !== 'unmatched').map((r) => r.id),
@@ -290,23 +281,6 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
         const bersih = kode.toUpperCase()
         if (akses.satuBidang || !bolehAksesBidang(akses, bersih)) return
         ubah({ bidang: aktif === bersih ? undefined : bersih })
-    }
-
-    if (!isAdmin) {
-        return (
-            <PlusShell nav='spse' aktif={aktif} onToggleBidang={pilihBidang} tanpaGerbang>
-                <header className='plus-hero plus-hero-ringkas'>
-                    <div>
-                        <h1>Sync SPSE</h1>
-                        <p>Login manual di SPSE (CAPTCHA), simpan session, lalu tarik daftar paket PPK ke Arumanis.</p>
-                    </div>
-                </header>
-                <PenolakanAdminPlus
-                    judul='Sync SPSE khusus admin'
-                    alasan='Sync SPSE menarik seluruh paket PPK semua bidang dengan session bersama, dan baris staging-nya tidak membawa bidang — jadi tidak bisa dibatasi ke satu bidang dari arumanis+. Halaman ini hanya untuk admin agar user satu bidang tidak men-sync atau meng-apply data bidang lain.'
-                />
-            </PlusShell>
-        )
     }
 
     const handleConnect = async () => {
@@ -425,7 +399,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                     <b>Sync SPSE TA {tahunAnggaran}</b>
                     <span>
                         {connected
-                            ? `${angka(pagination.total)} paket staging · seluruh bidang`
+                            ? `${angka(pagination.total)} paket staging milik Anda`
                             : 'session SPSE belum terhubung'}
                     </span>
                 </>
@@ -435,12 +409,11 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                 <div>
                     <h1>
                         Sync SPSE Cianjur
-                        <BadgeSeluruhBidang tampil />
                     </h1>
                     <p>
-                        Login manual di SPSE (CAPTCHA), simpan session, lalu tarik daftar paket PPK
-                        ke Arumanis. Khusus admin: sync ini mencakup seluruh bidang
-                        {aktif ? ` (filter ${labelBidangPenuh(aktif)} di sidebar tidak menyaring staging SPSE)` : ''}.
+                        Login manual di SPSE (CAPTCHA) dengan akun Anda sendiri, simpan session,
+                        lalu tarik daftar paket PPK ke Arumanis. Session, riwayat, dan staging
+                        terikat akun Anda; pencocokan dan apply hanya ke pekerjaan bidang Anda.
                     </p>
                 </div>
             </header>
@@ -815,7 +788,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                         <div className='plus-seksi-judul'>
                             <div>
                                 <h2>Riwayat Sync</h2>
-                                <p>Riwayat penarikan paket dari SPSE (seluruh bidang).</p>
+                                <p>Riwayat penarikan paket dari SPSE oleh akun Anda.</p>
                             </div>
                         </div>
                         {syncRuns.length === 0 ? (
