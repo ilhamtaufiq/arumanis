@@ -1663,19 +1663,24 @@
 }
 @media (max-width: 768px) {
     .plus-root {
-        padding-bottom: 68px;
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
+    /* Bilah melayang (pill) terpisah dari tepi layar, seperti aplikasi X. */
     .plus-bottom-nav {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
         position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        left: 16px;
+        right: 16px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
         z-index: 40;
-        background: var(--p-brand-dark);
-        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-        box-shadow: 0 -6px 24px rgba(51, 32, 77, 0.25);
+        background: color-mix(in srgb, var(--p-brand-dark) 88%, transparent);
+        -webkit-backdrop-filter: blur(14px) saturate(1.4);
+        backdrop-filter: blur(14px) saturate(1.4);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+        padding: 6px;
+        box-shadow: 0 12px 32px rgba(51, 32, 77, 0.38), 0 2px 8px rgba(51, 32, 77, 0.25);
     }
     .plus-bottom-nav a {
         display: grid;
@@ -1683,7 +1688,7 @@
         gap: 2px;
         min-height: 52px;
         align-content: center;
-        border-radius: 12px;
+        border-radius: 999px;
         color: #cdbce8;
         font-size: 11px;
         font-weight: 700;
@@ -3077,10 +3082,10 @@ textarea.plus-input { min-height: 96px; resize: vertical; }
 /* --- Sheet menu "Lainnya" (ponsel) --- */
 .plus-sheet-latar { display: none; }
 @media (max-width: 768px) {
-    .plus-root { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+    .plus-root { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     .plus-bottom-nav button {
         display: grid; justify-items: center; gap: 2px; min-height: 52px;
-        align-content: center; border: 0; background: transparent; border-radius: 12px;
+        align-content: center; border: 0; background: transparent; border-radius: 999px;
         color: #cdbce8; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .plus-bottom-nav button.plus-active { background: rgba(255,255,255,.14); color: #fff; }
