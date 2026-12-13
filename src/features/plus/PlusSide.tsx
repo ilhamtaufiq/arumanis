@@ -163,7 +163,7 @@ export function PlusSide({
                             arumanis<i>+</i>
                         </b>
                         <span>
-                            e-Monitoring Pekerjaan Terpadu
+                            e-Monitoring Pekerjaan Terpadu{' '}
                             <br />
                             Disperkim Kab. Cianjur
                         </span>
