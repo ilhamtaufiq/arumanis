@@ -1177,8 +1177,9 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     font-size: 11.3px;
 }
 
-/* ---------- dark mode (memakai kelas .dark dari theme aplikasi) ---------- */
-.dark .plus-root {
+/* ---------- mode gelap arumanis+ (atribut data-plus-mode, bukan kelas .dark
+   aplikasi klasik — tema plus berdiri sendiri) ---------- */
+html[data-plus-mode='gelap'] .plus-root {
     --p-bg: #17101f;
     --p-surface: #221830;
     --p-surface2: #2b1f3d;
@@ -1196,41 +1197,41 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     --p-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
-.dark .plus-root .plus-stage,
-.dark .plus-root .pd-step {
+html[data-plus-mode='gelap'] .plus-root .plus-stage,
+html[data-plus-mode='gelap'] .plus-root .pd-step {
     background: var(--p-surface2);
 }
 
-.dark .plus-root .plus-stage-bar {
+html[data-plus-mode='gelap'] .plus-root .plus-stage-bar {
     background: #3d2c52;
 }
 
-.dark .plus-root .plus-track {
+html[data-plus-mode='gelap'] .plus-root .plus-track {
     background: #33254a;
 }
 
-.dark .plus-root .pd-step-dot {
+html[data-plus-mode='gelap'] .plus-root .pd-step-dot {
     background: #2b1f3d;
     border-color: var(--p-line);
     color: var(--p-ink);
 }
 
-.dark .plus-root .plus-chip.ok {
+html[data-plus-mode='gelap'] .plus-root .plus-chip.ok {
     background: #12351f;
     color: #4ade80;
 }
 
-.dark .plus-root .plus-chip.warn {
+html[data-plus-mode='gelap'] .plus-root .plus-chip.warn {
     background: #452035;
     color: #f9a8c9;
 }
 
-.dark .plus-root .plus-table th {
+html[data-plus-mode='gelap'] .plus-root .plus-table th {
     color: var(--p-muted);
     border-color: var(--p-line);
 }
 
-.dark .plus-root .plus-table td {
+html[data-plus-mode='gelap'] .plus-root .plus-table td {
     border-color: var(--p-line);
 }
 
@@ -1262,7 +1263,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     background: var(--p-surface2);
 }
 
-.dark .plus-map-canvas {
+html[data-plus-mode='gelap'] .plus-map-canvas {
     background: #1a1424;
 }
 
@@ -1411,7 +1412,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     color: var(--p-brand);
 }
 
-.dark .plus-root .pd-tab.aktif {
+html[data-plus-mode='gelap'] .plus-root .pd-tab.aktif {
     background: var(--p-brand-soft);
     color: #e9d9ff;
 }
@@ -1841,9 +1842,9 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 .pd-tl-dot.nada-ok { background: var(--p-green); box-shadow: 0 0 0 3px #e7f6ec; }
 .pd-tl-dot.nada-warn { background: var(--p-amber); box-shadow: 0 0 0 3px #fdf3e0; }
 .pd-tl-dot.nada-bad { background: var(--p-pink); box-shadow: 0 0 0 3px var(--p-pink-soft); }
-.dark .plus-root .pd-tl-dot.nada-ok { box-shadow: 0 0 0 3px #1d3325; }
-.dark .plus-root .pd-tl-dot.nada-warn { box-shadow: 0 0 0 3px #3a2f18; }
-.dark .plus-root .pd-tl-dot.nada-bad { box-shadow: 0 0 0 3px #452035; }
+html[data-plus-mode='gelap'] .plus-root .pd-tl-dot.nada-ok { box-shadow: 0 0 0 3px #1d3325; }
+html[data-plus-mode='gelap'] .plus-root .pd-tl-dot.nada-warn { box-shadow: 0 0 0 3px #3a2f18; }
+html[data-plus-mode='gelap'] .plus-root .pd-tl-dot.nada-bad { box-shadow: 0 0 0 3px #452035; }
 
 .pd-step-status {
     font-weight: 800;
@@ -2435,7 +2436,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     font-size: 12.5px;
     line-height: 1.55;
 }
-.dark .plus-root .plus-sipd-peringatan {
+html[data-plus-mode='gelap'] .plus-root .plus-sipd-peringatan {
     background: rgba(242, 201, 76, 0.12);
     color: #f2d492;
 }
@@ -2447,7 +2448,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     line-height: 1.7;
 }
 .plus-sipd-hasil li.gagal { color: #b3261e; }
-.dark .plus-root .plus-sipd-hasil li.gagal { color: #f2b8b5; }
+html[data-plus-mode='gelap'] .plus-root .plus-sipd-hasil li.gagal { color: #f2b8b5; }
 @media (max-width: 768px) {
     .plus-sipd-lokasi { grid-template-columns: minmax(0, 1fr); }
     .plus-sipd-select { flex: 1 1 150px; }
@@ -2522,7 +2523,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     font-size: 12.5px;
     line-height: 1.55;
 }
-.dark .plus-root .plus-peringatan {
+html[data-plus-mode='gelap'] .plus-root .plus-peringatan {
     background: rgba(242, 201, 76, 0.12);
     color: #f2d492;
 }
@@ -2593,7 +2594,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     background: #fdf0dc;
     color: var(--p-amber);
 }
-.dark .plus-root .plus-chip-sedang {
+html[data-plus-mode='gelap'] .plus-root .plus-chip-sedang {
     background: rgba(217, 119, 6, 0.18);
     color: #f5b96b;
 }
@@ -3291,7 +3292,7 @@ textarea.plus-input { min-height: 96px; resize: vertical; }
 .pd-assign-teks b { font-size: 13.5px; overflow-wrap: anywhere; }
 .pd-assign-teks small { color: var(--p-muted); font-size: 12px; overflow-wrap: anywhere; }
 .pd-assign-teks .pd-assign-peringatan { color: #b45309; font-weight: 600; }
-.dark .plus-root .pd-assign-teks .pd-assign-peringatan { color: #fbbf24; }
+html[data-plus-mode='gelap'] .plus-root .pd-assign-teks .pd-assign-peringatan { color: #fbbf24; }
 .pd-assign-cabut { flex: 0 0 auto; min-height: 40px; }
 .pd-assign-pilih { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
 .pd-assign-pilih .plus-search { flex: 1 1 220px; min-height: 44px; }
