@@ -189,9 +189,9 @@ describe('navigasi seksi plus', () => {
         ])
     })
 
-    it('Sync SPSE dan Buku Kontrak hanya untuk admin', () => {
+    it('Buku Kontrak hanya untuk admin, Sync SPSE per user bidang', () => {
         const kunciNonAdmin = seksiNavTerlihat(false).flatMap((s) => s.items.map((i) => i.key))
-        expect(kunciNonAdmin).not.toContain('spse')
+        expect(kunciNonAdmin).toContain('spse')
         expect(kunciNonAdmin).not.toContain('buku-kontrak')
         expect(kunciNonAdmin).toEqual(
             expect.arrayContaining([

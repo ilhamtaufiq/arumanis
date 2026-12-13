@@ -19,7 +19,7 @@ describe('navigasi arumanis+ seluler', () => {
 
     it('non-admin tidak melihat menu khusus admin di sheet', () => {
         const kunci = seksiNavTerlihat(false).flatMap((s) => s.items.map((i) => i.key))
-        expect(kunci).not.toContain('spse')
+        expect(kunci).toContain('spse')
         expect(kunci).not.toContain('pengaturan-bidang')
         expect(kunci).not.toContain('buku-kontrak')
         expect(kunci).toContain('tiket')

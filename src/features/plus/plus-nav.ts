@@ -148,14 +148,13 @@ export const SEKSI_NAV_PLUS: SeksiNavPlus[] = [
             },
             { key: 'sipd', href: '/plus/sipd', label: 'Sync SIPD', labelPendek: 'SIPD', icon: RefreshCw },
             {
-                // Sync SPSE global (sesi bersama, tarik semua paket PPK,
-                // staging tanpa dimensi bidang) — khusus admin di plus.
+                // Sync SPSE per user: session/run/staging milik user sendiri,
+                // apply hanya ke pekerjaan bidangnya (ditegakkan server).
                 key: 'spse',
                 href: '/plus/spse',
                 label: 'Sync SPSE',
                 labelPendek: 'SPSE',
                 icon: RefreshCw,
-                adminOnly: true,
             },
         ],
     },
