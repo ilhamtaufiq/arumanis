@@ -17,6 +17,7 @@ import {
     PesanErrorPlus,
 } from '@/features/plus/akses-bidang'
 import { useAksesBidang } from '@/features/plus/use-akses-bidang'
+import { PlusAssignPengawas } from '@/features/plus/PlusAssignPengawas'
 import {
     angka,
     kodeBidangTampil,
@@ -459,7 +460,7 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                         <div><dt>Sub bidang</dt><dd>{d.sub_bidang || '—'}</dd></div>
                         <div><dt>Sub kegiatan</dt><dd>{d.sub_kegiatan || '—'}</dd></div>
                         <div><dt>Lokasi</dt><dd>{d.desa}, Kec. {d.kecamatan}</dd></div>
-                        <div><dt>Pengawas</dt><dd>{d.pengawas || '—'}</dd></div>
+                        <div><dt>Pengawas personil</dt><dd>{d.pengawas || '—'}</dd></div>
                         <div><dt>Tahun anggaran</dt><dd>{d.tahun}</dd></div>
                     </dl>
                 </div>
@@ -481,6 +482,17 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                     )}
                 </div>
             </section>
+
+            {/* Pengawas lapangan (assign pekerjaan): khusus admin, endpoint
+                admin tidak dipanggil untuk non-admin. Gerbang bidang di atas
+                sudah menolak paket bidang lain sebelum seksi ini dirender. */}
+            {akses.isAdmin ? (
+                <PlusAssignPengawas
+                    pekerjaanId={d.id}
+                    kodeBidang={kodePaket}
+                    isAdmin={akses.isAdmin}
+                />
+            ) : null}
 
             {d.foto.length > 0 ? (
                 <section className='plus-card'>
