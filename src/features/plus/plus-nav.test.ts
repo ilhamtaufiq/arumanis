@@ -11,7 +11,6 @@ describe('navigasi arumanis+ seluler', () => {
     it('semua halaman terjangkau dari sheet Lainnya sesuai lingkup admin', () => {
         const kunciAdmin = seksiNavTerlihat(true).flatMap((s) => s.items.map((i) => i.key))
         expect(kunciAdmin).toContain('tiket')
-        expect(kunciAdmin).toContain('jurnal-kegiatan')
         expect(kunciAdmin).toContain('spse')
         expect(kunciAdmin).toContain('pengaturan-bidang')
         expect(kunciAdmin).toContain('buku-kontrak')

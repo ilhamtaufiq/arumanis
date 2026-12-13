@@ -3020,7 +3020,6 @@ textarea.plus-input { min-height: 96px; resize: vertical; }
 .plus-buku-pratinjau-isi { flex: 1; display: flex; align-items: center; justify-content: center; overflow: auto; background: var(--p-surface2); padding: 16px; }
 .plus-buku-pratinjau-isi img { max-width: 100%; max-height: 70vh; background: #fff; box-shadow: var(--p-shadow); }
 .plus-buku-pratinjau-isi img.dikeluarkan { opacity: 0.45; }
-.plus-jurnal-aksi { display: flex; flex-wrap: wrap; gap: 10px; }
 .plus-periode { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .plus-periode b { min-width: 52px; text-align: center; }
 

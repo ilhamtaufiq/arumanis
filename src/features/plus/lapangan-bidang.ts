@@ -29,8 +29,6 @@ import type {
  *   tanpa bidang; sama, irisan id paket lingkup. Kolom checklist bersifat
  *   global (satu definisi untuk semua paket) dan ekspor server tanpa
  *   parameter bidang — keduanya khusus admin/manager di plus.
- * - Jurnal Kegiatan (`/skp/*`): data SKP pribadi per akun, tidak ada dimensi
- *   bidang sama sekali; lingkupnya adalah akun sendiri.
  * - Sync SPSE & Buku Kontrak: khusus admin di plus (lihat halaman masing-
  *   masing) — sync SPSE global dan tidak bisa disaring per bidang dari
  *   frontend, buku kontrak klasiknya pun route khusus admin.

@@ -197,7 +197,6 @@ describe('navigasi seksi plus', () => {
             expect.arrayContaining([
                 'tiket',
                 'usulan-kegiatan',
-                'jurnal-kegiatan',
                 'checklist',
                 'penilaian-penyedia',
             ]),
