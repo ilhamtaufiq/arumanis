@@ -32,6 +32,7 @@ import PenerimaTabContent from '@/features/pekerjaan/components/PenerimaTabConte
 import FotoTabContent from '@/features/pekerjaan/components/FotoTabContent'
 import BerkasTabContent from '@/features/pekerjaan/components/BerkasTabContent'
 import OutputTabContent from '@/features/pekerjaan/components/OutputTabContent'
+import { outputUntukBidang } from '@/features/pekerjaan/components/output-bidang'
 import '@/features/plus/plus.css'
 
 const TAHAP = [
@@ -112,9 +113,9 @@ function Linimasa({ d }: { d: DetailPaket }) {
 
 const TAB_DETAIL = [
     { key: 'penerima', label: 'Penerima', ket: 'KK & jiwa penerima manfaat paket ini' },
+    { key: 'komponen', label: 'Output', ket: 'Komponen output yang direncanakan' },
     { key: 'foto', label: 'Foto', ket: 'Dokumentasi foto tahapan 0–100%' },
     { key: 'berkas', label: 'Berkas', ket: 'Dokumen tersimpan untuk paket ini' },
-    { key: 'komponen', label: 'Output', ket: 'Komponen output yang direncanakan' },
 ] as const
 
 type TabDetail = (typeof TAB_DETAIL)[number]['key']
@@ -537,6 +538,15 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                 <p className='plus-hint'>
                     Ringkasan jumlah lebih dulu; panel pengelolaan (tambah/unggah/edit) dibuka bila diperlukan.
                 </p>
+                <p className='plus-hint pd-kaitan-tab'>
+                    Penerima, Output, dan Foto saling berkaitan: <b>Penerima</b> adalah KK/jiwa yang
+                    menerima manfaat paket ini; <b>Output</b> adalah komponen yang dibangun untuk mereka
+                    (misalnya sambungan rumah atau rumah layak huni, sesuai bidangnya) beserta volumenya;
+                    <b> Foto</b> adalah dokumentasi tahapan 0–100% dari output tersebut, dikelompokkan per
+                    komponen output dan per penerima. Jadi satu penerima bisa memiliki beberapa output,
+                    dan foto membuktikan output itu benar-benar terbangun untuk penerima tersebut. Output
+                    komunal tidak terikat penerima tertentu, fotonya cukup per komponen.
+                </p>
                 <div className='pd-tabs' role='tablist' aria-label='Data pendukung paket'>
                     {TAB_DETAIL.map((t) => (
                         <button
@@ -571,6 +581,11 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                                 Jumlah penerima dan foto berasal dari pencatatan berbeda, jadi keduanya tidak harus sama.
                             </span>
                         ) : null}
+                        {tab === 'komponen' ? (
+                            <span className='pd-tab-catatan'>
+                                {outputUntukBidang(d.kode_bidang).penjelasan}
+                            </span>
+                        ) : null}
                     </div>
                     <button
                         type='button'
@@ -602,7 +617,7 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                         {tab === 'berkas' ? (
                             <BerkasTabContent pekerjaanId={d.id} namaPaket={d.nama} />
                         ) : null}
-                        {tab === 'komponen' ? <OutputTabContent pekerjaanId={d.id} /> : null}
+                        {tab === 'komponen' ? <OutputTabContent pekerjaanId={d.id} kodeBidang={d.kode_bidang} /> : null}
                     </div>
                 ) : null}
             </section>

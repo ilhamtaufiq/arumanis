@@ -29,9 +29,11 @@ import EmbeddedOutputForm from './EmbeddedOutputForm';
 
 interface OutputTabContentProps {
     pekerjaanId: number;
+    /** Kode bidang paket (AMS/PKP/BANGTAH); menentukan komponen bawaan. */
+    kodeBidang?: string | null;
 }
 
-export default function OutputTabContent({ pekerjaanId }: OutputTabContentProps) {
+export default function OutputTabContent({ pekerjaanId, kodeBidang }: OutputTabContentProps) {
     const queryClient = useQueryClient();
     const [editingOutput, setEditingOutput] = useState<Output | null>(null);
 
@@ -70,6 +72,7 @@ export default function OutputTabContent({ pekerjaanId }: OutputTabContentProps)
             {/* Form Tambah/Edit Output */}
             <EmbeddedOutputForm
                 pekerjaanId={pekerjaanId}
+                kodeBidang={kodeBidang}
                 onSuccess={() => {
                     queryClient.invalidateQueries({ queryKey: ['output'] });
                     setEditingOutput(null);
