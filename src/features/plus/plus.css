@@ -3314,3 +3314,34 @@ html[data-plus-mode='gelap'] .plus-root .pd-assign-teks .pd-assign-peringatan { 
     .pd-assign-list li { align-items: flex-start; }
     .pd-assign-pilih .plus-btn { flex: 1 1 100%; }
 }
+
+/* Pratinjau foto layar penuh (klik thumbnail dokumentasi). */
+.pd-foto-tombol { padding: 0; border: 0; background: none; cursor: zoom-in; display: block; width: 100%; }
+.pd-foto-tombol img { display: block; }
+.plus-dok .pd-foto-tombol img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 1px solid var(--p-line); }
+.plus-preview-foto {
+    position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center;
+    background: rgba(10, 6, 18, 0.88); padding: 18px;
+}
+.plus-preview-foto figure { margin: 0; max-width: min(1100px, 100%); max-height: 100%; display: grid; gap: 10px; }
+.plus-preview-foto figure img {
+    max-width: 100%; max-height: calc(100dvh - 130px); object-fit: contain;
+    border-radius: 12px; background: #000; margin: 0 auto;
+}
+.plus-preview-foto figcaption {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; color: #f3ecfa; font-size: 13px;
+}
+.plus-preview-foto figcaption small { display: block; color: #cbb8e3; margin-top: 2px; }
+.plus-preview-aksi { display: inline-flex; align-items: center; gap: 10px; }
+.plus-preview-aksi small { display: inline; margin: 0; }
+.plus-preview-aksi a, .plus-preview-aksi button {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); color: #fff; cursor: pointer;
+}
+.plus-preview-nav {
+    position: fixed; top: 50%; transform: translateY(-50%); z-index: 1201;
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; cursor: pointer;
+}
+.plus-preview-nav.kiri { left: 14px; }
+.plus-preview-nav.kanan { right: 14px; }

@@ -18,6 +18,7 @@ import {
 } from '@/features/plus/akses-bidang'
 import { useAksesBidang } from '@/features/plus/use-akses-bidang'
 import { PlusAssignPengawas } from '@/features/plus/PlusAssignPengawas'
+import { PlusPreviewFoto } from '@/features/plus/PlusPreviewFoto'
 import {
     angka,
     kodeBidangTampil,
@@ -127,6 +128,7 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
     const navigate = useNavigate()
     const [tab, setTab] = useState<TabDetail>('penerima')
     const [panelTerbuka, setPanelTerbuka] = useState(false)
+    const [previewFoto, setPreviewFoto] = useState<number | null>(null)
 
     const akses = useAksesBidang()
     const belumDitugaskan = akses.mode === 'belum-ditugaskan'
@@ -538,19 +540,36 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
             {d.foto.length > 0 ? (
                 <section className='plus-card'>
                     <h2>Foto dokumentasi</h2>
-                    <p className='plus-hint'>Foto lapangan yang tercatat untuk paket ini</p>
+                    <p className='plus-hint'>Foto lapangan yang tercatat untuk paket ini — klik foto untuk pratinjau besar</p>
                     <div className='pd-foto-strip'>
-                        {d.foto.slice(0, 8).map((f) => (
+                        {d.foto.slice(0, 8).map((f, i) => (
                             <figure key={f.media_id}>
-                                <img
-                                    src={f.url}
-                                    alt={f.keterangan?.trim() || `Foto dokumentasi paket ${d.nama}`}
-                                    loading='lazy'
-                                />
+                                <button
+                                    type='button'
+                                    className='pd-foto-tombol'
+                                    onClick={() => setPreviewFoto(i)}
+                                    aria-label={`Pratinjau ${f.keterangan?.trim() || 'foto dokumentasi'}`}
+                                >
+                                    <img
+                                        src={f.url}
+                                        alt={f.keterangan?.trim() || `Foto dokumentasi paket ${d.nama}`}
+                                        loading='lazy'
+                                    />
+                                </button>
                                 {f.keterangan ? <figcaption>{f.keterangan}</figcaption> : null}
                             </figure>
                         ))}
                     </div>
+                    <PlusPreviewFoto
+                        foto={d.foto.slice(0, 8).map((f) => ({
+                            url: f.url,
+                            keterangan: f.keterangan?.trim() || 'Foto dokumentasi',
+                            sub: d.nama,
+                        }))}
+                        indeks={previewFoto}
+                        onIndeks={setPreviewFoto}
+                        onTutup={() => setPreviewFoto(null)}
+                    />
                 </section>
             ) : null}
 
