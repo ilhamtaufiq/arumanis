@@ -69,19 +69,32 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
     }
 
     return (
-        <section className="space-y-4" aria-label="Informasi Arumanis">
-            <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                    <Megaphone className="h-5 w-5 text-primary" aria-hidden />
-                    <h2 className="text-lg font-semibold">Informasi Arumanis</h2>
+        <section
+            className="space-y-4 rounded-3xl border border-primary/25 bg-primary/[0.04] p-4 shadow-sm sm:p-5"
+            aria-label="Informasi Arumanis"
+        >
+            <div className="space-y-1.5">
+                <div className="flex items-center gap-2.5">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
+                        <Megaphone className="h-5 w-5" aria-hidden />
+                    </span>
+                    <h2 className="text-lg font-bold tracking-tight">Informasi Arumanis</h2>
                 </div>
-                <p className="text-sm text-muted-foreground">
-                    Pengumuman, fitur baru, dan jadwal pemeliharaan sistem.
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                    Pengumuman resmi, fitur baru, dan jadwal pemeliharaan sistem.
                 </p>
             </div>
 
             {feed.isLoading ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">Memuat pengumuman…</p>
+                <div className="space-y-3" aria-label="Memuat pengumuman">
+                    {[0, 1, 2].map((i) => (
+                        <div key={i} className="animate-pulse rounded-2xl border border-border bg-card p-4">
+                            <div className="h-5 w-24 rounded-full bg-muted" />
+                            <div className="mt-3 h-4 w-full rounded bg-muted" />
+                            <div className="mt-2 h-4 w-2/3 rounded bg-muted" />
+                        </div>
+                    ))}
+                </div>
             ) : feed.isError ? (
                 <p className="rounded-lg border border-destructive/30 p-4 text-sm text-destructive">
                     Pengumuman gagal dimuat.
@@ -94,9 +107,13 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
                     </button>
                 </p>
             ) : items.length === 0 ? (
-                <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-                    Belum ada pengumuman.
-                </p>
+                <div className="rounded-2xl border border-dashed border-border bg-card px-5 py-8 text-center">
+                    <Megaphone className="mx-auto h-7 w-7 text-muted-foreground" aria-hidden />
+                    <p className="mt-3 text-sm font-medium">Belum ada pengumuman</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Informasi resmi akan tampil di panel ini.
+                    </p>
+                </div>
             ) : (
                 <div className="space-y-3">
                     {items.map((info) => (
@@ -190,25 +207,37 @@ function InformasiCard({
     onBuka: () => void
 }) {
     return (
-        <Card className="overflow-hidden py-0">
+        <Card className="overflow-hidden rounded-2xl py-0 shadow-none transition hover:border-primary/40">
             <button
                 type="button"
                 onClick={onBuka}
                 aria-label={`Lihat detail ${informasi.judul}`}
                 className={cn(
-                    'flex w-full items-center gap-3 text-left transition-colors hover:bg-muted/40',
+                    'flex min-h-11 w-full items-start gap-3 text-left transition-colors hover:bg-muted/40',
                     compact ? 'p-4' : 'p-5',
                 )}
             >
-                <span
-                    className={cn(
-                        'min-w-0 flex-1 font-semibold leading-snug',
-                        compact ? 'text-sm' : 'text-base',
-                    )}
-                >
-                    {informasi.judul}
+                <span className="min-w-0 flex-1 space-y-2">
+                    <span className="flex flex-wrap items-center gap-2">
+                        <Badge variant="secondary">
+                            {KATEGORI_LABEL[informasi.kategori] ?? 'Informasi'}
+                        </Badge>
+                        {informasi.created_at ? (
+                            <time className="text-xs text-muted-foreground" dateTime={informasi.created_at}>
+                                {tanggal(informasi.created_at)}
+                            </time>
+                        ) : null}
+                    </span>
+                    <span
+                        className={cn(
+                            'block font-semibold leading-snug',
+                            compact ? 'text-sm' : 'text-base',
+                        )}
+                    >
+                        {informasi.judul}
+                    </span>
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <ChevronRight className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
             </button>
         </Card>
     )

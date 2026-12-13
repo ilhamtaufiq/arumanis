@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Loader2, PenLine, Plus, Trash2 } from 'lucide-react'
+import { Camera, ImagePlus, Loader2, PenLine, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth-stores'
@@ -88,21 +88,35 @@ export function StoryFeed({
             <button
                 type="button"
                 onClick={() => setComposerTerbuka(true)}
-                className="flex w-full items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:bg-muted/50"
+                className="flex w-full items-center gap-3 rounded-3xl border border-border bg-card px-4 py-4 text-left shadow-sm transition hover:border-primary/40 hover:bg-muted/40 sm:px-5"
             >
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                    <PenLine className="h-4 w-4" aria-hidden />
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                    <PenLine className="h-5 w-5" aria-hidden />
                 </span>
                 <span className="min-w-0">
-                    <span className="block text-sm font-medium">Ada kabar dari lapangan?</span>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-base font-semibold">Ada kabar dari lapangan?</span>
+                    <span className="mt-0.5 block text-sm text-muted-foreground">
                         Bagikan cerita atau foto terbaru kepada rekan kerja.
                     </span>
                 </span>
             </button>
 
             {feed.isLoading ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">Memuat cerita…</p>
+                <div className="space-y-4" aria-label="Memuat cerita">
+                    {[0, 1].map((i) => (
+                        <div key={i} className="animate-pulse rounded-3xl border border-border bg-card p-5">
+                            <div className="flex items-center gap-3">
+                                <div className="h-11 w-11 rounded-full bg-muted" />
+                                <div className="space-y-2">
+                                    <div className="h-3.5 w-32 rounded bg-muted" />
+                                    <div className="h-3 w-20 rounded bg-muted" />
+                                </div>
+                            </div>
+                            <div className="mt-4 aspect-[4/3] rounded-2xl bg-muted" />
+                            <div className="mt-4 h-3.5 w-3/4 rounded bg-muted" />
+                        </div>
+                    ))}
+                </div>
             ) : feed.isError ? (
                 <p className="rounded-lg border border-destructive/30 p-4 text-sm text-destructive">
                     Cerita gagal dimuat.{' '}
@@ -115,10 +129,17 @@ export function StoryFeed({
                     </button>
                 </p>
             ) : stories.length === 0 ? (
-                <div className="rounded-xl border border-dashed p-8 text-center">
-                    <p className="text-sm text-muted-foreground">
-                        Belum ada cerita. Jadilah yang pertama berbagi.
+                <div className="rounded-3xl border border-dashed border-border bg-card px-6 py-12 text-center">
+                    <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary/10 text-primary">
+                        <Camera className="h-7 w-7" aria-hidden />
+                    </span>
+                    <p className="mt-4 font-semibold">Belum ada cerita</p>
+                    <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+                        Jadilah yang pertama berbagi kabar atau foto dari lapangan.
                     </p>
+                    <Button type="button" className="mt-5 min-h-11 rounded-full" onClick={() => setComposerTerbuka(true)}>
+                        <Plus className="mr-1.5 h-4 w-4" aria-hidden /> Bagikan cerita
+                    </Button>
                 </div>
             ) : (
                 <div className="flex flex-col gap-4">
@@ -169,12 +190,12 @@ function StoryCard({
     const toggleKomentar = () => setKomentarTerbuka((v) => !v)
 
     return (
-        <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-            <header className="flex items-center justify-between gap-2 px-4 py-3">
+        <article className="flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+            <header className="flex items-center justify-between gap-2 px-4 py-4 sm:px-5">
                 <div className="flex min-w-0 items-center gap-3">
                     <span
                         aria-hidden
-                        className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-sm font-bold text-primary"
+                        className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-base font-bold text-primary ring-2 ring-primary/20"
                     >
                         {story.user_avatar ? (
                             <img
@@ -203,7 +224,7 @@ function StoryCard({
                         type="button"
                         aria-label="Hapus cerita"
                         onClick={onDelete}
-                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted"
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     >
                         <Trash2 className="h-4 w-4" aria-hidden />
                     </button>
@@ -214,14 +235,14 @@ function StoryCard({
                 <img
                     src={story.foto_url}
                     alt="Foto cerita"
-                    className="aspect-[4/3] w-full bg-muted object-cover"
+                    className="aspect-[4/3] w-full bg-muted object-cover sm:aspect-[16/10]"
                     loading="lazy"
                 />
             ) : null}
 
-            <div className="flex flex-1 flex-col gap-3 p-4">
+            <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
                 {story.caption ? (
-                    <p className="whitespace-pre-wrap text-sm leading-relaxed">{story.caption}</p>
+                    <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{story.caption}</p>
                 ) : null}
                 <div className="mt-auto flex items-center justify-between border-t border-border/60 pt-2">
                     <InteractionBar
@@ -236,7 +257,7 @@ function StoryCard({
                         type="button"
                         onClick={toggleKomentar}
                         aria-expanded={komentarTerbuka}
-                        className="text-xs text-muted-foreground hover:text-foreground"
+                        className="min-h-11 rounded-full px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
                         {komentarTerbuka ? 'Tutup' : 'Komentar'}
                     </button>
@@ -294,12 +315,12 @@ function StoryComposer({ onClose }: { onClose: () => void }) {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="story-composer-title"
         >
-            <div className="w-full max-w-lg space-y-4 rounded-xl border bg-card p-5 shadow-xl">
+            <div className="max-h-[92dvh] w-full max-w-lg space-y-4 overflow-y-auto rounded-t-3xl border bg-card p-5 shadow-xl sm:rounded-3xl">
                 <div className="flex items-center justify-between">
                     <h3 id="story-composer-title" className="text-lg font-semibold">
                         Bagikan cerita
@@ -308,17 +329,21 @@ function StoryComposer({ onClose }: { onClose: () => void }) {
                         type="button"
                         aria-label="Tutup"
                         onClick={onClose}
-                        className="rounded-md px-2 py-1 text-muted-foreground hover:bg-muted"
+                        className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground hover:bg-muted"
                     >
-                        ×
+                        <X className="h-5 w-5" aria-hidden />
                     </button>
                 </div>
 
-                <label className="flex aspect-video cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed bg-muted/40">
+                <label className="flex aspect-video cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border bg-muted/40 transition hover:border-primary/50">
                     {preview ? (
                         <img src={preview} alt="Pratinjau foto" className="h-full w-full object-contain" />
                     ) : (
-                        <span className="text-sm text-muted-foreground">Pilih foto untuk cerita</span>
+                        <span className="space-y-2 text-center text-sm text-muted-foreground">
+                            <ImagePlus className="mx-auto h-9 w-9 text-primary" aria-hidden />
+                            <span className="block font-medium text-foreground">Pilih foto untuk cerita</span>
+                            <span className="block text-xs">Ketuk untuk memilih dari perangkat</span>
+                        </span>
                     )}
                     <input
                         type="file"

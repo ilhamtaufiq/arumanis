@@ -68,22 +68,24 @@ export function InteractionBar({
                 disabled={like.isPending}
                 onClick={() => like.mutate()}
                 className={cn(
-                    'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors',
+                    'flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
                     suka
                         ? 'text-red-600 hover:bg-red-500/10'
                         : 'text-muted-foreground hover:bg-muted',
                 )}
             >
-                <Heart className={cn('h-4 w-4', suka && 'fill-current')} aria-hidden />
+                <Heart className={cn('h-5 w-5', suka && 'fill-current')} aria-hidden />
+                <span>Suka</span>
                 <span className="tabular-nums">{jumlah}</span>
             </button>
             <button
                 type="button"
                 aria-label="Buka komentar"
                 onClick={onOpenComments}
-                className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted"
+                className="flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
             >
-                <MessageCircle className="h-4 w-4" aria-hidden />
+                <MessageCircle className="h-5 w-5" aria-hidden />
+                <span>Komentar</span>
                 <span className="tabular-nums">{commentsCount}</span>
             </button>
         </div>
