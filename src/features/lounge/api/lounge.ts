@@ -5,6 +5,16 @@ import api from '@/lib/api-client'
 /** Tipe konten yang bisa diberi like/komentar di Lounge. */
 export type LikeableType = 'lounge_story' | 'informasi'
 
+/** Lampiran cerita: satu gambar atau satu dokumen. */
+export interface LoungeLampiran {
+    url: string
+    nama: string
+    mime: string
+    /** Ukuran berkas dalam byte. */
+    ukuran: number
+    jenis: 'gambar' | 'dokumen'
+}
+
 export interface LoungeStory {
     id: number
     user_id: number
@@ -12,6 +22,7 @@ export interface LoungeStory {
     user_avatar: string | null
     caption: string | null
     foto_url: string | null
+    lampiran?: LoungeLampiran | null
     likes_count: number
     comments_count: number
     liked_by_me: boolean
