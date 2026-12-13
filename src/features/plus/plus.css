@@ -146,8 +146,10 @@
     outline-offset: 2px;
 }
 
+/* Opsi dropdown native berlatar putih; --p-ink di sidebar gelap bernilai
+   terang, jadi warna teks opsi harus gelap eksplisit agar terbaca. */
 .plus-tahun select option {
-    color: var(--p-ink);
+    color: #2b2135;
     background: #fff;
 }
 
