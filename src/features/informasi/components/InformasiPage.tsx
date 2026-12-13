@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { CalendarRange, Megaphone, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowRight, CalendarRange, Globe, Megaphone, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog'
 import { getApiErrorMessage } from '@/lib/api-error-message'
 import { useDeleteInformasi, useInformasiList } from '../hooks/useInformasi'
@@ -48,16 +48,19 @@ export default function InformasiPage() {
     }
 
     return (
-        <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                        <Megaphone className="h-6 w-6" aria-hidden />
-                        Informasi Arumanis
-                    </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Pengumuman, fitur baru, dan jadwal pemeliharaan sistem.
-                    </p>
+        <div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-6">
+            <div className="flex flex-col gap-4 rounded-2xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between md:p-6">
+                <div className="flex items-start gap-3">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                        <Megaphone className="h-5 w-5" aria-hidden />
+                    </span>
+                    <div>
+                        <h1 className="text-2xl font-semibold tracking-tight">Informasi Arumanis</h1>
+                        <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+                            Pengumuman, fitur baru, dan jadwal pemeliharaan sistem.
+                            {isAdmin && ' Informasi bertanda Publik juga muncul sebagai modal untuk pengunjung halaman depan.'}
+                        </p>
+                    </div>
                 </div>
                 {isAdmin && (
                     <Button asChild>
@@ -69,21 +72,32 @@ export default function InformasiPage() {
                 )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-                <Select value={kategori} onValueChange={setKategori}>
-                    <SelectTrigger className="w-full sm:w-64" aria-label="Filter kategori">
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value={SEMUA}>Semua kategori</SelectItem>
-                        {KATEGORI_OPSI.map((k) => (
-                            <SelectItem key={k.value} value={k.value}>{k.label}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+            <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filter kategori">
+                {[{ value: SEMUA, label: 'Semua' }, ...KATEGORI_OPSI].map((k) => (
+                    <button
+                        key={k.value}
+                        type="button"
+                        role="tab"
+                        aria-selected={kategori === k.value}
+                        onClick={() => setKategori(k.value)}
+                        className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                            kategori === k.value
+                                ? 'border-primary bg-primary text-primary-foreground'
+                                : 'bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground'
+                        }`}
+                    >
+                        {k.label}
+                    </button>
+                ))}
             </div>
 
-            {isLoading && <p className="text-sm text-muted-foreground">Memuat informasi...</p>}
+            {isLoading && (
+                <div className="grid gap-4 sm:grid-cols-2" aria-label="Memuat informasi">
+                    {[0, 1, 2, 3].map((i) => (
+                        <Skeleton key={i} className="h-44 w-full rounded-xl" />
+                    ))}
+                </div>
+            )}
 
             {isError && (
                 <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
@@ -93,27 +107,39 @@ export default function InformasiPage() {
             )}
 
             {!isLoading && !isError && items.length === 0 && (
-                <Card>
-                    <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                        Belum ada informasi{filter ? ` untuk kategori ${kategoriInfo(filter).label.toLowerCase()}` : ''}.
+                <Card className="border-dashed">
+                    <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
+                        <Megaphone className="h-8 w-8 text-muted-foreground/60" aria-hidden />
+                        <p className="font-medium">Belum ada informasi</p>
+                        <p className="max-w-sm text-sm text-muted-foreground">
+                            {filter
+                                ? `Tidak ada informasi kategori ${kategoriInfo(filter).label.toLowerCase()} saat ini.`
+                                : 'Pengumuman dan informasi terbaru akan tampil di sini.'}
+                        </p>
                     </CardContent>
                 </Card>
             )}
 
-            <ul className="space-y-4">
+            <ul className="grid gap-4 sm:grid-cols-2">
                 {items.map((item) => {
                     const info = kategoriInfo(item.kategori)
                     const status = statusTampil(item, today)
                     const rentang = rentangTampil(item)
                     return (
                         <li key={item.id}>
-                            <Card>
+                            <Card className="flex h-full flex-col transition-shadow hover:shadow-md">
                                 <CardHeader className="space-y-2 pb-3">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <Badge className={info.tone}>{info.label}</Badge>
                                         {isAdmin && (
                                             <Badge variant="outline" className={STATUS_TONE[status]}>
                                                 {STATUS_LABEL[status]}
+                                            </Badge>
+                                        )}
+                                        {item.tampil_publik && (
+                                            <Badge variant="outline" title="Muncul sebagai modal untuk pengunjung publik">
+                                                <Globe className="mr-1 h-3 w-3" aria-hidden />
+                                                Publik
                                             </Badge>
                                         )}
                                     </div>
@@ -143,9 +169,9 @@ export default function InformasiPage() {
                                         </p>
                                     )}
                                 </CardHeader>
-                                <CardContent>
+                                <CardContent className="flex flex-1 flex-col">
                                     <p className="text-sm leading-relaxed text-muted-foreground">{ringkasan(item.isi)}</p>
-                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4 text-xs text-muted-foreground">
                                         {item.created_at && (
                                             <span>Dibuat {tanggalWaktuFormatter.format(new Date(item.created_at))}</span>
                                         )}
@@ -155,6 +181,7 @@ export default function InformasiPage() {
                                             className="font-medium text-primary underline-offset-4 hover:underline"
                                         >
                                             Baca selengkapnya
+                                            <ArrowRight className="ml-1 inline h-3.5 w-3.5" aria-hidden />
                                         </Link>
                                     </div>
                                 </CardContent>

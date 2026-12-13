@@ -95,3 +95,12 @@ describe('validasi isi HTML', () => {
         expect(errors.isi).toBeDefined()
     })
 })
+
+describe('kunci modal publik', () => {
+    it('berubah bila informasi disunting', async () => {
+        const { kunciModalPublik } = await import('./informasi-helpers')
+        const dasar = { id: 7, created_at: '2026-12-13T00:00:00Z', updated_at: '2026-12-13T01:00:00Z' }
+        expect(kunciModalPublik(dasar)).toBe('7:2026-12-13T01:00:00Z')
+        expect(kunciModalPublik({ ...dasar, updated_at: '2026-12-13T02:00:00Z' })).not.toBe(kunciModalPublik(dasar))
+    })
+})

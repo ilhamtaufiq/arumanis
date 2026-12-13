@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, CalendarRange, Clock, Pencil } from 'lucide-react'
+import { ArrowLeft, CalendarRange, Clock, Globe, Pencil } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -82,6 +82,12 @@ export function InformasiDetailPage({ id }: InformasiDetailPageProps) {
                             {STATUS_LABEL[status]}
                         </Badge>
                     )}
+                    {item.tampil_publik && (
+                        <Badge variant="outline" title="Muncul sebagai modal untuk pengunjung publik">
+                            <Globe className="mr-1 h-3 w-3" aria-hidden />
+                            Tampil publik
+                        </Badge>
+                    )}
                 </div>
 
                 <h1 className="font-display text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl">
@@ -104,7 +110,9 @@ export function InformasiDetailPage({ id }: InformasiDetailPageProps) {
                 </div>
             </header>
 
-            <PublikasiContent html={isiToHtml(item.isi)} />
+            <div className="rounded-2xl border bg-card p-5 md:p-7">
+                <PublikasiContent html={isiToHtml(item.isi)} />
+            </div>
         </article>
     )
 }

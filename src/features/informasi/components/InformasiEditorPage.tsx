@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { ArrowLeft, Save } from 'lucide-react'
+import { ArrowLeft, Globe, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -74,7 +74,13 @@ export function InformasiEditorPage({ item }: InformasiEditorPageProps) {
                 </Button>
             </div>
 
-            <h1 className="text-2xl font-semibold tracking-tight">{item ? 'Ubah Informasi' : 'Informasi Baru'}</h1>
+            <div>
+                <h1 className="text-2xl font-semibold tracking-tight">{item ? 'Ubah Informasi' : 'Informasi Baru'}</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                    Informasi terbit tampil untuk pengguna login. Aktifkan Tampil publik bila juga harus muncul
+                    sebagai modal untuk pengunjung halaman depan.
+                </p>
+            </div>
 
             <div className="space-y-6">
                 <div>
@@ -130,12 +136,33 @@ export function InformasiEditorPage({ item }: InformasiEditorPageProps) {
                     </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 rounded-md border p-3">
-                    <Label htmlFor="informasi-terbit" className="cursor-pointer">
-                        Terbitkan
-                        <span className="block text-xs font-normal text-muted-foreground">Nonaktif = draft, tidak tampil ke pengguna</span>
-                    </Label>
-                    <Switch id="informasi-terbit" checked={form.terbit} onCheckedChange={(v) => set('terbit', v)} />
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="flex items-center justify-between gap-3 rounded-xl border bg-card p-4">
+                        <Label htmlFor="informasi-terbit" className="cursor-pointer">
+                            Terbitkan
+                            <span className="block text-xs font-normal text-muted-foreground">
+                                Nonaktif = draft, tidak tampil ke pengguna
+                            </span>
+                        </Label>
+                        <Switch id="informasi-terbit" checked={form.terbit} onCheckedChange={(v) => set('terbit', v)} />
+                    </div>
+                    <div className="flex items-center justify-between gap-3 rounded-xl border bg-card p-4">
+                        <Label htmlFor="informasi-publik" className="cursor-pointer">
+                            <span className="inline-flex items-center gap-1.5">
+                                <Globe className="h-4 w-4" aria-hidden />
+                                Tampil publik
+                            </span>
+                            <span className="block text-xs font-normal text-muted-foreground">
+                                Muncul sebagai modal untuk pengunjung publik di halaman depan, tanpa login.
+                                Hanya berlaku bila diterbitkan dan dalam rentang tampil.
+                            </span>
+                        </Label>
+                        <Switch
+                            id="informasi-publik"
+                            checked={form.tampil_publik}
+                            onCheckedChange={(v) => set('tampil_publik', v)}
+                        />
+                    </div>
                 </div>
 
                 <div className="space-y-1.5">

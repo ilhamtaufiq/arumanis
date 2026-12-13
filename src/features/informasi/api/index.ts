@@ -5,6 +5,7 @@ import type {
     InformasiFormData,
     InformasiKategori,
     InformasiListResponse,
+    InformasiPublik,
 } from '../types'
 
 export const getInformasiList = (params: { kategori?: InformasiKategori | undefined }) =>
@@ -22,3 +23,6 @@ export const updateInformasi = (id: number, data: InformasiFormData) =>
 export const deleteInformasi = async (id: number) => {
     await api.delete(`/informasi/${id}`)
 }
+
+/** Endpoint publik tanpa login; hanya informasi terbit + tampil publik + dalam rentang. */
+export const getInformasiPublik = () => api.get<{ data: InformasiPublik[] }>('/public/informasi')

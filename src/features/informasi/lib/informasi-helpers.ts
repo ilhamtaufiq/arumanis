@@ -91,7 +91,7 @@ export function ringkasan(isi: string, panjang = 180): string {
 }
 
 export function emptyInformasiForm(): InformasiFormData {
-    return { judul: '', isi: '', kategori: 'pengumuman', terbit: true, tampil_dari: null, tampil_sampai: null }
+    return { judul: '', isi: '', kategori: 'pengumuman', terbit: true, tampil_publik: false, tampil_dari: null, tampil_sampai: null }
 }
 
 export function toInformasiForm(item: Informasi): InformasiFormData {
@@ -100,6 +100,7 @@ export function toInformasiForm(item: Informasi): InformasiFormData {
         isi: isiToHtml(item.isi),
         kategori: item.kategori,
         terbit: item.terbit,
+        tampil_publik: item.tampil_publik ?? false,
         tampil_dari: item.tampil_dari,
         tampil_sampai: item.tampil_sampai,
     }
@@ -116,4 +117,9 @@ export function validasiInformasiForm(form: InformasiFormData): Partial<Record<'
         errors.tampil_sampai = 'Tanggal selesai tidak boleh sebelum tanggal mulai.'
     }
     return errors
+}
+
+/** Kunci ingatan modal publik yang sudah ditutup: id + updated_at, jadi suntingan baru muncul lagi. */
+export function kunciModalPublik(item: Pick<import('../types').InformasiPublik, 'id' | 'updated_at' | 'created_at'>): string {
+    return `${item.id}:${item.updated_at ?? item.created_at ?? ''}`
 }
