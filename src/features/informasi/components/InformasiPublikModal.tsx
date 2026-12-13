@@ -74,11 +74,11 @@ export function InformasiPublikModal() {
 
     return (
         <Dialog open onOpenChange={(open) => !open && tutupSemua()}>
-            <DialogContent className="max-h-[88dvh] overflow-y-auto sm:max-w-2xl">
+            <DialogContent className="landing-v2 max-h-[88dvh] overflow-y-auto rounded-3xl border-orange-200/70 bg-[#fdf8f1] text-neutral-800 shadow-2xl sm:max-w-2xl">
                 <DialogHeader className="space-y-3 text-left">
                     <div className="flex flex-wrap items-center gap-2">
                         <Badge className={info.tone}>{info.label}</Badge>
-                        <Badge variant="outline">
+                        <Badge variant="outline" className="border-orange-300 bg-orange-50 text-orange-700">
                             <Globe className="mr-1 h-3 w-3" aria-hidden />
                             Informasi publik
                         </Badge>
@@ -88,12 +88,12 @@ export function InformasiPublikModal() {
                             </span>
                         )}
                     </div>
-                    <DialogTitle className="flex items-start gap-2 text-xl leading-snug sm:text-2xl">
-                        <Megaphone className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden />
+                    <DialogTitle className="flex items-start gap-2 text-xl leading-snug text-neutral-900 sm:text-2xl">
+                        <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-orange-100 text-orange-600"><Megaphone className="h-5 w-5" aria-hidden /></span>
                         {item.judul}
                     </DialogTitle>
                     {rentang && (
-                        <DialogDescription className="flex items-center gap-1.5">
+                        <DialogDescription className="flex items-center gap-1.5 text-neutral-500">
                             <CalendarRange className="h-3.5 w-3.5" aria-hidden />
                             {rentang}
                         </DialogDescription>
@@ -108,6 +108,7 @@ export function InformasiPublikModal() {
                             type="button"
                             variant="outline"
                             size="icon"
+                            className="rounded-full border-orange-200 bg-white text-neutral-700 hover:bg-orange-50"
                             disabled={indeks <= 0}
                             onClick={() => setIndeks((i) => Math.max(i - 1, 0))}
                             aria-label="Informasi sebelumnya"
@@ -118,6 +119,7 @@ export function InformasiPublikModal() {
                             type="button"
                             variant="outline"
                             size="icon"
+                            className="rounded-full border-orange-200 bg-white text-neutral-700 hover:bg-orange-50"
                             disabled={indeks >= tampil.length - 1}
                             onClick={() => setIndeks((i) => Math.min(i + 1, tampil.length - 1))}
                             aria-label="Informasi berikutnya"
@@ -125,7 +127,7 @@ export function InformasiPublikModal() {
                             <ChevronRight className="h-4 w-4" />
                         </Button>
                     </div>
-                    <Button type="button" onClick={tutupSemua}>
+                    <Button type="button" onClick={tutupSemua} className="rounded-full bg-orange-600 px-5 text-white hover:bg-orange-700">
                         Mengerti, tutup
                     </Button>
                 </DialogFooter>
