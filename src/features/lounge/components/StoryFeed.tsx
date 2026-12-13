@@ -1,28 +1,22 @@
 import { useState } from 'react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Camera, ImagePlus, Loader2, PenLine, Plus, Trash2, X } from 'lucide-react'
+import { Camera, ImagePlus, Loader2, MoreHorizontal, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { useAuthStore } from '@/stores/auth-stores'
 import { createStory, deleteStory, getStories, type LoungeStory } from '../api/lounge'
 import { loungeKeys } from '../lib/query-keys'
+import { waktuLengkap, waktuRelatif } from '../lib/waktu-relatif'
 import { CommentSection } from './CommentSection'
 import { InteractionBar } from './InteractionBar'
 
 const PER_PAGE = 10
-
-function waktu(iso?: string | null) {
-    if (!iso) return ''
-    const date = new Date(iso)
-    return Number.isNaN(date.getTime())
-        ? ''
-        : date.toLocaleString('id-ID', {
-              day: '2-digit',
-              month: 'short',
-              hour: '2-digit',
-              minute: '2-digit',
-          })
-}
 
 function inisial(nama?: string | null) {
     return (nama ?? 'S').trim().charAt(0).toUpperCase() || 'S'
@@ -44,6 +38,7 @@ export function StoryFeed({
 }: StoryFeedProps = {}) {
     const qc = useQueryClient()
     const userId = useAuthStore((s) => s.auth.user?.id)
+    const pengguna = useAuthStore((s) => s.auth.user)
     const [composerLokal, setComposerLokal] = useState(false)
     const composerTerbuka = composerOpenProp ?? composerLokal
 
@@ -85,82 +80,94 @@ export function StoryFeed({
                 </div>
             ) : null}
 
-            <button
-                type="button"
-                onClick={() => setComposerTerbuka(true)}
-                className="flex w-full items-center gap-3 rounded-3xl border border-border bg-card px-4 py-4 text-left shadow-sm transition hover:border-primary/40 hover:bg-muted/40 sm:px-5"
-            >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
-                    <PenLine className="h-5 w-5" aria-hidden />
-                </span>
-                <span className="min-w-0">
-                    <span className="block text-base font-semibold">Ada kabar dari lapangan?</span>
-                    <span className="mt-0.5 block text-sm text-muted-foreground">
-                        Bagikan cerita atau foto terbaru kepada rekan kerja.
+            {/* Feed satu kolom mengalir ala utas: pemicu composer, lalu postingan
+                dipisah garis halus tanpa kartu berat per postingan. */}
+            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+                <button
+                    type="button"
+                    onClick={() => setComposerTerbuka(true)}
+                    className="flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 sm:px-5"
+                >
+                    <AvatarPengguna
+                        nama={pengguna?.name}
+                        avatar={pengguna?.avatar_url ?? pengguna?.avatar}
+                    />
+                    <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-semibold">
+                            {pengguna?.name ?? 'Bagikan cerita'}
+                        </span>
+                        <span className="block truncate text-[15px] text-muted-foreground">
+                            Bagikan cerita…
+                        </span>
                     </span>
-                </span>
-            </button>
+                    <span className="shrink-0 rounded-full border border-border px-4 py-1.5 text-sm font-semibold">
+                        Posting
+                    </span>
+                </button>
 
-            {feed.isLoading ? (
-                <div className="space-y-4" aria-label="Memuat cerita">
-                    {[0, 1].map((i) => (
-                        <div key={i} className="animate-pulse rounded-3xl border border-border bg-card p-5">
-                            <div className="flex items-center gap-3">
-                                <div className="h-11 w-11 rounded-full bg-muted" />
-                                <div className="space-y-2">
+                {feed.isLoading ? (
+                    <div aria-label="Memuat cerita" className="divide-y divide-border/70 border-t border-border/70">
+                        {[0, 1].map((i) => (
+                            <div key={i} className="flex animate-pulse gap-3 px-4 py-5 sm:px-5">
+                                <div className="h-10 w-10 shrink-0 rounded-full bg-muted" />
+                                <div className="min-w-0 flex-1 space-y-2.5">
                                     <div className="h-3.5 w-32 rounded bg-muted" />
-                                    <div className="h-3 w-20 rounded bg-muted" />
+                                    <div className="h-3.5 w-3/4 rounded bg-muted" />
+                                    <div className="aspect-[16/10] rounded-2xl bg-muted" />
                                 </div>
                             </div>
-                            <div className="mt-4 aspect-[4/3] rounded-2xl bg-muted" />
-                            <div className="mt-4 h-3.5 w-3/4 rounded bg-muted" />
-                        </div>
-                    ))}
-                </div>
-            ) : feed.isError ? (
-                <p className="rounded-lg border border-destructive/30 p-4 text-sm text-destructive">
-                    Cerita gagal dimuat.{' '}
-                    <button
-                        type="button"
-                        className="underline"
-                        onClick={() => void feed.refetch()}
-                    >
-                        Coba lagi
-                    </button>
-                </p>
-            ) : stories.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-border bg-card px-6 py-12 text-center">
-                    <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary/10 text-primary">
-                        <Camera className="h-7 w-7" aria-hidden />
-                    </span>
-                    <p className="mt-4 font-semibold">Belum ada cerita</p>
-                    <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-                        Jadilah yang pertama berbagi kabar atau foto dari lapangan.
+                        ))}
+                    </div>
+                ) : feed.isError ? (
+                    <p className="border-t border-border/70 p-5 text-sm text-destructive">
+                        Cerita gagal dimuat.{' '}
+                        <button
+                            type="button"
+                            className="underline"
+                            onClick={() => void feed.refetch()}
+                        >
+                            Coba lagi
+                        </button>
                     </p>
-                    <Button type="button" className="mt-5 min-h-11 rounded-full" onClick={() => setComposerTerbuka(true)}>
-                        <Plus className="mr-1.5 h-4 w-4" aria-hidden /> Bagikan cerita
-                    </Button>
-                </div>
-            ) : (
-                <div className="flex flex-col gap-4">
-                    {stories.map((story) => (
-                        <StoryCard
-                            key={story.id}
-                            story={story}
-                            milikSaya={userId !== undefined && story.user_id === userId}
-                            onDelete={() => {
-                                if (window.confirm('Hapus cerita ini?')) hapus.mutate(story.id)
-                            }}
-                        />
-                    ))}
-                </div>
-            )}
+                ) : stories.length === 0 ? (
+                    <div className="border-t border-border/70 px-6 py-12 text-center">
+                        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary/10 text-primary">
+                            <Camera className="h-7 w-7" aria-hidden />
+                        </span>
+                        <p className="mt-4 font-semibold">Belum ada cerita</p>
+                        <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+                            Jadilah yang pertama berbagi kabar atau foto dari lapangan.
+                        </p>
+                        <Button
+                            type="button"
+                            className="mt-5 min-h-11 rounded-full"
+                            onClick={() => setComposerTerbuka(true)}
+                        >
+                            <Plus className="mr-1.5 h-4 w-4" aria-hidden /> Bagikan cerita
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="divide-y divide-border/70 border-t border-border/70">
+                        {stories.map((story) => (
+                            <StoryCard
+                                key={story.id}
+                                story={story}
+                                milikSaya={userId !== undefined && story.user_id === userId}
+                                onDelete={() => {
+                                    if (window.confirm('Hapus cerita ini?')) hapus.mutate(story.id)
+                                }}
+                            />
+                        ))}
+                    </div>
+                )}
+            </div>
 
             {feed.hasNextPage ? (
                 <div className="flex justify-center">
                     <Button
                         type="button"
                         variant="outline"
+                        className="min-h-11 rounded-full"
                         disabled={feed.isFetchingNextPage}
                         onClick={() => void feed.fetchNextPage()}
                     >
@@ -177,6 +184,21 @@ export function StoryFeed({
     )
 }
 
+function AvatarPengguna({ nama, avatar }: { nama?: string | null; avatar?: string | null }) {
+    return (
+        <span
+            aria-hidden
+            className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-sm font-bold text-primary ring-1 ring-border"
+        >
+            {avatar ? (
+                <img src={avatar} alt="" className="h-full w-full object-cover" />
+            ) : (
+                inisial(nama)
+            )}
+        </span>
+    )
+}
+
 function StoryCard({
     story,
     milikSaya,
@@ -190,62 +212,70 @@ function StoryCard({
     const toggleKomentar = () => setKomentarTerbuka((v) => !v)
 
     return (
-        <article className="flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-            <header className="flex items-center justify-between gap-2 px-4 py-4 sm:px-5">
-                <div className="flex min-w-0 items-center gap-3">
-                    <span
-                        aria-hidden
-                        className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-base font-bold text-primary ring-2 ring-primary/20"
-                    >
-                        {story.user_avatar ? (
-                            <img
-                                src={story.user_avatar}
-                                alt=""
-                                className="h-full w-full rounded-full object-cover"
-                            />
-                        ) : (
-                            inisial(story.user_name)
-                        )}
-                    </span>
-                    <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold">
-                            {story.user_name ?? 'Seseorang'}
-                        </p>
+        <article className="flex gap-3 px-4 py-5 transition-colors hover:bg-muted/30 sm:px-5">
+            {/* Kolom avatar + garis utas vertikal menuju area aksi/komentar. */}
+            <div className="flex w-10 shrink-0 flex-col items-center">
+                <AvatarPengguna nama={story.user_name} avatar={story.user_avatar} />
+                <span aria-hidden className="mt-2 w-px flex-1 bg-border" />
+            </div>
+
+            <div className="min-w-0 flex-1">
+                <header className="flex items-center gap-2">
+                    <p className="min-w-0 truncate text-[15px] font-semibold">
+                        {story.user_name ?? 'Seseorang'}
+                    </p>
+                    {story.created_at ? (
                         <time
-                            className="text-xs text-muted-foreground"
-                            dateTime={story.created_at ?? undefined}
+                            className="shrink-0 text-sm text-muted-foreground"
+                            dateTime={story.created_at}
+                            title={waktuLengkap(story.created_at)}
                         >
-                            {waktu(story.created_at)}
+                            {waktuRelatif(story.created_at)}
                         </time>
-                    </div>
-                </div>
-                {milikSaya ? (
-                    <button
-                        type="button"
-                        aria-label="Hapus cerita"
-                        onClick={onDelete}
-                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                    >
-                        <Trash2 className="h-4 w-4" aria-hidden />
-                    </button>
-                ) : null}
-            </header>
+                    ) : null}
+                    {milikSaya ? (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <button
+                                    type="button"
+                                    aria-label="Opsi cerita"
+                                    className="-my-2 -mr-2 ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                                >
+                                    <MoreHorizontal className="h-5 w-5" aria-hidden />
+                                </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                    onSelect={onDelete}
+                                    className="text-destructive focus:text-destructive"
+                                >
+                                    <Trash2 className="mr-2 h-4 w-4" aria-hidden />
+                                    Hapus cerita
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    ) : null}
+                </header>
 
-            {story.foto_url ? (
-                <img
-                    src={story.foto_url}
-                    alt="Foto cerita"
-                    className="aspect-[4/3] w-full bg-muted object-cover sm:aspect-[16/10]"
-                    loading="lazy"
-                />
-            ) : null}
-
-            <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
                 {story.caption ? (
-                    <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{story.caption}</p>
+                    <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-relaxed">
+                        {story.caption}
+                    </p>
                 ) : null}
-                <div className="mt-auto flex items-center justify-between border-t border-border/60 pt-2">
+
+                {story.foto_url ? (
+                    <img
+                        src={story.foto_url}
+                        alt="Foto cerita"
+                        className="mt-3 aspect-[4/3] w-full rounded-2xl border border-border/60 bg-muted object-cover sm:aspect-[16/10]"
+                        loading="lazy"
+                    />
+                ) : null}
+
+                <div className="mt-1">
                     <InteractionBar
+                        variant="utas"
+                        commentsOpen={komentarTerbuka}
                         likeableType="lounge_story"
                         likeableId={story.id}
                         likesCount={story.likes_count}
@@ -253,21 +283,17 @@ function StoryCard({
                         likedByMe={story.liked_by_me}
                         onOpenComments={toggleKomentar}
                     />
-                    <button
-                        type="button"
-                        onClick={toggleKomentar}
-                        aria-expanded={komentarTerbuka}
-                        className="min-h-11 rounded-full px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-                    >
-                        {komentarTerbuka ? 'Tutup' : 'Komentar'}
-                    </button>
                 </div>
+
                 {komentarTerbuka ? (
-                    <CommentSection
-                        commentableType="lounge_story"
-                        commentableId={story.id}
-                        invalidateKeys={[loungeKeys.stories]}
-                    />
+                    <div className="mt-1">
+                        <CommentSection
+                            variant="utas"
+                            commentableType="lounge_story"
+                            commentableId={story.id}
+                            invalidateKeys={[loungeKeys.stories]}
+                        />
+                    </div>
                 ) : null}
             </div>
         </article>
