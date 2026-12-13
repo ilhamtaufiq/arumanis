@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowLeft, Layers } from 'lucide-react'
+import { ArrowLeft, Layers, Menu, X } from 'lucide-react'
 
 import { useAuthStore } from '@/stores/auth-stores'
 import { saringBidangDiizinkan } from '@/lib/user-bidang'
@@ -75,6 +76,16 @@ export function PlusSide({
     memuatBidang?: boolean
 }) {
     const akses = useAksesBidang()
+    const [lainnyaTerbuka, setLainnyaTerbuka] = useState(false)
+    const navBawah = navBawahTerlihat(akses.isAdmin)
+    const aktifDiLainnya = !navBawah.some((item) => item.key === nav)
+    useEffect(() => {
+        if (!lainnyaTerbuka) return
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setLainnyaTerbuka(false) }
+        document.addEventListener('keydown', onKey)
+        document.body.style.overflow = 'hidden'
+        return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
+    }, [lainnyaTerbuka])
     const bidangTampil = saringBidangDiizinkan(bidang, akses)
     const hrefNav = (href: string) => (aktif ? `${href}?bidang=${encodeURIComponent(aktif)}` : href)
     const totalPaket = bidangTampil.reduce((a, b) => a + b.paket, 0)
@@ -211,7 +222,7 @@ export function PlusSide({
 
             {/* Navigasi bawah untuk layar sempit (sidebar menjadi bilah atas). */}
             <nav className='plus-bottom-nav' aria-label='Navigasi arumanis+ (seluler)'>
-                {navBawahTerlihat(akses.isAdmin).map((item) => (
+                {navBawah.map((item) => (
                     <a
                         key={item.key}
                         href={hrefNav(item.href)}
@@ -222,11 +233,58 @@ export function PlusSide({
                         <span>{item.labelPendek ?? item.label}</span>
                     </a>
                 ))}
-                <a href='/dashboard'>
-                    <ArrowLeft size={19} />
-                    <span>Arumanis</span>
-                </a>
+                <button
+                    type='button'
+                    onClick={() => setLainnyaTerbuka(true)}
+                    className={aktifDiLainnya ? 'plus-active' : undefined}
+                    aria-haspopup='dialog'
+                    aria-expanded={lainnyaTerbuka}
+                >
+                    <Menu size={19} />
+                    <span>Lainnya</span>
+                </button>
             </nav>
+
+            {lainnyaTerbuka ? (
+                <div className='plus-sheet-latar' onClick={() => setLainnyaTerbuka(false)}>
+                    <div
+                        className='plus-sheet-menu'
+                        role='dialog'
+                        aria-modal='true'
+                        aria-label='Semua menu arumanis+'
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className='plus-sheet-kepala'>
+                            <b>Semua menu</b>
+                            <button type='button' onClick={() => setLainnyaTerbuka(false)} aria-label='Tutup menu'>
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className='plus-sheet-isi'>
+                            {seksiNavTerlihat(akses.isAdmin).map((seksi) => (
+                                <div key={seksi.key} className='plus-nav-seksi'>
+                                    <small className='plus-nav-seksi-label'>{seksi.label}</small>
+                                    {seksi.items.map((item) => (
+                                        <a
+                                            key={item.key}
+                                            href={hrefNav(item.href)}
+                                            className={item.key === nav ? 'plus-active' : undefined}
+                                            aria-current={item.key === nav ? 'page' : undefined}
+                                        >
+                                            <item.icon size={18} />
+                                            {item.label}
+                                        </a>
+                                    ))}
+                                </div>
+                            ))}
+                            <a href='/dashboard' className='plus-sheet-keluar'>
+                                <ArrowLeft size={18} />
+                                Kembali ke Arumanis
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            ) : null}
         </>
     )
 }

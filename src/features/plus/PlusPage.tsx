@@ -466,11 +466,17 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
                         )}
                     </div>
                     <div className='plus-actions'>
-                        <a className='plus-btn plus-btn-primary' href='/progress'>
+                        <a
+                            className='plus-btn plus-btn-primary'
+                            href={aktif ? `/plus/progres?bidang=${aktif}` : '/plus/progres'}
+                        >
                             <FileCheck2 size={16} />
                             Buka Input Progres
                         </a>
-                        <a className='plus-btn' href='/laporan'>
+                        <a
+                            className='plus-btn'
+                            href={aktif ? `/plus/laporan?bidang=${aktif}` : '/plus/laporan'}
+                        >
                             <FileText size={16} />
                             Lihat Laporan Rekap
                         </a>

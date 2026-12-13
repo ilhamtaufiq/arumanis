@@ -151,15 +151,15 @@ export function kelompokkanAksi(items: ActionInboxItem[]): KelompokAksi[] {
 
 /**
  * Petakan href klasik dari API action-inbox ke halaman plus bila padanannya
- * sudah ada di arumanis+; selain itu kembalikan apa adanya (mis. tiket
- * klasik, yang baru dibawa paket berikutnya). Bidang aktif diteruskan ke
- * halaman plus tujuan agar konteks filter tidak hilang.
+ * sudah ada di arumanis+; selain itu kembalikan apa adanya. Bidang aktif
+ * diteruskan ke halaman plus tujuan agar konteks filter tidak hilang.
  *
  * Pola yang dikenali (path relatif maupun absolut satu origin):
  * - `/data-quality?issue=<issue>` → `/plus/kualitas-data?issue=<issue>`
  * - `/pekerjaan/<id>` → `/plus/pekerjaan/<id>` (detail plus menegakkan bidang)
  * - `/kontrak/<id>` → `/plus/kontrak/<id>`
  * - `/action-inbox` → `/plus/butuh-tindakan`
+ * - `/tiket?ticketId=<id>` dan `/tiket/<id>` → `/plus/tiket?tiket=<id>`
  */
 export function petakanHrefAksi(href: string, bidangAktif: string | null): string {
     if (!href) return href
@@ -192,6 +192,18 @@ export function petakanHrefAksi(href: string, bidangAktif: string | null): strin
     if (pekerjaan) return `/plus/pekerjaan/${pekerjaan[1]}`
     const kontrak = /^\/kontrak\/(\d+)$/.exec(path)
     if (kontrak) return `/plus/kontrak/${kontrak[1]}`
+
+    if (path === '/tiket') {
+        const ticketId = url.searchParams.get('ticketId')
+        const ekstra = new URLSearchParams()
+        if (ticketId && /^\d+$/.test(ticketId)) ekstra.set('tiket', ticketId)
+        return denganBidang('/plus/tiket', ekstra)
+    }
+    const tiket = /^\/tiket\/(\d+)$/.exec(path)
+    if (tiket) {
+        const ekstra = new URLSearchParams({ tiket: tiket[1] })
+        return denganBidang('/plus/tiket', ekstra)
+    }
 
     return href
 }
