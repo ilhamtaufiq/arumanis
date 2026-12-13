@@ -32,6 +32,61 @@
     }
 }
 
+/* ---------- tema opsional arumanis+ ----------
+   Bawaan (tanpa atribut / preset arumanis + terang) adalah pink-ungu di
+   atas. Atribut data-plus-mode / data-plus-preset dipasang PemilihTemaPlus
+   pada <html>; pilihan khusus plus, tidak mengubah tema aplikasi klasik. */
+html[data-plus-preset='classic'] .plus-root {
+    --p-bg: #f5f7fa; --p-surface2: #eef2f7; --p-ink: #1c2733; --p-muted: #5b6b7c;
+    --p-line: #dde5ee; --p-brand: #2563eb; --p-brand-dark: #17263d; --p-brand-soft: #e3ecfd;
+    --p-pink: #2563eb; --p-pink-soft: #e3ecfd;
+}
+html[data-plus-preset='brutalist'] .plus-root {
+    --p-bg: #f4f4f0; --p-surface2: #ecece6; --p-ink: #111111; --p-muted: #4a4a4a;
+    --p-line: #111111; --p-brand: #e6392b; --p-brand-dark: #111111; --p-brand-soft: #fde3df;
+    --p-pink: #e6392b; --p-pink-soft: #fde3df;
+}
+html[data-plus-preset='soft-pop'] .plus-root {
+    --p-bg: #f7f8ec; --p-surface2: #eef0dd; --p-ink: #191a2e; --p-muted: #5c5e73;
+    --p-line: #e2e4cf; --p-brand: #4f46e5; --p-brand-dark: #23224d; --p-brand-soft: #e4e3fb;
+    --p-pink: #d97706; --p-pink-soft: #fdf0d8;
+}
+html[data-plus-preset='tangerine'] .plus-root {
+    --p-bg: #eef2f6; --p-surface2: #e4ebf2; --p-ink: #2e3440; --p-muted: #64707f;
+    --p-line: #d8e1ea; --p-brand: #e86a17; --p-brand-dark: #333a47; --p-brand-soft: #fde9d8;
+    --p-pink: #e86a17; --p-pink-soft: #fde9d8;
+}
+html[data-plus-mode='gelap'] .plus-root {
+    --p-bg: #17121f; --p-surface: #221a30; --p-surface2: #2a2139; --p-ink: #f3ecfa;
+    --p-muted: #b3a6c4; --p-line: #3a2f4d; --p-brand-soft: #322550; --p-pink-soft: #3d1f31;
+    --p-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+}
+html[data-plus-mode='gelap'][data-plus-preset='classic'] .plus-root {
+    --p-bg: #10161f; --p-surface: #182130; --p-surface2: #1f2a3d; --p-ink: #e8eef6;
+    --p-muted: #9db0c4; --p-line: #2b3a4f; --p-brand-soft: #1d3050; --p-pink-soft: #1d3050;
+}
+html[data-plus-mode='gelap'][data-plus-preset='brutalist'] .plus-root {
+    --p-bg: #0d0d0d; --p-surface: #1a1a1a; --p-surface2: #242424; --p-ink: #f5f5f0;
+    --p-muted: #b8b8b0; --p-line: #f5f5f0; --p-brand-soft: #3d1712; --p-pink-soft: #3d1712;
+}
+html[data-plus-mode='gelap'][data-plus-preset='soft-pop'] .plus-root {
+    --p-bg: #10101e; --p-surface: #1b1b30; --p-surface2: #23233c; --p-ink: #ececfb;
+    --p-muted: #a8a9c4; --p-line: #33335a; --p-brand-soft: #2a2760; --p-pink-soft: #3d2c10;
+}
+html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
+    --p-bg: #1b2029; --p-surface: #242b36; --p-surface2: #2c3442; --p-ink: #eef1f5;
+    --p-muted: #a7b2c0; --p-line: #39434f; --p-brand-soft: #45301d; --p-pink-soft: #45301d;
+}
+
+.plus-tema-mode { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.plus-tema-mode button {
+    min-height: 36px; padding: 6px 2px; border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px; background: rgba(255, 255, 255, 0.08); color: inherit;
+    font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.plus-tema-mode button.aktif { background: #fff; color: var(--p-brand-dark); }
+
 /* ---------- sidebar ---------- */
 .plus-side {
     align-self: stretch;

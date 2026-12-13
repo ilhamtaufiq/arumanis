@@ -1,13 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, CalendarRange, Layers, Menu, X } from 'lucide-react'
+import { ArrowLeft, CalendarRange, Layers, Menu, Palette, X } from 'lucide-react'
 
 import { useAuthStore } from '@/stores/auth-stores'
 import { useAppSettingsStore } from '@/stores/app-settings-store'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { getDashboardStats } from '@/features/dashboard/api/dashboard'
 import { daftarTahunAnggaran } from '@/features/plus/tahun-anggaran'
+import {
+    bacaTemaPlus,
+    modeEfektif,
+    MODE_TEMA_PLUS,
+    PRESET_TEMA_PLUS,
+    simpanTemaPlus,
+} from '@/features/plus/plus-tema'
+import type { ModeTemaPlus, PresetTemaPlus, TemaPlus } from '@/features/plus/plus-tema'
 import { saringBidangDiizinkan } from '@/lib/user-bidang'
 import { angka, kodeBidangTampil, namaBidangTampil } from '@/features/plus/format'
 import { labelKodeBidangUser, useAksesBidang } from '@/features/plus/use-akses-bidang'
@@ -106,6 +114,66 @@ function DropdownTahunAnggaran() {
 }
 
 /**
+ * Pemilih tema arumanis+ (mode Terang/Gelap/Sistem + preset). Khusus plus
+ * dan opsional: bawaan tetap pink-ungu terang, tidak mengubah tema aplikasi
+ * klasik. Pilihan tersimpan di localStorage dan diterapkan sebagai atribut
+ * data pada <html> yang dibaca plus.css.
+ */
+function PemilihTemaPlus() {
+    const [tema, setTema] = useState<TemaPlus>(() =>
+        bacaTemaPlus(typeof window === 'undefined' ? null : window.localStorage),
+    )
+    useEffect(() => {
+        const media = window.matchMedia('(prefers-color-scheme: dark)')
+        const terapkan = () => {
+            const akar = document.documentElement
+            akar.dataset.plusMode = modeEfektif(tema.mode, media.matches)
+            akar.dataset.plusPreset = tema.preset
+        }
+        terapkan()
+        media.addEventListener('change', terapkan)
+        return () => media.removeEventListener('change', terapkan)
+    }, [tema])
+    const ubah = (baru: TemaPlus) => {
+        setTema(baru)
+        simpanTemaPlus(window.localStorage, baru)
+    }
+    return (
+        <div className='plus-tahun plus-tema'>
+            <label htmlFor='plus-tema-preset'>
+                <Palette size={14} aria-hidden='true' />
+                Tema
+            </label>
+            <div className='plus-tema-mode' role='group' aria-label='Mode tema arumanis+'>
+                {MODE_TEMA_PLUS.map((m) => (
+                    <button
+                        key={m.nilai}
+                        type='button'
+                        className={tema.mode === m.nilai ? 'aktif' : undefined}
+                        aria-pressed={tema.mode === m.nilai}
+                        onClick={() => ubah({ ...tema, mode: m.nilai as ModeTemaPlus })}
+                    >
+                        {m.label}
+                    </button>
+                ))}
+            </div>
+            <select
+                id='plus-tema-preset'
+                value={tema.preset}
+                onChange={(e) => ubah({ ...tema, preset: e.target.value as PresetTemaPlus })}
+                aria-label='Preset tema arumanis+'
+            >
+                {PRESET_TEMA_PLUS.map((p) => (
+                    <option key={p.nilai} value={p.nilai}>
+                        {p.label}
+                    </option>
+                ))}
+            </select>
+        </div>
+    )
+}
+
+/**
  * Sidebar bersama seluruh halaman arumanis+.
  * Filter bidang adalah struktur utama halaman: pilihan "Semua bidang" selalu
  * eksplisit, dan bidang terpilih terbawa ke halaman lain lewat `?bidang=`.
@@ -173,6 +241,8 @@ export function PlusSide({
                 <ChipPengguna />
 
                 <DropdownTahunAnggaran />
+
+                <PemilihTemaPlus />
 
                 <div className='plus-bidang' role='group' aria-label='Filter bidang pengampu'>
                     <small>{judulBidang}</small>
