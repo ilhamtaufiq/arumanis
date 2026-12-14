@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
     ArrowLeft,
@@ -8,8 +9,40 @@ import {
     Rss,
 } from 'lucide-react'
 import { PODCAST_EPISODES, PODCAST_HOSTS, PODCAST_RSS_URL } from './podcast-data'
+import { parsePodcastFeed, type PodcastEpisodeFeed } from './podcast-feed'
+
+type FeedState =
+    | { status: 'memuat' }
+    | { status: 'siap'; episodes: PodcastEpisodeFeed[] }
+    | { status: 'gagal' }
 
 export function PodcastPage() {
+    const [feed, setFeed] = useState<FeedState>({ status: 'memuat' })
+
+    useEffect(() => {
+        let aktif = true
+        fetch(PODCAST_RSS_URL)
+            .then((response) => {
+                if (!response.ok) throw new Error(String(response.status))
+                return response.text()
+            })
+            .then((xml) => {
+                if (!aktif) return
+                const episodes = parsePodcastFeed(xml)
+                setFeed(
+                    episodes.length
+                        ? { status: 'siap', episodes }
+                        : { status: 'gagal' }
+                )
+            })
+            .catch(() => {
+                if (aktif) setFeed({ status: 'gagal' })
+            })
+        return () => {
+            aktif = false
+        }
+    }, [])
+
     return (
         <div className='landing-v2 noise-overlay relative min-h-screen overflow-x-hidden antialiased'>
             <header className='relative z-10 mx-auto flex w-full max-w-[1200px] items-center justify-between px-6 py-6 lg:px-12'>
@@ -154,42 +187,119 @@ export function PodcastPage() {
                             </h2>
                         </div>
                         <p className='max-w-md text-sm text-muted-foreground'>
-                            Mulai dari episode pilot, lalu lanjut ke Episode 1
-                            untuk berkenalan lebih dekat dengan Arumanis.
+                            Daftar episode diambil langsung dari feed RSS
+                            Arumanis Podcast dan bisa diputar di halaman
+                            ini.
                         </p>
                     </div>
 
-                    <ol className='mt-8 grid gap-5 md:grid-cols-2'>
-                        {PODCAST_EPISODES.map((episode) => (
-                            <li
-                                key={episode.title}
-                                className='rounded-[1.75rem] border border-foreground/10 bg-card p-6 shadow-sm sm:p-8'
-                            >
-                                <div className='flex items-center justify-between gap-4'>
-                                    <span className='rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary'>
-                                        {episode.label}
-                                    </span>
-                                    <span className='inline-flex items-center gap-1.5 text-sm text-muted-foreground'>
-                                        <Clock3
-                                            className='h-4 w-4'
-                                            aria-hidden
-                                        />
-                                        {episode.duration}
-                                    </span>
+                    {feed.status === 'memuat' ? (
+                        <div
+                            className='mt-8 grid gap-5 md:grid-cols-2'
+                            aria-busy='true'
+                            aria-label='Memuat daftar episode'
+                        >
+                            {[0, 1].map((index) => (
+                                <div
+                                    key={index}
+                                    className='animate-pulse rounded-[1.75rem] border border-foreground/10 bg-card p-6 sm:p-8'
+                                >
+                                    <div className='h-6 w-28 rounded-full bg-foreground/10' />
+                                    <div className='mt-6 h-9 w-3/4 rounded bg-foreground/10' />
+                                    <div className='mt-4 h-4 w-full rounded bg-foreground/10' />
+                                    <div className='mt-2 h-4 w-2/3 rounded bg-foreground/10' />
+                                    <div className='mt-6 h-11 w-full rounded-full bg-foreground/10' />
                                 </div>
-                                <h3 className='mt-6 text-3xl leading-tight'>
-                                    {episode.title}
-                                </h3>
-                                <p className='mt-4 text-muted-foreground'>
-                                    {episode.description}
-                                </p>
-                                <p className='mt-6 text-sm text-muted-foreground'>
-                                    Terbit {episode.publishedAt} · Muse dan
-                                    Rani
-                                </p>
-                            </li>
-                        ))}
-                    </ol>
+                            ))}
+                        </div>
+                    ) : feed.status === 'siap' ? (
+                        <ol className='mt-8 grid gap-5 md:grid-cols-2'>
+                            {feed.episodes.map((episode) => (
+                                <li
+                                    key={episode.id}
+                                    className='rounded-[1.75rem] border border-foreground/10 bg-card p-6 shadow-sm sm:p-8'
+                                >
+                                    <div className='flex items-center justify-between gap-4'>
+                                        <span className='rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary'>
+                                            Episode
+                                        </span>
+                                        {episode.duration ? (
+                                            <span className='inline-flex items-center gap-1.5 text-sm text-muted-foreground'>
+                                                <Clock3
+                                                    className='h-4 w-4'
+                                                    aria-hidden
+                                                />
+                                                {episode.duration}
+                                            </span>
+                                        ) : null}
+                                    </div>
+                                    <h3 className='mt-6 text-3xl leading-tight'>
+                                        {episode.title}
+                                    </h3>
+                                    {episode.description ? (
+                                        <p className='mt-4 text-muted-foreground'>
+                                            {episode.description}
+                                        </p>
+                                    ) : null}
+                                    {episode.publishedAt ? (
+                                        <p className='mt-6 text-sm text-muted-foreground'>
+                                            Terbit {episode.publishedAt} · Sani
+                                            dan Munir
+                                        </p>
+                                    ) : null}
+                                    {episode.audioUrl ? (
+                                        <audio
+                                            controls
+                                            preload='none'
+                                            src={episode.audioUrl}
+                                            className='mt-5 w-full'
+                                            aria-label={`Putar ${episode.title}`}
+                                        />
+                                    ) : null}
+                                </li>
+                            ))}
+                        </ol>
+                    ) : (
+                        <>
+                            <p className='mt-8 rounded-2xl border border-foreground/10 bg-card px-5 py-4 text-sm text-muted-foreground'>
+                                Daftar episode terbaru belum bisa dimuat dari
+                                feed saat ini. Episode yang sudah terbit ada
+                                di bawah ini, dan daftar lengkap terbarunya
+                                ada di feed RSS Arumanis Podcast.
+                            </p>
+                            <ol className='mt-5 grid gap-5 md:grid-cols-2'>
+                                {PODCAST_EPISODES.map((episode) => (
+                                    <li
+                                        key={episode.title}
+                                        className='rounded-[1.75rem] border border-foreground/10 bg-card p-6 shadow-sm sm:p-8'
+                                    >
+                                        <div className='flex items-center justify-between gap-4'>
+                                            <span className='rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary'>
+                                                {episode.label}
+                                            </span>
+                                            <span className='inline-flex items-center gap-1.5 text-sm text-muted-foreground'>
+                                                <Clock3
+                                                    className='h-4 w-4'
+                                                    aria-hidden
+                                                />
+                                                {episode.duration}
+                                            </span>
+                                        </div>
+                                        <h3 className='mt-6 text-3xl leading-tight'>
+                                            {episode.title}
+                                        </h3>
+                                        <p className='mt-4 text-muted-foreground'>
+                                            {episode.description}
+                                        </p>
+                                        <p className='mt-6 text-sm text-muted-foreground'>
+                                            Terbit {episode.publishedAt} · Sani
+                                            dan Munir
+                                        </p>
+                                    </li>
+                                ))}
+                            </ol>
+                        </>
+                    )}
                 </section>
 
                 <section className='landing-band-dark mt-10 rounded-[2rem] px-6 py-10 sm:px-10 lg:px-12'>
