@@ -25,6 +25,8 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                         'Kolaborasi pemerintah, operator, dan mitra untuk memperluas akses air minum dan sanitasi yang layak, aman, dan berkelanjutan di Kabupaten Cianjur.',
                     ctaProgram: 'Kenali program kami',
                     ctaPublications: 'Lihat publikasi',
+                    unofficialNote:
+                        'Arumanis adalah inisiatif mandiri untuk air minum dan sanitasi Kabupaten Cianjur — dibangun terbuka, bukan kanal resmi pemerintah daerah.',
                 },
                 collab: {
                     label: 'Untuk kolaborator',
@@ -451,6 +453,8 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                         'Collaboration between government, operators, and partners to expand access to decent, safe, and sustainable drinking water and sanitation in Cianjur Regency.',
                     ctaProgram: 'Explore our program',
                     ctaPublications: 'View publications',
+                    unofficialNote:
+                        'Arumanis is an independent initiative for drinking water and sanitation in Cianjur Regency — built openly, not an official channel of the regional government.',
                 },
                 collab: {
                     label: 'For collaborators',

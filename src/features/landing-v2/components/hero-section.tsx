@@ -114,6 +114,10 @@ export function HeroSection() {
           </h1>
         </div>
 
+        <p className="mb-8 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          {copy.unofficialNote}
+        </p>
+
         {/* Description */}
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-24 items-end">
           <p className="text-xl lg:text-2xl text-muted-foreground leading-relaxed max-w-xl">
