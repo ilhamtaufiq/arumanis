@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { updatePekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import { PekerjaanTagSelect } from '@/features/pekerjaan/components/PekerjaanTagSelect'
 import type { Tag } from '@/features/pekerjaan/types'
-import { gayaPillTag, pisahPillTag, toggleFilterTag, useDaftarTagPlus } from '@/features/plus/tags-plus'
+import { gayaPillTag, nilaiDropdownTag, pisahPillTag, useDaftarTagPlus } from '@/features/plus/tags-plus'
 
 /**
  * Tags pekerjaan arumanis+: model sama dengan klasik (daftar tag global
@@ -34,7 +34,12 @@ export function PlusTagPills({ tags }: { tags?: Tag[] | null }) {
     )
 }
 
-/** Baris filter tag tunggal, terintegrasi dengan filter bar daftar. */
+/**
+ * Filter tag tunggal berupa dropdown, terintegrasi dengan filter bar
+ * daftar. Opsi kosong berarti semua tag. Titik warna di samping
+ * dropdown menunjukkan warna tag terpilih (opsi select native tidak
+ * bisa memuat titik warna).
+ */
 export function PlusFilterTag({
     aktif,
     onUbah,
@@ -44,39 +49,35 @@ export function PlusFilterTag({
 }) {
     const { data, isLoading, isError } = useDaftarTagPlus()
     const daftar = data?.data ?? []
-    if (isLoading) {
-        return (
-            <div className='plus-list-bar plus-list-bar-tag'>
-                <span className='plus-filter-label'>Tag</span>
-                <span className='plus-chip muted'>Memuat tag…</span>
-            </div>
-        )
-    }
-    if (isError || daftar.length === 0) return null
+    if (isError || (!isLoading && daftar.length === 0)) return null
+    const tagAktif = daftar.find((tag) => tag.id === aktif)
     return (
         <div className='plus-list-bar plus-list-bar-tag'>
-            <span className='plus-filter-label'>
+            <label className='plus-filter-label' htmlFor='plus-filter-tag'>
                 Tag <span className='plus-chip muted' title='Daftar tag dipakai bersama semua bidang'>Seluruh bidang</span>
-            </span>
-            <div className='plus-filter-chips' role='group' aria-label='Filter tag pekerjaan'>
+            </label>
+            {tagAktif ? (
+                <span
+                    className='plus-tag-dot'
+                    style={{ backgroundColor: tagAktif.color || '#6B7280' }}
+                    aria-hidden='true'
+                />
+            ) : null}
+            <select
+                id='plus-filter-tag'
+                className='plus-tag-select'
+                value={aktif ?? ''}
+                disabled={isLoading}
+                onChange={(e) => onUbah(nilaiDropdownTag(e.target.value))}
+                aria-label='Filter tag pekerjaan'
+            >
+                <option value=''>{isLoading ? 'Memuat tag…' : 'Semua tag'}</option>
                 {daftar.map((tag) => (
-                    <button
-                        type='button'
-                        key={tag.id}
-                        onClick={() => onUbah(toggleFilterTag(aktif, tag.id))}
-                        className={`plus-chip plus-chip-btn${aktif === tag.id ? ' ok' : ''}`}
-                        aria-pressed={aktif === tag.id}
-                        title={aktif === tag.id ? `Lepas filter tag ${tag.name}` : `Hanya paket bertag ${tag.name}`}
-                    >
-                        <span
-                            className='plus-tag-dot'
-                            style={{ backgroundColor: tag.color || '#6B7280' }}
-                            aria-hidden='true'
-                        />
+                    <option key={tag.id} value={tag.id}>
                         {tag.name}
-                    </button>
+                    </option>
                 ))}
-            </div>
+            </select>
         </div>
     )
 }
@@ -122,9 +123,6 @@ export function PlusTagEditor({
                 disabled={simpan.isPending}
                 onChange={(tags) => simpan.mutate(tags)}
             />
-            {selectedTags.length === 0 ? (
-                <p className='plus-hint'>Paket ini belum memiliki tag.</p>
-            ) : null}
         </section>
     )
 }

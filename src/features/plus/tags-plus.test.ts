@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { gayaPillTag, pisahPillTag, toggleFilterTag } from './tags-plus'
+import { gayaPillTag, nilaiDropdownTag, pisahPillTag } from './tags-plus'
 import type { Tag } from '@/features/pekerjaan/types'
 
 const tag = (id: number, color: string | null = null): Tag => ({
@@ -10,10 +10,11 @@ const tag = (id: number, color: string | null = null): Tag => ({
 })
 
 describe('tags-plus', () => {
-    it('klik tag memasang filter, klik lagi melepasnya', () => {
-        expect(toggleFilterTag(undefined, 3)).toBe(3)
-        expect(toggleFilterTag(3, 3)).toBeUndefined()
-        expect(toggleFilterTag(3, 5)).toBe(5)
+    it('dropdown tag: kosong berarti semua tag, id valid jadi filter', () => {
+        expect(nilaiDropdownTag('')).toBeUndefined()
+        expect(nilaiDropdownTag('3')).toBe(3)
+        expect(nilaiDropdownTag('0')).toBeUndefined()
+        expect(nilaiDropdownTag('bukan-angka')).toBeUndefined()
     })
 
     it('pill dibatasi dan sisanya dihitung', () => {
