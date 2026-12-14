@@ -1,16 +1,28 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, ChevronDown, ExternalLink, FileSignature } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ExternalLink, FileSignature, Plus } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
-import { getPlusPekerjaanDetail } from '@/features/plus/detail-api'
+import {
+    getCatatanLapangan,
+    getPlusPekerjaanDetail,
+    tambahCatatanLapangan,
+} from '@/features/plus/detail-api'
 import type { PlusPekerjaanDetail as DetailPaket } from '@/features/plus/detail-api'
 import { KurvaSDetail, SkeletonDetail } from '@/features/plus/detail-shared'
-import { statusWaktu, tanggalPanjang, useBidangSide } from '@/features/plus/detail-helpers'
+import {
+    labelJenisDokumen,
+    statusWaktu,
+    tanggalPanjang,
+    useBidangSide,
+    waktuIndonesia,
+} from '@/features/plus/detail-helpers'
 import { PlusSide } from '@/features/plus/PlusSide'
 import { bidangEfektif, bolehAksesBidang } from '@/lib/user-bidang'
+import { getApiErrorMessage } from '@/lib/api-error-message'
 import {
     GerbangBelumDitugaskan,
     PenolakanBidang,
@@ -111,6 +123,170 @@ function Linimasa({ d }: { d: DetailPaket }) {
                 </li>
             ))}
         </ul>
+    )
+}
+
+
+const MAKS_ISI_CATATAN = 2000
+
+/**
+ * Kartu catatan lapangan: catatan paket lama (d.catatan, bila ada) tetap
+ * ditampilkan sebagai "Catatan paket", di bawahnya daftar catatan lapangan
+ * dari endpoint catatan plus (terbaru dulu) dan form tambah catatan.
+ * Hanya dirender setelah gerbang bidang detail lolos, jadi daftar/form ini
+ * tidak pernah menyentuh paket bidang lain.
+ */
+function CatatanLapangan({
+    pekerjaanId,
+    catatanPaket,
+}: {
+    pekerjaanId: number
+    catatanPaket: string
+}) {
+    const queryClient = useQueryClient()
+    const [formTerbuka, setFormTerbuka] = useState(false)
+    const [isi, setIsi] = useState('')
+    const [galat, setGalat] = useState<string | null>(null)
+    const query = useQuery({
+        queryKey: ['plus-pekerjaan-catatan', pekerjaanId],
+        queryFn: () => getCatatanLapangan(pekerjaanId),
+        staleTime: 30_000,
+    })
+    const simpan = useMutation({
+        mutationFn: (teks: string) => tambahCatatanLapangan(pekerjaanId, teks),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({
+                queryKey: ['plus-pekerjaan-catatan', pekerjaanId],
+            })
+            setIsi('')
+            setGalat(null)
+            setFormTerbuka(false)
+            toast.success('Catatan lapangan ditambahkan')
+        },
+        onError: (e: unknown) =>
+            toast.error(getApiErrorMessage(e, 'Catatan lapangan gagal disimpan. Coba lagi.')),
+    })
+    const kirim = () => {
+        const teks = isi.trim()
+        if (!teks) {
+            setGalat('Isi catatan wajib diisi.')
+            return
+        }
+        setGalat(null)
+        simpan.mutate(teks)
+    }
+    const batal = () => {
+        setFormTerbuka(false)
+        setIsi('')
+        setGalat(null)
+    }
+    const daftar = query.data?.data ?? []
+
+    return (
+        <>
+            <div className='pd-catatan-kepala'>
+                <div>
+                    <h2>Catatan lapangan</h2>
+                    <p className='plus-hint'>Catatan kunjungan dan pemantauan lapangan paket ini</p>
+                </div>
+                {!formTerbuka ? (
+                    <button
+                        type='button'
+                        className='plus-btn'
+                        onClick={() => setFormTerbuka(true)}
+                    >
+                        <Plus size={15} aria-hidden='true' /> Tambah catatan
+                    </button>
+                ) : null}
+            </div>
+            {catatanPaket.trim() ? (
+                <div className='pd-catatan-paket'>
+                    <span>Catatan paket</span>
+                    <p className='pd-catatan'>{catatanPaket}</p>
+                </div>
+            ) : null}
+            {formTerbuka ? (
+                <div className='pd-catatan-form'>
+                    <label className='plus-field' htmlFor='pd-catatan-isi'>
+                        Isi catatan
+                        <textarea
+                            id='pd-catatan-isi'
+                            className='plus-input'
+                            value={isi}
+                            rows={4}
+                            maxLength={MAKS_ISI_CATATAN}
+                            autoFocus
+                            placeholder='Tulis temuan atau kondisi lapangan…'
+                            aria-invalid={galat ? true : undefined}
+                            aria-describedby='pd-catatan-hitungan'
+                            disabled={simpan.isPending}
+                            onChange={(e) => {
+                                setIsi(e.target.value)
+                                if (galat) setGalat(null)
+                            }}
+                        />
+                    </label>
+                    <div className='pd-catatan-form-bawah'>
+                        {galat ? (
+                            <p className='pd-catatan-galat' role='alert'>
+                                {galat}
+                            </p>
+                        ) : null}
+                        <span id='pd-catatan-hitungan' className='pd-catatan-hitungan'>
+                            {angka(isi.length)}/{angka(MAKS_ISI_CATATAN)} karakter
+                        </span>
+                    </div>
+                    <div className='plus-form-aksi'>
+                        <button
+                            type='button'
+                            className='plus-btn'
+                            disabled={simpan.isPending}
+                            onClick={batal}
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type='button'
+                            className='plus-btn plus-btn-primary'
+                            disabled={simpan.isPending}
+                            onClick={kirim}
+                        >
+                            {simpan.isPending ? 'Menyimpan…' : 'Simpan'}
+                        </button>
+                    </div>
+                </div>
+            ) : null}
+            {query.isLoading ? (
+                <div
+                    className='plus-skeleton-blok pd-catatan-skeleton'
+                    aria-busy='true'
+                    aria-label='Memuat catatan lapangan'
+                >
+                    <span className='plus-skeleton plus-skeleton-line' />
+                    <span className='plus-skeleton plus-skeleton-line' style={{ width: '70%' }} />
+                    <span className='plus-skeleton plus-skeleton-line' style={{ width: '45%' }} />
+                </div>
+            ) : query.isError ? (
+                <PesanErrorPlus
+                    error={query.error}
+                    fallback='Catatan lapangan tidak bisa dimuat. Periksa koneksi lalu coba lagi.'
+                    onRetry={() => void query.refetch()}
+                />
+            ) : daftar.length === 0 ? (
+                <div className='plus-empty pd-catatan-kosong'>Belum ada catatan lapangan.</div>
+            ) : (
+                <ul className='pd-catatan-list'>
+                    {daftar.map((c) => (
+                        <li key={c.id}>
+                            <p>{c.isi}</p>
+                            <small>
+                                {(c.penulis ?? '').trim() || '—'} · {waktuIndonesia(c.dibuat_pada)}
+                            </small>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </>
     )
 }
 
@@ -509,9 +685,7 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                     </dl>
                 </div>
                 <div className='plus-card'>
-                    <h2>Catatan lapangan</h2>
-                    <p className='plus-hint'>Laporan terakhir</p>
-                    <p className='pd-catatan'>{d.catatan || 'Belum ada catatan.'}</p>
+                    <CatatanLapangan pekerjaanId={d.id} catatanPaket={d.catatan} />
                     <h2 className='pd-subjudul'>Dokumen tersimpan</h2>
                     {d.berkas.length === 0 ? (
                         <div className='plus-empty'>Belum ada berkas.</div>
@@ -519,7 +693,7 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                         <div className='pd-dok-list'>
                             {d.berkas.map((b) => (
                                 <span key={b.jenis} className='plus-chip'>
-                                    {b.jenis} · {angka(b.jumlah)}
+                                    {labelJenisDokumen(b.jenis)} · {angka(b.jumlah)}
                                 </span>
                             ))}
                         </div>

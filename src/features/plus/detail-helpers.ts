@@ -25,6 +25,23 @@ export function tanggalPanjang(iso: string | null | undefined): string {
     return `${Number(m[3])} ${BULAN_PANJANG[Number(m[2]) - 1] ?? m[2]} ${m[1]}`
 }
 
+/**
+ * Waktu Indonesia dari timestamp ISO, mis. `14 Desember 2026 pukul 15.30`
+ * (zona waktu peramban pengguna). Kosong → "—", tak terbaca → apa adanya.
+ */
+export function waktuIndonesia(iso: string | null | undefined): string {
+    if (!iso) return '—'
+    const d = new Date(iso)
+    if (Number.isNaN(d.getTime())) return iso
+    return d.toLocaleString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    })
+}
+
 /** Jumlah hari menuju target (negatif = sudah lewat); null bila tanpa tanggal. */
 export function sisaHari(iso: string | null | undefined): number | null {
     if (!iso) return null
@@ -107,3 +124,17 @@ export function useBidangSide(tahunAnggaran: string): { bidangSide: SideBidang[]
     }
 }
 
+/**
+ * Label jenis dokumen untuk chip "Dokumen tersimpan".
+ * Nilai lama di data ada yang tersimpan menyatu tanpa spasi
+ * (mis. "SPSEDokumen"); pisahkan batas akronim dan kata berikutnya
+ * ("SPSE Dokumen") tanpa mengubah label yang sudah benar — akronim
+ * seperti RAB/NPHD/BKAD/SPK/SUKET tetap kapital, kata biasa apa adanya.
+ */
+export function labelJenisDokumen(jenis: string): string {
+    return jenis
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/([A-Z]{2,})([A-Z][a-z])/g, '$1 $2')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+}
