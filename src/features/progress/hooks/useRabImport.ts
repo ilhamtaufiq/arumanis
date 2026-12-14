@@ -160,14 +160,17 @@ export function useRabImport({ editableItems, onImport, onRequestAutoFill }: Use
                 const loadingId = toast.loading('Membaca PDF Hasil Nego…')
                 void (async () => {
                     try {
-                        const result = await parseNegoPdfFile(file)
+                        const result = await parseNegoPdfFile(file, {
+                            onStatus: (pesan) => toast.loading(pesan, { id: loadingId }),
+                        })
                         const parsed = mapRabItemsToProgressImport(result.items)
                         const items = progressItemsFromRabImport(parsed)
                         toast.dismiss(loadingId)
 
                         if (items.length === 0) {
                             toast.error(
-                                'Tidak ada item valid dari PDF. Coba file Excel Hasil Nego bila tersedia.',
+                                result.warnings?.[0]
+                                || 'Tidak ada item valid dari PDF. Coba file Excel Hasil Nego bila tersedia.',
                             )
                             return
                         }
@@ -198,13 +201,18 @@ export function useRabImport({ editableItems, onImport, onRequestAutoFill }: Use
                                 `Import Nego (PDF): ${items.length} item · total ± Rp${importTotal.toLocaleString('id-ID')}`,
                             )
                         }
+                        if (result.warnings?.length) {
+                            toast.warning(result.warnings.join(' '), { duration: 10_000 })
+                        }
                         setOpen(false)
                         resetDialog()
                     } catch (err) {
                         console.error(err)
                         toast.dismiss(loadingId)
                         toast.error(
-                            'Gagal membaca PDF. Pastikan file berisi teks (bukan scan polos) atau gunakan Excel Hasil Nego.',
+                            err instanceof Error && err.message
+                                ? err.message
+                                : 'Gagal membaca PDF. Pastikan file tidak terenkripsi/rusak, atau gunakan Excel Hasil Nego.',
                         )
                     }
                 })()
