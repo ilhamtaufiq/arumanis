@@ -1,28 +1,20 @@
 /**
  * Import Hasil Nego dari PDF (Lampiran BA Klarifikasi / Negosiasi).
- * Teks diekstrak via pdfjs-dist, lalu diparse ke item progress.
+ * Alur ekstraksi teks (fallback berurutan, lihat parseNegoPdfFile):
+ *   1. prasasti di backend apiamis (POST /rab/ekstrak-pdf)
+ *   2. pdfjs-dist di browser
+ *   3. OCR tesseract.js, hanya bila tidak ada text layer berarti (PDF scan)
+ * Baris teks dari sumber mana pun diparse parser yang sama ke item progress.
  *
  * Format baris tipikal:
  *   Uraian  Satuan  Volume  HargaPenawaran  Pajak%  PajakRp  Total  HargaNego  Pajak%  PajakRp  Total
  */
 
 import type { RabParsedItem } from '../types'
+import { ekstrakPdfServer } from '../api/ekstrak-pdf'
+import { loadPdfJs } from './load-pdfjs'
+import { hasMeaningfulTextLines, ocrPdfLines, OCR_MAX_PAGES } from './ocr-pdf'
 import { parseIndonesianNumber } from './parse-indonesian-number'
-
-async function loadPdfJs() {
-    // Browser (Vite): worker via ?url. Node/tests: legacy build tanpa worker URL Vite.
-    if (typeof window !== 'undefined') {
-        const pdfjsLib = await import('pdfjs-dist')
-        try {
-            const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
-            pdfjsLib.GlobalWorkerOptions.workerSrc = worker.default
-        } catch {
-            // worker optional in some environments
-        }
-        return pdfjsLib
-    }
-    return import('pdfjs-dist/legacy/build/pdf.mjs')
-}
 
 const UNIT_HINTS =
     /^(ls|ltr|bh|set|unit|m|m2|m²|m3|m³|org|psg|kg|titik|paket|titk|buah|glg|batang|rol|dus|unit\.?)$/i
@@ -288,12 +280,19 @@ export function extractPdfNegoGrandTotal(lines: string[]): number | null {
     return null
 }
 
+/** Sumber baris teks yang akhirnya diparse pada parseNegoPdfFile. */
+export type NegoPdfSumber = 'prasasti' | 'pdfjs' | 'ocr'
+
 export type NegoPdfParseResult = {
     items: RabParsedItem[]
     /** Total nilai negosiasi di PDF (termasuk PPN), jika terbaca */
     pdfGrandTotal: number | null
     /** Grand total impor (volume × harga × 1,11) */
     importGrandTotal: number
+    /** Diisi parseNegoPdfFile; kosong bila parse dari daftar baris langsung */
+    sumber?: NegoPdfSumber
+    /** Peringatan non-fatal, mis. OCR dibatasi 10 halaman pertama */
+    warnings?: string[]
 }
 
 /**
@@ -345,17 +344,118 @@ export function parseNegoPdfLinesDetailed(lines: string[]): NegoPdfParseResult {
 }
 
 /**
- * Ekstrak + parse file PDF Hasil Nego.
+ * Pilih hasil parse terbaik dari beberapa sumber: item terbanyak menang,
+ * seri dimenangkan kandidat lebih awal (prasasti sebelum pdfjs).
+ */
+export function pilihHasilParseTerbaik(
+    kandidat: Array<{ sumber: NegoPdfSumber; hasil: NegoPdfParseResult }>,
+): { sumber: NegoPdfSumber; hasil: NegoPdfParseResult } {
+    let terbaik = kandidat[0]
+    for (const k of kandidat.slice(1)) {
+        if (k.hasil.items.length > terbaik.hasil.items.length) terbaik = k
+    }
+    return terbaik
+}
+
+export type ParseNegoPdfFileOptions = {
+    /** Status per tahap untuk toast.loading pemanggil */
+    onStatus?: (pesan: string) => void
+    /** Injeksi untuk test; default implementasi sebenarnya */
+    ekstrakServer?: typeof ekstrakPdfServer
+    ekstrakPdfjs?: typeof extractPdfTextLines
+    ocr?: typeof ocrPdfLines
+}
+
+/**
+ * Ekstrak + parse file PDF Hasil Nego dengan fallback berurutan:
+ *
+ * 1. prasasti (backend): baris berarti dan ada item terparse → selesai.
+ *    Baris berarti tapi 0 item → coba pdfjs, ambil hasil parse terbaik.
+ *    OCR tidak dijalankan: text layer ada tapi formatnya tak dikenal,
+ *    OCR tidak memperbaiki format.
+ * 2. Endpoint gagal/kosong (termasuk PDF scan, empty=true) → pdfjs.
+ *    Baris berarti → parse (0 item berarti format tak dikenal, tanpa OCR).
+ * 3. Tidak ada baris teks berarti dari keduanya (PDF scan) → OCR
+ *    maks 10 halaman pertama, lalu parse baris hasil OCR.
+ *
+ * Hasil 0 item dikembalikan apa adanya (sumber + warnings membedakan
+ * "OCR jalan tapi tak ada item" dari "teks terbaca, format tak dikenal");
+ * error hanya dilempar bila berkas tidak terbaca sama sekali.
  */
 export async function parseNegoPdfFile(
     file: File | ArrayBuffer | Uint8Array,
+    options: ParseNegoPdfFileOptions = {},
 ): Promise<NegoPdfParseResult> {
-    let data: ArrayBuffer | Uint8Array
-    if (file instanceof File) {
-        data = await file.arrayBuffer()
-    } else {
-        data = file
+    const ekstrakServer = options.ekstrakServer ?? ekstrakPdfServer
+    const ekstrakPdfjs = options.ekstrakPdfjs ?? extractPdfTextLines
+    const ocr = options.ocr ?? ocrPdfLines
+    const onStatus = options.onStatus
+
+    const data: ArrayBuffer | Uint8Array = file instanceof File
+        ? await file.arrayBuffer()
+        : file
+    const berkas: File | Blob = file instanceof File
+        ? file
+        : new Blob([data instanceof Uint8Array ? data.slice() : data], { type: 'application/pdf' })
+
+    onStatus?.('Mengekstrak teks PDF…')
+    const dariServer = await ekstrakServer(berkas).catch(() => null)
+
+    if (dariServer && hasMeaningfulTextLines(dariServer.lines)) {
+        const hasilPrasasti = parseNegoPdfLinesDetailed(dariServer.lines)
+        if (hasilPrasasti.items.length > 0) {
+            return { ...hasilPrasasti, sumber: 'prasasti' }
+        }
+        // Text layer ada tapi 0 item: bandingkan dengan pdfjs, tanpa OCR.
+        const linesPdfjs = await ekstrakPdfjs(data).catch(() => [] as string[])
+        const terbaik = pilihHasilParseTerbaik([
+            { sumber: 'prasasti', hasil: hasilPrasasti },
+            { sumber: 'pdfjs', hasil: parseNegoPdfLinesDetailed(linesPdfjs) },
+        ])
+        return {
+            ...terbaik.hasil,
+            sumber: terbaik.sumber,
+            warnings: ['Teks PDF terbaca, tetapi tidak ada baris item nego yang dikenali.'],
+        }
     }
-    const lines = await extractPdfTextLines(data)
-    return parseNegoPdfLinesDetailed(lines)
+
+    const linesPdfjs = await ekstrakPdfjs(data).catch(() => null)
+    if (linesPdfjs && hasMeaningfulTextLines(linesPdfjs)) {
+        const hasil = parseNegoPdfLinesDetailed(linesPdfjs)
+        return {
+            ...hasil,
+            sumber: 'pdfjs',
+            warnings: hasil.items.length === 0
+                ? ['Teks PDF terbaca, tetapi tidak ada baris item nego yang dikenali.']
+                : undefined,
+        }
+    }
+
+    // Tidak ada text layer berarti: PDF hasil scan (atau berkas rusak,
+    // yang akan gagal juga saat OCR membuka dokumennya).
+    let hasilOcr: Awaited<ReturnType<typeof ocrPdfLines>>
+    try {
+        hasilOcr = await ocr(data, onStatus)
+    } catch (err) {
+        throw new Error(
+            'Berkas PDF tidak terbaca sama sekali. Pastikan file tidak terenkripsi/rusak, atau gunakan Excel Hasil Nego.',
+            { cause: err },
+        )
+    }
+    if (!hasMeaningfulTextLines(hasilOcr.lines)) {
+        throw new Error(
+            'Berkas PDF tidak terbaca sama sekali, termasuk lewat OCR. Periksa kualitas scan, atau gunakan Excel Hasil Nego.',
+        )
+    }
+    const hasil = parseNegoPdfLinesDetailed(hasilOcr.lines)
+    const warnings: string[] = []
+    if (hasilOcr.pageCount > OCR_MAX_PAGES) {
+        warnings.push(
+            `PDF ${hasilOcr.pageCount} halaman; OCR dibatasi ${OCR_MAX_PAGES} halaman pertama, item di halaman berikutnya tidak ikut terimpor.`,
+        )
+    }
+    if (hasil.items.length === 0) {
+        warnings.push('OCR selesai, tetapi tidak ada baris item nego yang terbaca dari hasil scan.')
+    }
+    return { ...hasil, sumber: 'ocr', warnings: warnings.length > 0 ? warnings : undefined }
 }
