@@ -11,11 +11,11 @@ export const PODCAST_HOSTS = ['Sani', 'Munir'] as const
 export const PODCAST_EPISODES = [
     {
         label: 'Episode Pilot',
-        title: 'Selamat Datang di Arumanis Podcast',
+        title: 'Selamat Datang, Bersama Sani dan Munir',
         description:
             'Perkenalan Arumanis Podcast: obrolan mingguan seputar air minum dan sanitasi di Kabupaten Cianjur, dan hal-hal yang akan dibahas pada episode berikutnya.',
         publishedAt: '14 Desember 2026',
-        duration: '±6,5 menit',
+        duration: '±7,1 menit',
     },
     {
         label: 'Episode 1',
@@ -23,6 +23,6 @@ export const PODCAST_EPISODES = [
         description:
             'Mengenal Arumanis dan perannya dalam layanan air minum serta sanitasi Cianjur, dari data dan program di lapangan sampai manfaatnya bagi warga.',
         publishedAt: '14 Desember 2026',
-        duration: '±7 menit',
+        duration: '±7,5 menit',
     },
 ] as const
