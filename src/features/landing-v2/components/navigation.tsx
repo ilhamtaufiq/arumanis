@@ -17,6 +17,7 @@ export function Navigation() {
     { name: copy.howItWorks, href: "#how-it-works" },
     { name: copy.publications, href: "#publikasi" },
     { name: copy.collaboration, href: "#developers" },
+    { name: "Podcast", href: "/podcast" },
     { name: copy.about, href: "#footer" },
   ];
 
@@ -80,16 +81,27 @@ export function Navigation() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-12">
-            {navLinks.map((link) => (
-              <AnchorLink
-                key={link.name}
-                href={link.href}
-                className="text-sm text-foreground/70 hover:text-primary transition-colors duration-300 relative group"
-              >
-                {link.name}
-                <span className="absolute -bottom-1 left-0 w-0 h-px bg-primary transition-all duration-300 group-hover:w-full" />
-              </AnchorLink>
-            ))}
+            {navLinks.map((link) =>
+              link.href.startsWith("#") ? (
+                <AnchorLink
+                  key={link.name}
+                  href={link.href}
+                  className="text-sm text-foreground/70 hover:text-primary transition-colors duration-300 relative group"
+                >
+                  {link.name}
+                  <span className="absolute -bottom-1 left-0 w-0 h-px bg-primary transition-all duration-300 group-hover:w-full" />
+                </AnchorLink>
+              ) : (
+                <Link
+                  key={link.name}
+                  to={link.href}
+                  className="text-sm text-foreground/70 hover:text-primary transition-colors duration-300 relative group"
+                >
+                  {link.name}
+                  <span className="absolute -bottom-1 left-0 w-0 h-px bg-primary transition-all duration-300 group-hover:w-full" />
+                </Link>
+              ),
+            )}
           </div>
 
           {/* Desktop CTA */}
@@ -140,7 +152,8 @@ export function Navigation() {
         <div className="flex flex-col h-full px-8 pt-28 pb-8">
           {/* Navigation Links */}
           <div className="flex-1 flex flex-col justify-center gap-8">
-            {navLinks.map((link, i) => (
+            {navLinks.map((link, i) =>
+              link.href.startsWith("#") ? (
               <AnchorLink
                 key={link.name}
                 href={link.href}
@@ -154,7 +167,22 @@ export function Navigation() {
               >
                 {link.name}
               </AnchorLink>
-            ))}
+              ) : (
+              <Link
+                key={link.name}
+                to={link.href}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`text-5xl font-display text-foreground hover:text-muted-foreground transition-all duration-500 ${
+                  isMobileMenuOpen
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-4"
+                }`}
+                style={{ transitionDelay: isMobileMenuOpen ? `${i * 75}ms` : "0ms" }}
+              >
+                {link.name}
+              </Link>
+              ),
+            )}
           </div>
           
           <LocaleToggle variant="legal" className="mb-6 self-start" />
