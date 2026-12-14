@@ -17,6 +17,8 @@ import { PlusFilterBar } from '@/features/plus/PlusFilterBar'
 import type { ChipFilterAktif } from '@/features/plus/PlusFilterBar'
 import { angka, kodeBidangTampil, labelBidangPenuh, persen, persenBertanda, rupiah, useJudulPlus } from '@/features/plus/format'
 import type { Pekerjaan } from '@/features/pekerjaan/types'
+import { PlusFilterTag, PlusTagPills } from '@/features/plus/PlusTags'
+import { useDaftarTagPlus } from '@/features/plus/tags-plus'
 import '@/features/plus/plus.css'
 
 type PekerjaanListResponse = {
@@ -32,6 +34,8 @@ export type PlusPekerjaanSearch = {
     kontrak?: 'sudah' | 'belum'
     sort?: 'pagu' | 'nama_paket'
     dir?: 'asc' | 'desc'
+    /** Id tag pekerjaan (filter tunggal seperti klasik). */
+    tag?: number
 }
 
 const PER_PAGE = 20
@@ -59,6 +63,9 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
     const kontrak = search.kontrak
     const sort = search.sort ?? 'pagu'
     const dir = search.dir ?? 'desc'
+    const tagId = search.tag && search.tag > 0 ? search.tag : undefined
+    const daftarTag = useDaftarTagPlus(!belumDitugaskan).data?.data ?? []
+    const tagAktif = daftarTag.find((t) => t.id === tagId)
 
     const [cariLokal, setCariLokal] = useState(q)
     useEffect(() => setCariLokal(q), [q])
@@ -99,7 +106,7 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
     })
 
     const listQuery = useQuery({
-        queryKey: ['plus-pekerjaan-list', tahunAnggaran, aktif, q, page, status, kontrak, sort, dir],
+        queryKey: ['plus-pekerjaan-list', tahunAnggaran, aktif, q, page, status, kontrak, sort, dir, tagId],
         queryFn: () =>
             api.get<PekerjaanListResponse>('/pekerjaan', {
                 params: {
@@ -112,6 +119,7 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
                     ...(q.trim() ? { search: q.trim() } : {}),
                     ...(status !== 'semua' ? { status } : {}),
                     ...(kontrak ? { has_kontrak: kontrak === 'sudah' ? 1 : 0 } : {}),
+                    ...(tagId ? { tag_id: tagId } : {}),
                 },
             }),
         staleTime: 30_000,
@@ -131,7 +139,7 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
     const sampai = meta?.to ?? Math.min(page * PER_PAGE, total)
     const memuatAwal = listQuery.isLoading
     // Bidang terkunci user satu bidang bukan "filter" yang bisa dicabut.
-    const adaFilter = Boolean((aktif && !akses.satuBidang) || q.trim() || status !== 'semua' || kontrak)
+    const adaFilter = Boolean((aktif && !akses.satuBidang) || q.trim() || status !== 'semua' || kontrak || tagId)
 
     const ringkasBidang = useMemo(
         () => bidang.map((b) => ({ kode: b.kode, nama: b.nama, warna: b.warna, paket: b.paket })),
@@ -199,6 +207,15 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
                   },
               ]
             : []),
+        ...(tagId
+            ? [
+                  {
+                      kunci: 'tag',
+                      label: `Tag: ${tagAktif?.name ?? `#${tagId}`}`,
+                      onCabut: () => ubah({ tag: undefined }),
+                  },
+              ]
+            : []),
     ]
 
     const ikonUrut = (kolom: 'pagu' | 'nama_paket') =>
@@ -242,7 +259,7 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
                         <p aria-live='polite'>
                             {memuatAwal
                                 ? 'Memuat daftar paket…'
-                                : `${angka(total)} paket pada TA ${tahunAnggaran}${dipilih ? ` · ${labelBidangPenuh(dipilih.kode, dipilih.nama)}` : aktif ? ` · bidang ${kodeBidangTampil(aktif)}` : ` · ${gabungan}`}${status === 'semua' ? ' · termasuk paket batal' : status === 'canceled' ? ' · hanya paket batal' : ' · hanya paket aktif'}${q.trim() ? ` · pencarian "${q.trim()}"` : ''}.`}
+                                : `${angka(total)} paket pada TA ${tahunAnggaran}${dipilih ? ` · ${labelBidangPenuh(dipilih.kode, dipilih.nama)}` : aktif ? ` · bidang ${kodeBidangTampil(aktif)}` : ` · ${gabungan}`}${status === 'semua' ? ' · termasuk paket batal' : status === 'canceled' ? ' · hanya paket batal' : ' · hanya paket aktif'}${q.trim() ? ` · pencarian "${q.trim()}"` : ''}${tagId ? ` · tag "${tagAktif?.name ?? `#${tagId}`}"` : ''}.`}
                         </p>
                     </div>
                 </header>
@@ -334,6 +351,7 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
                         </div>
                     </div>
 
+                    <PlusFilterTag aktif={tagId} onUbah={(tag) => ubah({ tag })} />
                     </PlusFilterBar>
 
                     {memuatAwal ? (
@@ -393,6 +411,7 @@ export function PlusPekerjaanList({ search }: { search: PlusPekerjaanSearch }) {
                                             <tr key={p.id}>
                                                 <td>
                                                     <a href={`/plus/pekerjaan/${p.id}`}>{p.nama_paket}</a>
+                                                    <PlusTagPills tags={p.tags} />
                                                 </td>
                                                 <td>
                                                     <span className='plus-chip'>{p.kegiatan?.sub_bidang ?? '—'}</span>
