@@ -18,6 +18,7 @@ import {
 } from '@/features/plus/akses-bidang'
 import { useAksesBidang } from '@/features/plus/use-akses-bidang'
 import { PlusAssignPengawas } from '@/features/plus/PlusAssignPengawas'
+import { PlusTagEditor } from '@/features/plus/PlusTags'
 import { PlusPreviewFoto } from '@/features/plus/PlusPreviewFoto'
 import {
     angka,
@@ -529,6 +530,10 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
             {/* Pengawas lapangan (assign pekerjaan): khusus admin, endpoint
                 admin tidak dipanggil untuk non-admin. Gerbang bidang di atas
                 sudah menolak paket bidang lain sebelum seksi ini dirender. */}
+            {/* Tags pekerjaan: editor hanya dirender setelah gerbang bidang
+                di atas lolos, jadi paket bidang lain tidak bisa diubah. */}
+            <PlusTagEditor pekerjaanId={d.id} selectedTags={pekerjaan?.tags ?? []} />
+
             {akses.isAdmin ? (
                 <PlusAssignPengawas
                     pekerjaanId={d.id}

@@ -19,6 +19,7 @@ export const Route = createFileRoute('/plus_/pekerjaan/')({
         kontrak: search.kontrak === 'sudah' || search.kontrak === 'belum' ? search.kontrak : undefined,
         sort: search.sort === 'pagu' || search.sort === 'nama_paket' ? search.sort : undefined,
         dir: search.dir === 'asc' || search.dir === 'desc' ? search.dir : undefined,
+        tag: typeof search.tag === 'number' && search.tag > 0 ? Math.floor(search.tag) : undefined,
     }),
     component: PlusPekerjaanListRoute,
 })

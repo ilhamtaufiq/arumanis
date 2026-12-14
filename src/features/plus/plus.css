@@ -3345,3 +3345,40 @@ html[data-plus-mode='gelap'] .plus-root .pd-assign-teks .pd-assign-peringatan { 
 }
 .plus-preview-nav.kiri { left: 14px; }
 .plus-preview-nav.kanan { right: 14px; }
+
+/* Tags pekerjaan (model klasik): pill di daftar, filter tag, editor detail. */
+.plus-tag-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+}
+.plus-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border: 1px solid var(--p-line);
+    border-radius: 99px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--p-muted);
+    background: var(--p-surface);
+    white-space: nowrap;
+}
+.plus-tag-pill-sisa { color: var(--p-muted); }
+.plus-tag-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex: none;
+}
+.plus-filter-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--p-muted);
+}
+.plus-list-bar-tag { align-items: center; }
