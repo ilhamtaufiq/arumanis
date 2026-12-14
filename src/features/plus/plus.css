@@ -3475,3 +3475,16 @@ html[data-plus-mode='gelap'] .plus-root .pd-assign-teks .pd-assign-peringatan { 
     color: var(--p-muted);
 }
 .plus-list-bar-tag { align-items: center; }
+.plus-tag-select {
+    min-height: 40px;
+    max-width: 100%;
+    padding: 0 10px;
+    border: 1px solid var(--p-line);
+    border-radius: 11px;
+    background: var(--p-surface);
+    color: var(--p-ink);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.plus-tag-select option { color: #2b2135; background: #fff; }

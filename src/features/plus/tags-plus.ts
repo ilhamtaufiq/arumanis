@@ -9,9 +9,10 @@ import type { Tag } from '@/features/pekerjaan/types'
  * difilter server lewat parameter tag_id.
  */
 
-/** Filter tag tunggal seperti klasik: klik tag aktif melepas filter. */
-export function toggleFilterTag(aktif: number | undefined, diklik: number): number | undefined {
-    return aktif === diklik ? undefined : diklik
+/** Nilai dropdown filter tag: kosong berarti semua tag (tanpa filter). */
+export function nilaiDropdownTag(nilai: string): number | undefined {
+    const id = Number(nilai)
+    return Number.isInteger(id) && id > 0 ? id : undefined
 }
 
 /** Pisahkan pill yang tampil dan sisanya untuk penanda "+n". */
