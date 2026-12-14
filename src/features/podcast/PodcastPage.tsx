@@ -133,7 +133,7 @@ export function PodcastPage() {
                                     <span className='block'>podcast</span>
                                 </p>
                                 <p className='mt-5 text-sm text-white/85'>
-                                    Muse &amp; Rani · Senin pagi
+                                    Sani &amp; Munir · Senin pagi
                                 </p>
                             </div>
                         </div>

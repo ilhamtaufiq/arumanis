@@ -7,7 +7,7 @@ describe('data Arumanis Podcast', () => {
             'Episode Pilot',
             'Episode 1',
         ])
-        expect(PODCAST_HOSTS).toEqual(['Muse', 'Rani'])
+        expect(PODCAST_HOSTS).toEqual(['Sani', 'Munir'])
     })
 
     it('tidak mengarang URL RSS sebelum alamat resmi tersedia', () => {

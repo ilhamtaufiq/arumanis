@@ -6,7 +6,7 @@
  */
 export const PODCAST_RSS_URL = ''
 
-export const PODCAST_HOSTS = ['Muse', 'Rani'] as const
+export const PODCAST_HOSTS = ['Sani', 'Munir'] as const
 
 export const PODCAST_EPISODES = [
     {
