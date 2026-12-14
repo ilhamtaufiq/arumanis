@@ -32,6 +32,16 @@
     }
 }
 
+/* Judul plus memakai warna tinta plus sendiri. Tanpa ini, aturan global
+   aplikasi klasik (h1/h2/h3 { color: var(--headline) }) bocor masuk:
+   saat tema klasik gelap, --headline nyaris putih sehingga judul halaman
+   plus mode terang tidak terbaca di atas latar terang. */
+.plus-root h1,
+.plus-root h2,
+.plus-root h3 {
+    color: var(--p-ink);
+}
+
 /* ---------- tema opsional arumanis+ ----------
    Bawaan (tanpa atribut / preset arumanis + terang) adalah pink-ungu di
    atas. Atribut data-plus-mode / data-plus-preset dipasang PemilihTemaPlus
