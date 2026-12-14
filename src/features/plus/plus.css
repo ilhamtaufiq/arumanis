@@ -1090,6 +1090,89 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     margin: 0;
     font-size: 13px;
     line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Catatan lapangan detail paket: kepala + tombol, catatan paket lama,
+   form tambah, dan daftar catatan. Warna semua dari token --p-* agar
+   mengikuti tema plus terang/gelap/preset. */
+.pd-catatan-kepala {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.pd-catatan-kepala .plus-hint { margin-bottom: 0; }
+.pd-catatan-kepala .plus-btn { flex: none; }
+.pd-catatan-paket {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--p-line);
+    border-radius: 12px;
+    background: var(--p-surface2);
+}
+.pd-catatan-paket > span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--p-muted);
+}
+.pd-catatan-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+}
+.pd-catatan-form .plus-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.pd-catatan-form-bawah {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+.pd-catatan-galat {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--p-pink);
+}
+.pd-catatan-hitungan {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--p-muted);
+    white-space: nowrap;
+}
+.pd-catatan-skeleton { margin-top: 14px; }
+.pd-catatan-kosong { padding: 18px 0 6px; }
+.pd-catatan-list {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.pd-catatan-list li {
+    padding: 10px 12px;
+    border: 1px solid var(--p-line);
+    border-left: 3px solid var(--p-brand);
+    border-radius: 12px;
+    background: var(--p-surface);
+}
+.pd-catatan-list p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.pd-catatan-list small {
+    display: block;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--p-muted);
 }
 
 .pd-dok-list {

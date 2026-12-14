@@ -29,3 +29,19 @@ export type PlusPekerjaanDetail = {
 
 export const getPlusPekerjaanDetail = (id: string) =>
     api.get<PlusPekerjaanDetail>(`/plus/pekerjaan/${id}`)
+
+/** Satu catatan lapangan paket (endpoint catatan arumanis+). */
+export type CatatanLapangan = {
+    id: number
+    isi: string
+    penulis: string
+    dibuat_pada: string
+}
+
+/** Daftar catatan lapangan, terbaru dulu. */
+export const getCatatanLapangan = (pekerjaanId: number) =>
+    api.get<{ data: CatatanLapangan[] }>(`/plus/pekerjaan/${pekerjaanId}/catatan`)
+
+/** Tambah catatan lapangan; isi wajib, maks 2000 karakter (divalidasi server). */
+export const tambahCatatanLapangan = (pekerjaanId: number, isi: string) =>
+    api.post<{ data: CatatanLapangan }>(`/plus/pekerjaan/${pekerjaanId}/catatan`, { isi })
