@@ -1,10 +1,10 @@
 /**
  * Konfigurasi Arumanis Podcast.
  *
- * URL feed RSS publik diisi di sini setelah alamat resminya tersedia.
- * Selama masih kosong, tombol RSS tidak ditampilkan di halaman podcast.
+ * URL feed RSS publik resmi Arumanis Podcast.
  */
-export const PODCAST_RSS_URL = ''
+export const PODCAST_RSS_URL =
+    'https://muse.ai/podcasts/feed/1522344414289895/29ae2412-f3be-4458-a1f4-c464a710f56e'
 
 export const PODCAST_HOSTS = ['Sani', 'Munir'] as const
 
