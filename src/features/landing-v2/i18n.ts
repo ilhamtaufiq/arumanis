@@ -301,7 +301,7 @@ const id: LandingV2Copy = {
   footer: {
     tagline: 'Platform kolaborasi untuk layanan air minum dan sanitasi yang layak bagi masyarakat Cianjur.',
     columns: [
-      { title: 'Arumanis', links: ['Layanan', 'Cara kerja', 'Publikasi', 'Capaian SPM'] },
+      { title: 'Arumanis', links: ['Layanan', 'Cara kerja', 'Publikasi', 'Capaian SPM', 'Podcast'] },
       { title: 'Kolaborasi', links: ['Informasi layanan', 'Masuk portal', 'Program'] },
       {
         title: 'Pemerintah Kabupaten Cianjur',
@@ -525,7 +525,7 @@ const en: LandingV2Copy = {
   footer: {
     tagline: 'A collaboration platform for decent drinking water and sanitation services for the people of Cianjur.',
     columns: [
-      { title: 'Arumanis', links: ['Services', 'How it works', 'Publications', 'SPM achievements'] },
+      { title: 'Arumanis', links: ['Services', 'How it works', 'Publications', 'SPM achievements', 'Podcast'] },
       { title: 'Collaboration', links: ['Service information', 'Sign in to portal', 'Programs'] },
       {
         title: 'Cianjur Regency Government',
