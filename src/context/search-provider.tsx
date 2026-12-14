@@ -1,1 +1,0 @@
-export { SearchProvider, useSearch, useSearchOptional } from './search-context'
