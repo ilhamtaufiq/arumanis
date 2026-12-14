@@ -73,6 +73,9 @@ export function SignIn() {
                     .
                 </p>
             </div>
+            <p className='mt-4 text-center text-xs leading-relaxed text-muted-foreground'>
+                Akses khusus pengguna terdaftar. Arumanis dikembangkan secara mandiri dan bukan kanal resmi instansi pemerintah.
+            </p>
             <div className='mt-8 border-t border-border pt-6'>
                 <p className='text-center text-xs leading-relaxed text-muted-foreground'>
                     <span className='font-semibold uppercase tracking-[0.18em] text-foreground'>Arumanis</span>

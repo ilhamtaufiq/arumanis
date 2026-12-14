@@ -23,6 +23,7 @@ export type PublicMessages = {
                 description: string
                 ctaProgram: string
                 ctaPublications: string
+                unofficialNote: string
             }
             collab: {
                 label: string

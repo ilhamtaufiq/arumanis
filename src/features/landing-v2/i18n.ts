@@ -87,6 +87,7 @@ export type LandingV2Copy = {
     columns: Array<{ title: string; links: string[] }>
     copyright: string
     status: string
+    disclaimer: string
     logoAlt: string
   }
 }
@@ -311,6 +312,8 @@ const id: LandingV2Copy = {
     ],
     copyright: '2026 Arumanis Cianjur. Hak cipta dilindungi.',
     status: 'Portal layanan air minum & sanitasi',
+    disclaimer:
+      'Arumanis adalah aplikasi tidak resmi (unofficial) yang dikembangkan sebagai inisiatif mandiri untuk mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur. Aplikasi ini tidak berafiliasi dengan dan tidak mewakili Pemerintah Kabupaten Cianjur, Dinas Perumahan dan Kawasan Permukiman, maupun instansi pemerintah lainnya. Data dan pengumuman resmi tetap mengacu pada kanal resmi instansi terkait.',
     logoAlt: 'Logo Arumanis',
   },
 }
@@ -535,6 +538,8 @@ const en: LandingV2Copy = {
     ],
     copyright: '2026 Arumanis Cianjur. All rights reserved.',
     status: 'Drinking water & sanitation service portal',
+    disclaimer:
+      'Arumanis is an unofficial application developed as an independent initiative to support drinking water and sanitation monitoring in Cianjur Regency. This application is not affiliated with and does not represent the Cianjur Regency Government, the Housing and Settlement Areas Agency, or any other government institution. Official data and announcements remain subject to the relevant institution’s official channels.',
     logoAlt: 'Arumanis logo',
   },
 }

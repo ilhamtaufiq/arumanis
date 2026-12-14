@@ -112,6 +112,10 @@ export function FooterSection() {
           </div>
         </div>
 
+        <p className="max-w-3xl pb-8 text-sm leading-relaxed text-muted-foreground">
+          {copy.footer.disclaimer}
+        </p>
+
         {/* Bottom Bar */}
         <div className="py-8 border-t border-foreground/10 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
