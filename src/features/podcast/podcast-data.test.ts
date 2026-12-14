@@ -10,7 +10,9 @@ describe('data Arumanis Podcast', () => {
         expect(PODCAST_HOSTS).toEqual(['Sani', 'Munir'])
     })
 
-    it('tidak mengarang URL RSS sebelum alamat resmi tersedia', () => {
-        expect(PODCAST_RSS_URL).toBe('')
+    it('memakai URL RSS resmi Arumanis Podcast', () => {
+        expect(PODCAST_RSS_URL).toBe(
+            'https://muse.ai/podcasts/feed/1522344414289895/29ae2412-f3be-4458-a1f4-c464a710f56e'
+        )
     })
 })
