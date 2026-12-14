@@ -359,7 +359,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                     </div>
                 </div>
                 <PekerjaanPicker value={pekerjaan} onChange={setPekerjaan} />
-                <div className='plus-jurnal-aksi' style={{ marginTop: 16 }}>
+                <div className='plus-aksi-bawah' style={{ marginTop: 16 }}>
                     <button
                         type='button'
                         className='plus-btn'

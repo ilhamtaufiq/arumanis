@@ -535,7 +535,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                 ) : null}
 
                 {connected ? (
-                    <div className='plus-jurnal-aksi'>
+                    <div className='plus-aksi-bawah'>
                         <button
                             type='button'
                             className='plus-btn plus-btn-primary'

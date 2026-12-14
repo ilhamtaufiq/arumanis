@@ -102,11 +102,6 @@
   color: var(--background);
 }
 
-.landing-v2 .text-stroke {
-  -webkit-text-stroke: 1.5px currentColor;
-  -webkit-text-fill-color: transparent;
-}
-
 .landing-v2 .marquee {
   animation: landing-marquee 30s linear infinite;
 }
