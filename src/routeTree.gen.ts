@@ -19,6 +19,7 @@ import { Route as RancangBangunInovasiRouteImport } from './routes/rancang-bangu
 import { Route as PublikasiRouteImport } from './routes/publikasi'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PodcastRouteImport } from './routes/podcast'
 import { Route as PlusRouteImport } from './routes/plus'
 import { Route as OauthCallbackRouteImport } from './routes/oauth-callback'
 import { Route as MasukRouteImport } from './routes/masuk'
@@ -44,7 +45,6 @@ import { Route as PlusLaporanRouteImport } from './routes/plus_.laporan'
 import { Route as PlusKualitasDataRouteImport } from './routes/plus_.kualitas-data'
 import { Route as PlusKontrakRouteImport } from './routes/plus_.kontrak'
 import { Route as PlusKeuanganRouteImport } from './routes/plus_.keuangan'
-import { Route as PlusJurnalKegiatanRouteImport } from './routes/plus_.jurnal-kegiatan'
 import { Route as PlusChecklistRouteImport } from './routes/plus_.checklist'
 import { Route as PlusButuhTindakanRouteImport } from './routes/plus_.butuh-tindakan'
 import { Route as PlusBukuKontrakRouteImport } from './routes/plus_.buku-kontrak'
@@ -58,6 +58,7 @@ import { Route as AuthenticatedTemplateDokumenRouteImport } from './routes/_auth
 import { Route as AuthenticatedPengawasRouteImport } from './routes/_authenticated/pengawas'
 import { Route as AuthenticatedPengaturanSkRouteImport } from './routes/_authenticated/pengaturan-sk'
 import { Route as AuthenticatedPengaturanNomorSuratRouteImport } from './routes/_authenticated/pengaturan-nomor-surat'
+import { Route as AuthenticatedOcrRouteImport } from './routes/_authenticated/ocr'
 import { Route as AuthenticatedNphdRouteImport } from './routes/_authenticated/nphd'
 import { Route as AuthenticatedManajemenPublikasiRouteImport } from './routes/_authenticated/manajemen-publikasi'
 import { Route as AuthenticatedLoungeRouteImport } from './routes/_authenticated/lounge'
@@ -238,6 +239,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PodcastRoute = PodcastRouteImport.update({
+  id: '/podcast',
+  path: '/podcast',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlusRoute = PlusRouteImport.update({
   id: '/plus',
   path: '/plus',
@@ -362,11 +368,6 @@ const PlusKeuanganRoute = PlusKeuanganRouteImport.update({
   path: '/plus/keuangan',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PlusJurnalKegiatanRoute = PlusJurnalKegiatanRouteImport.update({
-  id: '/plus_/jurnal-kegiatan',
-  path: '/plus/jurnal-kegiatan',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PlusChecklistRoute = PlusChecklistRouteImport.update({
   id: '/plus_/checklist',
   path: '/plus/checklist',
@@ -435,6 +436,11 @@ const AuthenticatedPengaturanNomorSuratRoute =
     path: '/pengaturan-nomor-surat',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedOcrRoute = AuthenticatedOcrRouteImport.update({
+  id: '/ocr',
+  path: '/ocr',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedNphdRoute = AuthenticatedNphdRouteImport.update({
   id: '/nphd',
   path: '/nphd',
@@ -1189,6 +1195,7 @@ export interface FileRoutesByFullPath {
   '/masuk': typeof MasukRoute
   '/oauth-callback': typeof OauthCallbackRoute
   '/plus': typeof PlusRoute
+  '/podcast': typeof PodcastRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/publikasi': typeof PublikasiRouteWithChildren
@@ -1211,6 +1218,7 @@ export interface FileRoutesByFullPath {
   '/lounge': typeof AuthenticatedLoungeRoute
   '/manajemen-publikasi': typeof AuthenticatedManajemenPublikasiRouteWithChildren
   '/nphd': typeof AuthenticatedNphdRoute
+  '/ocr': typeof AuthenticatedOcrRoute
   '/pengaturan-nomor-surat': typeof AuthenticatedPengaturanNomorSuratRoute
   '/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
   '/pengawas': typeof AuthenticatedPengawasRoute
@@ -1224,7 +1232,6 @@ export interface FileRoutesByFullPath {
   '/plus/buku-kontrak': typeof PlusBukuKontrakRoute
   '/plus/butuh-tindakan': typeof PlusButuhTindakanRoute
   '/plus/checklist': typeof PlusChecklistRoute
-  '/plus/jurnal-kegiatan': typeof PlusJurnalKegiatanRoute
   '/plus/keuangan': typeof PlusKeuanganRoute
   '/plus/kontrak': typeof PlusKontrakRoute
   '/plus/kualitas-data': typeof PlusKualitasDataRoute
@@ -1367,6 +1374,7 @@ export interface FileRoutesByTo {
   '/masuk': typeof MasukRoute
   '/oauth-callback': typeof OauthCallbackRoute
   '/plus': typeof PlusRoute
+  '/podcast': typeof PodcastRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/rancang-bangun-inovasi': typeof RancangBangunInovasiRoute
@@ -1387,6 +1395,7 @@ export interface FileRoutesByTo {
   '/jurnal-kegiatan': typeof AuthenticatedJurnalKegiatanRoute
   '/lounge': typeof AuthenticatedLoungeRoute
   '/nphd': typeof AuthenticatedNphdRoute
+  '/ocr': typeof AuthenticatedOcrRoute
   '/pengaturan-nomor-surat': typeof AuthenticatedPengaturanNomorSuratRoute
   '/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
   '/pengawas': typeof AuthenticatedPengawasRoute
@@ -1400,7 +1409,6 @@ export interface FileRoutesByTo {
   '/plus/buku-kontrak': typeof PlusBukuKontrakRoute
   '/plus/butuh-tindakan': typeof PlusButuhTindakanRoute
   '/plus/checklist': typeof PlusChecklistRoute
-  '/plus/jurnal-kegiatan': typeof PlusJurnalKegiatanRoute
   '/plus/keuangan': typeof PlusKeuanganRoute
   '/plus/kontrak': typeof PlusKontrakRoute
   '/plus/kualitas-data': typeof PlusKualitasDataRoute
@@ -1546,6 +1554,7 @@ export interface FileRoutesById {
   '/masuk': typeof MasukRoute
   '/oauth-callback': typeof OauthCallbackRoute
   '/plus': typeof PlusRoute
+  '/podcast': typeof PodcastRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/publikasi': typeof PublikasiRouteWithChildren
@@ -1568,6 +1577,7 @@ export interface FileRoutesById {
   '/_authenticated/lounge': typeof AuthenticatedLoungeRoute
   '/_authenticated/manajemen-publikasi': typeof AuthenticatedManajemenPublikasiRouteWithChildren
   '/_authenticated/nphd': typeof AuthenticatedNphdRoute
+  '/_authenticated/ocr': typeof AuthenticatedOcrRoute
   '/_authenticated/pengaturan-nomor-surat': typeof AuthenticatedPengaturanNomorSuratRoute
   '/_authenticated/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
   '/_authenticated/pengawas': typeof AuthenticatedPengawasRoute
@@ -1581,7 +1591,6 @@ export interface FileRoutesById {
   '/plus_/buku-kontrak': typeof PlusBukuKontrakRoute
   '/plus_/butuh-tindakan': typeof PlusButuhTindakanRoute
   '/plus_/checklist': typeof PlusChecklistRoute
-  '/plus_/jurnal-kegiatan': typeof PlusJurnalKegiatanRoute
   '/plus_/keuangan': typeof PlusKeuanganRoute
   '/plus_/kontrak': typeof PlusKontrakRoute
   '/plus_/kualitas-data': typeof PlusKualitasDataRoute
@@ -1727,6 +1736,7 @@ export interface FileRouteTypes {
     | '/masuk'
     | '/oauth-callback'
     | '/plus'
+    | '/podcast'
     | '/privacy'
     | '/privacy-policy'
     | '/publikasi'
@@ -1749,6 +1759,7 @@ export interface FileRouteTypes {
     | '/lounge'
     | '/manajemen-publikasi'
     | '/nphd'
+    | '/ocr'
     | '/pengaturan-nomor-surat'
     | '/pengaturan-sk'
     | '/pengawas'
@@ -1762,7 +1773,6 @@ export interface FileRouteTypes {
     | '/plus/buku-kontrak'
     | '/plus/butuh-tindakan'
     | '/plus/checklist'
-    | '/plus/jurnal-kegiatan'
     | '/plus/keuangan'
     | '/plus/kontrak'
     | '/plus/kualitas-data'
@@ -1905,6 +1915,7 @@ export interface FileRouteTypes {
     | '/masuk'
     | '/oauth-callback'
     | '/plus'
+    | '/podcast'
     | '/privacy'
     | '/privacy-policy'
     | '/rancang-bangun-inovasi'
@@ -1925,6 +1936,7 @@ export interface FileRouteTypes {
     | '/jurnal-kegiatan'
     | '/lounge'
     | '/nphd'
+    | '/ocr'
     | '/pengaturan-nomor-surat'
     | '/pengaturan-sk'
     | '/pengawas'
@@ -1938,7 +1950,6 @@ export interface FileRouteTypes {
     | '/plus/buku-kontrak'
     | '/plus/butuh-tindakan'
     | '/plus/checklist'
-    | '/plus/jurnal-kegiatan'
     | '/plus/keuangan'
     | '/plus/kontrak'
     | '/plus/kualitas-data'
@@ -2083,6 +2094,7 @@ export interface FileRouteTypes {
     | '/masuk'
     | '/oauth-callback'
     | '/plus'
+    | '/podcast'
     | '/privacy'
     | '/privacy-policy'
     | '/publikasi'
@@ -2105,6 +2117,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lounge'
     | '/_authenticated/manajemen-publikasi'
     | '/_authenticated/nphd'
+    | '/_authenticated/ocr'
     | '/_authenticated/pengaturan-nomor-surat'
     | '/_authenticated/pengaturan-sk'
     | '/_authenticated/pengawas'
@@ -2118,7 +2131,6 @@ export interface FileRouteTypes {
     | '/plus_/buku-kontrak'
     | '/plus_/butuh-tindakan'
     | '/plus_/checklist'
-    | '/plus_/jurnal-kegiatan'
     | '/plus_/keuangan'
     | '/plus_/kontrak'
     | '/plus_/kualitas-data'
@@ -2264,6 +2276,7 @@ export interface RootRouteChildren {
   MasukRoute: typeof MasukRoute
   OauthCallbackRoute: typeof OauthCallbackRoute
   PlusRoute: typeof PlusRoute
+  PodcastRoute: typeof PodcastRoute
   PrivacyRoute: typeof PrivacyRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   PublikasiRoute: typeof PublikasiRouteWithChildren
@@ -2277,7 +2290,6 @@ export interface RootRouteChildren {
   PlusBukuKontrakRoute: typeof PlusBukuKontrakRoute
   PlusButuhTindakanRoute: typeof PlusButuhTindakanRoute
   PlusChecklistRoute: typeof PlusChecklistRoute
-  PlusJurnalKegiatanRoute: typeof PlusJurnalKegiatanRoute
   PlusKeuanganRoute: typeof PlusKeuanganRoute
   PlusKontrakRoute: typeof PlusKontrakRoute
   PlusKualitasDataRoute: typeof PlusKualitasDataRoute
@@ -2368,6 +2380,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/podcast': {
+      id: '/podcast'
+      path: '/podcast'
+      fullPath: '/podcast'
+      preLoaderRoute: typeof PodcastRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plus': {
@@ -2545,13 +2564,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlusKeuanganRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/plus_/jurnal-kegiatan': {
-      id: '/plus_/jurnal-kegiatan'
-      path: '/plus/jurnal-kegiatan'
-      fullPath: '/plus/jurnal-kegiatan'
-      preLoaderRoute: typeof PlusJurnalKegiatanRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/plus_/checklist': {
       id: '/plus_/checklist'
       path: '/plus/checklist'
@@ -2641,6 +2653,13 @@ declare module '@tanstack/react-router' {
       path: '/pengaturan-nomor-surat'
       fullPath: '/pengaturan-nomor-surat'
       preLoaderRoute: typeof AuthenticatedPengaturanNomorSuratRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/ocr': {
+      id: '/_authenticated/ocr'
+      path: '/ocr'
+      fullPath: '/ocr'
+      preLoaderRoute: typeof AuthenticatedOcrRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/nphd': {
@@ -3641,6 +3660,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedLoungeRoute: typeof AuthenticatedLoungeRoute
   AuthenticatedManajemenPublikasiRoute: typeof AuthenticatedManajemenPublikasiRouteWithChildren
   AuthenticatedNphdRoute: typeof AuthenticatedNphdRoute
+  AuthenticatedOcrRoute: typeof AuthenticatedOcrRoute
   AuthenticatedPengaturanNomorSuratRoute: typeof AuthenticatedPengaturanNomorSuratRoute
   AuthenticatedPengaturanSkRoute: typeof AuthenticatedPengaturanSkRoute
   AuthenticatedPengawasRoute: typeof AuthenticatedPengawasRoute
@@ -3762,6 +3782,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedManajemenPublikasiRoute:
     AuthenticatedManajemenPublikasiRouteWithChildren,
   AuthenticatedNphdRoute: AuthenticatedNphdRoute,
+  AuthenticatedOcrRoute: AuthenticatedOcrRoute,
   AuthenticatedPengaturanNomorSuratRoute:
     AuthenticatedPengaturanNomorSuratRoute,
   AuthenticatedPengaturanSkRoute: AuthenticatedPengaturanSkRoute,
@@ -3916,6 +3937,7 @@ const rootRouteChildren: RootRouteChildren = {
   MasukRoute: MasukRoute,
   OauthCallbackRoute: OauthCallbackRoute,
   PlusRoute: PlusRoute,
+  PodcastRoute: PodcastRoute,
   PrivacyRoute: PrivacyRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   PublikasiRoute: PublikasiRouteWithChildren,
@@ -3929,7 +3951,6 @@ const rootRouteChildren: RootRouteChildren = {
   PlusBukuKontrakRoute: PlusBukuKontrakRoute,
   PlusButuhTindakanRoute: PlusButuhTindakanRoute,
   PlusChecklistRoute: PlusChecklistRoute,
-  PlusJurnalKegiatanRoute: PlusJurnalKegiatanRoute,
   PlusKeuanganRoute: PlusKeuanganRoute,
   PlusKontrakRoute: PlusKontrakRoute,
   PlusKualitasDataRoute: PlusKualitasDataRoute,
