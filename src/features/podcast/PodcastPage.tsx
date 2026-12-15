@@ -21,7 +21,8 @@ export function PodcastPage() {
 
     useEffect(() => {
         let aktif = true
-        fetch(PODCAST_RSS_URL)
+        // Lewat BFF: feed muse.ai menolak fetch langsung dari browser.
+        fetch('/bff/podcast-feed')
             .then((response) => {
                 if (!response.ok) throw new Error(String(response.status))
                 return response.text()
