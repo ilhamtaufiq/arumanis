@@ -36,6 +36,7 @@ import {
     Wallet,
     Gauge,
     StickyNote,
+    ScanText,
 } from 'lucide-react'
 import { type SidebarData } from '../type'
 
@@ -133,6 +134,12 @@ export const sidebarData: SidebarData = {
                     title: 'Penomoran Surat',
                     url: '/penomoran-surat',
                     icon: Hash,
+                    menuKey: 'dashboard',
+                },
+                {
+                    title: 'Ekstrak Dokumen',
+                    url: '/ocr',
+                    icon: ScanText,
                     menuKey: 'dashboard',
                 },
                 {

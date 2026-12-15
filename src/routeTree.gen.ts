@@ -58,6 +58,7 @@ import { Route as AuthenticatedTemplateDokumenRouteImport } from './routes/_auth
 import { Route as AuthenticatedPengawasRouteImport } from './routes/_authenticated/pengawas'
 import { Route as AuthenticatedPengaturanSkRouteImport } from './routes/_authenticated/pengaturan-sk'
 import { Route as AuthenticatedPengaturanNomorSuratRouteImport } from './routes/_authenticated/pengaturan-nomor-surat'
+import { Route as AuthenticatedOcrRouteImport } from './routes/_authenticated/ocr'
 import { Route as AuthenticatedNphdRouteImport } from './routes/_authenticated/nphd'
 import { Route as AuthenticatedManajemenPublikasiRouteImport } from './routes/_authenticated/manajemen-publikasi'
 import { Route as AuthenticatedLoungeRouteImport } from './routes/_authenticated/lounge'
@@ -435,6 +436,11 @@ const AuthenticatedPengaturanNomorSuratRoute =
     path: '/pengaturan-nomor-surat',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedOcrRoute = AuthenticatedOcrRouteImport.update({
+  id: '/ocr',
+  path: '/ocr',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedNphdRoute = AuthenticatedNphdRouteImport.update({
   id: '/nphd',
   path: '/nphd',
@@ -1212,6 +1218,7 @@ export interface FileRoutesByFullPath {
   '/lounge': typeof AuthenticatedLoungeRoute
   '/manajemen-publikasi': typeof AuthenticatedManajemenPublikasiRouteWithChildren
   '/nphd': typeof AuthenticatedNphdRoute
+  '/ocr': typeof AuthenticatedOcrRoute
   '/pengaturan-nomor-surat': typeof AuthenticatedPengaturanNomorSuratRoute
   '/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
   '/pengawas': typeof AuthenticatedPengawasRoute
@@ -1388,6 +1395,7 @@ export interface FileRoutesByTo {
   '/jurnal-kegiatan': typeof AuthenticatedJurnalKegiatanRoute
   '/lounge': typeof AuthenticatedLoungeRoute
   '/nphd': typeof AuthenticatedNphdRoute
+  '/ocr': typeof AuthenticatedOcrRoute
   '/pengaturan-nomor-surat': typeof AuthenticatedPengaturanNomorSuratRoute
   '/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
   '/pengawas': typeof AuthenticatedPengawasRoute
@@ -1569,6 +1577,7 @@ export interface FileRoutesById {
   '/_authenticated/lounge': typeof AuthenticatedLoungeRoute
   '/_authenticated/manajemen-publikasi': typeof AuthenticatedManajemenPublikasiRouteWithChildren
   '/_authenticated/nphd': typeof AuthenticatedNphdRoute
+  '/_authenticated/ocr': typeof AuthenticatedOcrRoute
   '/_authenticated/pengaturan-nomor-surat': typeof AuthenticatedPengaturanNomorSuratRoute
   '/_authenticated/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
   '/_authenticated/pengawas': typeof AuthenticatedPengawasRoute
@@ -1750,6 +1759,7 @@ export interface FileRouteTypes {
     | '/lounge'
     | '/manajemen-publikasi'
     | '/nphd'
+    | '/ocr'
     | '/pengaturan-nomor-surat'
     | '/pengaturan-sk'
     | '/pengawas'
@@ -1926,6 +1936,7 @@ export interface FileRouteTypes {
     | '/jurnal-kegiatan'
     | '/lounge'
     | '/nphd'
+    | '/ocr'
     | '/pengaturan-nomor-surat'
     | '/pengaturan-sk'
     | '/pengawas'
@@ -2106,6 +2117,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lounge'
     | '/_authenticated/manajemen-publikasi'
     | '/_authenticated/nphd'
+    | '/_authenticated/ocr'
     | '/_authenticated/pengaturan-nomor-surat'
     | '/_authenticated/pengaturan-sk'
     | '/_authenticated/pengawas'
@@ -2641,6 +2653,13 @@ declare module '@tanstack/react-router' {
       path: '/pengaturan-nomor-surat'
       fullPath: '/pengaturan-nomor-surat'
       preLoaderRoute: typeof AuthenticatedPengaturanNomorSuratRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/ocr': {
+      id: '/_authenticated/ocr'
+      path: '/ocr'
+      fullPath: '/ocr'
+      preLoaderRoute: typeof AuthenticatedOcrRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/nphd': {
@@ -3641,6 +3660,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedLoungeRoute: typeof AuthenticatedLoungeRoute
   AuthenticatedManajemenPublikasiRoute: typeof AuthenticatedManajemenPublikasiRouteWithChildren
   AuthenticatedNphdRoute: typeof AuthenticatedNphdRoute
+  AuthenticatedOcrRoute: typeof AuthenticatedOcrRoute
   AuthenticatedPengaturanNomorSuratRoute: typeof AuthenticatedPengaturanNomorSuratRoute
   AuthenticatedPengaturanSkRoute: typeof AuthenticatedPengaturanSkRoute
   AuthenticatedPengawasRoute: typeof AuthenticatedPengawasRoute
@@ -3762,6 +3782,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedManajemenPublikasiRoute:
     AuthenticatedManajemenPublikasiRouteWithChildren,
   AuthenticatedNphdRoute: AuthenticatedNphdRoute,
+  AuthenticatedOcrRoute: AuthenticatedOcrRoute,
   AuthenticatedPengaturanNomorSuratRoute:
     AuthenticatedPengaturanNomorSuratRoute,
   AuthenticatedPengaturanSkRoute: AuthenticatedPengaturanSkRoute,
