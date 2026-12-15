@@ -21,6 +21,7 @@ import {
 import { renderOgImage } from './og-image.ts'
 import { buildSitemapXml } from './sitemap.ts'
 import { proxySipdRequest } from './sipd-proxy.ts'
+import { proxyPodcastFeed } from './podcast-feed-proxy.ts'
 import {
   bffUpstreamTimeoutMs,
   isLargeFileTransferPath,
@@ -385,6 +386,9 @@ app.post('/bff/broadcasting/auth', async (c) => {
     return c.json({ message: 'Upstream API tidak tersedia' }, 502)
   }
 })
+
+// Feed podcast publik: browser tidak bisa mengambil muse.ai langsung (CORS/403).
+app.get('/bff/podcast-feed', async (c) => proxyPodcastFeed(c))
 
 app.all('/bff/sipd/*', async (c) => {
   try {
