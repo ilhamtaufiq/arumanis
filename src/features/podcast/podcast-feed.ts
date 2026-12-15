@@ -64,3 +64,12 @@ export function parsePodcastFeed(xml: string): PodcastEpisodeFeed[] {
     })
     return episodes.filter((episode) => episode.title)
 }
+
+/**
+ * URL pemutar audio same-origin lewat proxy BFF. Enclosure muse.ai
+ * membalas redirect lintas origin yang ditolak browser, jadi audio
+ * tidak bisa diputar langsung dari URL aslinya.
+ */
+export function podcastMediaProxyUrl(audioUrl: string): string {
+    return `/bff/podcast-media?url=${encodeURIComponent(audioUrl)}`
+}

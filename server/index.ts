@@ -22,6 +22,7 @@ import { renderOgImage } from './og-image.ts'
 import { buildSitemapXml } from './sitemap.ts'
 import { proxySipdRequest } from './sipd-proxy.ts'
 import { proxyPodcastFeed } from './podcast-feed-proxy.ts'
+import { proxyPodcastMedia } from './podcast-media-proxy.ts'
 import {
   bffUpstreamTimeoutMs,
   isLargeFileTransferPath,
@@ -389,6 +390,10 @@ app.post('/bff/broadcasting/auth', async (c) => {
 
 // Feed podcast publik: browser tidak bisa mengambil muse.ai langsung (CORS/403).
 app.get('/bff/podcast-feed', async (c) => proxyPodcastFeed(c))
+
+// Audio episode: enclosure muse.ai membalas 302 lintas origin yang ditolak
+// browser (NotSameOrigin), jadi diteruskan same-origin lewat BFF.
+app.get('/bff/podcast-media', async (c) => proxyPodcastMedia(c))
 
 app.all('/bff/sipd/*', async (c) => {
   try {
