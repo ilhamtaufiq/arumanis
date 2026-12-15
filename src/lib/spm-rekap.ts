@@ -276,7 +276,12 @@ export function normalizeWilayahName(name?: string | null): string {
 }
 
 function escapeCsv(value: string | number): string {
-    const text = String(value)
+    let text = String(value)
+    // Excel/Sheets mengeksekusi sel yang mulai dengan `=`, `+`, `-`, `@`, tab, atau CR
+    // sebagai formula. Awali dengan kutip tunggal supaya tetap teks.
+    if (/^[=+\-@\t\r]/.test(text)) {
+        text = `'${text}`
+    }
     return /[",;\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 

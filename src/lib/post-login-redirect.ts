@@ -48,7 +48,14 @@ export function isAllowedPublicRedirect(path: string | undefined): path is strin
 
 export function resolvePostLoginPath(roles: unknown, redirectTo?: string): string {
     if (!isPublicOnlyUser(roles)) {
-        if (redirectTo && !redirectTo.startsWith('/sign-in')) {
+        // Hanya path internal. Dulu nilai apa pun dari `?redirect=` dikembalikan, sehingga
+        // `?redirect=https://evil.example` menjadi open redirect setelah login.
+        if (
+            redirectTo
+            && redirectTo.startsWith('/')
+            && !redirectTo.startsWith('//')
+            && !redirectTo.startsWith('/sign-in')
+        ) {
             return redirectTo
         }
 

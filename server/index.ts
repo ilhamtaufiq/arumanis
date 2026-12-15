@@ -82,6 +82,13 @@ app.get('/storage/*', async (c) => {
     responseHeaders.delete('content-encoding')
     responseHeaders.delete('content-length')
     responseHeaders.delete('transfer-encoding')
+    // `/storage` publik dan tipe berkas dari ekstensi: tanpa nosniff + attachment, berkas
+    // unggahan pengguna (`.html`, `.svg`) dirender sebagai dokumen aktif di origin aplikasi.
+    responseHeaders.set('x-content-type-options', 'nosniff')
+    const upstreamType = (responseHeaders.get('content-type') || '').toLowerCase()
+    if (!/^(?:image\/(?:jpeg|png|webp|gif)|video\/|audio\/|application\/pdf)/.test(upstreamType)) {
+      responseHeaders.set('content-disposition', 'attachment')
+    }
 
     return new Response(upstreamRes.body, {
       status: upstreamRes.status,
@@ -412,7 +419,12 @@ app.all('/bff/sipd/*', async (c) => {
 
 app.all('/bff/api/*', async (c) => {
   const path = c.req.path.replace(/^\/bff\/api/, '') || '/'
-  const targetPath = path.replace(/^\//, '')
+  // Buang **semua** garis miring di depan: satu sisa garis miring membuat `new URL('//host/x')`
+  // menuju origin lain, dan header Authorization ikut terkirim (open proxy / SSRF).
+  const targetPath = path.replace(/^\/+/, '')
+  if (!targetPath || /^[a-z][a-z0-9+.-]*:/i.test(targetPath) || targetPath.includes('\\')) {
+    return c.json({ message: 'Path tidak valid' }, 400)
+  }
   const target = new URL(targetPath, `${API_BASE}/`)
   target.search = new URL(c.req.url).search
   const method = c.req.method
@@ -809,10 +821,40 @@ function formatAiGatewayError(raw: string, model: string): string {
   return `Model "${model}" gagal diuji.`
 }
 
+/** Host yang tidak boleh dihubungi dari server: loopback, jaringan privat, link-local, metadata. */
+function isPrivateAiHost(hostname: string) {
+  const host = hostname.replace(/^\[|\]$/g, '').toLowerCase()
+  if (!host || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) {
+    return true
+  }
+  if (host === '::1' || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80')) {
+    return true
+  }
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host)
+  if (!v4) {
+    return false
+  }
+  const [a, b] = [Number(v4[1]), Number(v4[2])]
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 100 && b >= 64 && b <= 127)
+  )
+}
+
 function isAllowedAiBaseUrl(value: string) {
   try {
     const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      return false
+    }
+    // Tanpa pemeriksaan host, endpoint ini menjadi SSRF: server membawa balik isi
+    // `http://169.254.169.254/…`, `127.0.0.1`, atau layanan di jaringan privat.
+    return !isPrivateAiHost(url.hostname)
   } catch {
     return false
   }
