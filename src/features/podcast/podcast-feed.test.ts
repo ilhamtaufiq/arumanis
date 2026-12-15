@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { formatDurasi, parsePodcastFeed } from './podcast-feed'
+import {
+    formatDurasi,
+    parsePodcastFeed,
+    podcastMediaProxyUrl,
+} from './podcast-feed'
 
 const XML = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
@@ -28,6 +32,14 @@ describe('parser feed Arumanis Podcast', () => {
             audioUrl: 'https://example.com/ep1.mp3',
         })
         expect(episodes[1].duration).toBe('7:06')
+    })
+
+    it('membuat URL pemutar same-origin lewat proxy BFF', () => {
+        expect(
+            podcastMediaProxyUrl('https://muse.ai/podcasts/media/ep1.mp3')
+        ).toBe(
+            '/bff/podcast-media?url=https%3A%2F%2Fmuse.ai%2Fpodcasts%2Fmedia%2Fep1.mp3'
+        )
     })
 
     it('mengembalikan daftar kosong untuk XML rusak', () => {

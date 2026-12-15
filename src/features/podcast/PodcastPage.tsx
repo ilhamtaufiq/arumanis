@@ -9,7 +9,11 @@ import {
     Rss,
 } from 'lucide-react'
 import { PODCAST_EPISODES, PODCAST_HOSTS, PODCAST_RSS_URL } from './podcast-data'
-import { parsePodcastFeed, type PodcastEpisodeFeed } from './podcast-feed'
+import {
+    parsePodcastFeed,
+    podcastMediaProxyUrl,
+    type PodcastEpisodeFeed,
+} from './podcast-feed'
 
 type FeedState =
     | { status: 'memuat' }
@@ -252,7 +256,7 @@ export function PodcastPage() {
                                         <audio
                                             controls
                                             preload='none'
-                                            src={episode.audioUrl}
+                                            src={podcastMediaProxyUrl(episode.audioUrl)}
                                             className='mt-5 w-full'
                                             aria-label={`Putar ${episode.title}`}
                                         />
