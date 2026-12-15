@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearch, Link } from '@tanstack/react-router';
 import { createKontrak, getPenyedia, updateKontrak } from '../api/kontrak';
 import { useKontrakDetail } from '../hooks/useKontrak';
@@ -31,6 +31,7 @@ import { DatePickerField } from '@/components/shared/DatePickerField';
 import { hitungMasaPelaksanaan, hitungTargetSelesai } from '../lib/masa-pelaksanaan';
 import { Separator } from '@/components/ui/separator';
 import { NomorDokumenInput } from './NomorDokumenInput';
+import { bacaPrefillKontrak } from '@/features/ocr/lib/prefill-kontrak';
 
 export default function KontrakForm() {
     const params = useParams({ strict: false });
@@ -71,6 +72,24 @@ export default function KontrakForm() {
         parseInt(id || '0'),
         isEdit && !!id,
     );
+
+    // Prefill dari Ekstrak Dokumen (?spk=&tgl_spk=&nilai_kontrak=): hanya
+    // mode buat baru, diterapkan sekali agar tidak menimpa editan pengguna.
+    // Nilai awal saja — pengguna meninjau dan melengkapi sebelum simpan.
+    const prefillDiterapkan = useRef(false);
+    useEffect(() => {
+        if (isEdit || prefillDiterapkan.current) return;
+        prefillDiterapkan.current = true;
+        const prefill = bacaPrefillKontrak(searchParams as Record<string, unknown>);
+        if (Object.keys(prefill).length === 0) return;
+        setFormData(prev => ({
+            ...prev,
+            ...(prefill.spk !== undefined ? { spk: prefill.spk } : {}),
+            ...(prefill.tgl_spk !== undefined ? { tgl_spk: prefill.tgl_spk } : {}),
+            ...(prefill.nilai_kontrak !== undefined ? { nilai_kontrak: prefill.nilai_kontrak } : {}),
+        }));
+        toast.info('Form terisi dari hasil Ekstrak Dokumen. Periksa kembali sebelum menyimpan.');
+    }, [isEdit, searchParams]);
 
     useEffect(() => {
         const fetchReferenceData = async () => {

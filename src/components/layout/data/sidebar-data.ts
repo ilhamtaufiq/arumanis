@@ -140,7 +140,15 @@ export const sidebarData: SidebarData = {
                     title: 'Ekstrak Dokumen',
                     url: '/ocr',
                     icon: ScanText,
-                    menuKey: 'dashboard',
+                    // menuKey khusus: canAccessMenu deny-by-default, jadi menu ini
+                    // hanya terlihat admin sampai admin memberi izin menu
+                    // 'ekstrak-dokumen' ke role terkait di Menu Permissions
+                    // (daftar menu di sana diturunkan dari sidebar ini).
+                    // Sebelumnya menumpang 'dashboard'; user non-admin yang
+                    // melihatnya lewat dashboard akan kehilangan menu ini
+                    // sampai izin barunya dikonfigurasi. Rute /ocr sendiri
+                    // tidak digerbangi menuKey.
+                    menuKey: 'ekstrak-dokumen',
                 },
                 {
                     title: 'Analisa RAB',
