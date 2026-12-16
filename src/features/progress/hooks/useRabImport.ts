@@ -4,7 +4,10 @@ import { toast } from 'sonner'
 import { analyzeRabItems } from '@/features/rab-analyzer/lib/calculate-rab-totals'
 import { analisaRabServer } from '@/features/rab-analyzer/api/analisa'
 import { parseRabPaste, parseRabWorkbook } from '@/features/rab-analyzer/lib/parse-rab-paste'
-import { parseNegoPdfFile } from '@/features/rab-analyzer/lib/parse-nego-pdf'
+import {
+    ekstrakNegoPdfUntukLaporan,
+    LABEL_SUMBER_NEGO_PDF,
+} from '../lib/import-nego-pdf'
 import {
     clearRabPasteDraft,
     loadRabPasteDraft,
@@ -27,6 +30,15 @@ export function useRabImport({ editableItems, onImport, onRequestAutoFill }: Use
     const [pendingReplace, setPendingReplace] = useState(false)
 
     const [analysis, setAnalysis] = useState<RabAnalysisResult | null>(null)
+    /** Status tahap ekstraksi PDF yang sedang berjalan (prasasti/pdfjs/model/OCR) */
+    const [statusPdf, setStatusPdf] = useState<string | null>(null)
+    /** Hasil PDF terakhir yang perlu diperiksa user (0 item / ada peringatan) */
+    const [pdfTerakhir, setPdfTerakhir] = useState<{
+        namaFile: string
+        sumberLabel: string
+        warnings: string[]
+        raw: string
+    } | null>(null)
 
     /** Analisa lewat backend. Format yang tidak dikenali backend dibaca parser lama (Hasil Nego, SPAM JP). */
     const muatAnalisa = useCallback(async (teks: string): Promise<RabAnalysisResult> => {
@@ -39,6 +51,8 @@ export function useRabImport({ editableItems, onImport, onRequestAutoFill }: Use
         setAnalyzed(false)
         setAnalysis(null)
         setPendingReplace(false)
+        setStatusPdf(null)
+        setPdfTerakhir(null)
     }, [])
 
     const commitImport = useCallback((hasilRab: RabParsedItem[]) => {
@@ -158,11 +172,24 @@ export function useRabImport({ editableItems, onImport, onRequestAutoFill }: Use
             // ── PDF Hasil Nego (Lampiran BA) ─────────────────────────────
             if (lower.endsWith('.pdf')) {
                 const loadingId = toast.loading('Membaca PDF Hasil Nego…')
+                setPdfTerakhir(null)
                 void (async () => {
                     try {
-                        const result = await parseNegoPdfFile(file, {
-                            onStatus: (pesan) => toast.loading(pesan, { id: loadingId }),
+                        const result = await ekstrakNegoPdfUntukLaporan(file, (pesan) => {
+                            setStatusPdf(pesan)
+                            toast.loading(pesan, { id: loadingId })
                         })
+                        const sumberLabel = result.sumber
+                            ? LABEL_SUMBER_NEGO_PDF[result.sumber]
+                            : 'PDF'
+                        if (result.items.length === 0 || result.warnings?.length) {
+                            setPdfTerakhir({
+                                namaFile: file.name,
+                                sumberLabel,
+                                warnings: result.warnings ?? [],
+                                raw: result.raw ?? '',
+                            })
+                        }
                         const parsed = mapRabItemsToProgressImport(result.items)
                         const items = progressItemsFromRabImport(parsed)
                         toast.dismiss(loadingId)
@@ -189,20 +216,23 @@ export function useRabImport({ editableItems, onImport, onRequestAutoFill }: Use
 
                         if (pdfTotal != null && diffPct > 0.5) {
                             toast.warning(
-                                `Import Nego (PDF): ${items.length} item. Total impor ± Rp${importTotal.toLocaleString('id-ID')} vs total PDF Rp${pdfTotal.toLocaleString('id-ID')} (selisih ${diffPct.toFixed(1)}%). Periksa item yang terpotong di PDF.`,
+                                `Import Nego (${sumberLabel}): ${items.length} item. Total impor ± Rp${importTotal.toLocaleString('id-ID')} vs total PDF Rp${pdfTotal.toLocaleString('id-ID')} (selisih ${diffPct.toFixed(1)}%). Periksa item yang terpotong di PDF.`,
                                 { duration: 10_000 },
                             )
                         } else if (pdfTotal != null) {
                             toast.success(
-                                `Import Nego (PDF): ${items.length} item · total ≈ Rp${pdfTotal.toLocaleString('id-ID')} (sesuai TOTAL NILAI NEGOSIASI)`,
+                                `Import Nego (${sumberLabel}): ${items.length} item · total ≈ Rp${pdfTotal.toLocaleString('id-ID')} (sesuai TOTAL NILAI NEGOSIASI)`,
                             )
                         } else {
                             toast.success(
-                                `Import Nego (PDF): ${items.length} item · total ± Rp${importTotal.toLocaleString('id-ID')}`,
+                                `Import Nego (${sumberLabel}): ${items.length} item · total ± Rp${importTotal.toLocaleString('id-ID')}`,
                             )
                         }
                         if (result.warnings?.length) {
                             toast.warning(result.warnings.join(' '), { duration: 10_000 })
+                            // Dialog tetap terbuka: panel peringatan + teks
+                            // mentah di dialog perlu diperiksa sebelum ditutup.
+                            return
                         }
                         setOpen(false)
                         resetDialog()
@@ -214,6 +244,8 @@ export function useRabImport({ editableItems, onImport, onRequestAutoFill }: Use
                                 ? err.message
                                 : 'Gagal membaca PDF. Pastikan file tidak terenkripsi/rusak, atau gunakan Excel Hasil Nego.',
                         )
+                    } finally {
+                        setStatusPdf(null)
                     }
                 })()
                 return
@@ -239,7 +271,7 @@ export function useRabImport({ editableItems, onImport, onRequestAutoFill }: Use
                 }
             })()
         },
-        [finishFileImport],
+        [finishFileImport, onImport, resetDialog],
     )
 
     const loadDraft = useCallback(() => {
@@ -266,6 +298,8 @@ export function useRabImport({ editableItems, onImport, onRequestAutoFill }: Use
         },
         analyzed,
         analysis,
+        statusPdf,
+        pdfTerakhir,
         pendingReplace,
         setPendingReplace,
         handleAnalyze,

@@ -28,6 +28,8 @@ export function ProgressImportRabDialog({ rabImport }: ProgressImportRabDialogPr
         setPasteText,
         analyzed,
         analysis,
+        statusPdf,
+        pdfTerakhir,
         pendingReplace,
         setPendingReplace,
         handleAnalyze,
@@ -54,7 +56,8 @@ export function ProgressImportRabDialog({ rabImport }: ProgressImportRabDialogPr
                         Unggah <strong>Excel Hasil Nego</strong> (sheet Nego) atau{' '}
                         <strong>PDF Lampiran BA Klarifikasi/Negosiasi</strong>, atau tempel data.
                         Harga yang dipakai = kolom / kolom kanan <strong>Negosiasi</strong> (bukan
-                        HPS/penawaran).
+                        HPS/penawaran). PDF digital dibaca dari teksnya; PDF hasil scan dirender
+                        lalu dibaca model/OCR, sama seperti fitur Ekstrak Dokumen.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -64,14 +67,20 @@ export function ProgressImportRabDialog({ rabImport }: ProgressImportRabDialogPr
                         <p className="text-sm font-bold">Pilih File Hasil Nego</p>
                         <p className="text-xs text-muted-foreground text-center max-w-sm">
                             Excel: <em>Hasil Nego … .xlsx</em> (sheet Nego) · PDF: lampiran BA
-                            klarifikasi/negosiasi (teks, bukan scan polos)
+                            klarifikasi/negosiasi, teks digital maupun hasil scan
                         </p>
                         <Input
                             type="file"
                             accept=".xlsx,.xls,.pdf,application/pdf"
+                            disabled={statusPdf !== null}
                             onChange={(event) => handleFileUpload(event.target.files?.[0])}
                             className="max-w-xs cursor-pointer"
                         />
+                        {statusPdf ? (
+                            <p className="text-xs text-muted-foreground" role="status">
+                                {statusPdf}
+                            </p>
+                        ) : null}
                     </div>
 
                     <div className="relative">
@@ -96,6 +105,27 @@ export function ProgressImportRabDialog({ rabImport }: ProgressImportRabDialogPr
                                 <span className="text-xs text-muted-foreground">{analysis.summary.itemCount} item</span>
                             </div>
                             <RabAnalysisSummary summary={analysis.summary} compact />
+                        </div>
+                    ) : null}
+
+                    {pdfTerakhir ? (
+                        <div className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
+                            <p className="font-medium">
+                                {pdfTerakhir.namaFile} · jalur {pdfTerakhir.sumberLabel}
+                            </p>
+                            {pdfTerakhir.warnings.map((pesan) => (
+                                <p key={pesan}>{pesan}</p>
+                            ))}
+                            {pdfTerakhir.raw ? (
+                                <details>
+                                    <summary className="cursor-pointer text-muted-foreground">
+                                        Teks mentah hasil ekstraksi untuk diperiksa
+                                    </summary>
+                                    <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded bg-muted p-3 text-xs">
+                                        {pdfTerakhir.raw}
+                                    </pre>
+                                </details>
+                            ) : null}
                         </div>
                     ) : null}
 

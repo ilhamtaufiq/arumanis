@@ -1,5 +1,7 @@
-import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
+import type jsPDF from 'jspdf'
+import { safeDownloadFilename } from '@/lib/download-file'
+
+type AutoTable = typeof import('jspdf-autotable').default
 import {
     drawReportPdfFooter,
     loadReportPdfLogosSelective,
@@ -351,6 +353,12 @@ function cleanDisplayText(value: unknown, fallback = '—'): string {
     return raw
 }
 
+/** Persen/bobot dua desimal; jangan dibulatkan ke bilangan bulat dulu. */
+export function formatPersenPdf(nilai: number | null | undefined): string {
+    const n = Number(nilai)
+    return (Number.isFinite(n) ? n : 0).toFixed(2)
+}
+
 /** Format kuantitas: satuan dulu, baru volume (mis. `m 12,5`). */
 function formatSatuanLaluVolume(
     satuan: string | null | undefined,
@@ -360,12 +368,10 @@ function formatSatuanLaluVolume(
     if (volume === null || volume === undefined || volume === '') {
         return unit || '-'
     }
-    const vol =
-        typeof volume === 'number'
-            ? Number.isFinite(volume)
-                ? String(volume)
-                : ''
-            : String(volume).trim()
+    const angka = typeof volume === 'number' ? volume : Number(String(volume).replace(',', '.'))
+    const vol = Number.isFinite(angka)
+        ? angka.toLocaleString('id-ID', { maximumFractionDigits: 3 })
+        : String(volume).trim()
     if (unit && vol !== '') return `${unit} ${vol}`
     return unit || vol || '-'
 }
@@ -405,6 +411,7 @@ function computeWeightedProgressUntilWeek(
  */
 function drawLaporanMingguanCover(
     doc: jsPDF,
+    autoTable: AutoTable,
     options: {
         logos: ReportPdfLogos
         showAms: boolean
@@ -681,11 +688,16 @@ export const generatePdf = async ({
     }
     const logos: ReportPdfLogos = await loadReportPdfLogosSelective(logoVisibility)
 
+    // Dynamic import seperti laporan-pdf.ts: jspdf/autotable tidak masuk
+    // bundle awal halaman Buat Laporan, baru diunduh saat export PDF.
+    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+        import('jspdf'),
+        import('jspdf-autotable'),
+    ])
     const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
     const pageWidth = doc.internal.pageSize.getWidth()
     const pageHeight = doc.internal.pageSize.getHeight()
     const contentWidth = pageWidth - MARGIN.left - MARGIN.right
-    const centerX = pageWidth / 2
 
     const drawPageFooter = () => {
         const total = doc.getNumberOfPages()
@@ -757,7 +769,7 @@ export const generatePdf = async ({
         lastWeek,
     )
 
-    drawLaporanMingguanCover(doc, {
+    drawLaporanMingguanCover(doc, autoTable, {
         logos,
         showAms: showLogoAms,
         showArumanis: showLogoArumanis,
@@ -870,7 +882,7 @@ export const generatePdf = async ({
                     rowNumber++,
                     item.rincian_item || '-',
                     formatSatuanLaluVolume(item.satuan, item.target_volume || 0),
-                    Math.round(item.bobot || 0).toFixed(2),
+                    formatPersenPdf(item.bobot || 0),
                 ]
 
                 const weeklyData = item.weekly_data ?? {}
@@ -885,8 +897,8 @@ export const generatePdf = async ({
                 const prevBobot = (prevPercent * bobot) / 100
                 row.push(
                     formatSatuanLaluVolume(item.satuan, accumPrevWeek),
-                    Math.round(prevPercent).toFixed(2),
-                    Math.round(prevBobot).toFixed(2),
+                    formatPersenPdf(prevPercent),
+                    formatPersenPdf(prevBobot),
                 )
 
                 const currentWeekReal = weekRealisasi(weeklyData, weekCount)
@@ -894,8 +906,8 @@ export const generatePdf = async ({
                 const currentBobot = (currentPercent * bobot) / 100
                 row.push(
                     formatSatuanLaluVolume(item.satuan, currentWeekReal),
-                    Math.round(currentPercent).toFixed(2),
-                    Math.round(currentBobot).toFixed(2),
+                    formatPersenPdf(currentPercent),
+                    formatPersenPdf(currentBobot),
                 )
 
                 const totalAccum = accumPrevWeek + currentWeekReal
@@ -903,8 +915,8 @@ export const generatePdf = async ({
                 const totalBobot = (totalPercent * bobot) / 100
                 row.push(
                     formatSatuanLaluVolume(item.satuan, totalAccum),
-                    Math.round(totalPercent).toFixed(2),
-                    Math.round(totalBobot).toFixed(2),
+                    formatPersenPdf(totalPercent),
+                    formatPersenPdf(totalBobot),
                 )
 
                 body.push(row)
@@ -916,7 +928,7 @@ export const generatePdf = async ({
             { content: 'TOTAL', styles: { fontStyle: 'bold', fillColor: COLORS.totalFill } },
             { content: '', styles: { fillColor: COLORS.totalFill } },
             {
-                content: Math.round(report.totals.total_bobot || 0).toFixed(2),
+                content: formatPersenPdf(report.totals.total_bobot || 0),
                 styles: { fontStyle: 'bold', fillColor: COLORS.totalFill },
             },
         ]
@@ -936,7 +948,7 @@ export const generatePdf = async ({
             { content: '', styles: { fillColor: COLORS.totalFill } },
             { content: '', styles: { fillColor: COLORS.totalFill } },
             {
-                content: Math.round(totalPrevBobot).toFixed(2),
+                content: formatPersenPdf(totalPrevBobot),
                 styles: { fontStyle: 'bold', fillColor: COLORS.totalFill },
             },
         )
@@ -953,7 +965,7 @@ export const generatePdf = async ({
             { content: '', styles: { fillColor: COLORS.totalFill } },
             { content: '', styles: { fillColor: COLORS.totalFill } },
             {
-                content: Math.round(totalCurrentBobot).toFixed(2),
+                content: formatPersenPdf(totalCurrentBobot),
                 styles: { fontStyle: 'bold', fillColor: COLORS.totalFill },
             },
         )
@@ -973,7 +985,7 @@ export const generatePdf = async ({
             { content: '', styles: { fillColor: COLORS.totalFill } },
             { content: '', styles: { fillColor: COLORS.totalFill } },
             {
-                content: Math.round(page1GrandTotalBobot).toFixed(2),
+                content: formatPersenPdf(page1GrandTotalBobot),
                 styles: { fontStyle: 'bold', fillColor: COLORS.totalFill },
             },
         )
@@ -1111,10 +1123,10 @@ export const generatePdf = async ({
             rekapBody.push([
                 romanNumerals[groupIndex] || rekapRowNum,
                 groupName,
-                Math.round(groupBobot).toFixed(2),
-                Math.round(groupBobotMingguLalu).toFixed(2),
-                Math.round(groupBobotMingguIni).toFixed(2),
-                Math.round(groupBobotSampai).toFixed(2),
+                formatPersenPdf(groupBobot),
+                formatPersenPdf(groupBobotMingguLalu),
+                formatPersenPdf(groupBobotMingguIni),
+                formatPersenPdf(groupBobotSampai),
             ])
             rekapRowNum++
         })
@@ -1123,19 +1135,19 @@ export const generatePdf = async ({
             '',
             { content: 'JUMLAH TOTAL', styles: { fontStyle: 'bold', fillColor: COLORS.totalFill } },
             {
-                content: Math.round(report.totals.total_bobot || 0).toFixed(2),
+                content: formatPersenPdf(report.totals.total_bobot || 0),
                 styles: { fontStyle: 'bold', fillColor: COLORS.totalFill },
             },
             {
-                content: Math.round(totalBobotMingguLalu).toFixed(2),
+                content: formatPersenPdf(totalBobotMingguLalu),
                 styles: { fontStyle: 'bold', fillColor: COLORS.totalFill },
             },
             {
-                content: Math.round(totalBobotMingguIni).toFixed(2),
+                content: formatPersenPdf(totalBobotMingguIni),
                 styles: { fontStyle: 'bold', fillColor: COLORS.totalFill },
             },
             {
-                content: Math.round(totalBobotSampai).toFixed(2),
+                content: formatPersenPdf(totalBobotSampai),
                 styles: { fontStyle: 'bold', fillColor: COLORS.totalFill },
             },
         ])
@@ -1193,11 +1205,11 @@ export const generatePdf = async ({
         // Ringkasan prestasi
         let finalY = getAutoTableFinalY(doc) + 8
         const metrics = [
-            ['PRESTASI REALISASI S/D MINGGU LALU', Math.round(totalBobotMingguLalu).toFixed(2)],
-            ['PRESTASI REALISASI MINGGU INI', Math.round(totalBobotMingguIni).toFixed(2)],
-            ['PRESTASI REALISASI S/D MINGGU INI', Math.round(totalBobotSampai).toFixed(2)],
-            ['PRESTASI RENCANA S/D MINGGU INI', Math.round(totalRencanaSampai).toFixed(2)],
-            ['DEVIASI S/D MINGGU INI', Math.round(deviasi).toFixed(2)],
+            ['PRESTASI REALISASI S/D MINGGU LALU', formatPersenPdf(totalBobotMingguLalu)],
+            ['PRESTASI REALISASI MINGGU INI', formatPersenPdf(totalBobotMingguIni)],
+            ['PRESTASI REALISASI S/D MINGGU INI', formatPersenPdf(totalBobotSampai)],
+            ['PRESTASI RENCANA S/D MINGGU INI', formatPersenPdf(totalRencanaSampai)],
+            ['DEVIASI S/D MINGGU INI', formatPersenPdf(deviasi)],
         ]
         const metricsH = metrics.length * 5.5 + 4
         if (finalY + metricsH > pageHeight - MARGIN.bottom - 55) {
@@ -1426,6 +1438,7 @@ export const generatePdf = async ({
         const kemajuanBody: PdfTable = []
         let kemajuanRowNum = 1
         let grandTotalBobotHasil = 0
+        let grandTotalBobot = 0
 
         Object.entries(groupedItems).forEach(([groupName, items], groupIndex) => {
             kemajuanBody.push([
@@ -1460,6 +1473,7 @@ export const generatePdf = async ({
                 const bobotHasil = (prosentase * bobot) / 100
                 subTotalBobot += bobot
                 subTotalBobotHasil += bobotHasil
+                grandTotalBobot += bobot
                 grandTotalBobotHasil += bobotHasil
 
                 // SATUAN VOLUME = satuan saja; VOLUME = satuan dulu, baru angka realisasi
@@ -1499,7 +1513,9 @@ export const generatePdf = async ({
             },
             { content: '', styles: { fillColor: COLORS.totalFill } },
             {
-                content: '100.00',
+                content: formatPersenPdf(
+                    report.totals.total_bobot > 0 ? report.totals.total_bobot : grandTotalBobot,
+                ),
                 styles: { fontStyle: 'bold', fillColor: COLORS.totalFill },
             },
             { content: '', styles: { fillColor: COLORS.totalFill } },
@@ -1635,6 +1651,9 @@ export const generatePdf = async ({
     const safeName =
         fileName ||
         `Laporan_Mingguan_${(report.pekerjaan.nama || 'progress').replace(/\s+/g, '_')}.pdf`
-    const finalName = safeName.endsWith('.pdf') ? safeName : `${safeName}.pdf`
+    const finalName = safeDownloadFilename(
+        safeName.endsWith('.pdf') ? safeName : `${safeName}.pdf`,
+        'Laporan_Mingguan.pdf',
+    )
     doc.save(finalName)
 }

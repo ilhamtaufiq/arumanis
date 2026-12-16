@@ -92,8 +92,8 @@ Lisensi berikut tidak berupa lisensi permisif standar (MIT, Apache-2.0, BSD, ISC
 | express | 5.2.1 | MIT | https://expressjs.com/ |
 | hono | 4.12.27 | MIT | https://hono.dev |
 | html2canvas | 1.4.1 | MIT | https://html2canvas.hertzen.com |
-| jspdf | 2.5.2 | MIT | https://github.com/mrrio/jspdf |
-| jspdf-autotable | 5.0.7 | MIT | https://simonbengtsson.github.io/jsPDF-AutoTable |
+| jspdf | 4.2.1 | MIT | https://github.com/mrrio/jspdf |
+| jspdf-autotable | 5.0.9 | MIT | https://simonbengtsson.github.io/jsPDF-AutoTable |
 | jszip | 3.10.1 | (MIT OR GPL-3.0-or-later) | https://github.com/Stuk/jszip |
 | laravel-echo | 2.3.7 | MIT | https://github.com/laravel/echo/tree/2.x/packages/laravel-echo |
 | leaflet | 1.9.4 | BSD-2-Clause | https://leafletjs.com/ |
@@ -105,7 +105,7 @@ Lisensi berikut tidak berupa lisensi permisif standar (MIT, Apache-2.0, BSD, ISC
 | next-themes | 0.4.6 | MIT | https://github.com/pacocoursey/next-themes |
 | ogl | 1.0.11 | Unlicense | https://github.com/oframe/ogl#readme |
 | pdf-lib | 1.17.1 | MIT | https://pdf-lib.js.org |
-| pdfjs-dist | 4.10.38 | Apache-2.0 | https://mozilla.github.io/pdf.js/ |
+| pdfjs-dist | 6.5.438 | Apache-2.0 | https://mozilla.github.io/pdf.js/ |
 | pino | 10.3.1 | MIT | https://getpino.io |
 | pusher-js | 8.5.0 | MIT | https://github.com/pusher/pusher-js |
 | qrcode | 1.5.4 | MIT | http://github.com/soldair/node-qrcode |
