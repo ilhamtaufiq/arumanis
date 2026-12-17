@@ -31,8 +31,8 @@ export function KanbanColumnView({
     return (
         <div
             className={cn(
-                'flex flex-col h-full max-h-full w-[min(85vw,320px)] shrink-0 snap-center rounded-2xl border bg-background/90 shadow-sm backdrop-blur-sm transition-[box-shadow,border-color] duration-200',
-                'sm:w-[300px] sm:snap-start lg:w-[320px]',
+                'flex flex-col h-full max-h-full w-[min(85vw,340px)] shrink-0 snap-center rounded-2xl border bg-background/90 shadow-sm backdrop-blur-sm transition-[box-shadow,border-color] duration-200',
+                'sm:w-auto sm:min-w-[280px] sm:flex-1 sm:shrink sm:snap-start lg:min-w-[320px]',
                 isOver && 'border-primary/60 ring-2 ring-primary/25',
             )}
         >
@@ -81,7 +81,7 @@ export function KanbanColumnView({
             <div
                 ref={setNodeRef}
                 className={cn(
-                    'flex-1 min-h-0 overflow-y-auto p-2.5 transition-colors sm:p-3',
+                    'flex flex-1 min-h-0 flex-col gap-3 overflow-y-auto p-2.5 transition-colors sm:p-3',
                     isOver && 'bg-primary/5',
                 )}
             >

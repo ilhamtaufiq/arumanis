@@ -52,16 +52,16 @@ export function KanbanHero({
 }: KanbanHeroProps) {
     return (
         <section className="overflow-hidden rounded-2xl border bg-gradient-to-br from-card via-card to-muted/40 shadow-sm">
-            <div className="border-b bg-muted/20 px-3 py-4 sm:px-5 sm:py-5 md:px-6">
-                <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="border-b bg-muted/20 px-3 py-3 sm:px-5 sm:py-3.5 md:px-6">
+                <div className="flex flex-col gap-2.5 sm:gap-3 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0 space-y-2">
                         <div className="flex items-start gap-2.5 sm:items-center sm:gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary sm:h-10 sm:w-10">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                                 <Columns3 className="h-4 w-4 sm:h-5 sm:w-5" />
                             </div>
                             <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <h1 className="text-balance text-xl font-bold tracking-tight sm:text-2xl">
+                                    <h1 className="text-balance text-lg font-bold tracking-tight sm:text-xl">
                                         {title}
                                     </h1>
                                     {!canManage && (
@@ -105,7 +105,7 @@ export function KanbanHero({
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 px-3 py-3 sm:gap-3 sm:px-5 sm:py-4 md:px-6 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3 md:px-6 lg:grid-cols-4">
                 <StatCard label="Total Kartu" value={stats.total} accent="bg-foreground" />
                 {columns.map((column) => (
                     <StatCard
@@ -118,7 +118,7 @@ export function KanbanHero({
                 ))}
             </div>
 
-            <div className="flex flex-col gap-3 border-t bg-background/60 px-3 py-3 sm:px-5 sm:py-4 md:flex-row md:items-center md:justify-between md:px-6">
+            <div className="flex flex-col gap-2.5 border-t bg-background/60 px-3 py-2.5 sm:px-5 sm:py-3 md:flex-row md:items-center md:justify-between md:px-6">
                 <div className="relative w-full md:max-w-sm">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
@@ -173,7 +173,7 @@ function StatCard({
     dotColor?: string | null
 }) {
     return (
-        <div className="rounded-xl border bg-background/80 px-3 py-2.5 shadow-sm sm:px-4 sm:py-3">
+        <div className="rounded-xl border bg-background/80 px-3 py-2 shadow-sm sm:px-4 sm:py-2.5">
             <div className="flex min-w-0 items-center gap-2">
                 {dotColor ? (
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: dotColor }} />
@@ -184,7 +184,7 @@ function StatCard({
                     {label}
                 </p>
             </div>
-            <p className="mt-1.5 text-xl font-semibold tabular-nums tracking-tight sm:mt-2 sm:text-2xl">{value}</p>
+            <p className="mt-1 text-lg font-semibold tabular-nums tracking-tight sm:text-xl">{value}</p>
         </div>
     )
 }

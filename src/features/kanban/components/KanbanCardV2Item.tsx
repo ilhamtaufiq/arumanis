@@ -107,7 +107,7 @@ export function KanbanCardV2Item({ card, column, canManage, accentColor = '#6474
                 }
             }}
             className={cn(
-                'group relative flex cursor-pointer flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-xs transition-[box-shadow,border-color] duration-200',
+                'group relative flex shrink-0 cursor-pointer flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-xs transition-[box-shadow,border-color] duration-200 sm:p-5',
                 'hover:border-foreground/20 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 isDragging && 'z-10 rotate-1 cursor-grabbing shadow-lg ring-2 ring-primary/25',
             )}
@@ -132,7 +132,7 @@ export function KanbanCardV2Item({ card, column, canManage, accentColor = '#6474
                                 <GripVertical className='h-4 w-4' />
                             </button>
                         )}
-                        <h3 className='min-w-0 flex-1 line-clamp-2 break-words text-sm leading-snug font-medium'>
+                        <h3 className='min-w-0 flex-1 line-clamp-2 break-words text-[15px] leading-snug font-medium'>
                             {card.title}
                         </h3>
                     </div>

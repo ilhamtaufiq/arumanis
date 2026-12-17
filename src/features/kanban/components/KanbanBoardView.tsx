@@ -143,7 +143,7 @@ export function KanbanBoardView({
 
                 <DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.18, 0.67, 0.6, 1)' }}>
                     {activeCard && activeColumn ? (
-                        <div className='w-[min(85vw,320px)] cursor-grabbing sm:w-[300px] lg:w-[320px]'>
+                        <div className='w-[min(85vw,340px)] cursor-grabbing sm:w-[320px] lg:w-[360px]'>
                             <KanbanCardV2Item
                                 card={activeCard}
                                 column={activeColumn}
