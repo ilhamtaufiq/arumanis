@@ -123,9 +123,9 @@ export function KanbanBoardView({
             >
                 <div
                     className={
-                        'flex h-full items-stretch gap-3 overflow-x-auto overflow-y-hidden ' +
+                        'flex h-full items-stretch gap-2.5 overflow-x-auto overflow-y-hidden ' +
                         'scroll-smooth snap-x snap-mandatory touch-pan-x pb-2 ' +
-                        'sm:gap-4 sm:snap-none ' +
+                        'sm:gap-3 sm:snap-none ' +
                         '[-ms-overflow-style:none] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5'
                     }
                 >

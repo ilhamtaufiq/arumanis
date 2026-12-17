@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, LayoutGrid, TableProperties } from 'lucide-react'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { Button } from '@/components/ui/button'
+import { useSidebar } from '@/components/ui/sidebar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthStore } from '@/stores/auth-stores'
 import { computeBoardStats, filterKanbanBoard, sortColumns, type KanbanSourceFilter } from '../lib/kanban-board'
@@ -20,7 +21,30 @@ function getInitialViewMode(): KanbanViewMode {
     return window.localStorage.getItem(KANBAN_VIEW_STORAGE_KEY) === 'table' ? 'table' : 'board'
 }
 
+/**
+ * Board kanban butuh lebar penuh: sidebar diciutkan jadi rail ikon selama
+ * halaman ini terbuka (desktop saja), lalu keadaan awal dipulihkan saat
+ * keluar halaman. Pemulihan wajib karena setOpen menulis cookie
+ * sidebar_state, supaya preferensi sidebar di halaman lain tidak berubah.
+ * Keadaan awal ditangkap sekali lewat ref agar effect tidak berulang saat
+ * user membuka sidebar manual lewat tombol toggle di halaman ini.
+ */
+function useCiutkanSidebarDiKanban() {
+    const { open, setOpen, isMobile } = useSidebar()
+    const keadaanAwalRef = useRef(open)
+    const setOpenRef = useRef(setOpen)
+    setOpenRef.current = setOpen
+
+    useEffect(() => {
+        const keadaanAwal = keadaanAwalRef.current
+        if (isMobile || !keadaanAwal) return
+        setOpenRef.current(false)
+        return () => setOpenRef.current(keadaanAwal)
+    }, [isMobile])
+}
+
 export default function KanbanPage() {
+    useCiutkanSidebarDiKanban()
     const { auth } = useAuthStore()
     const isAdmin = auth.user?.roles?.includes('admin') ?? false
     const [importOpen, setImportOpen] = useState(false)
@@ -49,7 +73,7 @@ export default function KanbanPage() {
         <>
             <Header fixed />
 
-            <Main fixed className="flex min-h-0 flex-col gap-2.5 pb-3 sm:gap-3 sm:pb-4">
+            <Main fixed className="flex min-h-0 flex-col gap-2.5 px-2 pb-3 sm:gap-3 sm:px-3 sm:pb-4">
                 {isLoading ? (
                     <KanbanPageSkeleton />
                 ) : isError || !board || !filteredBoard || !stats ? (
@@ -119,7 +143,7 @@ export default function KanbanPage() {
                             </div>
                         </div>
 
-                        <div className='min-h-0 flex-1 overflow-hidden rounded-xl border bg-muted/15 p-2 sm:rounded-2xl sm:p-3'>
+                        <div className='min-h-0 flex-1 overflow-hidden rounded-xl border bg-muted/15 p-1.5 sm:rounded-2xl sm:p-2'>
                             {viewMode === 'board' ? (
                                 <KanbanBoardView
                                     board={filteredBoard}
@@ -152,7 +176,7 @@ function KanbanPageSkeleton() {
                     ))}
                 </div>
             </div>
-            <div className="flex gap-3 overflow-hidden rounded-xl border p-2 sm:gap-4 sm:rounded-2xl sm:p-3">
+            <div className="flex gap-2.5 overflow-hidden rounded-xl border p-1.5 sm:gap-3 sm:rounded-2xl sm:p-2">
                 {Array.from({ length: 3 }).map((_, index) => (
                     <Skeleton
                         key={index}
