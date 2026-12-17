@@ -302,7 +302,9 @@ export default function AppSettingsForm() {
                             </SelectContent>
                         </Select>
                         <p className="text-sm text-muted-foreground">
-                            Tahun ini akan digunakan sebagai filter default di seluruh aplikasi
+                            Tahun ini akan digunakan sebagai filter default di seluruh aplikasi. Mengganti tahun
+                            anggaran membuat deret nomor surat/register mulai lagi dari 1, dan tahun lama terkunci
+                            untuk nomor baru.
                         </p>
                     </div>
 
