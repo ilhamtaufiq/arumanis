@@ -53,6 +53,6 @@ export async function renderThumbnail(
     canvas.height = Math.ceil(viewport.height)
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('Canvas tidak tersedia.')
-    await halaman.render({ canvasContext: ctx, viewport }).promise
+    await halaman.render({ canvas, canvasContext: ctx, viewport }).promise
     return canvas.toDataURL('image/jpeg', 0.8)
 }

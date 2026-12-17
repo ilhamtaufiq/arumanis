@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { PDFDocumentLoadingTask } from 'pdfjs-dist'
 
 /**
  * Load file info (size + PDF page count) from a URL.
@@ -19,16 +20,15 @@ export function useFileInfo(url: string, ext: string, providedSize?: number | nu
         // pdfjs downloads the entire file body.
         if (!enabled || ext !== 'pdf') return
 
-        let task: { destroy: () => void } | null = null
+        let task: PDFDocumentLoadingTask | null = null
         ;(async () => {
             try {
                 const pdfjs = await import('pdfjs-dist')
-                try {
-                    task = await pdfjs.getDocument({ url, disableWorker: true }).promise
-                } catch {
-                    task = await pdfjs.getDocument(url).promise
-                }
-                if (!cancelled) setPageCount(task.numPages)
+                const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
+                pdfjs.GlobalWorkerOptions.workerSrc = worker.default
+                task = pdfjs.getDocument({ url })
+                const doc = await task.promise
+                if (!cancelled) setPageCount(doc.numPages)
             } catch {
                 // ignore — page count unavailable
             }
@@ -36,7 +36,7 @@ export function useFileInfo(url: string, ext: string, providedSize?: number | nu
 
         return () => {
             cancelled = true
-            task?.destroy?.()
+            void task?.destroy().catch(() => undefined)
         }
     }, [url, ext, providedSize, enabled])
 

@@ -77,8 +77,10 @@ export async function ocrPdfLines(
     onStatus?: (pesan: string) => void,
 ): Promise<OcrPdfResult> {
     const pdfjsLib = await loadPdfJs()
-    const bytes = data instanceof Uint8Array ? data : new Uint8Array(data)
-    const doc = await pdfjsLib.getDocument({ data: bytes, useSystemFonts: true }).promise
+    // Salin buffer: pdf.js mengambil alih (detach) data yang diberikan.
+    const bytes = data instanceof Uint8Array ? data.slice() : new Uint8Array(data.slice(0))
+    const tugas = pdfjsLib.getDocument({ data: bytes, useSystemFonts: true })
+    const doc = await tugas.promise
     const pageCount = doc.numPages
     const pagesProcessed = Math.min(pageCount, OCR_MAX_PAGES)
 
@@ -101,9 +103,10 @@ export async function ocrPdfLines(
             // Latar putih: halaman scan bisa transparan di area kosong.
             ctx.fillStyle = '#ffffff'
             ctx.fillRect(0, 0, canvas.width, canvas.height)
-            await page.render({ canvasContext: ctx, viewport }).promise
+            await page.render({ canvas, canvasContext: ctx, viewport }).promise
             const { data: hasil } = await worker.recognize(canvas)
             lines.push(...hasil.text.split(/\r?\n/))
+            page.cleanup()
         }
         return { lines: normalizeOcrLines(lines), pageCount, pagesProcessed }
     } finally {
@@ -112,5 +115,6 @@ export async function ocrPdfLines(
         } catch {
             // abaikan kegagalan terminate
         }
+        await tugas.destroy().catch(() => undefined)
     }
 }

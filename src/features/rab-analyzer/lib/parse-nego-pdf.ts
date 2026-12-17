@@ -76,9 +76,13 @@ function looksLikeGroupTitle(line: string): boolean {
  */
 export async function extractPdfTextLines(file: ArrayBuffer | Uint8Array): Promise<string[]> {
     const pdfjsLib = await loadPdfJs()
-    const data = file instanceof Uint8Array ? file : new Uint8Array(file)
-    const doc = await pdfjsLib.getDocument({ data, useSystemFonts: true }).promise
+    // Salin buffer: pdf.js mengambil alih (detach) data yang diberikan,
+    // buffer pemanggil masih dipakai jalur berikutnya (render VLM/OCR).
+    const data = file instanceof Uint8Array ? file.slice() : new Uint8Array(file.slice(0))
+    const tugas = pdfjsLib.getDocument({ data, useSystemFonts: true })
     const lines: string[] = []
+    try {
+    const doc = await tugas.promise
 
     for (let p = 1; p <= doc.numPages; p += 1) {
         const page = await doc.getPage(p)
@@ -115,6 +119,10 @@ export async function extractPdfTextLines(file: ArrayBuffer | Uint8Array): Promi
                 .trim()
             if (line) lines.push(line)
         }
+        page.cleanup()
+    }
+    } finally {
+        await tugas.destroy().catch(() => undefined)
     }
 
     return lines
@@ -281,7 +289,7 @@ export function extractPdfNegoGrandTotal(lines: string[]): number | null {
 }
 
 /** Sumber baris teks yang akhirnya diparse pada parseNegoPdfFile. */
-export type NegoPdfSumber = 'prasasti' | 'pdfjs' | 'ocr'
+export type NegoPdfSumber = 'prasasti' | 'pdfjs' | 'vlm' | 'ocr'
 
 export type NegoPdfParseResult = {
     items: RabParsedItem[]
@@ -292,6 +300,15 @@ export type NegoPdfParseResult = {
     /** Diisi parseNegoPdfFile; kosong bila parse dari daftar baris langsung */
     sumber?: NegoPdfSumber
     /** Peringatan non-fatal, mis. OCR dibatasi 10 halaman pertama */
+    warnings?: string[]
+    /** Teks mentah yang terbaca; ditampilkan untuk diperiksa bila 0 item */
+    raw?: string
+}
+
+/** Hasil jalur scan model VLM (render halaman), diisi pemanggil dari alur Ekstrak terpadu. */
+export type NegoPdfHasilScan = {
+    hasil: NegoPdfParseResult
+    raw: string
     warnings?: string[]
 }
 
@@ -364,6 +381,12 @@ export type ParseNegoPdfFileOptions = {
     ekstrakServer?: typeof ekstrakPdfServer
     ekstrakPdfjs?: typeof extractPdfTextLines
     ocr?: typeof ocrPdfLines
+    /**
+     * Jalur PDF scan lewat model VLM (render halaman, alur Ekstrak terpadu).
+     * Dicoba sebelum OCR tesseract; kegagalan/0 item lanjut ke OCR dengan
+     * peringatan, bukan diam-diam. Tanpa hook ini perilaku lama dipertahankan.
+     */
+    scanVlm?: (file: File, onStatus?: (pesan: string) => void) => Promise<NegoPdfHasilScan>
 }
 
 /**
@@ -375,8 +398,9 @@ export type ParseNegoPdfFileOptions = {
  *    OCR tidak memperbaiki format.
  * 2. Endpoint gagal/kosong (termasuk PDF scan, empty=true) → pdfjs.
  *    Baris berarti → parse (0 item berarti format tak dikenal, tanpa OCR).
- * 3. Tidak ada baris teks berarti dari keduanya (PDF scan) → OCR
- *    maks 10 halaman pertama, lalu parse baris hasil OCR.
+ * 3. Tidak ada baris teks berarti dari keduanya (PDF scan) → render +
+ *    model VLM (bila hook scanVlm diberikan, alur Ekstrak terpadu), lalu
+ *    OCR tesseract maks 10 halaman pertama bila VLM gagal/0 item.
  *
  * Hasil 0 item dikembalikan apa adanya (sumber + warnings membedakan
  * "OCR jalan tapi tak ada item" dari "teks terbaca, format tak dikenal");
@@ -415,7 +439,12 @@ export async function parseNegoPdfFile(
         return {
             ...terbaik.hasil,
             sumber: terbaik.sumber,
-            warnings: ['Teks PDF terbaca, tetapi tidak ada baris item nego yang dikenali.'],
+            raw: terbaik.hasil.items.length === 0
+                ? (terbaik.sumber === 'pdfjs' ? linesPdfjs : dariServer.lines).join('\n')
+                : undefined,
+            warnings: terbaik.hasil.items.length === 0
+                ? ['Teks PDF terbaca, tetapi tidak ada baris item nego yang dikenali.']
+                : undefined,
         }
     }
 
@@ -425,6 +454,7 @@ export async function parseNegoPdfFile(
         return {
             ...hasil,
             sumber: 'pdfjs',
+            raw: hasil.items.length === 0 ? linesPdfjs.join('\n') : undefined,
             warnings: hasil.items.length === 0
                 ? ['Teks PDF terbaca, tetapi tidak ada baris item nego yang dikenali.']
                 : undefined,
@@ -432,23 +462,77 @@ export async function parseNegoPdfFile(
     }
 
     // Tidak ada text layer berarti: PDF hasil scan (atau berkas rusak,
-    // yang akan gagal juga saat OCR membuka dokumennya).
+    // yang akan gagal juga saat dirender/di-OCR).
+    const peringatanScan: string[] = []
+    let rawVlm = ''
+    if (options.scanVlm) {
+        const berkasScan = file instanceof File
+            ? file
+            : new File(
+                  [data instanceof Uint8Array ? data.slice() : data],
+                  'hasil-nego.pdf',
+                  { type: 'application/pdf' },
+              )
+        try {
+            const dariVlm = await options.scanVlm(berkasScan, onStatus)
+            rawVlm = dariVlm.raw
+            if (dariVlm.hasil.items.length > 0) {
+                const warnings = [...(dariVlm.warnings ?? [])]
+                return {
+                    ...dariVlm.hasil,
+                    sumber: 'vlm',
+                    raw: dariVlm.raw,
+                    warnings: warnings.length > 0 ? warnings : undefined,
+                }
+            }
+            peringatanScan.push(
+                'Model VLM membaca PDF scan, tetapi tidak ada baris item nego yang dikenali; lanjut ke OCR.',
+                ...(dariVlm.warnings ?? []),
+            )
+            onStatus?.('Hasil model belum ada item, lanjut OCR…')
+        } catch (err) {
+            const pesan = err instanceof Error && err.message ? err.message : 'model tidak tersedia'
+            peringatanScan.push(`Model VLM gagal membaca PDF scan (${pesan}); lanjut ke OCR.`)
+            onStatus?.('Model VLM gagal, lanjut OCR…')
+        }
+    }
+
     let hasilOcr: Awaited<ReturnType<typeof ocrPdfLines>>
     try {
         hasilOcr = await ocr(data, onStatus)
     } catch (err) {
+        if (rawVlm.trim()) {
+            return {
+                items: [],
+                pdfGrandTotal: extractPdfNegoGrandTotal(rawVlm.split(/\r?\n/)),
+                importGrandTotal: 0,
+                sumber: 'vlm',
+                raw: rawVlm,
+                warnings: [...peringatanScan, 'OCR juga gagal membaca PDF scan ini.'],
+            }
+        }
         throw new Error(
             'Berkas PDF tidak terbaca sama sekali. Pastikan file tidak terenkripsi/rusak, atau gunakan Excel Hasil Nego.',
             { cause: err },
         )
     }
     if (!hasMeaningfulTextLines(hasilOcr.lines)) {
+        if (rawVlm.trim()) {
+            return {
+                items: [],
+                pdfGrandTotal: extractPdfNegoGrandTotal(rawVlm.split(/\r?\n/)),
+                importGrandTotal: 0,
+                sumber: 'vlm',
+                raw: rawVlm,
+                warnings: [...peringatanScan, 'OCR tidak menghasilkan teks yang berarti dari PDF scan ini.'],
+            }
+        }
         throw new Error(
             'Berkas PDF tidak terbaca sama sekali, termasuk lewat OCR. Periksa kualitas scan, atau gunakan Excel Hasil Nego.',
         )
     }
     const hasil = parseNegoPdfLinesDetailed(hasilOcr.lines)
-    const warnings: string[] = []
+    const warnings: string[] = [...peringatanScan]
     if (hasilOcr.pageCount > OCR_MAX_PAGES) {
         warnings.push(
             `PDF ${hasilOcr.pageCount} halaman; OCR dibatasi ${OCR_MAX_PAGES} halaman pertama, item di halaman berikutnya tidak ikut terimpor.`,
@@ -457,5 +541,10 @@ export async function parseNegoPdfFile(
     if (hasil.items.length === 0) {
         warnings.push('OCR selesai, tetapi tidak ada baris item nego yang terbaca dari hasil scan.')
     }
-    return { ...hasil, sumber: 'ocr', warnings: warnings.length > 0 ? warnings : undefined }
+    return {
+        ...hasil,
+        sumber: 'ocr',
+        raw: hasil.items.length === 0 ? hasilOcr.lines.join('\n') : undefined,
+        warnings: warnings.length > 0 ? warnings : undefined,
+    }
 }

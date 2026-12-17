@@ -11,6 +11,7 @@ import { hasMeaningfulTextLines, normalizeOcrLines } from '../lib/ocr-pdf'
 import {
     parseNegoPdfFile,
     parseNegoPdfLines,
+    parseNegoPdfLinesDetailed as parseNegoPdfLinesDetailedUntukTest,
     pilihHasilParseTerbaik,
     type NegoPdfParseResult,
 } from '../lib/parse-nego-pdf'
@@ -142,6 +143,10 @@ describe('parseNegoPdfFile fallback', () => {
         })
         expect(result.sumber).toBe('pdfjs')
         expect(result.items).toHaveLength(3)
+        // Item ketemu lewat pdfjs: tidak boleh ada peringatan 0 item.
+        expect(result.warnings).toBeUndefined()
+        // Harga yang dipakai kolom kanan Negosiasi (250.000), bukan penawaran (275.000).
+        expect(result.items[0].hargaSatuan).toBe(250000)
     })
 
     it('text layer ada tapi format tak dikenal di kedua sumber: 0 item + peringatan, tanpa OCR', async () => {
@@ -226,5 +231,65 @@ describe('parseNegoPdfFile fallback', () => {
                 ocr: async () => ({ lines: [], pageCount: 1, pagesProcessed: 1 }),
             }),
         ).rejects.toThrow(/tidak terbaca sama sekali, termasuk lewat OCR/)
+    })
+
+    it('PDF scan: VLM menghasilkan item, OCR tidak dipanggil, harga kolom kanan negosiasi', async () => {
+        const status: string[] = []
+        const result = await parseNegoPdfFile(PDF_BYTES, {
+            onStatus: (pesan) => status.push(pesan),
+            ekstrakServer: async () => ({ lines: [], pageCount: 1, empty: true }),
+            ekstrakPdfjs: async () => [],
+            scanVlm: async (_file, onStatus) => {
+                onStatus?.('Membaca halaman 1 dari 1 dengan model…')
+                return { hasil: parseNegoPdfLinesDetailedUntukTest(LINES_ITEM), raw: ITEM, warnings: [] }
+            },
+            ocr: ocrTidakDipanggil,
+        })
+        expect(result.sumber).toBe('vlm')
+        expect(result.items).toHaveLength(3)
+        expect(result.items[0].hargaSatuan).toBe(250000)
+        expect(status).toContain('Membaca halaman 1 dari 1 dengan model…')
+    })
+
+    it('PDF scan: VLM gagal lanjut OCR dengan peringatan, bukan diam-diam', async () => {
+        const result = await parseNegoPdfFile(PDF_BYTES, {
+            ekstrakServer: async () => null,
+            ekstrakPdfjs: async () => [],
+            scanVlm: async () => {
+                throw new Error('model tidak tersedia (503)')
+            },
+            ocr: async () => ({ lines: LINES_ITEM, pageCount: 1, pagesProcessed: 1 }),
+        })
+        expect(result.sumber).toBe('ocr')
+        expect(result.items).toHaveLength(3)
+        expect(result.warnings?.join(' ')).toMatch(/Model VLM gagal.*lanjut ke OCR/)
+    })
+
+    it('PDF scan: VLM 0 item lanjut OCR; keduanya 0 item mengembalikan teks mentah', async () => {
+        const dariOcr = await parseNegoPdfFile(PDF_BYTES, {
+            ekstrakServer: async () => null,
+            ekstrakPdfjs: async () => [],
+            scanVlm: async () => ({
+                hasil: { items: [], pdfGrandTotal: null, importGrandTotal: 0 },
+                raw: 'teks model tanpa item',
+            }),
+            ocr: async () => ({ lines: LINES_ITEM, pageCount: 1, pagesProcessed: 1 }),
+        })
+        expect(dariOcr.sumber).toBe('ocr')
+        expect(dariOcr.items).toHaveLength(3)
+        expect(dariOcr.warnings?.join(' ')).toMatch(/tidak ada baris item nego yang dikenali; lanjut ke OCR/)
+
+        const kosong = await parseNegoPdfFile(PDF_BYTES, {
+            ekstrakServer: async () => null,
+            ekstrakPdfjs: async () => [],
+            scanVlm: async () => ({
+                hasil: { items: [], pdfGrandTotal: null, importGrandTotal: 0 },
+                raw: 'teks model tanpa item',
+            }),
+            ocr: async () => ({ lines: LINES_TANPA_ITEM, pageCount: 1, pagesProcessed: 1 }),
+        })
+        expect(kosong.items).toHaveLength(0)
+        expect(kosong.raw).toContain('Baris keterangan tambahan')
+        expect(kosong.warnings?.length).toBeGreaterThan(0)
     })
 })

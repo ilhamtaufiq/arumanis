@@ -41,11 +41,13 @@ export async function renderPdfHalamanKeGambar(
 ): Promise<RenderPdfHasil> {
     const pdfjsLib = await loadPdfJs()
     const data = new Uint8Array(await file.arrayBuffer())
-    const doc = await pdfjsLib.getDocument({ data, useSystemFonts: true }).promise
+    const tugas = pdfjsLib.getDocument({ data, useSystemFonts: true })
+    const doc = await tugas.promise
     const totalHalaman = doc.numPages
     const halamanDirender = Math.min(totalHalaman, maksHalaman)
 
     const gambar: File[] = []
+    try {
     for (let p = 1; p <= halamanDirender; p += 1) {
         onStatus?.(`Merender halaman ${p} dari ${halamanDirender}…`)
         const page = await doc.getPage(p)
@@ -58,8 +60,12 @@ export async function renderPdfHalamanKeGambar(
         // Latar putih: halaman scan bisa transparan di area kosong.
         ctx.fillStyle = '#ffffff'
         ctx.fillRect(0, 0, canvas.width, canvas.height)
-        await page.render({ canvasContext: ctx, viewport }).promise
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise
         gambar.push(await canvasKePng(canvas, `halaman-${p}.png`))
+        page.cleanup()
+    }
+    } finally {
+        await tugas.destroy().catch(() => undefined)
     }
     return { gambar, totalHalaman }
 }
