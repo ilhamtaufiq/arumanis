@@ -55,6 +55,7 @@ import { Route as MLoungeRouteImport } from './routes/m/lounge'
 import { Route as MLapanganRouteImport } from './routes/m/lapangan'
 import { Route as MCariRouteImport } from './routes/m/cari'
 import { Route as AuthenticatedTemplateDokumenRouteImport } from './routes/_authenticated/template-dokumen'
+import { Route as AuthenticatedPenomoranRouteImport } from './routes/_authenticated/penomoran'
 import { Route as AuthenticatedPengawasRouteImport } from './routes/_authenticated/pengawas'
 import { Route as AuthenticatedPengaturanSkRouteImport } from './routes/_authenticated/pengaturan-sk'
 import { Route as AuthenticatedPengaturanNomorSuratRouteImport } from './routes/_authenticated/pengaturan-nomor-surat'
@@ -419,6 +420,11 @@ const AuthenticatedTemplateDokumenRoute =
     path: '/template-dokumen',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedPenomoranRoute = AuthenticatedPenomoranRouteImport.update({
+  id: '/penomoran',
+  path: '/penomoran',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedPengawasRoute = AuthenticatedPengawasRouteImport.update({
   id: '/pengawas',
   path: '/pengawas',
@@ -1222,6 +1228,7 @@ export interface FileRoutesByFullPath {
   '/pengaturan-nomor-surat': typeof AuthenticatedPengaturanNomorSuratRoute
   '/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
   '/pengawas': typeof AuthenticatedPengawasRoute
+  '/penomoran': typeof AuthenticatedPenomoranRoute
   '/template-dokumen': typeof AuthenticatedTemplateDokumenRoute
   '/m/cari': typeof MCariRoute
   '/m/lapangan': typeof MLapanganRoute
@@ -1399,6 +1406,7 @@ export interface FileRoutesByTo {
   '/pengaturan-nomor-surat': typeof AuthenticatedPengaturanNomorSuratRoute
   '/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
   '/pengawas': typeof AuthenticatedPengawasRoute
+  '/penomoran': typeof AuthenticatedPenomoranRoute
   '/template-dokumen': typeof AuthenticatedTemplateDokumenRoute
   '/m/cari': typeof MCariRoute
   '/m/lapangan': typeof MLapanganRoute
@@ -1581,6 +1589,7 @@ export interface FileRoutesById {
   '/_authenticated/pengaturan-nomor-surat': typeof AuthenticatedPengaturanNomorSuratRoute
   '/_authenticated/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
   '/_authenticated/pengawas': typeof AuthenticatedPengawasRoute
+  '/_authenticated/penomoran': typeof AuthenticatedPenomoranRoute
   '/_authenticated/template-dokumen': typeof AuthenticatedTemplateDokumenRoute
   '/m/cari': typeof MCariRoute
   '/m/lapangan': typeof MLapanganRoute
@@ -1763,6 +1772,7 @@ export interface FileRouteTypes {
     | '/pengaturan-nomor-surat'
     | '/pengaturan-sk'
     | '/pengawas'
+    | '/penomoran'
     | '/template-dokumen'
     | '/m/cari'
     | '/m/lapangan'
@@ -1940,6 +1950,7 @@ export interface FileRouteTypes {
     | '/pengaturan-nomor-surat'
     | '/pengaturan-sk'
     | '/pengawas'
+    | '/penomoran'
     | '/template-dokumen'
     | '/m/cari'
     | '/m/lapangan'
@@ -2121,6 +2132,7 @@ export interface FileRouteTypes {
     | '/_authenticated/pengaturan-nomor-surat'
     | '/_authenticated/pengaturan-sk'
     | '/_authenticated/pengawas'
+    | '/_authenticated/penomoran'
     | '/_authenticated/template-dokumen'
     | '/m/cari'
     | '/m/lapangan'
@@ -2632,6 +2644,13 @@ declare module '@tanstack/react-router' {
       path: '/template-dokumen'
       fullPath: '/template-dokumen'
       preLoaderRoute: typeof AuthenticatedTemplateDokumenRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/penomoran': {
+      id: '/_authenticated/penomoran'
+      path: '/penomoran'
+      fullPath: '/penomoran'
+      preLoaderRoute: typeof AuthenticatedPenomoranRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/pengawas': {
@@ -3664,6 +3683,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPengaturanNomorSuratRoute: typeof AuthenticatedPengaturanNomorSuratRoute
   AuthenticatedPengaturanSkRoute: typeof AuthenticatedPengaturanSkRoute
   AuthenticatedPengawasRoute: typeof AuthenticatedPengawasRoute
+  AuthenticatedPenomoranRoute: typeof AuthenticatedPenomoranRoute
   AuthenticatedTemplateDokumenRoute: typeof AuthenticatedTemplateDokumenRoute
   AuthenticatedBerkasMediaRoute: typeof AuthenticatedBerkasMediaRoute
   AuthenticatedBerkasNewRoute: typeof AuthenticatedBerkasNewRoute
@@ -3787,6 +3807,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
     AuthenticatedPengaturanNomorSuratRoute,
   AuthenticatedPengaturanSkRoute: AuthenticatedPengaturanSkRoute,
   AuthenticatedPengawasRoute: AuthenticatedPengawasRoute,
+  AuthenticatedPenomoranRoute: AuthenticatedPenomoranRoute,
   AuthenticatedTemplateDokumenRoute: AuthenticatedTemplateDokumenRoute,
   AuthenticatedBerkasMediaRoute: AuthenticatedBerkasMediaRoute,
   AuthenticatedBerkasNewRoute: AuthenticatedBerkasNewRoute,
