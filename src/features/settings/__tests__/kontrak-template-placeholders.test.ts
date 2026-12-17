@@ -26,6 +26,24 @@ describe('kontrak-template-placeholders', () => {
         expect(keys).toContain('tgl_bastp');
     });
 
+    it('exposes BMD kode_belanja as kode sub kegiatan and kode_rekening right after it', () => {
+        const bmdGroup = KONTRAK_PLACEHOLDER_GROUPS.find((group) => group.id === 'bmd');
+        const items = bmdGroup?.items ?? [];
+        const kodeBelanjaIndex = items.findIndex((item) => item.key === 'kode_belanja');
+
+        expect(kodeBelanjaIndex).toBeGreaterThanOrEqual(0);
+        expect(items[kodeBelanjaIndex]).toEqual({
+            key: 'kode_belanja',
+            label: 'Kode sub kegiatan',
+            example: '1.03.05.2.01.0022',
+        });
+        expect(items[kodeBelanjaIndex + 1]).toEqual({
+            key: 'kode_rekening',
+            label: 'Kode rekening pekerjaan',
+            example: '1.03.05.2.01.0044.5.1.02.01.001.00039',
+        });
+    });
+
     it('exposes grouped placeholder catalog', () => {
         expect(KONTRAK_PLACEHOLDER_GROUPS.length).toBeGreaterThan(3);
         expect(KONTRAK_PLACEHOLDER_GROUPS.some((group) => group.id === 'kontrak')).toBe(true);
