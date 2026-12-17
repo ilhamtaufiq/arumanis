@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { getDocumentTypes } from '@/features/pekerjaan/api/pekerjaan'
-import { createSurat } from '@/features/surat/api'
 import { getApiErrorMessage } from '@/lib/api-error-message'
+import { ambilNomor, batalkanNomor } from '../api/penomoran'
 import { jenisUntuk, perihalNomor, type KodeNomorKontrak } from '../lib/nomor-surat'
 
 type Props = {
@@ -21,18 +21,28 @@ type Props = {
     tanggal: string
     namaPenyedia?: string | null
     pekerjaanId: number | null
+    /** Id kontrak bila sudah ada (mode edit); null untuk kontrak baru. */
+    kontrakId: number | null
+    /** Ledger reservasi nomor yang belum tersimpan ke kontrak, bila nomor diambil dari tombol ini. */
+    ledgerId: number | null
+    onReservasiDiambil: (ledgerId: number) => void
+    /** Dipanggil sesudah reservasi berhasil dibatalkan; form membersihkan ledger_id-nya. */
+    onReservasiBatal: (ledgerId: number) => void
     placeholder: string
 }
 
 /**
- * Kolom nomor dokumen kontrak dengan tombol "Buat nomor". Nomor diambil dari Penomoran Surat,
- * sehingga tidak perlu berpindah halaman. Tombol hilang setelah kolom terisi, supaya tidak ada nomor ganda.
+ * Kolom nomor dokumen kontrak dengan tombol "Buat nomor". Nomor diambil lewat penomoran
+ * satu pintu sebagai reservasi ledger, sehingga tidak perlu berpindah halaman. Tombol hilang
+ * setelah kolom terisi, supaya tidak ada nomor ganda. Mengosongkan kolom sesudah ambil nomor
+ * membatalkan reservasinya; membatalkan form ditangani form induk.
  */
-export function NomorDokumenInput({ id, label, name, kode, value, onChange, tanggal, namaPenyedia, pekerjaanId, placeholder }: Props) {
+export function NomorDokumenInput({ id, label, name, kode, value, onChange, tanggal, namaPenyedia, pekerjaanId, kontrakId, ledgerId, onReservasiDiambil, onReservasiBatal, placeholder }: Props) {
     const qc = useQueryClient()
     const jenisQuery = useQuery({ queryKey: ['document-types'], queryFn: getDocumentTypes, staleTime: 5 * 60_000 })
     const pilihan = useMemo(() => jenisUntuk(jenisQuery.data ?? [], kode), [jenisQuery.data, kode])
     const [jenisId, setJenisId] = useState<string>('')
+    const [membatalkan, setMembatalkan] = useState(false)
     // Hanya satu pilihan yang cocok: langsung dipakai. Lebih dari satu: pengguna memilih sendiri.
     const terpilihId = pilihan.some((j) => String(j.id) === jenisId)
         ? jenisId
@@ -41,26 +51,46 @@ export function NomorDokumenInput({ id, label, name, kode, value, onChange, tang
 
     const buat = useMutation({
         mutationFn: () => {
-            if (!jenis) throw new Error(`Pilih jenis surat ${kode} dulu.`)
-            return createSurat({
-                type_id: jenis.id,
+            const code = jenis?.code?.trim()
+            if (!jenis || !code) throw new Error(`Pilih jenis surat ${kode} dulu.`)
+            return ambilNomor({
+                code,
                 tanggal,
                 perihal: perihalNomor(kode, namaPenyedia),
-                tujuan: namaPenyedia?.trim() || null,
                 pekerjaan_id: pekerjaanId,
+                kontrak_id: kontrakId,
+                modul: 'kontrak',
             })
         },
         onSuccess: (res) => {
-            onChange(res.data.nomor)
-            void qc.invalidateQueries({ queryKey: ['surat'] })
-            toast.success(`Nomor ${kode} dibuat: ${res.data.nomor}`)
+            onReservasiDiambil(res.ledger_id)
+            onChange(res.nomor)
+            void qc.invalidateQueries({ queryKey: ['penomoran'] })
+            toast.success(`Nomor ${kode} dibuat: ${res.nomor}`)
         },
         onError: (err) => toast.error(getApiErrorMessage(err, `Gagal membuat nomor ${kode}`)),
     })
 
+    const tanganiUbah = (nomor: string) => {
+        onChange(nomor)
+        // Kolom dikosongkan sesudah ambil nomor: reservasinya dibatalkan supaya
+        // tercatat batal, bukan menggantung aktif. Bila gagal, ledger_id tetap
+        // disimpan form dan pembatalan dicoba lagi saat form dibatalkan/ditutup.
+        if (nomor.trim() !== '' || ledgerId === null || membatalkan) return
+        const ledgerDibatalkan = ledgerId
+        setMembatalkan(true)
+        batalkanNomor(ledgerDibatalkan, `Nomor ${kode} dikosongkan di form kontrak`)
+            .then(() => {
+                onReservasiBatal(ledgerDibatalkan)
+                void qc.invalidateQueries({ queryKey: ['penomoran'] })
+            })
+            .catch((err) => toast.error(getApiErrorMessage(err, `Gagal membatalkan nomor ${kode}`)))
+            .finally(() => setMembatalkan(false))
+    }
+
     const tanpaJenis = !jenisQuery.isPending && pilihan.length === 0
     const tanpaTanggal = tanggal.trim() === ''
-    const bisaBuat = !value && !!jenis && !tanpaTanggal && !buat.isPending
+    const bisaBuat = !value && !!jenis && !tanpaTanggal && !buat.isPending && !membatalkan
     const keterangan = tanpaJenis
         ? `Belum ada jenis surat ${kode} atau ${kode}-* di Penomoran Surat.`
         : !jenis
@@ -89,7 +119,7 @@ export function NomorDokumenInput({ id, label, name, kode, value, onChange, tang
                 </select>
             )}
             <div className="flex gap-2">
-                <Input id={id} name={name} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="flex-1" />
+                <Input id={id} name={name} value={value} onChange={(e) => tanganiUbah(e.target.value)} placeholder={placeholder} className="flex-1" />
                 {!value && (
                     <Button
                         type="button"
@@ -98,7 +128,7 @@ export function NomorDokumenInput({ id, label, name, kode, value, onChange, tang
                         className="shrink-0"
                         disabled={!bisaBuat}
                         onClick={() => buat.mutate()}
-                        title={keterangan ?? `Ambil nomor ${kode} berikutnya dari Penomoran Surat`}
+                        title={keterangan ?? `Ambil nomor ${kode} berikutnya lewat penomoran satu pintu`}
                     >
                         {buat.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Wand2 className="mr-1.5 h-4 w-4" />}
                         Buat nomor

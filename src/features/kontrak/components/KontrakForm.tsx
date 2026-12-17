@@ -31,7 +31,10 @@ import { DatePickerField } from '@/components/shared/DatePickerField';
 import { hitungMasaPelaksanaan, hitungTargetSelesai } from '../lib/masa-pelaksanaan';
 import { Separator } from '@/components/ui/separator';
 import { NomorDokumenInput } from './NomorDokumenInput';
+import { batalkanNomor } from '../api/penomoran';
 import { bacaPrefillKontrak } from '@/features/ocr/lib/prefill-kontrak';
+
+type KunciNomor = 'sppbj' | 'spk' | 'spmk';
 
 export default function KontrakForm() {
     const params = useParams({ strict: false });
@@ -67,6 +70,78 @@ export default function KontrakForm() {
     const [penyediaList, setPenyediaList] = useState<Penyedia[]>([]);
     const [selectedPekerjaanOptions, setSelectedPekerjaanOptions] = useState<AsyncSearchableMultiSelectOption[]>([]);
     const [loadingReference, setLoadingReference] = useState(false);
+    const [membatalkanReservasi, setMembatalkanReservasi] = useState(false);
+
+    // Reservasi nomor satu pintu per kolom yang belum tersimpan ke kontrak.
+    // Dibatalkan bila form dibatalkan/ditutup; dilepas tanpa dibatalkan sesudah
+    // kontrak berhasil disimpan karena nomornya sudah jadi nomor kontrak.
+    const [ledgerNomor, setLedgerNomor] = useState<Record<KunciNomor, number | null>>({
+        sppbj: null,
+        spk: null,
+        spmk: null,
+    });
+    const ledgerNomorRef = useRef(ledgerNomor);
+    const kontrakTersimpanRef = useRef(false);
+    const formDitutupRef = useRef(false);
+    const kontrakId = isEdit && id ? parseInt(id) : null;
+
+    const catatLedgerNomor = (kunci: KunciNomor, ledgerId: number) => {
+        // Ambil nomor selesai sesudah form ditutup: reservasinya langsung
+        // dibatalkan karena tidak akan pernah tersimpan ke kontrak.
+        if (formDitutupRef.current && !kontrakTersimpanRef.current) {
+            void batalkanNomor(ledgerId, 'Form kontrak ditutup sebelum disimpan').catch(() => undefined);
+            return;
+        }
+        ledgerNomorRef.current = { ...ledgerNomorRef.current, [kunci]: ledgerId };
+        setLedgerNomor(ledgerNomorRef.current);
+    };
+
+    const hapusLedgerNomor = (kunci: KunciNomor, ledgerId: number) => {
+        if (ledgerNomorRef.current[kunci] !== ledgerId) return;
+        ledgerNomorRef.current = { ...ledgerNomorRef.current, [kunci]: null };
+        setLedgerNomor(ledgerNomorRef.current);
+    };
+
+    const lepasLedgerNomor = () => {
+        ledgerNomorRef.current = { sppbj: null, spk: null, spmk: null };
+        setLedgerNomor(ledgerNomorRef.current);
+    };
+
+    /** Batalkan semua reservasi yang belum tersimpan. Mengembalikan false bila ada yang gagal. */
+    const batalkanReservasiBelumTersimpan = async (): Promise<boolean> => {
+        const entri = (Object.entries(ledgerNomorRef.current) as [KunciNomor, number | null][])
+            .filter(([, ledgerId]) => ledgerId !== null);
+        if (entri.length === 0) return true;
+        const hasil = await Promise.allSettled(
+            entri.map(([, ledgerId]) =>
+                batalkanNomor(ledgerId as number, 'Form kontrak dibatalkan sebelum disimpan')),
+        );
+        let semuaBatal = true;
+        hasil.forEach((h, i) => {
+            if (h.status === 'fulfilled') {
+                hapusLedgerNomor(entri[i][0], entri[i][1] as number);
+            } else {
+                semuaBatal = false;
+            }
+        });
+        return semuaBatal;
+    };
+
+    // Form ditutup lewat jalur lain (menu, tombol kembali peramban): reservasi
+    // yang belum tersimpan tetap dibatalkan. Menutup tab/memuat ulang halaman
+    // tidak menjalankan cleanup ini, jadi reservasi bisa tertinggal aktif.
+    useEffect(() => {
+        formDitutupRef.current = false;
+        return () => {
+            formDitutupRef.current = true;
+            if (kontrakTersimpanRef.current) return;
+            Object.values(ledgerNomorRef.current).forEach((ledgerId) => {
+                if (ledgerId !== null) {
+                    void batalkanNomor(ledgerId, 'Form kontrak ditutup sebelum disimpan').catch(() => undefined);
+                }
+            });
+        };
+    }, []);
 
     const { data: kontrakRes, isLoading: loadingKontrak, isError: kontrakError } = useKontrakDetail(
         parseInt(id || '0'),
@@ -254,6 +329,9 @@ export default function KontrakForm() {
         mutationKey: ['kontrak', 'create'],
         mutationFn: createKontrak,
         onSuccess: () => {
+            // Reservasi sudah jadi nomor kontrak; jangan dibatalkan saat form ditutup.
+            kontrakTersimpanRef.current = true;
+            lepasLedgerNomor();
             queryClient.invalidateQueries({ queryKey: ['kontrak'] });
             toast.success('Kontrak berhasil ditambahkan');
             navigate({ to: '/kontrak' });
@@ -265,12 +343,28 @@ export default function KontrakForm() {
         mutationKey: ['kontrak', 'update'],
         mutationFn: ({ id, data }: { id: number; data: typeof formData }) => updateKontrak(id, data),
         onSuccess: () => {
+            kontrakTersimpanRef.current = true;
+            lepasLedgerNomor();
             queryClient.invalidateQueries({ queryKey: ['kontrak'] });
             toast.success('Kontrak berhasil diperbarui');
             navigate({ to: '/kontrak' });
         },
         onError: () => toast.error('Gagal memperbarui kontrak'),
     });
+
+    const handleBatalkan = async () => {
+        if (membatalkanReservasi || createMutation.isPending || updateMutation.isPending) return;
+        setMembatalkanReservasi(true);
+        try {
+            const semuaBatal = await batalkanReservasiBelumTersimpan();
+            if (!semuaBatal) {
+                toast.error('Sebagian reservasi nomor gagal dibatalkan dan mungkin masih aktif di ledger penomoran.');
+            }
+        } finally {
+            setMembatalkanReservasi(false);
+        }
+        navigate({ to: '/kontrak' });
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -293,7 +387,14 @@ export default function KontrakForm() {
                 <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-4">
                         <Button variant="outline" size="icon" className="rounded-full" asChild>
-                            <Link to="/kontrak">
+                            <Link
+                                to="/kontrak"
+                                aria-label="Kembali ke daftar kontrak"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    void handleBatalkan();
+                                }}
+                            >
                                 <ArrowLeft className="h-4 w-4" />
                             </Link>
                         </Button>
@@ -582,7 +683,7 @@ export default function KontrakForm() {
                                         {(() => {
                                             const namaPenyedia = penyediaList.find((p) => p.id === formData.id_penyedia)?.nama ?? null;
                                             const pekerjaanId = formData.pekerjaan_ids[0] ?? null;
-                                            const setNomor = (kunci: 'sppbj' | 'spk' | 'spmk') => (nomor: string) =>
+                                            const setNomor = (kunci: KunciNomor) => (nomor: string) =>
                                                 setFormData((prev) => ({ ...prev, [kunci]: nomor }));
                                             return (
                                                 <>
@@ -597,6 +698,10 @@ export default function KontrakForm() {
                                                         tanggal={formData.tgl_sppbj ?? ''}
                                                         namaPenyedia={namaPenyedia}
                                                         pekerjaanId={pekerjaanId}
+                                                        kontrakId={kontrakId}
+                                                        ledgerId={ledgerNomor.sppbj}
+                                                        onReservasiDiambil={(ledgerId) => catatLedgerNomor('sppbj', ledgerId)}
+                                                        onReservasiBatal={(ledgerId) => hapusLedgerNomor('sppbj', ledgerId)}
                                                     />
                                                     <NomorDokumenInput
                                                         id="spk"
@@ -609,6 +714,10 @@ export default function KontrakForm() {
                                                         tanggal={formData.tgl_spk ?? ''}
                                                         namaPenyedia={namaPenyedia}
                                                         pekerjaanId={pekerjaanId}
+                                                        kontrakId={kontrakId}
+                                                        ledgerId={ledgerNomor.spk}
+                                                        onReservasiDiambil={(ledgerId) => catatLedgerNomor('spk', ledgerId)}
+                                                        onReservasiBatal={(ledgerId) => hapusLedgerNomor('spk', ledgerId)}
                                                     />
                                                     <NomorDokumenInput
                                                         id="spmk"
@@ -621,6 +730,10 @@ export default function KontrakForm() {
                                                         tanggal={formData.tgl_spmk ?? ''}
                                                         namaPenyedia={namaPenyedia}
                                                         pekerjaanId={pekerjaanId}
+                                                        kontrakId={kontrakId}
+                                                        ledgerId={ledgerNomor.spmk}
+                                                        onReservasiDiambil={(ledgerId) => catatLedgerNomor('spmk', ledgerId)}
+                                                        onReservasiBatal={(ledgerId) => hapusLedgerNomor('spmk', ledgerId)}
                                                     />
                                                 </>
                                             );
@@ -653,7 +766,13 @@ export default function KontrakForm() {
                                             )}
                                             {isEdit ? 'Simpan Perubahan' : 'Terbitkan Kontrak'}
                                         </Button>
-                                        <Button variant="ghost" type="button" className="w-full text-muted-foreground" onClick={() => navigate({ to: '/kontrak' })}>
+                                        <Button
+                                            variant="ghost"
+                                            type="button"
+                                            className="w-full text-muted-foreground"
+                                            disabled={membatalkanReservasi || createMutation.isPending || updateMutation.isPending}
+                                            onClick={() => void handleBatalkan()}
+                                        >
                                             Batalkan
                                         </Button>
                                     </div>
