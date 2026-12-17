@@ -16,7 +16,26 @@ import {
     useDocumentTypes,
     useUpdateDocumentType,
 } from '../hooks/useDocumentRegister';
-import { getRegisterApiErrorMessage as getApiErrorMessage } from '../lib/register-dokumen';
+import { ApiError } from '@/lib/api-client';
+import { getRegisterApiErrorMessage } from '../lib/register-dokumen';
+
+/**
+ * Pesan error API, termasuk rincian validasi per field dari backend
+ * (mis. template wajib memuat {sequence} atau {nomor_urut_surat}),
+ * supaya tidak tertutup pesan validasi umum.
+ */
+function getApiErrorMessage(error: unknown, fallback: string): string {
+    if (error instanceof ApiError) {
+        const payload = error.data as
+            | { errors?: Record<string, string[] | string> }
+            | undefined;
+        const rincian = Object.values(payload?.errors ?? {})
+            .flatMap((nilai) => (Array.isArray(nilai) ? nilai : [nilai]))
+            .filter(Boolean);
+        if (rincian.length > 0) return rincian.join(' ');
+    }
+    return getRegisterApiErrorMessage(error, fallback);
+}
 import type { DocumentType } from '../types';
 
 const FORM_KOSONG = { name: '', code: '', format_template: '' };
@@ -41,7 +60,7 @@ function pratinjauTemplate(template: string): string {
     return PLACEHOLDERS.reduce((hasil, p) => hasil.split(p.tag).join(p.contoh), isi);
 }
 
-export default function PengaturanNomorSuratPage() {
+export default function PengaturanNomorSuratPage({ embedded = false }: { embedded?: boolean } = {}) {
     const { data: docTypes = [], isLoading } = useDocumentTypes();
     const createTypeMutation = useCreateDocumentType();
     const updateTypeMutation = useUpdateDocumentType();
@@ -107,17 +126,23 @@ export default function PengaturanNomorSuratPage() {
         });
     };
 
-    return (
+    const isi = (
         <>
-            <Header />
-            <Main>
                 <div className="mb-6 space-y-1">
-                    <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-                        <Settings2 className="h-6 w-6 text-primary" />
-                        Pengaturan Nomor Surat
-                    </h1>
+                    {embedded ? (
+                        <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight">
+                            <Settings2 className="h-5 w-5 text-primary" />
+                            Jenis Dokumen
+                        </h2>
+                    ) : (
+                        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+                            <Settings2 className="h-6 w-6 text-primary" />
+                            Pengaturan Nomor Surat
+                        </h1>
+                    )}
                     <p className="text-muted-foreground">
-                        Atur tipe dokumen dan format nomor yang dipakai di Register Penomoran Dokumen.
+                        Atur jenis dokumen dan format nomor yang dipakai penomoran satu pintu.
+                        Template nomor otomatis wajib memuat {'{sequence}'} atau {'{nomor_urut_surat}'}.
                     </p>
                 </div>
 
@@ -287,8 +312,6 @@ export default function PengaturanNomorSuratPage() {
                         </CardFooter>
                     </Card>
                 </div>
-            </Main>
-
             <ConfirmDialog
                 open={idHapus !== null}
                 onOpenChange={(open) => {
@@ -301,6 +324,15 @@ export default function PengaturanNomorSuratPage() {
                 handleConfirm={handleHapus}
                 isLoading={deleteTypeMutation.isPending}
             />
+        </>
+    );
+
+    if (embedded) return isi;
+
+    return (
+        <>
+            <Header />
+            <Main>{isi}</Main>
         </>
     );
 }

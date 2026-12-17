@@ -131,10 +131,15 @@ export const sidebarData: SidebarData = {
                     menuKey: 'dashboard',
                 },
                 {
-                    title: 'Penomoran Surat',
-                    url: '/penomoran-surat',
+                    title: 'Penomoran',
+                    url: '/penomoran',
                     icon: Hash,
+                    // Gabungan Penomoran Surat (menuKey dashboard) dan
+                    // Pengaturan Nomor Surat (menuKey pekerjaan): terlihat
+                    // bila pengguna berhak atas salah satu menu lama.
                     menuKey: 'dashboard',
+                    menuKeys: ['dashboard', 'pekerjaan'],
+                    keywords: ['penomoran surat', 'pengaturan nomor surat', 'jenis dokumen', 'ledger nomor'],
                 },
                 {
                     title: 'Ekstrak Dokumen',
@@ -292,12 +297,6 @@ export const sidebarData: SidebarData = {
                     title: 'Register Dokumen',
                     url: '/pekerjaan/register',
                     icon: FileSearch,
-                    menuKey: 'pekerjaan',
-                },
-                {
-                    title: 'Pengaturan Nomor Surat',
-                    url: '/pengaturan-nomor-surat',
-                    icon: Hash,
                     menuKey: 'pekerjaan',
                 },
                 {

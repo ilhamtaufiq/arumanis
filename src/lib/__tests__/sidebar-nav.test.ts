@@ -39,4 +39,34 @@ describe('filterSidebarNavGroups', () => {
 
         expect(result[0]?.items.map((item) => item.title)).toEqual(['Dashboard'])
     })
+
+    it('shows a combined menu when the user can access any of its menuKeys', () => {
+        const combined: NavGroup[] = [
+            {
+                title: 'Dashboard',
+                items: [
+                    {
+                        title: 'Penomoran',
+                        url: '/penomoran',
+                        menuKey: 'dashboard',
+                        menuKeys: ['dashboard', 'pekerjaan'],
+                    },
+                ],
+            },
+        ]
+
+        for (const allowed of ['dashboard', 'pekerjaan']) {
+            const result = filterSidebarNavGroups(combined, {
+                canAccessMenu: (menuKey) => menuKey === allowed,
+                showAdvancedFeatures: true,
+            })
+            expect(result[0]?.items.map((item) => item.title)).toEqual(['Penomoran'])
+        }
+
+        const denied = filterSidebarNavGroups(combined, {
+            canAccessMenu: () => false,
+            showAdvancedFeatures: true,
+        })
+        expect(denied).toEqual([])
+    })
 })

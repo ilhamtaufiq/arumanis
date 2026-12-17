@@ -1,19 +1,12 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { lazy } from 'react'
-import { RouteSuspense } from '@/components/route-suspense'
-import { lazyImport } from '@/lib/utils'
-import { ProtectedRoute } from '@/components/ProtectedRoute'
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { REDIRECT_PENGATURAN_NOMOR_SURAT } from '@/features/penomoran/lib/penomoran'
 
-const PengaturanNomorSuratPage = lazy(() =>
-    lazyImport(() => import('@/features/pekerjaan/components/PengaturanNomorSuratPage'), 'pengaturan-nomor-surat'),
-)
-
+/** Menu lama diarahkan ke tab Jenis Dokumen pada menu Penomoran gabungan. */
 export const Route = createFileRoute('/_authenticated/pengaturan-nomor-surat')({
-    component: () => (
-        <ProtectedRoute requiredPath="/pekerjaan" requiredMethod="GET">
-            <RouteSuspense label="Memuat Pengaturan Nomor Surat...">
-                <PengaturanNomorSuratPage />
-            </RouteSuspense>
-        </ProtectedRoute>
-    ),
+    beforeLoad: () => {
+        throw redirect({
+            to: REDIRECT_PENGATURAN_NOMOR_SURAT.to,
+            search: { ...REDIRECT_PENGATURAN_NOMOR_SURAT.search },
+        })
+    },
 })

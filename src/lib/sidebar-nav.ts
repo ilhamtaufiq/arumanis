@@ -21,7 +21,9 @@ export function filterSidebarNavGroups(
             items: group.items.filter(
                 (item) =>
                     shouldShowNavItem(item, options.showAdvancedFeatures)
-                    && options.canAccessMenu(item.menuKey),
+                    && (item.menuKeys?.length
+                        ? item.menuKeys.some((menuKey) => options.canAccessMenu(menuKey))
+                        : options.canAccessMenu(item.menuKey)),
             ),
         }))
         .filter((group) => group.items.length > 0)
