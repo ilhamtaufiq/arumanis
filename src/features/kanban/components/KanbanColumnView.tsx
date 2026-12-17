@@ -81,7 +81,7 @@ export function KanbanColumnView({
             <div
                 ref={setNodeRef}
                 className={cn(
-                    'flex flex-1 min-h-0 flex-col gap-3 overflow-y-auto p-2.5 transition-colors sm:p-3',
+                    'flex flex-1 min-h-0 flex-col gap-3 overflow-y-auto p-2 transition-colors sm:p-2.5',
                     isOver && 'bg-primary/5',
                 )}
             >
