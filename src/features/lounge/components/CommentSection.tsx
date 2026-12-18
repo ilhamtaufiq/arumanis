@@ -4,12 +4,12 @@ import { Loader2, Send, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-stores'
 import { cn } from '@/lib/utils'
-import { createComment, deleteComment, getComments, type LikeableType } from '../api/lounge'
+import { createComment, deleteComment, getComments, type CommentableType } from '../api/lounge'
 import { loungeKeys } from '../lib/query-keys'
 import { waktuLengkap, waktuRelatif } from '../lib/waktu-relatif'
 
 interface CommentSectionProps {
-    commentableType: LikeableType
+    commentableType: CommentableType
     commentableId: number
     /** Query induk (feed/hitungan) yang ikut disegarkan saat komentar berubah. */
     invalidateKeys?: string[][]

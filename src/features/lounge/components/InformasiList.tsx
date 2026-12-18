@@ -1,26 +1,31 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronRight, Megaphone, MessageCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog'
 import { isiToHtml } from '@/features/informasi/lib/informasi-helpers'
 import { PublikasiContent } from '@/features/publikasi/components/PublikasiContent'
-import { cn } from '@/lib/utils'
 import { getInformasi, type Informasi } from '../api/informasi'
 import { getCounts, type LoungeCount } from '../api/lounge'
 import { loungeKeys } from '../lib/query-keys'
 import { CommentSection } from './CommentSection'
 import { InteractionBar } from './InteractionBar'
 
-const KATEGORI_LABEL: Record<string, string> = {
+export const KATEGORI_PENGUMUMAN_LABEL: Record<string, string> = {
     'fitur-baru': 'Fitur baru',
     pemeliharaan: 'Pemeliharaan',
     pengumuman: 'Pengumuman',
     lainnya: 'Informasi',
 }
 
-function tanggal(iso: string) {
+export function tanggalPengumuman(iso: string) {
     return new Date(iso).toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'short',
@@ -28,21 +33,44 @@ function tanggal(iso: string) {
     })
 }
 
-/** Daftar pengumuman yang terbit; detail dibuka lewat dialog. */
-export function InformasiList({ compact = false }: { compact?: boolean }) {
-    const [detail, setDetail] = useState<Informasi | null>(null)
-    const [komentarTerbuka, setKomentarTerbuka] = useState(false)
-
+/**
+ * Daftar pengumuman terbit. Dipakai bersama oleh tombol/strip pengumuman
+ * (badge belum-dilihat) dan isi sheet, berbagi cache query yang sama.
+ */
+export function usePengumuman() {
     const feed = useQuery({
         queryKey: loungeKeys.informasi,
         queryFn: () => getInformasi({ per_page: 30 }),
         staleTime: 30_000,
     })
-
     const items = useMemo(
         () => (feed.data?.data ?? []).filter((i) => i.terbit),
         [feed.data],
     )
+    return { feed, items }
+}
+
+interface InformasiListProps {
+    /** 'sheet': tanpa panel/judul sendiri, untuk drawer pengumuman. */
+    variant?: 'panel' | 'sheet'
+    /** Dipanggil saat detail pengumuman dibuka (penanda terlihat lokal). */
+    onSeen?: (info: Informasi) => void
+    /** Id pengumuman belum dilihat, untuk lencana "Baru". */
+    unseenIds?: Set<number>
+    /** Permintaan membuka detail dari luar, mis. strip pengumuman baru. */
+    detailRequest?: { id: number; nonce: number } | null
+}
+
+/** Daftar pengumuman yang terbit; detail dibuka lewat dialog. */
+export function InformasiList({
+    variant = 'panel',
+    onSeen,
+    unseenIds,
+    detailRequest,
+}: InformasiListProps) {
+    const [detail, setDetail] = useState<Informasi | null>(null)
+    const [komentarTerbuka, setKomentarTerbuka] = useState(false)
+    const { feed, items } = usePengumuman()
     const ids = useMemo(() => items.map((i) => i.id), [items])
 
     // Endpoint informasi tidak menghitung reaksi Lounge, jadi hitungan diambil terpisah.
@@ -61,6 +89,7 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
     const bukaDetail = (informasi: Informasi) => {
         setDetail(informasi)
         setKomentarTerbuka(false)
+        onSeen?.(informasi)
     }
 
     const tutupDetail = () => {
@@ -68,27 +97,29 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
         setKomentarTerbuka(false)
     }
 
-    return (
-        <section
-            className="space-y-4 rounded-3xl border border-primary/25 bg-primary/[0.04] p-4 shadow-sm sm:p-5"
-            aria-label="Informasi Arumanis"
-        >
-            <div className="space-y-1.5">
-                <div className="flex items-center gap-2.5">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
-                        <Megaphone className="h-5 w-5" aria-hidden />
-                    </span>
-                    <h2 className="text-lg font-bold tracking-tight">Informasi Arumanis</h2>
-                </div>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                    Pengumuman resmi, fitur baru, dan jadwal pemeliharaan sistem.
-                </p>
-            </div>
+    // Strip pengumuman meminta detail dibuka tanpa membuka sheet dulu.
+    const nonceTerakhir = useRef<number | null>(null)
+    useEffect(() => {
+        if (!detailRequest || nonceTerakhir.current === detailRequest.nonce) {
+            return
+        }
+        const tujuan = items.find((i) => i.id === detailRequest.id)
+        if (!tujuan) return
+        nonceTerakhir.current = detailRequest.nonce
+        bukaDetail(tujuan)
+        // bukaDetail stabil secara perilaku; pemicu hanya permintaan + daftar.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [detailRequest, items])
 
+    const daftar = (
+        <>
             {feed.isLoading ? (
                 <div className="space-y-3" aria-label="Memuat pengumuman">
                     {[0, 1, 2].map((i) => (
-                        <div key={i} className="animate-pulse rounded-2xl border border-border bg-card p-4">
+                        <div
+                            key={i}
+                            className="animate-pulse rounded-2xl border border-border bg-card p-4"
+                        >
                             <div className="h-5 w-24 rounded-full bg-muted" />
                             <div className="mt-3 h-4 w-full rounded bg-muted" />
                             <div className="mt-2 h-4 w-2/3 rounded bg-muted" />
@@ -100,7 +131,7 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
                     Pengumuman gagal dimuat.
                     <button
                         type="button"
-                        className="ml-2 underline"
+                        className="ml-2 min-h-11 underline"
                         onClick={() => void feed.refetch()}
                     >
                         Coba lagi
@@ -108,10 +139,15 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
                 </p>
             ) : items.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-border bg-card px-5 py-8 text-center">
-                    <Megaphone className="mx-auto h-7 w-7 text-muted-foreground" aria-hidden />
-                    <p className="mt-3 text-sm font-medium">Belum ada pengumuman</p>
+                    <Megaphone
+                        className="mx-auto h-7 w-7 text-muted-foreground"
+                        aria-hidden
+                    />
+                    <p className="mt-3 text-sm font-medium">
+                        Belum ada pengumuman
+                    </p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Informasi resmi akan tampil di panel ini.
+                        Informasi resmi akan tampil di sini.
                     </p>
                 </div>
             ) : (
@@ -120,11 +156,40 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
                         <InformasiCard
                             key={info.id}
                             informasi={info}
-                            compact={compact}
+                            baru={unseenIds?.has(info.id) ?? false}
                             onBuka={() => bukaDetail(info)}
                         />
                     ))}
                 </div>
+            )}
+        </>
+    )
+
+    return (
+        <>
+            {variant === 'sheet' ? (
+                <div aria-label="Daftar pengumuman">{daftar}</div>
+            ) : (
+                <section
+                    className="space-y-4 rounded-3xl border border-primary/25 bg-primary/[0.04] p-4 shadow-sm sm:p-5"
+                    aria-label="Informasi Arumanis"
+                >
+                    <div className="space-y-1.5">
+                        <div className="flex items-center gap-2.5">
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
+                                <Megaphone className="h-5 w-5" aria-hidden />
+                            </span>
+                            <h2 className="text-lg font-bold tracking-tight">
+                                Informasi Arumanis
+                            </h2>
+                        </div>
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                            Pengumuman resmi, fitur baru, dan jadwal
+                            pemeliharaan sistem.
+                        </p>
+                    </div>
+                    {daftar}
+                </section>
             )}
 
             <Dialog
@@ -138,14 +203,16 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
                         <DialogHeader className="space-y-2 text-left">
                             <div className="flex flex-wrap items-center gap-2">
                                 <Badge variant="secondary">
-                                    {KATEGORI_LABEL[detail.kategori] ?? 'Informasi'}
+                                    {KATEGORI_PENGUMUMAN_LABEL[
+                                        detail.kategori
+                                    ] ?? 'Informasi'}
                                 </Badge>
                                 {detail.created_at ? (
                                     <time
                                         className="text-xs text-muted-foreground"
                                         dateTime={detail.created_at}
                                     >
-                                        {tanggal(detail.created_at)}
+                                        {tanggalPengumuman(detail.created_at)}
                                     </time>
                                 ) : null}
                             </div>
@@ -164,21 +231,38 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
                                 <InteractionBar
                                     likeableType="informasi"
                                     likeableId={detail.id}
-                                    likesCount={perId.get(detail.id)?.likes_count ?? 0}
-                                    commentsCount={perId.get(detail.id)?.comments_count ?? 0}
-                                    likedByMe={perId.get(detail.id)?.liked_by_me ?? false}
-                                    onOpenComments={() => setKomentarTerbuka((v) => !v)}
+                                    likesCount={
+                                        perId.get(detail.id)?.likes_count ?? 0
+                                    }
+                                    commentsCount={
+                                        perId.get(detail.id)?.comments_count ??
+                                        0
+                                    }
+                                    likedByMe={
+                                        perId.get(detail.id)?.liked_by_me ??
+                                        false
+                                    }
+                                    onOpenComments={() =>
+                                        setKomentarTerbuka((v) => !v)
+                                    }
                                 />
                                 <button
                                     type="button"
-                                    onClick={() => setKomentarTerbuka((v) => !v)}
+                                    onClick={() =>
+                                        setKomentarTerbuka((v) => !v)
+                                    }
                                     aria-label={
-                                        komentarTerbuka ? 'Tutup komentar' : 'Tampilkan komentar'
+                                        komentarTerbuka
+                                            ? 'Tutup komentar'
+                                            : 'Tampilkan komentar'
                                     }
                                     aria-expanded={komentarTerbuka}
-                                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                                    className="flex min-h-11 items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                                 >
-                                    <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+                                    <MessageCircle
+                                        className="h-3.5 w-3.5"
+                                        aria-hidden
+                                    />
                                     {komentarTerbuka ? 'Tutup' : 'Komentar'}
                                 </button>
                             </div>
@@ -193,17 +277,17 @@ export function InformasiList({ compact = false }: { compact?: boolean }) {
                     </DialogContent>
                 ) : null}
             </Dialog>
-        </section>
+        </>
     )
 }
 
 function InformasiCard({
     informasi,
-    compact,
+    baru,
     onBuka,
 }: {
     informasi: Informasi
-    compact: boolean
+    baru: boolean
     onBuka: () => void
 }) {
     return (
@@ -212,32 +296,32 @@ function InformasiCard({
                 type="button"
                 onClick={onBuka}
                 aria-label={`Lihat detail ${informasi.judul}`}
-                className={cn(
-                    'flex min-h-11 w-full items-start gap-3 text-left transition-colors hover:bg-muted/40',
-                    compact ? 'p-4' : 'p-5',
-                )}
+                className="flex min-h-11 w-full items-start gap-3 p-4 text-left transition-colors hover:bg-muted/40"
             >
                 <span className="min-w-0 flex-1 space-y-2">
                     <span className="flex flex-wrap items-center gap-2">
                         <Badge variant="secondary">
-                            {KATEGORI_LABEL[informasi.kategori] ?? 'Informasi'}
+                            {KATEGORI_PENGUMUMAN_LABEL[informasi.kategori] ??
+                                'Informasi'}
                         </Badge>
+                        {baru ? <Badge>Baru</Badge> : null}
                         {informasi.created_at ? (
-                            <time className="text-xs text-muted-foreground" dateTime={informasi.created_at}>
-                                {tanggal(informasi.created_at)}
+                            <time
+                                className="text-xs text-muted-foreground"
+                                dateTime={informasi.created_at}
+                            >
+                                {tanggalPengumuman(informasi.created_at)}
                             </time>
                         ) : null}
                     </span>
-                    <span
-                        className={cn(
-                            'block font-semibold leading-snug',
-                            compact ? 'text-sm' : 'text-base',
-                        )}
-                    >
+                    <span className="block text-sm font-semibold leading-snug">
                         {informasi.judul}
                     </span>
                 </span>
-                <ChevronRight className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+                <ChevronRight
+                    className="mt-1 h-5 w-5 shrink-0 text-muted-foreground"
+                    aria-hidden
+                />
             </button>
         </Card>
     )
