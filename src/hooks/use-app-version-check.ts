@@ -1,31 +1,47 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+    dismissBuildUpdate,
     fetchRemoteBuildInfo,
+    getDismissedBuildId,
     getEmbeddedBuildInfo,
     hardReloadApp,
-    hasNewBuildAvailable,
     markReloadPending,
     rememberBuildId,
+    shouldShowBuildUpdate,
     type AppBuildInfo,
 } from '@/lib/app-cache'
 
 type AppVersionState = {
     embedded: AppBuildInfo
     remote: AppBuildInfo | null
+    /** Build baru yang menunggu keputusan pengguna; null bila tidak ada atau sudah ditunda. */
+    updateAvailable: AppBuildInfo | null
     isChecking: boolean
     isReloading: boolean
 }
 
-export function useAppVersionCheck() {
+type UseAppVersionCheckOptions = {
+    /** Matikan pada jalur pemulihan error agar banner tidak bentrok dengan overlay. */
+    enabled?: boolean
+}
+
+/**
+ * Mendeteksi deploy baru tanpa memuat ulang aplikasi sendiri. Build baru hanya
+ * disimpan sebagai updateAvailable untuk dimunculkan sebagai action Refresh;
+ * reload baru berjalan bila pengguna menekan Refresh (refreshNow) dan build
+ * yang ditunda lewat Nanti (dismissUpdate) tidak dimunculkan lagi.
+ */
+export function useAppVersionCheck({ enabled = true }: UseAppVersionCheckOptions = {}) {
     const reloadStarted = useRef(false)
     const [state, setState] = useState<AppVersionState>(() => ({
         embedded: getEmbeddedBuildInfo(),
         remote: null,
+        updateAvailable: null,
         isChecking: false,
         isReloading: false,
     }))
 
-    const triggerReload = useCallback(async () => {
+    const refreshNow = useCallback(async () => {
         if (reloadStarted.current || import.meta.env.DEV) {
             return
         }
@@ -33,16 +49,25 @@ export function useAppVersionCheck() {
         reloadStarted.current = true
         markReloadPending()
         setState((current) => ({ ...current, isReloading: true }))
-        const dimulai = await hardReloadApp()
+        // Aksi eksplisit pengguna: force melewati batas percobaan reload otomatis.
+        const dimulai = await hardReloadApp({ force: true })
         if (!dimulai) {
-            // Reload ditolak (batas percobaan habis atau sedang dikunci). Overlay tidak boleh tetap tampil.
             reloadStarted.current = false
             setState((current) => ({ ...current, isReloading: false }))
         }
     }, [])
 
+    const dismissUpdate = useCallback(() => {
+        setState((current) => {
+            if (current.updateAvailable) {
+                dismissBuildUpdate(current.updateAvailable.buildId)
+            }
+            return { ...current, updateAvailable: null }
+        })
+    }, [])
+
     const checkForUpdate = useCallback(async () => {
-        if (import.meta.env.DEV || reloadStarted.current) {
+        if (!enabled || import.meta.env.DEV || reloadStarted.current) {
             return
         }
 
@@ -50,7 +75,6 @@ export function useAppVersionCheck() {
 
         try {
             const embedded = getEmbeddedBuildInfo()
-
             const remote = await fetchRemoteBuildInfo()
 
             if (!remote) {
@@ -64,29 +88,31 @@ export function useAppVersionCheck() {
 
             rememberBuildId(remote.buildId)
 
-            if (hasNewBuildAvailable(embedded, remote)) {
-                setState({
-                    embedded,
-                    remote,
-                    isChecking: false,
-                    isReloading: false,
-                })
-                await triggerReload()
-                return
-            }
+            const tampilkan = shouldShowBuildUpdate(embedded, remote, getDismissedBuildId())
 
-            setState({
+            setState((current) => ({
                 embedded,
                 remote,
+                // Build yang sama tidak memunculkan banner berulang; build yang
+                // sudah ditunda tidak dimunculkan lagi sampai deploy berikutnya.
+                updateAvailable: tampilkan
+                    ? (current.updateAvailable?.buildId === remote.buildId
+                        ? current.updateAvailable
+                        : remote)
+                    : null,
                 isChecking: false,
-                isReloading: false,
-            })
+                isReloading: current.isReloading,
+            }))
         } catch {
             setState((current) => ({ ...current, isChecking: false }))
         }
-    }, [triggerReload])
+    }, [enabled])
 
     useEffect(() => {
+        if (!enabled) {
+            return
+        }
+
         const initialDelayId = window.setTimeout(() => {
             void checkForUpdate()
         }, 5000)
@@ -114,10 +140,12 @@ export function useAppVersionCheck() {
             window.removeEventListener('focus', handleFocus)
             document.removeEventListener('visibilitychange', handleVisibility)
         }
-    }, [checkForUpdate])
+    }, [checkForUpdate, enabled])
 
     return {
         ...state,
         checkForUpdate,
+        refreshNow,
+        dismissUpdate,
     }
 }

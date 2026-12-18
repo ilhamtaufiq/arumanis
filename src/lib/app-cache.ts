@@ -169,6 +169,23 @@ export function hasNewBuildAvailable(
     return embedded.buildId !== remote.buildId
 }
 
+/**
+ * Keputusan murni menampilkan action Refresh: hanya bila build remote benar-benar
+ * baru dan build itu belum pernah ditunda pengguna lewat tombol Nanti. Deploy
+ * berikutnya memakai buildId lain, jadi action muncul lagi.
+ */
+export function shouldShowBuildUpdate(
+    embedded: AppBuildInfo,
+    remote: AppBuildInfo,
+    dismissedBuildId: string | null,
+): boolean {
+    return hasNewBuildAvailable(embedded, remote) && dismissedBuildId !== remote.buildId
+}
+
+export function getDismissedBuildId(): string | null {
+    return localStorage.getItem(DISMISSED_BUILD_ID_KEY)
+}
+
 export function isValidBuildId(buildId: string | undefined | null): buildId is string {
     return Boolean(buildId && buildId !== 'dev')
 }
@@ -186,7 +203,7 @@ export function dismissBuildUpdate(buildId: string): void {
 }
 
 export function isBuildUpdateDismissed(buildId: string): boolean {
-    return localStorage.getItem(DISMISSED_BUILD_ID_KEY) === buildId
+    return getDismissedBuildId() === buildId
 }
 
 export async function clearBrowserCaches(): Promise<void> {
