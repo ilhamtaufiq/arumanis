@@ -19,7 +19,6 @@ import { Button } from '@/components/ui/button'
 import {
     CommentThread,
     type Comment as ThreadComment,
-    type CommentFilter,
     type CommentReactionType,
     type CommentSort,
     type MentionCandidate,
@@ -114,8 +113,8 @@ interface StoryFeedProps {
 /**
  * Utas cerita Lounge berbasis CommentThread.
  *
- * Cerita adalah node utama, komentar menjadi balasan bersarang. Urutan dan
- * filter dikerjakan server; like/reaksi/resolved optimistis di cache lalu
+ * Cerita adalah node utama, komentar menjadi balasan bersarang. Urutan
+ * dikerjakan server; like/reaksi/resolved optimistis di cache lalu
  * diselaraskan respons server dan invalidasi (real-time long-poll juga
  * menyegarkan query yang sama).
  */
@@ -129,7 +128,6 @@ export function StoryFeed({
 
     // Deep-link membuka tampilan bawaan supaya cerita tujuan mudah ditemukan.
     const [sort, setSort] = useState<CommentSort>('newest')
-    const [filter, setFilter] = useState<CommentFilter>('all')
     const [pratinjau, setPratinjau] = useState<PratinjauMedia | null>(null)
     const [highlightId, setHighlightId] = useState<string | null>(null)
     const [pesanDeepLink, setPesanDeepLink] = useState<string | null>(null)
@@ -143,9 +141,9 @@ export function StoryFeed({
     )
 
     const feed = useInfiniteQuery({
-        queryKey: loungeKeys.stories(sort, filter),
+        queryKey: loungeKeys.stories(sort),
         queryFn: ({ pageParam }) =>
-            getStories(storyQueryParams(sort, filter, pageParam, PER_PAGE)),
+            getStories(storyQueryParams(sort, pageParam, PER_PAGE)),
         initialPageParam: 1,
         getNextPageParam: (last) =>
             last.meta.current_page < last.meta.last_page
@@ -359,9 +357,8 @@ export function StoryFeed({
                 appendMentionUserIds(fd, mentionIds)
                 await createStory(fd)
                 pilihFile(null)
-                // Cerita baru tampil di atas pada urutan terbaru/semua.
+                // Cerita baru tampil di atas pada urutan terbaru.
                 setSort('newest')
-                setFilter('all')
             } else {
                 const ref = parseNodeId(parentNodeId)
                 if (!ref) throw new Error('Node balasan tidak dikenal.')
@@ -828,8 +825,7 @@ export function StoryFeed({
             ) : (
                 <CommentThread
                     comments={thread}
-                    title="Cerita & obrolan"
-                    description="Kabar dan momen dari semua pengguna Lounge."
+                    title="Arumanis Threads"
                     currentUser={pengguna?.name ?? 'Anda'}
                     currentUserId={pengguna?.id}
                     currentUserAvatar={
@@ -837,10 +833,7 @@ export function StoryFeed({
                     }
                     sort={sort}
                     onSortChange={setSort}
-                    filter={filter}
-                    onFilterChange={setFilter}
                     topLabel="cerita"
-                    replyLabel="komentar"
                     highlightId={highlightId}
                     maxLength={CAPTION_MAKS}
                     composerPlaceholder="Bagikan cerita… sebut rekan dengan @"

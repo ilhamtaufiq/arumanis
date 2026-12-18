@@ -97,7 +97,7 @@ export function LoungeContent() {
     }
 
     return (
-        <div className="mx-auto w-full max-w-3xl space-y-4">
+        <div className="mx-auto w-full max-w-3xl space-y-4 lg:max-w-5xl xl:max-w-6xl 2xl:max-w-[1280px]">
             <header className="flex items-center gap-2">
                 <h1 className="flex min-w-0 items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl">
                     <Coffee

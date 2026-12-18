@@ -41,30 +41,28 @@ function cerita(sebagian: Partial<LoungeStory> = {}): LoungeStory {
 }
 
 describe('storyQueryParams', () => {
-    it('memetakan urutan/filter ke parameter API', () => {
-        expect(storyQueryParams('top', 'unanswered', 2, 10)).toEqual({
+    it('memetakan urutan ke parameter API, filter selalu all', () => {
+        expect(storyQueryParams('top', 2, 10)).toEqual({
             sort: 'top',
-            filter: 'unanswered',
+            filter: 'all',
             page: 2,
             per_page: 10,
         })
-        expect(storyQueryParams('oldest', 'resolved', 1, 20)).toEqual({
+        expect(storyQueryParams('oldest', 1, 20)).toEqual({
             sort: 'oldest',
-            filter: 'resolved',
+            filter: 'all',
             page: 1,
             per_page: 20,
         })
     })
 
     it('nilai tak dikenal jatuh ke bawaan aman', () => {
-        expect(
-            storyQueryParams(
-                'acak' as never,
-                'semua' as never,
-                1,
-                10,
-            ),
-        ).toEqual({ sort: 'newest', filter: 'all', page: 1, per_page: 10 })
+        expect(storyQueryParams('acak' as never, 1, 10)).toEqual({
+            sort: 'newest',
+            filter: 'all',
+            page: 1,
+            per_page: 10,
+        })
     })
 })
 

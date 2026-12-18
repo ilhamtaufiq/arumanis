@@ -1,14 +1,13 @@
-import type { CommentableType, LikeableType, StoryFilter, StorySort } from '../api/lounge'
+import type { CommentableType, LikeableType, StorySort } from '../api/lounge'
 
 /**
  * Kunci query Lounge. Semua awalan `lounge-` supaya hook real-time cukup
  * meng-invalidate satu predikat untuk menyegarkan feed, hitungan, dan komentar.
- * Invalidasi `['lounge-story']` mengenai semua varian urutan/filter karena
+ * Invalidasi `['lounge-story']` mengenai semua varian urutan karena
  * React Query mencocokkan awalan kunci.
  */
 export const loungeKeys = {
-    stories: (sort: StorySort, filter: StoryFilter) =>
-        ['lounge-story', sort, filter] as string[],
+    stories: (sort: StorySort) => ['lounge-story', sort] as string[],
     /** Awalan semua query cerita, untuk invalidasi menyeluruh. */
     storiesPrefix: ['lounge-story'] as string[],
     informasi: ['lounge-informasi'] as string[],

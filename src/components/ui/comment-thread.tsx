@@ -6,7 +6,7 @@
  * Adaptasi untuk Arumanis Lounge: label Bahasa Indonesia, tanggal relatif
  * id-ID, identitas pemilik berdasarkan id pengguna (bukan nama), tanpa
  * indikator kehadiran (presence) palsu, dan data terkendali dari server
- * (sort/filter/like/reaksi/resolved adalah sumber kebenaran di induk,
+ * (sort/like/reaksi/resolved adalah sumber kebenaran di induk,
  * komponen ini tidak menggandakan status tersebut secara lokal).
  * Composer mendukung mention @rekan dengan autocomplete dari induk.
  */
@@ -115,16 +115,12 @@ export type Comment = {
 
 export type CommentSort = "newest" | "oldest" | "top";
 
-export type CommentFilter = "all" | "unanswered" | "mine" | "resolved";
-
 export type CommentThreadVariant = "card" | "glass" | "plain";
 
 export type CommentThreadProps = Omit<React.ComponentProps<"div">, "onChange"> & {
   comments: Comment[];
   /** Thread heading. */
   title?: string;
-  /** Optional sentence under the heading. */
-  description?: string;
   /** Name used for the composer avatar. */
   currentUser?: string;
   /** Id pengguna saat ini; dasar kepemilikan dan mention diri sendiri. */
@@ -171,10 +167,8 @@ export type CommentThreadProps = Omit<React.ComponentProps<"div">, "onChange"> &
   composerSubmitLabel?: string;
   /** Batas karakter composer. @default 500 */
   maxLength?: number;
-  /** Label node tingkat atas untuk hitungan dan empty state. */
+  /** Label node tingkat atas untuk empty state dan pengumuman kirim. */
   topLabel?: string;
-  /** Label balasan untuk hitungan. */
-  replyLabel?: string;
   /** Id node yang disorot sesaat, mis. dari deep-link notifikasi. */
   highlightId?: string | null;
   /** Visual frame: card, translucent glass or borderless. @default "card" */
@@ -182,13 +176,6 @@ export type CommentThreadProps = Omit<React.ComponentProps<"div">, "onChange"> &
   /** Sort terkendali dari induk (server). Tanpa ini, urut lokal. */
   sort?: CommentSort;
   onSortChange?: (sort: CommentSort) => void;
-  /** Filter terkendali dari induk (server). Tanpa ini, filter lokal. */
-  filter?: CommentFilter;
-  onFilterChange?: (filter: CommentFilter) => void;
-  /** Hitungan filter dari induk; lencana hanya tampil bila disediakan. */
-  filterCounts?: Partial<Record<CommentFilter, number>>;
-  /** Show the filter switcher. @default true */
-  showFilter?: boolean;
   /** Show the participant avatar stack in the header. @default true */
   showParticipants?: boolean;
   /** Empty state title. */
@@ -1241,17 +1228,10 @@ const SORTS: { id: CommentSort; label: string }[] = [
   { id: "top", label: "Teratas" },
 ];
 
-const FILTERS: { id: CommentFilter; label: string }[] = [
-  { id: "all", label: "Semua" },
-  { id: "unanswered", label: "Belum dibalas" },
-  { id: "mine", label: "Milik saya" },
-  { id: "resolved", label: "Terselesaikan" },
-];
-
 /**
  * Panel diskusi lengkap: composer dengan mention, balasan bersarang yang
- * bisa dilipat, like hati plus reaksi tambahan, pengalih urutan/filter
- * ramah keyboard, jawaban terselesaikan yang disorot, tumpukan peserta,
+ * bisa dilipat, like hati plus reaksi tambahan, pengalih urutan ramah
+ * keyboard, jawaban terselesaikan yang disorot, tumpukan peserta,
  * edit inline, dan hapus (urungkan ditangani induk lewat restore server).
  * Teks mendukung **tebal**, *miring*, `kode`, tautan, dan chip mention
  * terdaftar. Composer mendukung Ctrl/⌘ + Enter dan Escape.
@@ -1261,7 +1241,6 @@ const FILTERS: { id: CommentFilter; label: string }[] = [
 export function CommentThread({
   comments,
   title = "Diskusi",
-  description,
   currentUser = "Anda",
   currentUserId,
   currentUserAvatar,
@@ -1280,15 +1259,10 @@ export function CommentThread({
   composerSubmitLabel = "Kirim",
   maxLength = 500,
   topLabel = "komentar",
-  replyLabel = "balasan",
   highlightId,
   variant = "card",
   sort: sortProp,
   onSortChange,
-  filter: filterProp,
-  onFilterChange,
-  filterCounts,
-  showFilter = true,
   showParticipants = true,
   emptyLabel,
   emptyHint,
@@ -1315,42 +1289,21 @@ export function CommentThread({
     () => new Set(),
   );
   const [sortInternal, setSortInternal] = React.useState<CommentSort>("newest");
-  const [filterInternal, setFilterInternal] =
-    React.useState<CommentFilter>("all");
   const [announcement, setAnnouncement] = React.useState("");
   const sortRefs = React.useRef(new Map<string, HTMLButtonElement>());
-  const filterRefs = React.useRef(new Map<string, HTMLButtonElement>());
 
   const sort = sortProp ?? sortInternal;
-  const filter = filterProp ?? filterInternal;
-  // Terkendali dari induk berarti urut/filter sudah dikerjakan server.
-  const serverDriven = sortProp !== undefined || filterProp !== undefined;
+  // Terkendali dari induk berarti urutan sudah dikerjakan server.
+  const serverDriven = sortProp !== undefined;
 
   const setSort = (next: CommentSort) => {
     if (sortProp === undefined) setSortInternal(next);
     onSortChange?.(next);
   };
-  const setFilter = (next: CommentFilter) => {
-    if (filterProp === undefined) setFilterInternal(next);
-    onFilterChange?.(next);
-  };
 
   const visible = React.useMemo(() => {
     if (serverDriven) return comments;
-    const milikSaya = (comment: Comment) =>
-      currentUserId !== undefined
-        ? String(comment.authorId) === String(currentUserId)
-        : comment.author === currentUser;
-    const list = comments.filter((comment) => {
-      if (filter === "unanswered") return (comment.replies?.length ?? 0) === 0;
-      if (filter === "mine") return milikSaya(comment);
-      if (filter === "resolved")
-        return Boolean(
-          comment.resolved ||
-            comment.replies?.some((reply) => reply.resolved),
-        );
-      return true;
-    });
+    const list = [...comments];
     const time = (comment: Comment) => new Date(comment.createdAt).getTime();
     if (sort === "top") {
       list.sort(
@@ -1362,9 +1315,8 @@ export function CommentThread({
       list.sort((left, right) => time(left) - time(right));
     }
     return list;
-  }, [comments, serverDriven, sort, filter, currentUser, currentUserId]);
+  }, [comments, serverDriven, sort]);
 
-  const total = countAll(comments);
   const participants = React.useMemo(
     () => collectAuthors(comments),
     [comments],
@@ -1416,7 +1368,6 @@ export function CommentThread({
     await onPost?.(body, null, syncMentionIds(body, draftMentions));
     setDraft("");
     setDraftMentions([]);
-    if (filter !== "all") setFilter("all");
     setAnnouncement(`${topLabel} terkirim.`);
   };
 
@@ -1475,28 +1426,6 @@ export function CommentThread({
     }
   };
 
-  const handleFilterKeyDown = (
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    id: CommentFilter,
-  ) => {
-    if (
-      event.key !== "ArrowLeft" &&
-      event.key !== "ArrowRight" &&
-      event.key !== "ArrowUp" &&
-      event.key !== "ArrowDown"
-    ) {
-      return;
-    }
-    event.preventDefault();
-    const index = FILTERS.findIndex((entry) => entry.id === id);
-    const offset =
-      event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
-    const next = FILTERS[(index + offset + FILTERS.length) % FILTERS.length];
-    if (next) {
-      setFilter(next.id);
-      filterRefs.current.get(next.id)?.focus();
-    }
-  };
 
   const shared: SharedThreadState = {
     reactionMenu,
@@ -1562,39 +1491,26 @@ export function CommentThread({
         ? "rounded-2xl border border-border/60 bg-card/60 p-4 text-card-foreground shadow-sm backdrop-blur sm:p-6"
         : "rounded-2xl border bg-card p-4 text-card-foreground shadow-sm sm:p-6";
 
-  const emptyCopy: Record<CommentFilter, { label: string; hint: string }> = {
-    all: {
-      label: `Belum ada ${topLabel}`,
-      hint: "Mulai obrolan dengan tulisan pertama.",
-    },
-    unanswered: {
-      label: `Semua ${topLabel} sudah dibalas`,
-      hint: "Kembali ke Semua untuk membaca utas lengkapnya.",
-    },
-    mine: {
-      label: `Belum ada ${topLabel} dari Anda`,
-      hint: "Bagikan sesuatu untuk ikut dalam obrolan.",
-    },
-    resolved: {
-      label: `Belum ada ${topLabel} terselesaikan`,
-      hint: "Tandai balasan yang menyelesaikan pembahasan.",
-    },
+  const empty = {
+    label: `Belum ada ${topLabel}`,
+    hint: "Mulai obrolan dengan tulisan pertama.",
   };
-  const empty = emptyCopy[filter];
 
   return (
     <div
       data-slot="comment-thread"
       data-variant={variant}
       data-sort={sort}
-      data-filter={filter}
       className={cn("flex w-full flex-col gap-4", frame, className)}
       {...props}
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h3 className="min-w-0 flex-1 truncate text-lg font-semibold tracking-[-0.01em]">
+          {title}
+        </h3>
+        <div className="ml-auto flex flex-wrap items-center gap-3">
           {showParticipants && participants.length > 0 ? (
-            <div className="flex shrink-0 items-center -space-x-2">
+            <div className="flex shrink-0 items-center -space-x-2" aria-hidden="true">
               {participants.slice(0, 3).map((participant) => (
                 <span
                   key={String(participant.authorId ?? participant.author)}
@@ -1614,21 +1530,6 @@ export function CommentThread({
               ) : null}
             </div>
           ) : null}
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h3 className="text-lg font-semibold tracking-[-0.01em]">
-              {title}
-            </h3>
-            {description ? (
-              <p className="text-sm leading-5 text-muted-foreground">
-                {description}
-              </p>
-            ) : null}
-            <p className="text-xs text-muted-foreground">
-              {comments.length} {topLabel} · {total - comments.length}{" "}
-              {replyLabel} · {participants.length} peserta
-            </p>
-          </div>
-        </div>
         <div
           role="radiogroup"
           aria-label="Urutkan utas"
@@ -1672,60 +1573,9 @@ export function CommentThread({
             );
           })}
         </div>
+        </div>
       </div>
 
-      {showFilter ? (
-        <div
-          role="radiogroup"
-          aria-label="Saring utas"
-          className="flex flex-wrap items-center gap-1"
-        >
-          {FILTERS.map((option) => {
-            const selected = filter === option.id;
-            const count = filterCounts?.[option.id];
-            return (
-              <button
-                key={option.id}
-                ref={(element) => {
-                  if (element) filterRefs.current.set(option.id, element);
-                  else filterRefs.current.delete(option.id);
-                }}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                tabIndex={selected ? 0 : -1}
-                aria-label={
-                  count !== undefined
-                    ? `${option.label}, ${count}`
-                    : option.label
-                }
-                onClick={() => setFilter(option.id)}
-                onKeyDown={(event) => handleFilterKeyDown(event, option.id)}
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8 sm:px-2.5 sm:py-1",
-                  selected
-                    ? "border-primary/40 bg-primary/10 text-primary"
-                    : "border-border text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {option.label}
-                {count !== undefined ? (
-                  <span
-                    className={cn(
-                      "rounded-full px-1.5 text-[10px] tabular-nums",
-                      selected
-                        ? "bg-primary/15 text-primary"
-                        : "bg-muted text-muted-foreground",
-                    )}
-                  >
-                    {count}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
 
       <div className="rounded-xl border border-border bg-background p-3">
         <CommentComposer
