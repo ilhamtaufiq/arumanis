@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { isReloadPending } from '@/lib/app-cache'
+import { isReloadPending, RELOAD_PENDING_TTL_MS } from '@/lib/app-cache'
 import { useAppVersionCheck } from '@/hooks/use-app-version-check'
 
 type AppUpdateOverlayProps = {
@@ -22,6 +22,26 @@ function useReloadPending(aktif: boolean): boolean {
     return pending
 }
 
+/**
+ * Pengaman terakhir overlay: reload yang sah selesai jauh sebelum batas ini.
+ * Bila halaman masih di sini setelah batasnya, reload dianggap tidak jadi
+ * berpindah dan overlay menyerah, apa pun sumber pemicunya.
+ */
+function useOverlayFailsafe(aktif: boolean): boolean {
+    const [kedaluwarsa, setKedaluwarsa] = useState(false)
+
+    useEffect(() => {
+        if (!aktif) {
+            setKedaluwarsa(false)
+            return
+        }
+        const id = window.setTimeout(() => setKedaluwarsa(true), RELOAD_PENDING_TTL_MS)
+        return () => window.clearTimeout(id)
+    }, [aktif])
+
+    return kedaluwarsa
+}
+
 export function AppUpdateOverlay({ forceVisible = false }: AppUpdateOverlayProps) {
     // Jalur pemulihan error (forceVisible) tidak ikut memeriksa versi, supaya
     // banner deploy baru tidak bentrok dengan overlay pemulihan.
@@ -29,7 +49,9 @@ export function AppUpdateOverlay({ forceVisible = false }: AppUpdateOverlayProps
         enabled: !forceVisible,
     })
     const pending = useReloadPending(!forceVisible)
-    const visible = forceVisible || isReloading || pending
+    const dimintaTampil = forceVisible || isReloading || pending
+    const failsafeKedaluwarsa = useOverlayFailsafe(dimintaTampil)
+    const visible = dimintaTampil && !failsafeKedaluwarsa
 
     if (visible) {
         return (

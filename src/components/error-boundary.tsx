@@ -5,6 +5,7 @@ import {
     handleStaleAppError,
     isAssetLoadError,
     MAX_AUTO_RELOAD_ATTEMPTS,
+    RELOAD_RECOVERY_TIMEOUT_MS,
 } from '@/lib/app-cache'
 import { AppUpdateOverlay } from '@/components/app-update-overlay'
 import { ServerErrorPage } from '@/components/errors/error-page'
@@ -20,6 +21,8 @@ type ErrorBoundaryState = {
 }
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+    private reloadTimeoutId: number | null = null
+
     state: ErrorBoundaryState = {
         hasError: false,
         isStaleAssetError: false,
@@ -42,8 +45,19 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         }
     }
 
+    componentWillUnmount() {
+        if (this.reloadTimeoutId !== null) {
+            window.clearTimeout(this.reloadTimeoutId)
+        }
+    }
+
     componentDidCatch(error: Error, errorInfo: ErrorInfo) {
         if (isAssetLoadError(error)) {
+            // Bila reload pemulihan tidak kunjung berpindah halaman, tampilkan
+            // halaman error dengan tombol muat ulang, bukan overlay abadi.
+            this.reloadTimeoutId = window.setTimeout(() => {
+                this.setState({ reloadFailed: true })
+            }, RELOAD_RECOVERY_TIMEOUT_MS)
             void handleStaleAppError(error).then((started) => {
                 if (!started) {
                     this.setState({ reloadFailed: true })

@@ -74,7 +74,23 @@
       var attemptKey = 'arumanis-reload-attempt';
       var lockKey = 'arumanis-reload-lock';
       var maxAttempts = 3;
+      var pendingTtlMs = 15000;
       var reloadStarted = false;
+
+      // Flag pending menyimpan timestamp mulai reload. Flag lama bernilai
+      // persis '1' dan flag yang sudah lewat TTL dibersihkan, supaya overlay
+      // update tidak menempel selamanya di tab yang sama.
+      function isReloadPendingFresh() {
+        var value = sessionStorage.getItem(pendingKey);
+        if (!value) return false;
+        var startedAt = Number(value);
+        var age = Date.now() - startedAt;
+        if (!isFinite(startedAt) || startedAt <= 0 || age < 0 || age > pendingTtlMs) {
+          sessionStorage.removeItem(pendingKey);
+          return false;
+        }
+        return true;
+      }
 
       function showBootOverlay() {
         var overlay = document.getElementById('boot-update-overlay');
@@ -121,7 +137,7 @@
         }
 
         sessionStorage.setItem(attemptKey, String(attempts));
-        sessionStorage.setItem(pendingKey, '1');
+        sessionStorage.setItem(pendingKey, String(Date.now()));
         sessionStorage.setItem(lockKey, String(Date.now()));
         showBootOverlay();
         await clearClientCaches();
@@ -184,26 +200,8 @@
         } catch (e) { /* ignore */ }
       }, true);
 
-      function checkRemoteBuildVersion(servedId) {
-        fetch('/version.json?_=' + Date.now() + '&v=' + encodeURIComponent(servedId), {
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache' },
-        })
-          .then(function (response) {
-            if (!response.ok) return null;
-            return response.json();
-          })
-          .then(function (data) {
-            if (!data || !data.buildId || data.buildId === 'dev') return;
-            if (data.buildId !== servedId) {
-              runStaleBuildReload();
-            }
-          })
-          .catch(function () { /* ignore */ });
-      }
-
       try {
-        if (sessionStorage.getItem(pendingKey) === '1') {
+        if (isReloadPendingFresh()) {
           showBootOverlay();
         }
 
@@ -215,13 +213,9 @@
           localStorage.setItem(storageKey, servedId);
         }
 
-        if (servedId && servedId !== 'dev') {
-          window.addEventListener('load', function () {
-            window.setTimeout(function () {
-              checkRemoteBuildVersion(servedId);
-            }, BOOT_GRACE_MS);
-          });
-        }
+        // Deploy baru tidak memuat ulang halaman dari sini. Aplikasi yang
+        // sudah berjalan memunculkan banner Refresh/Nanti, dan pemulihan
+        // otomatis di atas hanya untuk aset yang benar-benar gagal dimuat.
       } catch (e) { /* ignore */ }
     })();
   </script>

@@ -7,6 +7,19 @@ export const RELOAD_ATTEMPT_KEY = 'arumanis-reload-attempt'
 const RELOAD_LOCK_TTL_MS = 12_000
 export const MAX_AUTO_RELOAD_ATTEMPTS = 3
 
+/**
+ * Umur maksimum flag reload pending. Flag menyimpan timestamp mulai reload;
+ * lewat dari ini flag dianggap sisa reload yang tidak selesai dan dibersihkan,
+ * supaya overlay update tidak menutupi aplikasi selamanya di tab yang sama.
+ */
+export const RELOAD_PENDING_TTL_MS = 15_000
+
+/**
+ * Batas menunggu reload pemulihan error benar-benar berpindah halaman.
+ * Lewat dari ini halaman error ditampilkan lagi, bukan overlay tanpa akhir.
+ */
+export const RELOAD_RECOVERY_TIMEOUT_MS = 12_000
+
 /** Halaman dianggap sehat bila berjalan selama ini tanpa error aset. Baru setelah itu penghitung reload direset. */
 const HEALTHY_AFTER_MS = 15_000
 
@@ -84,15 +97,40 @@ export function isReloadPending(): boolean {
         return false
     }
 
-    return sessionStorage.getItem(RELOAD_PENDING_KEY) === '1'
+    const value = sessionStorage.getItem(RELOAD_PENDING_KEY)
+    if (!value) {
+        return false
+    }
+
+    // Format lama bernilai persis '1' tanpa timestamp. Nilai itu terbaca
+    // sebagai timestamp yang sangat lama, jadi ikut kedaluwarsa di bawah dan
+    // tab yang sudah nyangkut overlay-nya sembuh pada muatan berikutnya.
+    const startedAt = Number(value)
+    const age = Date.now() - startedAt
+    if (!Number.isFinite(startedAt) || startedAt <= 0 || age < 0 || age > RELOAD_PENDING_TTL_MS) {
+        clearReloadPending()
+        return false
+    }
+
+    return true
 }
 
 export function markReloadPending(): void {
-    sessionStorage.setItem(RELOAD_PENDING_KEY, '1')
+    sessionStorage.setItem(RELOAD_PENDING_KEY, String(Date.now()))
 }
 
 export function clearReloadPending(): void {
     sessionStorage.removeItem(RELOAD_PENDING_KEY)
+}
+
+/**
+ * Dipanggil saat aplikasi berhasil termuat. Flag pending hanya untuk masa
+ * transisi reload, jadi langsung dihapus agar versi baru langsung terlihat.
+ * Penghitung attempt dan lock sengaja tidak disentuh di sini; keduanya baru
+ * direset setelah halaman sehat, supaya perlindungan loop reload tetap utuh.
+ */
+export function clearReloadPendingOnBoot(): void {
+    clearReloadPending()
 }
 
 export function getReloadAttemptCount(): number {
@@ -278,6 +316,9 @@ export async function hardReloadApp(options?: { force?: boolean }): Promise<bool
  */
 export function scheduleReloadAttemptReset(): void {
     window.setTimeout(() => {
+        // Flag pending selalu dibersihkan. Sebelumnya flag ini ikut tertahan
+        // bila ada error aset, dan overlay update menempel selamanya.
+        clearReloadPending()
         if (!staleErrorSeen) {
             clearReloadAttemptState()
         }

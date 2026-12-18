@@ -8,7 +8,7 @@ import { RoutePermissionProvider } from '@/context/route-permission-context'
 import { useAppSettingsEffect } from '@/hooks/use-app-settings'
 import { isMaintenanceExemptPath } from '@/features/settings/lib/maintenance'
 import { shouldBlockForMaintenance } from '@/lib/maintenance-session'
-import { handleStaleAppError, isAssetLoadError } from '@/lib/app-cache'
+import { handleStaleAppError, isAssetLoadError, RELOAD_RECOVERY_TIMEOUT_MS } from '@/lib/app-cache'
 
 export const Route = createRootRoute({
     beforeLoad: async ({ location }) => {
@@ -47,8 +47,14 @@ function AssetErrorFallback({ error }: { error: unknown }) {
         void startRef.current.then((started) => {
             if (active && !started) setFailed(true)
         })
+        // Bila reload pemulihan tidak kunjung berpindah halaman, tampilkan
+        // halaman error dengan tombol muat ulang, bukan overlay abadi.
+        const timeoutId = window.setTimeout(() => {
+            if (active) setFailed(true)
+        }, RELOAD_RECOVERY_TIMEOUT_MS)
         return () => {
             active = false
+            window.clearTimeout(timeoutId)
         }
     }, [error])
 
