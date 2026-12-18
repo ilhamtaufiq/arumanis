@@ -1,6 +1,5 @@
 import type {
     Comment as ThreadComment,
-    CommentFilter,
     CommentReaction,
     CommentSort,
 } from '@/components/ui/comment-thread'
@@ -8,7 +7,6 @@ import type {
     LoungeComment,
     LoungeStory,
     ReactionCounts,
-    StoryFilter,
     StoryListParams,
     StorySort,
 } from '../api/lounge'
@@ -37,18 +35,19 @@ export function parseNodeId(nodeId: string): NodeRef | null {
 }
 
 const SORT_VALID: StorySort[] = ['newest', 'oldest', 'top']
-const FILTER_VALID: StoryFilter[] = ['all', 'unanswered', 'mine', 'resolved']
 
-/** Parameter query daftar cerita; nilai tak dikenal jatuh ke bawaan aman. */
+/**
+ * Parameter query daftar cerita; nilai tak dikenal jatuh ke bawaan aman.
+ * Feed selalu memakai filter 'all' (pill filter tidak lagi ditampilkan).
+ */
 export function storyQueryParams(
     sort: CommentSort,
-    filter: CommentFilter,
     page: number,
     perPage: number,
 ): Required<StoryListParams> {
     return {
         sort: SORT_VALID.includes(sort) ? sort : 'newest',
-        filter: FILTER_VALID.includes(filter) ? filter : 'all',
+        filter: 'all',
         page,
         per_page: perPage,
     }
