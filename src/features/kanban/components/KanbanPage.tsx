@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertCircle, LayoutGrid, TableProperties } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { Button } from '@/components/ui/button'
 import { useSidebar } from '@/components/ui/sidebar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthStore } from '@/stores/auth-stores'
-import { computeBoardStats, filterKanbanBoard, sortColumns, type KanbanSourceFilter } from '../lib/kanban-board'
+import { computeBoardStats, filterKanbanBoard, type KanbanSourceFilter } from '../lib/kanban-board'
 import { useKanbanBoard } from '../hooks/useKanban'
 import { KanbanBoardView } from './KanbanBoardView'
-import { KanbanHero } from './KanbanHero'
 import { KanbanTableView } from './KanbanTableView'
-
-type KanbanViewMode = 'board' | 'table'
+import { KanbanToolbar, type KanbanViewMode } from './KanbanToolbar'
 
 const KANBAN_VIEW_STORAGE_KEY = 'kanban-view-mode'
 
@@ -54,7 +52,6 @@ export default function KanbanPage() {
 
     const { data: board, isLoading, isError, refetch, isFetching } = useKanbanBoard()
 
-    const columns = useMemo(() => sortColumns(board?.columns ?? []), [board?.columns])
     const stats = useMemo(() => (board ? computeBoardStats(board) : null), [board])
     const filteredBoard = useMemo(
         () => (board ? filterKanbanBoard(board, { search, source: sourceFilter }) : null),
@@ -87,61 +84,21 @@ export default function KanbanPage() {
                     </div>
                 ) : (
                     <>
-                        <KanbanHero
-                            title={board.title}
-                            description={board.description}
-                            columns={columns}
+                        <KanbanToolbar
                             stats={stats}
                             canManage={isAdmin}
                             isRefreshing={isFetching}
                             search={search}
                             sourceFilter={sourceFilter}
+                            hasActiveFilter={hasActiveFilter}
+                            filteredTotal={filteredTotal}
+                            viewMode={viewMode}
                             onSearchChange={setSearch}
                             onSourceFilterChange={setSourceFilter}
+                            onViewModeChange={handleViewModeChange}
                             onImport={() => setImportOpen(true)}
                             onRefresh={() => refetch()}
                         />
-
-                        <div className='flex items-center justify-between gap-2'>
-                            {hasActiveFilter ? (
-                                <p className='px-0.5 text-xs text-muted-foreground sm:px-1 sm:text-sm'>
-                                    Menampilkan{' '}
-                                    <span className='font-medium tabular-nums text-foreground'>{filteredTotal}</span>{' '}
-                                    dari{' '}
-                                    <span className='font-medium tabular-nums text-foreground'>{stats.total}</span>{' '}
-                                    kartu
-                                </p>
-                            ) : (
-                                <p className='px-0.5 text-xs text-muted-foreground sm:px-1 sm:text-sm'>
-                                    <span className='font-medium tabular-nums text-foreground'>{stats.total}</span>{' '}
-                                    kartu
-                                </p>
-                            )}
-                            <div className='flex shrink-0 items-center gap-1 rounded-lg border bg-card p-1'>
-                                <Button
-                                    type='button'
-                                    size='sm'
-                                    variant={viewMode === 'board' ? 'default' : 'ghost'}
-                                    className='h-7 gap-1.5 px-2.5 text-xs'
-                                    onClick={() => handleViewModeChange('board')}
-                                    aria-pressed={viewMode === 'board'}
-                                >
-                                    <LayoutGrid className='h-3.5 w-3.5' />
-                                    <span className='hidden sm:inline'>Board</span>
-                                </Button>
-                                <Button
-                                    type='button'
-                                    size='sm'
-                                    variant={viewMode === 'table' ? 'default' : 'ghost'}
-                                    className='h-7 gap-1.5 px-2.5 text-xs'
-                                    onClick={() => handleViewModeChange('table')}
-                                    aria-pressed={viewMode === 'table'}
-                                >
-                                    <TableProperties className='h-3.5 w-3.5' />
-                                    <span className='hidden sm:inline'>Tabel</span>
-                                </Button>
-                            </div>
-                        </div>
 
                         <div className='min-h-0 flex-1 overflow-hidden rounded-xl border bg-muted/15 p-1.5 sm:rounded-2xl sm:p-2'>
                             {viewMode === 'board' ? (
@@ -166,21 +123,18 @@ export default function KanbanPage() {
 
 function KanbanPageSkeleton() {
     return (
-        <div className="space-y-3 sm:space-y-4">
-            <div className="rounded-2xl border p-3 sm:p-4">
-                <Skeleton className="h-7 w-40 sm:h-8 sm:w-56" />
-                <Skeleton className="mt-2 h-4 w-full max-w-sm" />
-                <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-3 lg:grid-cols-4">
-                    {Array.from({ length: 4 }).map((_, index) => (
-                        <Skeleton key={index} className="h-14 rounded-xl sm:h-16" />
-                    ))}
-                </div>
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
+                <Skeleton className="h-9 min-w-[110px] flex-1 lg:max-w-xs xl:max-w-sm" />
+                <Skeleton className="hidden h-9 w-72 sm:block" />
+                <Skeleton className="ml-auto hidden h-9 w-36 lg:block" />
+                <Skeleton className="h-9 w-24 shrink-0" />
             </div>
-            <div className="flex gap-2.5 overflow-hidden rounded-xl border p-1.5 sm:gap-3 sm:rounded-2xl sm:p-2">
+            <div className="flex min-h-0 flex-1 gap-2.5 overflow-hidden rounded-xl border p-1.5 sm:gap-3 sm:rounded-2xl sm:p-2">
                 {Array.from({ length: 3 }).map((_, index) => (
                     <Skeleton
                         key={index}
-                        className="h-[min(58dvh,520px)] w-[min(85vw,340px)] shrink-0 rounded-xl sm:w-auto sm:min-w-[280px] sm:flex-1 sm:shrink lg:min-w-[320px]"
+                        className="h-full w-[min(85vw,340px)] shrink-0 rounded-xl sm:w-auto sm:min-w-[280px] sm:flex-1 sm:shrink lg:min-w-[320px]"
                     />
                 ))}
             </div>
