@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, ArrowUpDown, FileDown, FileText, Printer } from 'lucide-react';
 import { toast } from 'sonner';
-import { getAllKontrakAddendums, getKontrakAddendumRegisterGaps } from '../api/kontrak';
+import { exportKontrakAddendumsCsv, exportKontrakAddendumsJson, getAllKontrakAddendums, getKontrakAddendumRegisterGaps } from '../api/kontrak';
 import { getApiErrorMessage } from '@/lib/api-error-message';
 import {
     deltaNilaiAddendum,
@@ -13,6 +13,7 @@ import {
     KELAS_STATUS_ADDENDUM,
     labelJenisAddendum,
     labelStatusAddendum,
+    petakanBarisExportAddendum,
 } from '../lib/addendum-utils';
 import type { KontrakAddendum, KontrakAddendumRegisterGap } from '../types';
 import { useAuthStore } from '@/stores/auth-stores';
@@ -35,6 +36,7 @@ export type AddendumListSearch = {
     page?: number;
     sort?: string;
     direction?: 'asc' | 'desc';
+    tahun?: string;
 };
 
 type Props = {
@@ -50,30 +52,21 @@ function pekerjaansDari(kontrak?: KontrakAddendum['kontrak']) {
         : (kontrak?.pekerjaan ? [kontrak.pekerjaan] : []);
 }
 
-function cocokPencarian(addendum: KontrakAddendum, query: string): boolean {
-    if (!query) return true;
-    const q = query.toLowerCase();
-    const pekerjaans = pekerjaansDari(addendum.kontrak);
-    return [
-        addendum.nomor_addendum,
-        `addendum ke-${addendum.addendum_ke}`,
-        addendum.kontrak?.penyedia?.nama,
-        addendum.kontrak?.spk,
-        addendum.kontrak?.kode_paket,
-        ...pekerjaans.flatMap((p) => [p.nama_paket, p.kode_rekening]),
-    ].some((value) => value?.toLowerCase().includes(q));
-}
-
-function filterGapItems(gaps: KontrakAddendumRegisterGap[], search: string) {
-    if (!search) return gaps;
-    const query = search.toLowerCase();
+/**
+ * Filter register-gap di klien mengikuti pencarian dan tahun backend pada
+ * counts daftar: nomor register, nama paket (termasuk pivot), penyedia, dan
+ * tahun tanggal register. Endpoint register-gaps sendiri tanpa parameter.
+ */
+function filterGapItems(gaps: KontrakAddendumRegisterGap[], search: string, tahun?: string) {
     return gaps.filter((gap) => {
+        if (tahun && !gap.tanggal_register?.startsWith(tahun)) return false;
+        if (!search) return true;
+        const query = search.toLowerCase();
         const pekerjaans = gap.pekerjaans?.length ? gap.pekerjaans : (gap.pekerjaan ? [gap.pekerjaan] : []);
         return [
             gap.nomor_register,
             gap.penyedia?.nama,
-            gap.pengawas?.nama,
-            ...pekerjaans.flatMap((p) => [p.nama_paket, p.kode_rekening]),
+            ...pekerjaans.map((p) => p.nama_paket),
         ].some((value) => value?.toLowerCase().includes(query));
     });
 }
@@ -121,6 +114,7 @@ export default function KontrakAddendumList({ search, onSearchChange }: Props) {
     const status = search.status ?? 'all';
     const sort = search.sort ?? 'tanggal_addendum';
     const direction = search.direction ?? 'desc';
+    const tahun = search.tahun;
 
     const params = useMemo(() => ({
         page: currentPage,
@@ -128,7 +122,8 @@ export default function KontrakAddendumList({ search, onSearchChange }: Props) {
         status,
         sort,
         direction,
-    }), [currentPage, query, status, sort, direction]);
+        tahun,
+    }), [currentPage, query, status, sort, direction, tahun]);
 
     const { data, isLoading, error, refetch } = useQuery({
         queryKey: ['kontrak-addendums', params],
@@ -144,23 +139,27 @@ export default function KontrakAddendumList({ search, onSearchChange }: Props) {
     const addendums = data?.data ?? [];
     const gapItems = orEmpty(registerGaps?.items);
     const totalPages = data?.meta?.last_page ?? 1;
-    const totalHasil = data?.total ?? data?.meta?.total ?? addendums.length;
-    const counts = data?.counts_by_status ?? data?.counts;
+    const totalHasil = data?.meta?.total ?? addendums.length;
+    // counts backend per status, menghormati search dan tahun.
+    const counts = data?.counts;
 
     const showGapRows = isAdmin && currentPage === 1 && (status === 'all' || status === 'perlu_dilengkapi');
     const visibleGapItems = useMemo(
-        () => (showGapRows ? filterGapItems(gapItems, query) : []),
-        [showGapRows, gapItems, query],
+        () => (showGapRows ? filterGapItems(gapItems, query, tahun) : []),
+        [showGapRows, gapItems, query, tahun],
     );
     const showRegularRows = status !== 'perlu_dilengkapi';
-    // Pencarian mencakup pekerjaans[] konsolidasi di sisi klien bila data ada,
-    // melengkapi pencarian server.
-    const regularRows = showRegularRows
-        ? addendums.filter((addendum) => cocokPencarian(addendum, query))
-        : [];
+    // Pencarian server apa adanya (nomor, alasan, nama paket termasuk pivot
+    // konsolidasi, penyedia); jangan disaring lagi di klien agar baris yang
+    // cocok lewat alasan tidak hilang.
+    const regularRows = showRegularRows ? addendums : [];
     const hasRows = visibleGapItems.length > 0 || regularRows.length > 0;
-    const adaFilter = Boolean(query) || status !== 'all';
-    const resetFilter = () => onSearchChange({ q: undefined, status: undefined, page: undefined });
+    const adaFilter = Boolean(query) || status !== 'all' || Boolean(tahun);
+    const resetFilter = () => onSearchChange({ q: undefined, status: undefined, tahun: undefined, page: undefined });
+    const tahunPilihan = useMemo(() => {
+        const sekarang = new Date().getFullYear();
+        return Array.from({ length: 8 }, (_, i) => String(sekarang + 1 - i));
+    }, []);
 
     const toggleSort = (kolom: string) => {
         if (sort === kolom) {
@@ -179,26 +178,35 @@ export default function KontrakAddendumList({ search, onSearchChange }: Props) {
 
     const [menyiapkanRekap, setMenyiapkanRekap] = useState(false);
 
-    // Rekap mengikuti pencarian dan filter status yang aktif. Data diambil
-    // ulang dengan per_page besar; bila server membatasi, yang diexport
-    // adalah baris yang dikembalikan server untuk filter tersebut.
-    const siapkanRekap = async (mode: 'excel' | 'cetak') => {
+    // Rekap mengikuti pencarian, filter status, dan tahun yang aktif, diambil
+    // dari endpoint export backend tanpa pagination (maks 10000 baris), bukan
+    // daftar per_page yang dibatasi 100 baris. CSV langsung dari backend;
+    // Excel dan cetak disiapkan di klien dari format JSON endpoint yang sama.
+    const siapkanRekap = async (mode: 'csv' | 'excel' | 'cetak') => {
         setMenyiapkanRekap(true);
         try {
-            let rows = regularRows;
-            if (showRegularRows) {
-                const hasil = await getAllKontrakAddendums({
-                    page: 1,
-                    per_page: 1000,
-                    search: query || undefined,
-                    status,
-                    sort,
-                    direction,
-                });
-                rows = (hasil.data ?? []).filter((addendum) => cocokPencarian(addendum, query));
-            }
-            const gaps = showGapRows ? visibleGapItems : [];
+            const filter = { status, tahun, search: query || undefined };
             const labelStatus = status === 'all' ? 'semua-status' : status;
+            if (mode === 'csv') {
+                const { blob, truncated } = await exportKontrakAddendumsCsv(filter);
+                const url = URL.createObjectURL(blob);
+                const tautan = document.createElement('a');
+                tautan.href = url;
+                tautan.download = `rekap-addendum-${labelStatus}.csv`;
+                tautan.click();
+                URL.revokeObjectURL(url);
+                if (truncated) {
+                    toast.warning('Rekap melebihi 10000 baris dan terpotong di batas server. Persempit filter untuk export lengkap.');
+                } else {
+                    toast.success('Rekap addendum diexport ke CSV.');
+                }
+                return;
+            }
+            const hasil = await exportKontrakAddendumsJson(filter);
+            const { addendums: rows, gaps } = petakanBarisExportAddendum(hasil.data ?? []);
+            if (hasil.truncated) {
+                toast.warning('Rekap melebihi 10000 baris dan terpotong di batas server. Persempit filter untuk export lengkap.');
+            }
             if (mode === 'excel') {
                 exportRekapAddendum(rows, gaps, `rekap-addendum-${labelStatus}.xlsx`);
                 toast.success(`Rekap addendum diexport: ${rows.length} addendum${gaps.length ? ` dan ${gaps.length} perlu dilengkapi` : ''}.`);
@@ -213,8 +221,8 @@ export default function KontrakAddendumList({ search, onSearchChange }: Props) {
     };
 
     const hitunganStatus = (nilai: string): number | null => {
-        if (nilai === 'perlu_dilengkapi') return gapItems.length;
         if (counts && typeof counts[nilai] === 'number') return counts[nilai] as number;
+        if (nilai === 'perlu_dilengkapi') return filterGapItems(gapItems, query, tahun).length;
         return null;
     };
 
@@ -231,6 +239,23 @@ export default function KontrakAddendumList({ search, onSearchChange }: Props) {
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
+                        <Select
+                            value={tahun ?? 'all'}
+                            onValueChange={(value) => onSearchChange({
+                                tahun: value === 'all' ? undefined : value,
+                                page: undefined,
+                            })}
+                        >
+                            <SelectTrigger className="w-[160px]" aria-label="Filter tahun addendum">
+                                <SelectValue placeholder="Semua Tahun" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Semua Tahun</SelectItem>
+                                {tahunPilihan.map((nilai) => (
+                                    <SelectItem key={nilai} value={nilai}>{nilai}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                         <Select
                             value={status}
                             onValueChange={(value) => onSearchChange({
@@ -283,9 +308,9 @@ export default function KontrakAddendumList({ search, onSearchChange }: Props) {
                                     </Badge>
                                 ) : null
                             ))}
-                            {isAdmin && gapItems.length > 0 && (
+                            {isAdmin && (hitunganStatus('perlu_dilengkapi') ?? 0) > 0 && (
                                 <Badge variant="outline" className={KELAS_STATUS_ADDENDUM.perlu_dilengkapi}>
-                                    {labelStatusAddendum('perlu_dilengkapi')}: {gapItems.length}
+                                    {labelStatusAddendum('perlu_dilengkapi')}: {hitunganStatus('perlu_dilengkapi')}
                                 </Badge>
                             )}
                             {adaFilter && (
@@ -294,6 +319,15 @@ export default function KontrakAddendumList({ search, onSearchChange }: Props) {
                                 </Button>
                             )}
                             <span className="ml-auto flex gap-2">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={menyiapkanRekap || !hasRows}
+                                    onClick={() => void siapkanRekap('csv')}
+                                >
+                                    <FileDown className="mr-1.5 h-3.5 w-3.5" />
+                                    {menyiapkanRekap ? 'Menyiapkan…' : 'Export CSV'}
+                                </Button>
                                 <Button
                                     variant="outline"
                                     size="sm"

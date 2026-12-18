@@ -33,8 +33,10 @@ export function buildAttachmentChecklist(
             uploaded: files.length > 0,
             nomor,
             tanggal,
-            // Lengkap berarti berkas ada DAN nomor dokumen tercatat.
-            complete: files.length > 0 && Boolean(nomor),
+            // Definisi lengkap backend: berkas terupload untuk tipe ini.
+            // Nomor saja tanpa berkas tidak lengkap; berkas tanpa nomor
+            // tetap lengkap untuk syarat Ajukan (nomor ditampilkan terpisah).
+            complete: files.length > 0,
         };
     });
 }

@@ -1,9 +1,11 @@
 import api from '@/lib/api-client';
+import { sortAddendumUntukServer } from '../lib/addendum-utils';
 import type {
     Kontrak,
     KontrakAddendum,
     KontrakAddendumPayload,
     KontrakAddendumRegisterGapResponse,
+    KontrakAddendumExportResponse,
     KontrakAddendumPengawasInstructionResult,
     KontrakAddendumResponse,
     KontrakBapContext,
@@ -61,14 +63,66 @@ export const deleteKontrak = async (id: number) => {
 
 export const getAllKontrakAddendums = async (params?: {
     page?: number;
+    /** Backend membatasi per_page maks 100. */
     per_page?: number;
     search?: string;
+    /** Status nyata, perlu_dilengkapi, atau all/semua. */
     status?: string;
+    /** Kolom sortir FE; diterjemahkan ke nilai sort backend. */
     sort?: string;
     direction?: 'asc' | 'desc';
     tahun?: string;
 }) => {
-    return api.get<KontrakAddendumResponse>('/kontrak-addendums', { params });
+    return api.get<KontrakAddendumResponse>('/kontrak-addendums', {
+        params: {
+            page: params?.page,
+            per_page: params?.per_page,
+            search: params?.search,
+            status: params?.status && params.status !== 'all' ? params.status : undefined,
+            sort: sortAddendumUntukServer(params?.sort, params?.direction),
+            tahun: params?.tahun,
+        },
+    });
+};
+
+export type ExportKontrakAddendumParams = {
+    status?: string;
+    tahun?: string;
+    search?: string;
+};
+
+/**
+ * Rekap addendum dari endpoint export backend (tanpa pagination, maks 10000
+ * baris), termasuk baris perlu dilengkapi untuk status kosong/all.
+ * Format JSON dipakai menyiapkan Excel dan cetak di sisi klien.
+ */
+export const exportKontrakAddendumsJson = async (params: ExportKontrakAddendumParams = {}) => {
+    return api.get<KontrakAddendumExportResponse>('/kontrak-addendums/export', {
+        params: {
+            status: params.status && params.status !== 'all' ? params.status : undefined,
+            tahun: params.tahun,
+            search: params.search,
+            format: 'json',
+        },
+    });
+};
+
+/** CSV rekap langsung dari backend; truncated terbaca dari header respons. */
+export const exportKontrakAddendumsCsv = async (params: ExportKontrakAddendumParams = {}) => {
+    let truncated = false;
+    const blob = await api.get<Blob>('/kontrak-addendums/export', {
+        params: {
+            status: params.status && params.status !== 'all' ? params.status : undefined,
+            tahun: params.tahun,
+            search: params.search,
+            format: 'csv',
+        },
+        responseType: 'blob',
+        onResponse: (response) => {
+            truncated = response.headers.get('x-export-truncated') === '1';
+        },
+    });
+    return { blob, truncated };
 };
 
 export const getKontrakAddendumRegisterGaps = async () => {
@@ -108,16 +162,19 @@ export const overrideKontrakAddendumKelengkapan = async (id: number, kelengkapan
 
 export const processKontrakAddendum = async (id: number, data?: {
     nomor_addendum?: string;
-    dokumen?: { type: string; nomor: string; tanggal: string }[];
+    /** Bila tidak dikirim, backend memakai nomor/tanggal lampiran terupload. */
+    dokumen?: { type: string; nomor?: string | null; tanggal?: string | null }[];
 }) => {
     return api.post<{ data: KontrakAddendum }>(`/kontrak-addendums/${id}/process`, data ?? {});
 };
 
 export interface GenerateAddendumNumbersResult {
     numbers: string[];
-    /** Id ledger penomoran satu pintu untuk tiap nomor, bila server mengirimnya. */
-    ledger_ids?: number[];
-    reservations?: Array<{ ledger_id: number; nomor: string }>;
+    /** Id ledger nomor pertama. */
+    ledger_id?: number | null;
+    /** Id ledger penomoran satu pintu untuk tiap nomor, urut sama dengan numbers. */
+    ledger_ids: number[];
+    kode_bidang?: string;
 }
 
 export const generateAddendumNumbers = async (kontrakId: number, data: {
@@ -129,6 +186,21 @@ export const generateAddendumNumbers = async (kontrakId: number, data: {
         data,
     );
     return 'data' in respons && respons.data ? respons.data : respons;
+};
+
+/**
+ * Batalkan reservasi nomor hasil generate yang belum tertaut draft tersimpan
+ * (form Batal). Hanya reservasi milik pemanggil atau admin untuk kontrak ini
+ * yang dibatalkan server; sisanya dilaporkan tidak dibatalkan, bukan error.
+ */
+export const cancelAddendumNumberReservations = async (
+    kontrakId: number,
+    data: { ledger_ids?: number[]; numbers?: string[] },
+) => {
+    return api.post<{ message: string; cancelled_ledger_ids: number[] }>(
+        `/kontrak/${kontrakId}/addendum-numbers/batalkan`,
+        data,
+    );
 };
 
 export const approveKontrakAddendum = async (id: number, data: { nomor_addendum?: string }) => {

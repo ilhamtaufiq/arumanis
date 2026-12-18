@@ -173,7 +173,7 @@ export function AddendumDocumentChecklist({
                                 ) : (
                                     <span className="inline-flex items-center gap-1">
                                         <XCircle className="h-3 w-3" />
-                                        {item.uploaded ? 'Nomor belum ada' : item.nomor ? 'Berkas belum ada' : 'Belum ada'}
+                                        {item.nomor ? 'Berkas belum ada' : 'Belum ada'}
                                     </span>
                                 )}
                             </Badge>

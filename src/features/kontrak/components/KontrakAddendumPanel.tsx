@@ -5,6 +5,7 @@ import { Plus, Send, Check, X, Upload, FileText, Eye, PlayCircle, Trash2, Wand2 
 import { toast } from 'sonner';
 import {
     approveKontrakAddendum,
+    cancelAddendumNumberReservations,
     createKontrakAddendum,
     deleteKontrakAddendum,
     generateAddendumNumbers,
@@ -13,7 +14,6 @@ import {
     submitKontrakAddendum,
     uploadKontrakAddendum,
 } from '../api/kontrak';
-import { batalkanNomor } from '../api/penomoran';
 import { ADDENDUM_ATTACHMENT_TYPES, type AddendumAttachmentType } from '../lib/addendum-constants';
 import {
     aksiAddendum,
@@ -22,6 +22,7 @@ import {
     formatTanggalAddendum,
     KELAS_STATUS_ADDENDUM,
     labelStatusAddendum,
+    TEKS_SYARAT_AJUKAN,
     validasiFormAddendum,
     type KesalahanFormAddendum,
 } from '../lib/addendum-utils';
@@ -112,8 +113,13 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
     const [uploadTarget, setUploadTarget] = useState<KontrakAddendum | null>(null);
     const [uploadType, setUploadType] = useState<AddendumAttachmentType>('cco');
     const uploadInputRef = useRef<HTMLInputElement | null>(null);
-    // Reservasi nomor hasil generate yang belum tersimpan; dibatalkan saat form Batal.
-    const [reservasiLedgerIds, setReservasiLedgerIds] = useState<number[]>([]);
+    // Reservasi nomor hasil generate yang belum tersimpan; dibatalkan saat
+    // form Batal, atau sesudah simpan bila nomor yang tersimpan bukan hasil
+    // generate (nomor diubah manual sehingga reservasi tidak tertaut).
+    const [reservasi, setReservasi] = useState<{ ledgerIds: number[]; numbers: string[] }>({
+        ledgerIds: [],
+        numbers: [],
+    });
     const [membatalkanReservasi, setMembatalkanReservasi] = useState(false);
 
     const versions = useMemo(() => {
@@ -149,7 +155,11 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
         mutationFn: () => createKontrakAddendum(kontrak.id, form),
         onSuccess: (result) => {
             toast.success('Addendum berhasil dibuat sebagai Draft');
-            setReservasiLedgerIds([]);
+            const nomorTersimpan = result.data.nomor_addendum?.trim();
+            if (reservasi.ledgerIds.length > 0 && !(nomorTersimpan && reservasi.numbers.includes(nomorTersimpan))) {
+                void batalkanReservasi(reservasi.ledgerIds);
+            }
+            setReservasi({ ledgerIds: [], numbers: [] });
             setDialogOpen(false);
             invalidate(result.data.id);
         },
@@ -184,8 +194,8 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
 
     const deleteMutation = useMutation({
         mutationFn: (id: number) => deleteKontrakAddendum(id),
-        onSuccess: (_r, id) => { toast.success('Draft addendum dihapus'); setKonfirmasi(null); invalidate(id); },
-        onError: (error) => toast.error(getApiErrorMessage(error, 'Gagal menghapus draft addendum')),
+        onSuccess: (_r, id) => { toast.success('Addendum dihapus'); setKonfirmasi(null); invalidate(id); },
+        onError: (error) => toast.error(getApiErrorMessage(error, 'Gagal menghapus addendum')),
     });
 
     const uploadMutation = useMutation({
@@ -210,10 +220,11 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
                 toast.error('Server tidak mengembalikan nomor addendum.');
                 return;
             }
-            const ledgerIds = result.ledger_ids
-                ?? result.reservations?.map((r) => r.ledger_id)
-                ?? [];
-            setReservasiLedgerIds(ledgerIds);
+            const ledgerIds = result.ledger_ids ?? [];
+            setReservasi((prev) => ({
+                ledgerIds: [...prev.ledgerIds, ...ledgerIds],
+                numbers: [...prev.numbers, ...(result.numbers ?? [])],
+            }));
             setForm((prev) => ({ ...prev, nomor_addendum: nomor }));
             toast.success(`Nomor addendum dibuat: ${nomor}`);
             if (ledgerIds.length === 0) {
@@ -223,13 +234,14 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
         onError: (error) => toast.error(getApiErrorMessage(error, 'Gagal membuat nomor addendum')),
     });
 
-    const batalkanReservasi = async () => {
-        if (reservasiLedgerIds.length === 0) return;
+    const batalkanReservasi = async (ledgerIds: number[]) => {
+        if (ledgerIds.length === 0) return;
         setMembatalkanReservasi(true);
         try {
-            await Promise.all(reservasiLedgerIds.map((ledgerId) =>
-                batalkanNomor(ledgerId, 'Form addendum dibatalkan sebelum disimpan')));
-            setReservasiLedgerIds([]);
+            const hasil = await cancelAddendumNumberReservations(kontrak.id, { ledger_ids: ledgerIds });
+            if (hasil.cancelled_ledger_ids.length < ledgerIds.length) {
+                toast.warning('Sebagian reservasi nomor tidak dibatalkan server dan mungkin masih aktif di ledger penomoran.');
+            }
             void queryClient.invalidateQueries({ queryKey: ['penomoran'] });
         } catch (error) {
             toast.error(getApiErrorMessage(error, 'Gagal membatalkan reservasi nomor addendum'));
@@ -239,7 +251,8 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
     };
 
     const tutupForm = async () => {
-        await batalkanReservasi();
+        await batalkanReservasi(reservasi.ledgerIds);
+        setReservasi({ ledgerIds: [], numbers: [] });
         setDialogOpen(false);
     };
 
@@ -271,7 +284,7 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
                                 onClick={() => {
                                     setForm(formAwal());
                                     setErrors({});
-                                    setReservasiLedgerIds([]);
+                                    setReservasi({ ledgerIds: [], numbers: [] });
                                     setDialogOpen(true);
                                 }}
                             >
@@ -326,7 +339,7 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
                                                                 disabled={aksiPending}
                                                                 onClick={() => setKonfirmasi({
                                                                     judul: 'Ajukan Addendum',
-                                                                    deskripsi: 'Addendum Draft akan diajukan. Nomor dan lampiran wajib harus lengkap, kecuali override kelengkapan aktif.',
+                                                                    deskripsi: `Addendum akan diajukan. ${TEKS_SYARAT_AJUKAN}`,
                                                                     label: 'Ajukan',
                                                                     jalankan: () => submitMutation.mutate(addendum.id),
                                                                 })}
@@ -398,14 +411,14 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
                                                             <Button
                                                                 size="icon"
                                                                 variant="outline"
-                                                                title="Hapus draft addendum"
-                                                                aria-label={`Hapus draft Addendum ke-${addendum.addendum_ke}`}
+                                                                title="Hapus addendum"
+                                                                aria-label={`Hapus Addendum ke-${addendum.addendum_ke}`}
                                                                 disabled={aksiPending}
                                                                 className="border-destructive/40 text-destructive hover:bg-destructive/10"
                                                                 onClick={() => setKonfirmasi({
-                                                                    judul: 'Hapus Draft Addendum',
-                                                                    deskripsi: 'Draft addendum ini akan dihapus. Tindakan ini tidak dapat dibatalkan.',
-                                                                    label: 'Hapus Draft',
+                                                                    judul: 'Hapus Addendum',
+                                                                    deskripsi: 'Addendum ini akan dihapus beserta lampirannya. Tindakan ini tidak dapat dibatalkan.',
+                                                                    label: 'Hapus',
                                                                     destructive: true,
                                                                     jalankan: () => deleteMutation.mutate(addendum.id),
                                                                 })}
