@@ -1,3 +1,4 @@
+import { PageShell } from '@/components/shared/PageShell'
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Mail, RotateCcw, Save, Wifi } from 'lucide-react';
@@ -143,23 +144,28 @@ export default function MailTemplatesPage() {
 
     if (isLoading) {
         return (
-            <div className="space-y-6 p-6">
+            <PageShell variant="list">
+            <div className="space-y-6">
                 <Skeleton className="h-10 w-72" />
                 <Skeleton className="h-[480px] w-full" />
             </div>
+            </PageShell>
         );
     }
 
     if (error) {
         return (
-            <div className="p-6 text-destructive">
+            <PageShell variant="list">
+            <div className="text-destructive">
                 Gagal memuat template email: {error.message}
             </div>
+            </PageShell>
         );
     }
 
     return (
-        <div className="space-y-6 p-6">
+        <PageShell variant="list">
+        <div className="space-y-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="space-y-3">
                     <Link
@@ -172,7 +178,7 @@ export default function MailTemplatesPage() {
                     <div className="flex items-center gap-3">
                         <Mail className="h-8 w-8 text-primary" />
                         <div>
-                            <h1 className="text-3xl font-bold tracking-tight">Template Email</h1>
+                            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Template Email</h1>
                             <p className="text-muted-foreground">
                                 Kelola subjek dan isi email transaksional. Dukung Markdown, HTML, atau teks biasa.
                             </p>
@@ -337,5 +343,6 @@ export default function MailTemplatesPage() {
                 ) : null}
             </div>
         </div>
+        </PageShell>
     );
 }

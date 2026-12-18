@@ -20,7 +20,7 @@ export const Route = createFileRoute('/_authenticated/user-pekerjaan/')({
 function UserPekerjaanPage() {
     return (
         <PageContainer scrollable>
-            <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+            <div className="min-w-0 flex-1 space-y-4">
                 <AssignmentManager />
             </div>
         </PageContainer>

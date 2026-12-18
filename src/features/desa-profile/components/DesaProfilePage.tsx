@@ -223,7 +223,7 @@ export default function DesaProfilePage() {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -490,7 +490,7 @@ export default function DesaProfilePage() {
 
 function LoadingState() {
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <div className="flex items-center gap-3">
         <Skeleton className="h-10 w-10 rounded-md" />
         <div>
@@ -518,7 +518,7 @@ function LoadingState() {
 
 function ErrorState({ desaId }: { desaId: number }) {
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <Button variant="ghost" size="icon" asChild>
         <Link to="/desa">
           <ArrowLeft className="h-5 w-5" />

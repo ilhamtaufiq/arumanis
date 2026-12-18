@@ -432,8 +432,8 @@ export default function RoutePermissionList() {
                 <Table>
                     <TableHeader>
                         <TableRow className="bg-muted/50">
-                            <TableHead className="w-[100px] sticky left-0 bg-muted/50">Method</TableHead>
-                            <TableHead className="min-w-[250px] sticky left-[100px] bg-muted/50">Route Path</TableHead>
+                            <TableHead className="w-[72px] sm:w-[100px] sticky left-0 z-10 bg-muted/50">Method</TableHead>
+                            <TableHead className="min-w-[150px] sm:min-w-[250px] sticky left-[72px] sm:left-[100px] z-10 bg-muted/50">Route Path</TableHead>
                             <TableHead className="min-w-[200px]">Deskripsi</TableHead>
                             {roles.map(role => (
                                 <TableHead key={role.id} className="text-center w-[100px]">
@@ -475,12 +475,12 @@ export default function RoutePermissionList() {
                                 </TableRow>
                                 {routes.map(({ key, data }) => (
                                     <TableRow key={`route-${key}`} className="hover:bg-muted/20">
-                                        <TableCell className="sticky left-0 bg-background">
+                                        <TableCell className="w-[72px] sm:w-[100px] sticky left-0 z-10 bg-background">
                                             <Badge className={cn("text-xs", getMethodColor(data.route_method))}>
                                                 {data.route_method}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell className="font-mono text-sm sticky left-[100px] bg-background">
+                                        <TableCell className="font-mono text-xs sm:text-sm sticky left-[72px] sm:left-[100px] z-10 bg-background min-w-[150px] max-w-[150px] break-all sm:min-w-[250px] sm:max-w-none">
                                             <span className="inline-flex items-center gap-2">
                                                 {data.route_path}
                                                 {savingRoutes[key] && (

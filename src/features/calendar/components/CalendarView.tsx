@@ -78,10 +78,10 @@ export function CalendarView() {
     const today = () => setCurrentDate(toWib(new Date()));
 
     return (
-        <div className="flex flex-col h-[calc(100vh-140px)] gap-4 animate-in fade-in duration-500">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 animate-in fade-in duration-500 sm:gap-4">
             {/* Header Controls */}
-            <div className="flex items-center justify-between px-2">
-                <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 sm:px-2">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                     <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg border">
                         <Button
                             type="button"
@@ -109,14 +109,14 @@ export function CalendarView() {
                         Today
                     </Button>
 
-                    <h2 className="text-xl font-bold tracking-tight">
+                    <h2 className="whitespace-nowrap text-base font-bold tracking-tight sm:text-xl">
                         {format(currentDate, view === 'month' ? 'MMMM yyyy' : 'MMMM d, yyyy')}
                     </h2>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <Select value={view} onValueChange={(v) => setView(v as ViewType)}>
-                        <SelectTrigger className="w-[120px] h-9">
+                        <SelectTrigger className="w-[104px] h-9 sm:w-[120px]">
                             <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
                             <SelectValue placeholder="View" />
                         </SelectTrigger>
@@ -135,7 +135,7 @@ export function CalendarView() {
             </div>
 
             {/* Calendar Grid */}
-            <div className="flex-1 border rounded-xl bg-background shadow-sm overflow-hidden flex flex-col relative">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-background shadow-sm relative">
                 {view === 'month' && <MonthView currentDate={currentDate} events={events} onSelectDate={handleOpenCreate} onSelectEvent={handleOpenEdit} />}
                 {view === 'week' && <WeekView currentDate={currentDate} events={events} onSelectDate={handleOpenCreate} onSelectEvent={handleOpenEdit} />}
                 {view === 'day' && <DayView currentDate={currentDate} events={events} onSelectDate={handleOpenCreate} onSelectEvent={handleOpenEdit} />}
@@ -181,7 +181,7 @@ function MonthView({
     const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     return (
-        <div className="flex flex-col h-full">
+        <div className="flex h-full min-h-0 flex-col">
             <div className="grid grid-cols-7 border-b bg-muted/30">
                 {weekDays.map((day) => (
                     <div key={day} className="py-2 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">
@@ -189,14 +189,14 @@ function MonthView({
                     </div>
                 ))}
             </div>
-            <div className="flex-1 grid grid-cols-7 auto-rows-fr overflow-y-auto">
+            <div className="grid min-h-0 flex-1 grid-cols-7 auto-rows-fr overflow-y-auto">
                 {calendarDays.map((date, i) => {
                     const dayEvents = events.filter(e => isSameDay(toWib(e.start), date));
                     return (
                         <div
                             key={date.toISOString()}
                             className={cn(
-                                "min-h-[100px] border-r border-b p-2 transition-colors hover:bg-muted/10 cursor-pointer",
+                                "min-h-16 border-r border-b p-1 transition-colors hover:bg-muted/10 cursor-pointer sm:min-h-[100px] sm:p-2",
                                 !isSameMonth(date, monthStart) && "bg-muted/20 text-muted-foreground/50",
                                 i % 7 === 6 && "border-r-0"
                             )}
@@ -204,7 +204,7 @@ function MonthView({
                         >
                             <div className="flex justify-between items-start mb-1">
                                 <span className={cn(
-                                    "flex items-center justify-center h-7 w-7 text-sm rounded-full transition-all",
+                                    "flex items-center justify-center h-6 w-6 text-xs rounded-full transition-all sm:h-7 sm:w-7 sm:text-sm",
                                     isTodayWib(date) ? "bg-primary text-primary-foreground font-bold shadow-sm" : "hover:bg-muted"
                                 )}>
                                     {format(date, 'd')}
@@ -218,7 +218,7 @@ function MonthView({
                                             e.stopPropagation();
                                             onSelectEvent(event);
                                         }}
-                                        className="group relative cursor-pointer truncate text-[10px] px-1.5 py-0.5 rounded border border-primary/20 bg-primary/10 text-primary-foreground font-medium hover:bg-primary/20 transition-all border-l-2 border-l-primary flex items-center justify-between gap-1"
+                                        className="group relative cursor-pointer truncate text-[9px] px-1 py-0.5 rounded border border-primary/20 bg-primary/10 text-primary-foreground font-medium hover:bg-primary/20 transition-all border-l-2 border-l-primary flex items-center justify-between gap-1 sm:text-[10px] sm:px-1.5"
                                         style={{
                                             backgroundColor: event.backgroundColor,
                                             borderLeftColor: event.borderColor,
@@ -274,7 +274,7 @@ function WeekView({
 
     return (
         <div className="flex flex-col h-full overflow-hidden">
-            <div className="grid grid-cols-[60px_repeat(7,1fr)] border-b bg-muted/30">
+            <div className="grid grid-cols-[44px_repeat(7,1fr)] sm:grid-cols-[60px_repeat(7,1fr)] border-b bg-muted/30">
                 <div className="border-r border-b" />
                 {weekDays.map((day) => (
                     <div key={day.toISOString()} className="py-2 text-center border-r font-medium text-sm last:border-r-0">
@@ -288,8 +288,8 @@ function WeekView({
                     </div>
                 ))}
             </div>
-            <ScrollArea className="flex-1">
-                <div className="grid grid-cols-[60px_repeat(7,1fr)] relative">
+            <ScrollArea className="min-h-0 flex-1">
+                <div className="grid grid-cols-[44px_repeat(7,1fr)] sm:grid-cols-[60px_repeat(7,1fr)] relative">
                     {/* Hour markers */}
                     <div className="col-start-1">
                         {hours.map((hour) => (
@@ -383,7 +383,7 @@ function DayView({
 
     return (
         <div className="flex flex-col h-full overflow-hidden">
-            <div className="grid grid-cols-[80px_1fr] border-b bg-muted/30 py-3 px-4">
+            <div className="grid grid-cols-[56px_1fr] sm:grid-cols-[80px_1fr] border-b bg-muted/30 py-3 px-4">
                 <div className="text-center">
                     <div className="text-xs text-muted-foreground uppercase">{format(currentDate, 'EEEE')}</div>
                     <div className={cn(
@@ -397,8 +397,8 @@ function DayView({
                     <h3 className="text-lg font-semibold">{format(currentDate, 'MMMM yyyy')}</h3>
                 </div>
             </div>
-            <ScrollArea className="flex-1 px-4">
-                <div className="grid grid-cols-[80px_1fr] relative py-4">
+            <ScrollArea className="min-h-0 flex-1 px-4">
+                <div className="grid grid-cols-[56px_1fr] sm:grid-cols-[80px_1fr] relative py-4">
                     <div className="col-start-1">
                         {hours.map((hour) => (
                             <div key={hour.toISOString()} className="h-24 border-r border-b px-3 text-sm text-muted-foreground/80 text-right pt-2">

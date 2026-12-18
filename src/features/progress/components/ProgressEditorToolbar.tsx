@@ -40,7 +40,7 @@ export function ProgressEditorToolbar({
     onSave,
 }: ProgressEditorToolbarProps) {
     return (
-        <CardHeader className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 pb-2">
+        <CardHeader className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-2 sm:gap-6">
             <div>
                 <CardTitle className="text-2xl font-bold bg-clip-text text-transparent bg-linear-to-r from-primary to-primary/60">
                     Laporan Progress Fisik
@@ -50,7 +50,7 @@ export function ProgressEditorToolbar({
                 </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
                 <div className="flex items-center bg-background/50 backdrop-blur-sm border rounded-full px-4 py-1.5 gap-3 shadow-sm">
                     <Label
                         htmlFor="weekCount"
@@ -69,7 +69,7 @@ export function ProgressEditorToolbar({
                     />
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <Button
                         variant="outline"
                         size="icon"

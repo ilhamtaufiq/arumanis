@@ -1,3 +1,4 @@
+import { PageShell } from '@/components/shared/PageShell'
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
@@ -62,7 +63,8 @@ export function InformasiEditorPage({ item }: InformasiEditorPageProps) {
     }
 
     return (
-        <form onSubmit={handleSubmit} noValidate className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
+        <PageShell variant="form">
+        <form onSubmit={handleSubmit} noValidate className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={kembali}>
                     <ArrowLeft className="mr-2 h-3.5 w-3.5" />
@@ -174,6 +176,7 @@ export function InformasiEditorPage({ item }: InformasiEditorPageProps) {
                 </div>
             </div>
         </form>
+        </PageShell>
     )
 }
 
@@ -181,13 +184,19 @@ export function InformasiEditorPage({ item }: InformasiEditorPageProps) {
 export function InformasiEditPage({ id }: { id: number }) {
     const { data, isLoading, isError } = useInformasiDetail(id)
 
-    if (isLoading) return <p className="p-6 text-sm text-muted-foreground">Memuat informasi...</p>
+    if (isLoading) return (
+        <PageShell variant="form">
+            <p className="text-sm text-muted-foreground">Memuat informasi...</p>
+        </PageShell>
+    )
     if (isError || !data) {
         return (
-            <div className="mx-auto max-w-3xl p-6 text-sm text-muted-foreground">
+            <PageShell variant="baca">
+            <div className="text-sm text-muted-foreground">
                 Informasi tidak ditemukan.{' '}
                 <Link to="/informasi" className="font-medium text-primary underline-offset-4 hover:underline">Kembali ke daftar</Link>
             </div>
+            </PageShell>
         )
     }
     return <InformasiEditorPage item={data.data} />

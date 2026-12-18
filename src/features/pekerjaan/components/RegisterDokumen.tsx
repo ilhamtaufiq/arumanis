@@ -529,7 +529,7 @@ export default function RegisterDokumen() {
                             Monitoring administrasi penomoran SPPBJ, SPK, SPMK dan Berita Acara
                         </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                         <Button variant="outline" size="sm" className="gap-1.5 h-10" asChild>
                             <Link to="/pengaturan-nomor-surat">
                                 <Settings2 size={16} />
@@ -569,7 +569,7 @@ export default function RegisterDokumen() {
                             placeholder="Cari paket, penyedia, atau nomor..."
                             className="w-full md:max-w-md"
                         />
-                        <div className="flex items-center gap-3 w-full md:w-auto">
+                        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
                             <div className="flex items-center gap-2 text-sm text-muted-foreground whitespace-nowrap bg-muted/50 px-3 py-1.5 rounded-lg border">
                                 <Clock size={14} />
                                 Monitor:
