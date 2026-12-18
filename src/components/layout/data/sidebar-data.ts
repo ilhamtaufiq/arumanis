@@ -285,7 +285,12 @@ export const sidebarData: SidebarData = {
                     title: 'Addendum Kontrak',
                     url: '/kontrak-addendums',
                     icon: HistoryIcon,
-                    menuKey: 'kontrak',
+                    // menuKey khusus: daftar addendum hanya untuk admin atau
+                    // role yang diberi izin menu 'kontrak-addendum' di Menu
+                    // Permissions, jadi menu tidak terlihat non-admin yang
+                    // tidak berhak membuka daftarnya.
+                    menuKey: 'kontrak-addendum',
+                    keywords: ['addendum', 'adendum', 'perubahan kontrak'],
                 },
                 {
                     title: 'Sync SPSE',

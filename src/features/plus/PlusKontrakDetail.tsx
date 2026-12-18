@@ -23,7 +23,7 @@ import {
     useJudulPlus,
 } from '@/features/plus/format'
 import { getKontrakById } from '@/features/kontrak/api/kontrak'
-import { LABEL_JENIS_ADDENDUM, LABEL_STATUS_ADDENDUM } from '@/features/kontrak/lib/addendum-utils'
+import { deltaNilaiAddendum, formatDeltaNilai, LABEL_JENIS_ADDENDUM, LABEL_STATUS_ADDENDUM } from '@/features/kontrak/lib/addendum-utils'
 import { formatPekerjaanLokasi } from '@/lib/wilayah-fields'
 import '@/features/plus/plus.css'
 
@@ -390,7 +390,10 @@ export function PlusKontrakDetail({
                                         <td className='pd-nowrap'>
                                             {a.nilai_kontrak_sebelum !== null || a.nilai_kontrak_sesudah !== null
                                                 ? `${a.nilai_kontrak_sebelum !== null ? rupiah(a.nilai_kontrak_sebelum) : '—'} → ${a.nilai_kontrak_sesudah !== null ? rupiah(a.nilai_kontrak_sesudah) : '—'}`
-                                                : 'Tidak berubah'}
+                                                : '—'}
+                                            <span className='pd-sel-kecil'>
+                                                {formatDeltaNilai(deltaNilaiAddendum(a.nilai_kontrak_sebelum, a.nilai_kontrak_sesudah))}
+                                            </span>
                                         </td>
                                         <td className='pd-nowrap'>
                                             {a.tgl_selesai_sebelum || a.tgl_selesai_sesudah
