@@ -23,7 +23,7 @@ export function SpmSectionNav({ copy, activeSection, onNavigate }: SpmSectionNav
 
     return (
         <nav
-            className="sticky top-[4.5rem] z-40 mx-auto flex max-w-2xl justify-center px-4 py-3 md:top-[5.5rem]"
+            className="sticky top-[4.5rem] z-40 mx-auto mt-20 flex max-w-2xl justify-center px-4 py-3 md:top-[5.5rem] md:mt-24"
             aria-label="Navigasi bagian capaian SPM"
         >
             <div className="inline-flex w-full rounded-full border border-white/15 bg-slate-950/70 p-1 shadow-lg shadow-black/25 backdrop-blur-md sm:w-auto">
@@ -33,7 +33,7 @@ export function SpmSectionNav({ copy, activeSection, onNavigate }: SpmSectionNav
                         type="button"
                         onClick={() => onNavigate(id)}
                         className={cn(
-                            'inline-flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-all sm:flex-none sm:px-5',
+                            'inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-all sm:flex-none sm:px-5',
                             activeSection === id
                                 ? 'bg-white text-slate-950 shadow-sm'
                                 : 'text-white/65 hover:bg-white/10 hover:text-white',

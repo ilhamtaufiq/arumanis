@@ -14,7 +14,7 @@ export function PublikasiLayout({ children }: PublikasiLayoutProps) {
         <div className="relative min-h-screen bg-background font-sans text-foreground">
             <PublikasiHeader />
 
-            <main className="relative mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-6 lg:px-8 lg:pt-28">
+            <main className="relative mx-auto max-w-7xl px-4 pb-24 pt-8 sm:px-6 lg:px-8 lg:pt-12">
                 {children}
             </main>
 

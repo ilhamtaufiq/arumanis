@@ -50,7 +50,7 @@ export function PodcastPage() {
 
     return (
         <div className='landing-v2 noise-overlay relative min-h-screen overflow-x-hidden antialiased'>
-            <header className='relative z-10 mx-auto flex w-full max-w-[1200px] items-center justify-between px-6 py-6 lg:px-12'>
+            <header className='relative z-10 mx-auto flex w-full max-w-[1400px] items-center justify-between px-6 py-6 lg:px-12'>
                 <Link
                     to='/'
                     className='inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground/70 transition-colors hover:text-primary'
@@ -71,7 +71,7 @@ export function PodcastPage() {
                 </span>
             </header>
 
-            <main className='relative z-10 mx-auto w-full max-w-[1200px] px-6 pb-20 lg:px-12'>
+            <main className='relative z-10 mx-auto w-full max-w-[1400px] px-6 pb-20 lg:px-12'>
                 <section className='grid items-center gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:py-16'>
                     <div>
                         <p className='font-mono text-xs uppercase text-primary'>
@@ -166,11 +166,7 @@ export function PodcastPage() {
                                 <p className='font-mono text-xs uppercase tracking-[0.2em] text-white/80'>
                                     Air minum &amp; sanitasi Cianjur
                                 </p>
-                                <p className='mt-3 font-display text-5xl leading-none'>
-                                    arumanis
-                                    <span className='block'>podcast</span>
-                                </p>
-                                <p className='mt-5 text-sm text-white/85'>
+                                <p className='mt-3 text-sm text-white/85'>
                                     Sani &amp; Munir · Senin pagi
                                 </p>
                             </div>
@@ -336,7 +332,7 @@ export function PodcastPage() {
             </main>
 
             <footer className='relative z-10 border-t border-foreground/10'>
-                <div className='mx-auto flex w-full max-w-[1200px] flex-col gap-3 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-12'>
+                <div className='mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-12'>
                     <p>Arumanis Podcast · Air minum dan sanitasi Cianjur</p>
                     <p>
                         <a

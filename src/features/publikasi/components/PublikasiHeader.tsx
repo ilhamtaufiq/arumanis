@@ -21,7 +21,7 @@ export function PublikasiHeader() {
 
     const navLinkClass = (category?: string) =>
         cn(
-            'rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors',
+            'inline-flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors',
             (category ? activeCategory === category : !activeCategory)
                 ? 'bg-primary text-primary-foreground'
                 : 'text-muted-foreground hover:text-primary',
@@ -33,7 +33,7 @@ export function PublikasiHeader() {
                 <div className="flex min-w-0 items-center gap-3">
                     <Link
                         to="/"
-                        className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:border-primary/50 hover:text-primary sm:inline-flex"
+                        className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:border-primary/50 hover:text-primary sm:inline-flex"
                         aria-label="Kembali ke beranda"
                     >
                         <ArrowLeft className="h-4 w-4" />
@@ -86,7 +86,7 @@ export function PublikasiHeader() {
                             <Button
                                 variant="outline"
                                 size="icon"
-                                className="h-9 w-9 rounded-full lg:hidden"
+                                className="h-10 w-10 rounded-full lg:hidden"
                                 aria-label="Buka menu kategori"
                             >
                                 <Menu className="h-4 w-4" />
@@ -101,7 +101,7 @@ export function PublikasiHeader() {
                                     to="/publikasi"
                                     search={{}}
                                     className={cn(
-                                        'rounded-xl px-4 py-3 text-sm font-medium transition-colors',
+                                        'flex min-h-11 items-center rounded-xl px-4 py-3 text-sm font-medium transition-colors',
                                         !activeCategory
                                             ? 'bg-primary text-primary-foreground'
                                             : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -115,7 +115,7 @@ export function PublikasiHeader() {
                                         to="/publikasi"
                                         search={{ category: item }}
                                         className={cn(
-                                            'rounded-xl px-4 py-3 text-sm font-medium transition-colors',
+                                            'flex min-h-11 items-center rounded-xl px-4 py-3 text-sm font-medium transition-colors',
                                             activeCategory === item
                                                 ? 'bg-primary text-primary-foreground'
                                                 : 'text-muted-foreground hover:bg-muted hover:text-foreground',

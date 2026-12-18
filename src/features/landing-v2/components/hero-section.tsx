@@ -31,7 +31,7 @@ export function HeroSection() {
   }, [reducedMotion, words.length]);
 
   return (
-    <section className="relative min-h-screen flex flex-col justify-center overflow-hidden">
+    <section className="relative min-h-svh flex flex-col justify-center overflow-hidden">
       {/* Ilustrasi program sebagai background hero, dengan gradien agar judul dan tombol tetap terbaca */}
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
         <img

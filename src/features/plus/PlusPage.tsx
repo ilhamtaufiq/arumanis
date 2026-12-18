@@ -440,22 +440,6 @@ export function PlusPage({ bidang: bidangAwal }: { bidang?: string }) {
                 onToggle={pilihBidang}
                 nav='ringkasan'
                 memuatBidang={memuat}
-                footer={
-                    memuat ? (
-                        <SkeletonKartu baris={2} />
-                    ) : (
-                        <>
-                            <b>Realisasi keuangan TA {tahunAnggaran}</b>
-                            <div className='plus-bar'>
-                                <i style={{ width: `${Math.min(pctKeuangan, 100)}%` }} />
-                            </div>
-                            <span>
-                                {rupiah(realisasi)} dari pagu paket {rupiah(paguPaket)} ({persen(pctKeuangan)})
-                                {dipilih ? ` · ${kodeBidangTampil(dipilih.kode)}` : ` · ${gabungan}`}
-                            </span>
-                        </>
-                    )
-                }
             />
 
             <main className='plus-main'>

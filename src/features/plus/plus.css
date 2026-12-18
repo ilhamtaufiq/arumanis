@@ -91,7 +91,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 
 .plus-tema-mode { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .plus-tema-mode button {
-    min-height: 36px; padding: 6px 2px; border: 1px solid rgba(255, 255, 255, 0.28);
+    min-height: 40px; padding: 6px 2px; border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: 8px; background: rgba(255, 255, 255, 0.08); color: inherit;
     font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
 }
@@ -246,7 +246,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     line-height: 1.35;
     text-align: left;
     cursor: pointer;
-    min-height: 34px;
+    min-height: 44px;
 }
 
 .plus-bidang-item:hover {
@@ -834,7 +834,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 36px;
+    min-height: 40px;
     padding: 0 12px;
     border-radius: 10px;
     border: 1px solid var(--p-line);
@@ -1407,7 +1407,7 @@ html[data-plus-mode='gelap'] .plus-map-canvas {
     color: var(--p-ink);
     font: inherit;
     font-size: 13px;
-    min-height: 38px;
+    min-height: 40px;
 }
 
 .plus-filter-chips {
@@ -1421,7 +1421,7 @@ html[data-plus-mode='gelap'] .plus-map-canvas {
     background: var(--p-surface);
     color: var(--p-muted);
     cursor: pointer;
-    min-height: 32px;
+    min-height: 40px;
     padding: 0 11px;
 }
 
@@ -1457,7 +1457,7 @@ html[data-plus-mode='gelap'] .plus-map-canvas {
 }
 
 .pd-tab {
-    min-height: 38px;
+    min-height: 40px;
     padding: 0 14px;
     border: 1px solid transparent;
     border-bottom: 0;
@@ -1610,7 +1610,7 @@ html[data-plus-mode='gelap'] .plus-root .pd-tab.aktif {
     cursor: pointer;
     font-weight: 700;
     color: var(--p-brand);
-    min-height: 32px;
+    min-height: 40px;
     display: inline-flex;
     align-items: center;
 }
@@ -1730,13 +1730,13 @@ html[data-plus-mode='gelap'] .plus-root .pd-tab.aktif {
     font-weight: 800;
     color: inherit;
     cursor: pointer;
-    min-height: 36px;
+    min-height: 40px;
 }
 .plus-search-clear {
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     flex: none;
     border: 0;
     border-radius: 8px;
@@ -3378,7 +3378,7 @@ html[data-plus-mode='gelap'] .plus-root .pd-assign-teks .pd-assign-peringatan { 
 .plus-preview-aksi { display: inline-flex; align-items: center; gap: 10px; }
 .plus-preview-aksi small { display: inline; margin: 0; }
 .plus-preview-aksi a, .plus-preview-aksi button {
-    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); color: #fff; cursor: pointer;
 }
 .plus-preview-nav {
@@ -3438,3 +3438,145 @@ html[data-plus-mode='gelap'] .plus-root .pd-assign-teks .pd-assign-peringatan { 
     cursor: pointer;
 }
 .plus-tag-select option { color: #2b2135; background: #fff; }
+
+/* --- Tahap 5 layout: sidebar sticky desktop + pola tablet 769-1024 --- */
+/* Desktop: sidebar tetap terlihat, scroll sendiri bila menu panjang. */
+@media (min-width: 1025px) {
+    .plus-side {
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+}
+/* Tablet: pola bottom-nav + sheet ponsel diperluas ke <=1024 (paling aman:
+   kontrol sidebar tetap berteks, bukan ikon). Blok atas tinggal merek,
+   chip pengguna, tahun, tema, dan filter bidang; nav seksi pindah ke
+   bottom-nav/sheet, kartu ringkasan sidebar disembunyikan (angkanya ada
+   di hero/KPI halaman). */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .plus-root { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    .plus-side {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 12px 16px;
+        min-height: 0;
+        padding: 16px 20px 14px;
+    }
+    .plus-brand, .plus-bidang { grid-column: 1 / -1; }
+    .plus-side .plus-nav { display: none; }
+    .plus-side-card { display: none; }
+    .plus-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        max-width: 640px;
+        margin-inline: auto;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        z-index: 40;
+        background: color-mix(in srgb, var(--p-brand-dark) 88%, transparent);
+        -webkit-backdrop-filter: blur(14px) saturate(1.4);
+        backdrop-filter: blur(14px) saturate(1.4);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+        padding: 6px;
+        box-shadow: 0 12px 32px rgba(51, 32, 77, 0.38), 0 2px 8px rgba(51, 32, 77, 0.25);
+    }
+    .plus-bottom-nav a, .plus-bottom-nav button {
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        min-height: 52px;
+        min-width: 0;
+        align-content: center;
+        padding: 4px 2px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: #cdbce8;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .plus-bottom-nav a.plus-active, .plus-bottom-nav button.plus-active {
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+    }
+    .plus-bottom-nav span {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .plus-sheet-latar {
+        display: flex;
+        align-items: flex-end;
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(23, 16, 31, 0.55);
+    }
+    .plus-sheet-menu {
+        width: min(560px, 100%);
+        margin-inline: auto;
+        max-height: calc(100dvh - 24px);
+        display: flex;
+        flex-direction: column;
+        background: var(--p-brand-dark);
+        color: #f1e8fa;
+        border-radius: 20px 20px 0 0;
+        padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+        box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
+    }
+    .plus-sheet-kepala {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 2px 10px;
+        font-size: 16px;
+    }
+    .plus-sheet-kepala button {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        color: inherit;
+        cursor: pointer;
+    }
+    .plus-sheet-isi {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        display: grid;
+        gap: 6px;
+        padding-bottom: 4px;
+    }
+    .plus-sheet-isi .plus-nav-seksi { gap: 2px; }
+    .plus-sheet-isi a {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-height: 48px;
+        padding: 10px 12px;
+        border-radius: 11px;
+        color: #e7dbf7;
+        font-size: 14.5px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .plus-sheet-isi a.plus-active { background: #fff; color: var(--p-brand-dark); }
+    .plus-sheet-keluar {
+        margin-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 0 !important;
+    }
+}
