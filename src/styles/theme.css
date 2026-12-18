@@ -3,6 +3,9 @@
 @import './presets/tangerine.css';
 
 :root {
+  --content-wide: 1400px;
+  --content-app: 1536px;
+  --content-read: 896px;
     --radius: 0.625rem;
     --background: oklch(1 0 0);
     --foreground: oklch(0.129 0.042 264.695);

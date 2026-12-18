@@ -489,7 +489,7 @@ export default function MasterFaseList() {
             </div>
 
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+                <DialogContent className="max-h-[90vh] sm:max-w-2xl overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>
                             {editingItem?.id ? 'Edit fase' : 'Tambah fase'}

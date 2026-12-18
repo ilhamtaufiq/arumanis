@@ -32,7 +32,7 @@ export function ProgressAutoFillDialog({
 }: ProgressAutoFillDialogProps) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
+            <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-2xl">
                         <div className="p-2 bg-purple-100 rounded-xl">

@@ -115,7 +115,7 @@ export function ListPagination({
                 </PaginationItem>
 
                 {pages.map((p, index) => (
-                    <PaginationItem key={index}>
+                    <PaginationItem key={index} className={p !== page ? 'hidden sm:block' : undefined}>
                         {p === 'ellipsis' ? (
                             <PaginationEllipsis />
                         ) : (

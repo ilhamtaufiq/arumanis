@@ -1318,7 +1318,7 @@ export default function FotoTabContent({ pekerjaanId, pekerjaan }: FotoTabConten
 
             {/* Attach orphan foto ke komponen tersedia */}
             <Dialog open={!!attachGroup} onOpenChange={(open) => !open && closeAttachDialog()}>
-                <DialogContent className="max-w-md">
+                <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Lampirkan foto ke komponen</DialogTitle>
                         <DialogDescription>
@@ -1409,7 +1409,7 @@ export default function FotoTabContent({ pekerjaanId, pekerjaan }: FotoTabConten
                     }
                 }}
             >
-                <DialogContent className="max-w-2xl">
+                <DialogContent className="sm:max-w-2xl">
                     <DialogHeader>
                         <DialogTitle>Edit Foto</DialogTitle>
                     </DialogHeader>
@@ -1428,7 +1428,7 @@ export default function FotoTabContent({ pekerjaanId, pekerjaan }: FotoTabConten
 
             {/* Upload Dialog */}
             <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>Upload Foto Progress {uploadPreFill.keterangan}</DialogTitle>
                     </DialogHeader>
@@ -1484,7 +1484,7 @@ export default function FotoTabContent({ pekerjaanId, pekerjaan }: FotoTabConten
             <Dialog open={isCarouselOpen} onOpenChange={setIsCarouselOpen}>
                 <DialogContent
                     showCloseButton={false}
-                    className="flex h-[90vh] w-[calc(100%-2rem)] max-w-5xl flex-col gap-0 overflow-hidden border-none bg-black/95 p-0 sm:max-w-5xl"
+                    className="flex h-[90vh] w-[calc(100%-2rem)] sm:max-w-5xl flex-col gap-0 overflow-hidden border-none bg-black/95 p-0 sm:max-w-5xl"
                     aria-describedby={undefined}
                 >
                     <DialogTitle className="sr-only">

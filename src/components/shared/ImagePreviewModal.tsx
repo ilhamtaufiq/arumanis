@@ -32,7 +32,7 @@ export function ImagePreviewModal({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
                 showCloseButton={false}
-                className="flex max-h-[90vh] w-[calc(100%-2rem)] max-w-4xl flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl"
+                className="flex max-h-[90vh] w-[calc(100%-2rem)] sm:max-w-4xl flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl"
             >
                 <DialogHeader className="flex flex-row items-center justify-between space-y-0 border-b px-4 py-3">
                     <DialogTitle className="truncate pr-4 text-base">{title}</DialogTitle>

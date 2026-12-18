@@ -85,7 +85,7 @@ export function BlobPreviewModal({
             <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
                 <DialogContent
                     showCloseButton={false}
-                    className="flex h-[90vh] w-[95vw] max-w-screen-xl flex-col gap-0 overflow-hidden rounded-xl border p-0 shadow-2xl sm:max-w-screen-xl"
+                    className="flex h-[90vh] w-[95vw] sm:max-w-screen-xl flex-col gap-0 overflow-hidden rounded-xl border p-0 shadow-2xl sm:max-w-screen-xl"
                 >
                     <DialogHeader className="flex flex-row items-center justify-between space-y-0 border-b px-4 py-3">
                         <DialogTitle className="truncate text-base font-bold">{title}</DialogTitle>
@@ -104,7 +104,7 @@ export function BlobPreviewModal({
             <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
                 <DialogContent
                     showCloseButton={false}
-                    className="flex h-[90vh] w-[95vw] max-w-screen-xl flex-col gap-0 overflow-hidden rounded-xl border p-0 shadow-2xl sm:max-w-screen-xl"
+                    className="flex h-[90vh] w-[95vw] sm:max-w-screen-xl flex-col gap-0 overflow-hidden rounded-xl border p-0 shadow-2xl sm:max-w-screen-xl"
                 >
                     <DialogHeader className="flex flex-row items-center justify-between space-y-0 border-b px-4 py-3">
                         <DialogTitle className="truncate text-base font-bold">{title}</DialogTitle>
@@ -132,7 +132,7 @@ export function BlobPreviewModal({
             <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
                 <DialogContent
                     showCloseButton={false}
-                    className="flex max-h-[90vh] w-[calc(100%-2rem)] max-w-4xl flex-col gap-0 overflow-hidden p-0"
+                    className="flex max-h-[90vh] w-[calc(100%-2rem)] sm:max-w-4xl flex-col gap-0 overflow-hidden p-0"
                 >
                     <DialogHeader className="flex flex-row items-center justify-between space-y-0 border-b px-4 py-3">
                         <DialogTitle className="truncate text-base">{title}</DialogTitle>
@@ -150,7 +150,7 @@ export function BlobPreviewModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-w-md">
+            <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                 </DialogHeader>

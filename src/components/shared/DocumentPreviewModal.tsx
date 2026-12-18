@@ -91,7 +91,7 @@ export function DocumentPreviewModal({
             <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
                 <DialogContent
                     showCloseButton={false}
-                    className="flex h-[90vh] w-[95vw] max-w-screen-xl flex-col gap-0 overflow-hidden rounded-xl border p-0 shadow-2xl sm:max-w-screen-xl"
+                    className="flex h-[90vh] w-[95vw] sm:max-w-screen-xl flex-col gap-0 overflow-hidden rounded-xl border p-0 shadow-2xl sm:max-w-screen-xl"
                 >
                     <DialogHeader className="flex flex-row items-center justify-between space-y-0 border-b px-4 py-3">
                         <div className="min-w-0">
@@ -147,7 +147,7 @@ export function DocumentPreviewModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-w-md">
+            <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <FileText className="h-4 w-4" />

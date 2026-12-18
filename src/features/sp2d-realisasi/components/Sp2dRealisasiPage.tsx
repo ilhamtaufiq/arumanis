@@ -1374,7 +1374,7 @@ export default function Sp2dRealisasiPage() {
                 />
 
                 <Dialog open={pencairanOpen} onOpenChange={(open) => !applyingPencairan && setPencairanOpen(open)}>
-                    <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+                    <DialogContent className="max-h-[90vh] sm:max-w-3xl overflow-y-auto">
                         <DialogHeader>
                             <DialogTitle>Sinkronisasi Progress Pencairan</DialogTitle>
                             <DialogDescription>

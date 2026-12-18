@@ -363,7 +363,7 @@ export default function TicketList({ pekerjaanId, isAdmin, onEdit, refreshTrigge
                                                             />
                                                         </div>
                                                     </DialogTrigger>
-                                                    <DialogContent className="max-w-3xl">
+                                                    <DialogContent className="sm:max-w-3xl">
                                                         <DialogHeader>
                                                             <DialogTitle>Lampiran: {tiket.subjek}</DialogTitle>
                                                         </DialogHeader>
@@ -446,7 +446,7 @@ export default function TicketList({ pekerjaanId, isAdmin, onEdit, refreshTrigge
             </div>
 
             <Dialog open={!!selectedTicketId} onOpenChange={(open) => !open && setSelectedTicketId(null)}>
-                <DialogContent className="max-w-2xl sm:max-w-3xl lg:max-w-4xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
+                <DialogContent className="sm:max-w-2xl sm:max-w-3xl lg:max-w-4xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
                     {selectedTicket && (
                         <>
                             <DialogHeader className="p-6 pb-2 border-b">

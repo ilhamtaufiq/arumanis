@@ -358,7 +358,7 @@ export default function ProgressReportEditor({
             <ProgressChart report={report ?? null} weekCount={weekCount} />
 
             <Dialog open={signatureDialogOpen} onOpenChange={setSignatureDialogOpen}>
-                <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+                <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle className="text-2xl font-bold">Pengaturan Export Laporan</DialogTitle>
                         <DialogDescription>
