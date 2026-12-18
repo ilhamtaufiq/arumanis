@@ -1,13 +1,24 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { FileText } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, FileText } from 'lucide-react';
 import { getAllKontrakAddendums, getKontrakAddendumRegisterGaps } from '../api/kontrak';
-import type { KontrakAddendumRegisterGap } from '../types';
+import { getApiErrorMessage } from '@/lib/api-error-message';
+import {
+    deltaNilaiAddendum,
+    formatDeltaNilai,
+    formatRupiahAddendum,
+    formatTanggalAddendum,
+    KELAS_STATUS_ADDENDUM,
+    labelJenisAddendum,
+    labelStatusAddendum,
+} from '../lib/addendum-utils';
+import type { KontrakAddendum, KontrakAddendumRegisterGap } from '../types';
 import { useAuthStore } from '@/stores/auth-stores';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -15,75 +26,114 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 import { SearchInput } from '@/components/shared/SearchInput';
 import { TableSkeleton } from '@/components/shared/TableSkeleton';
 import { orEmpty } from '@/lib/utils';
-import { labelStatusAddendum } from '../lib/addendum-utils';
 
-const statusClass: Record<string, string> = {
-    draft: 'bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/20',
-    diajukan: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20',
-    diproses: 'bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20',
-    disetujui: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20',
-    ditolak: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20',
-    perlu_dilengkapi: 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30',
+export type AddendumListSearch = {
+    q?: string;
+    status?: string;
+    page?: number;
+    sort?: string;
+    direction?: 'asc' | 'desc';
 };
 
-const formatDate = (value?: string | null) => {
-    if (!value) return '-';
-    return new Date(value).toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-    });
+type Props = {
+    search: AddendumListSearch;
+    onSearchChange: (patch: Partial<AddendumListSearch>) => void;
 };
 
-const formatCurrency = (value?: number | null) =>
-    new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 20,
-    }).format(value || 0);
+const STATUS_FILTER = ['draft', 'diajukan', 'diproses', 'disetujui', 'ditolak'] as const;
 
-function filterGapItems(
-    gaps: KontrakAddendumRegisterGap[],
-    search: string,
-): KontrakAddendumRegisterGap[] {
+function pekerjaansDari(kontrak?: KontrakAddendum['kontrak']) {
+    return kontrak?.pekerjaans?.length
+        ? kontrak.pekerjaans
+        : (kontrak?.pekerjaan ? [kontrak.pekerjaan] : []);
+}
+
+function cocokPencarian(addendum: KontrakAddendum, query: string): boolean {
+    if (!query) return true;
+    const q = query.toLowerCase();
+    const pekerjaans = pekerjaansDari(addendum.kontrak);
+    return [
+        addendum.nomor_addendum,
+        `addendum ke-${addendum.addendum_ke}`,
+        addendum.kontrak?.penyedia?.nama,
+        addendum.kontrak?.spk,
+        addendum.kontrak?.kode_paket,
+        ...pekerjaans.flatMap((p) => [p.nama_paket, p.kode_rekening]),
+    ].some((value) => value?.toLowerCase().includes(q));
+}
+
+function filterGapItems(gaps: KontrakAddendumRegisterGap[], search: string) {
     if (!search) return gaps;
-
     const query = search.toLowerCase();
     return gaps.filter((gap) => {
-        const pekerjaan = gap.pekerjaan?.nama_paket?.toLowerCase() ?? '';
-        const penyedia = gap.penyedia?.nama?.toLowerCase() ?? '';
-        const nomor = gap.nomor_register.toLowerCase();
-        const pengawas = gap.pengawas?.nama?.toLowerCase() ?? '';
-
-        return (
-            nomor.includes(query)
-            || pekerjaan.includes(query)
-            || penyedia.includes(query)
-            || pengawas.includes(query)
-        );
+        const pekerjaans = gap.pekerjaans?.length ? gap.pekerjaans : (gap.pekerjaan ? [gap.pekerjaan] : []);
+        return [
+            gap.nomor_register,
+            gap.penyedia?.nama,
+            gap.pengawas?.nama,
+            ...pekerjaans.flatMap((p) => [p.nama_paket, p.kode_rekening]),
+        ].some((value) => value?.toLowerCase().includes(query));
     });
 }
 
-export default function KontrakAddendumList() {
+function SelPekerjaan({ pekerjaans }: { pekerjaans: Array<{ id: number; nama_paket: string; kode_rekening?: string | null }> }) {
+    if (pekerjaans.length === 0) return <>—</>;
+    return (
+        <>
+            {pekerjaans.length > 1 && (
+                <Badge variant="outline" className="mb-1 bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20">
+                    Konsolidasi ({pekerjaans.length} paket)
+                </Badge>
+            )}
+            <div className="space-y-1">
+                {pekerjaans.map((p, idx) => (
+                    <div key={`${p.id}-${idx}`}>
+                        <div className="font-medium break-words">{p.nama_paket}</div>
+                        <div className="text-xs text-muted-foreground break-all">{p.kode_rekening || '—'}</div>
+                    </div>
+                ))}
+            </div>
+        </>
+    );
+}
+
+function SelNilai({ sebelum, sesudah }: { sebelum?: number | null; sesudah?: number | null }) {
+    const delta = deltaNilaiAddendum(sebelum, sesudah);
+    return (
+        <div className="space-y-0.5 text-right">
+            <div className="whitespace-nowrap">
+                {formatRupiahAddendum(sebelum)} → {formatRupiahAddendum(sesudah)}
+            </div>
+            <div className={`text-xs whitespace-nowrap ${delta.tidakBerubah ? 'text-muted-foreground' : delta.selisih !== null && delta.selisih > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
+                {formatDeltaNilai(delta)}
+            </div>
+        </div>
+    );
+}
+
+export default function KontrakAddendumList({ search, onSearchChange }: Props) {
     const user = useAuthStore((state) => state.auth.user);
     const isAdmin = Boolean(user?.roles?.includes('admin'));
-    const [currentPage, setCurrentPage] = useState(1);
-    const [search, setSearch] = useState('');
-    const [status, setStatus] = useState('all');
+    const currentPage = search.page ?? 1;
+    const query = search.q ?? '';
+    const status = search.status ?? 'all';
+    const sort = search.sort ?? 'tanggal_addendum';
+    const direction = search.direction ?? 'desc';
 
     const params = useMemo(() => ({
         page: currentPage,
-        search: search || undefined,
+        search: query || undefined,
         status,
-    }), [currentPage, search, status]);
+        sort,
+        direction,
+    }), [currentPage, query, status, sort, direction]);
 
-    const { data, isLoading } = useQuery({
+    const { data, isLoading, error, refetch } = useQuery({
         queryKey: ['kontrak-addendums', params],
         queryFn: () => getAllKontrakAddendums(params),
     });
 
-    const { data: registerGaps } = useQuery({
+    const { data: registerGaps, error: gapError, refetch: refetchGaps } = useQuery({
         queryKey: ['kontrak-addendums', 'register-gaps'],
         queryFn: getKontrakAddendumRegisterGaps,
         enabled: isAdmin,
@@ -92,15 +142,44 @@ export default function KontrakAddendumList() {
     const addendums = data?.data ?? [];
     const gapItems = orEmpty(registerGaps?.items);
     const totalPages = data?.meta?.last_page ?? 1;
+    const totalHasil = data?.total ?? data?.meta?.total ?? addendums.length;
+    const counts = data?.counts_by_status ?? data?.counts;
 
     const showGapRows = isAdmin && currentPage === 1 && (status === 'all' || status === 'perlu_dilengkapi');
     const visibleGapItems = useMemo(
-        () => (showGapRows ? filterGapItems(gapItems, search) : []),
-        [showGapRows, gapItems, search],
+        () => (showGapRows ? filterGapItems(gapItems, query) : []),
+        [showGapRows, gapItems, query],
     );
     const showRegularRows = status !== 'perlu_dilengkapi';
-    const regularRows = showRegularRows ? addendums : [];
+    // Pencarian mencakup pekerjaans[] konsolidasi di sisi klien bila data ada,
+    // melengkapi pencarian server.
+    const regularRows = showRegularRows
+        ? addendums.filter((addendum) => cocokPencarian(addendum, query))
+        : [];
     const hasRows = visibleGapItems.length > 0 || regularRows.length > 0;
+    const adaFilter = Boolean(query) || status !== 'all';
+    const resetFilter = () => onSearchChange({ q: undefined, status: undefined, page: undefined });
+
+    const toggleSort = (kolom: string) => {
+        if (sort === kolom) {
+            onSearchChange({ direction: direction === 'asc' ? 'desc' : 'asc', page: undefined });
+        } else {
+            onSearchChange({ sort: kolom, direction: 'desc', page: undefined });
+        }
+    };
+
+    const ikonSort = (kolom: string) => {
+        if (sort !== kolom) return <ArrowUpDown className="ml-1 inline h-3.5 w-3.5" aria-hidden />;
+        return direction === 'asc'
+            ? <ArrowUp className="ml-1 inline h-3.5 w-3.5" aria-hidden />
+            : <ArrowDown className="ml-1 inline h-3.5 w-3.5" aria-hidden />;
+    };
+
+    const hitunganStatus = (nilai: string): number | null => {
+        if (nilai === 'perlu_dilengkapi') return gapItems.length;
+        if (counts && typeof counts[nilai] === 'number') return counts[nilai] as number;
+        return null;
+    };
 
     return (
         <>
@@ -109,26 +188,36 @@ export default function KontrakAddendumList() {
                 <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Addendum Kontrak</h1>
-                        <p className="text-muted-foreground">Pantau seluruh versi addendum dari kontrak pekerjaan.</p>
+                        <p className="text-muted-foreground">
+                            Pantau seluruh versi addendum dari kontrak pekerjaan.
+                            Alur: Draft → Diajukan → Diproses → Disetujui atau Ditolak.
+                        </p>
                     </div>
                     <div className="flex items-center gap-2">
-                        <Select value={status} onValueChange={(value) => {
-                            setStatus(value);
-                            setCurrentPage(1);
-                        }}>
-                            <SelectTrigger className="w-[180px]">
+                        <Select
+                            value={status}
+                            onValueChange={(value) => onSearchChange({
+                                status: value === 'all' ? undefined : value,
+                                page: undefined,
+                            })}
+                        >
+                            <SelectTrigger className="w-[200px]" aria-label="Filter status addendum">
                                 <SelectValue placeholder="Semua Status" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">Semua Status</SelectItem>
                                 {isAdmin && (
-                                    <SelectItem value="perlu_dilengkapi">Perlu dilengkapi</SelectItem>
+                                    <SelectItem value="perlu_dilengkapi">
+                                        {labelStatusAddendum('perlu_dilengkapi')}
+                                        {hitunganStatus('perlu_dilengkapi') !== null ? ` (${hitunganStatus('perlu_dilengkapi')})` : ''}
+                                    </SelectItem>
                                 )}
-                                <SelectItem value="draft">Draft</SelectItem>
-                                <SelectItem value="diajukan">Diajukan</SelectItem>
-                                <SelectItem value="diproses">Diproses</SelectItem>
-                                <SelectItem value="disetujui">Disetujui</SelectItem>
-                                <SelectItem value="ditolak">Ditolak</SelectItem>
+                                {STATUS_FILTER.map((nilai) => (
+                                    <SelectItem key={nilai} value={nilai}>
+                                        {labelStatusAddendum(nilai)}
+                                        {hitunganStatus(nilai) !== null ? ` (${hitunganStatus(nilai)})` : ''}
+                                    </SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
                     </div>
@@ -141,183 +230,278 @@ export default function KontrakAddendumList() {
                             Daftar Addendum
                         </CardTitle>
                         <SearchInput
-                            defaultValue={search}
-                            onSearch={(value) => {
-                                setSearch(value);
-                                setCurrentPage(1);
-                            }}
+                            defaultValue={query}
+                            onSearch={(value) => onSearchChange({ q: value || undefined, page: undefined })}
                         />
+                        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+                            <span>
+                                {status === 'perlu_dilengkapi'
+                                    ? `${visibleGapItems.length} addendum perlu dilengkapi`
+                                    : `${totalHasil} hasil${visibleGapItems.length > 0 ? ` dan ${visibleGapItems.length} perlu dilengkapi` : ''}`}
+                            </span>
+                            {counts && STATUS_FILTER.map((nilai) => (
+                                typeof counts[nilai] === 'number' ? (
+                                    <Badge key={nilai} variant="outline" className={KELAS_STATUS_ADDENDUM[nilai]}>
+                                        {labelStatusAddendum(nilai)}: {counts[nilai]}
+                                    </Badge>
+                                ) : null
+                            ))}
+                            {isAdmin && gapItems.length > 0 && (
+                                <Badge variant="outline" className={KELAS_STATUS_ADDENDUM.perlu_dilengkapi}>
+                                    {labelStatusAddendum('perlu_dilengkapi')}: {gapItems.length}
+                                </Badge>
+                            )}
+                            {adaFilter && (
+                                <Button variant="outline" size="sm" onClick={resetFilter}>
+                                    Reset pencarian dan filter
+                                </Button>
+                            )}
+                        </div>
                     </CardHeader>
                     <CardContent>
                         {isLoading ? (
-                            <TableSkeleton columns={8} rows={10} />
+                            <TableSkeleton columns={7} rows={10} />
+                        ) : error ? (
+                            <div className="py-12 text-center">
+                                <p className="font-medium text-destructive">
+                                    {getApiErrorMessage(error, 'Daftar addendum gagal dimuat.')}
+                                </p>
+                                <Button variant="outline" className="mt-4" onClick={() => void refetch()}>
+                                    Coba lagi
+                                </Button>
+                            </div>
                         ) : !hasRows ? (
                             <div className="py-12 text-center text-muted-foreground">
-                                {status === 'perlu_dilengkapi'
-                                    ? 'Belum ada addendum yang perlu dilengkapi.'
-                                    : 'Belum ada addendum kontrak.'}
+                                {gapError && status === 'perlu_dilengkapi' ? (
+                                    <>
+                                        <p className="font-medium text-destructive">
+                                            {getApiErrorMessage(gapError, 'Data perlu dilengkapi gagal dimuat.')}
+                                        </p>
+                                        <Button variant="outline" className="mt-4" onClick={() => void refetchGaps()}>
+                                            Coba lagi
+                                        </Button>
+                                    </>
+                                ) : adaFilter ? (
+                                    <>
+                                        <p>Tidak ada addendum yang cocok dengan pencarian atau filter ini.</p>
+                                        <Button variant="outline" className="mt-4" onClick={resetFilter}>
+                                            Reset pencarian dan filter
+                                        </Button>
+                                    </>
+                                ) : (
+                                    <p>Belum ada addendum kontrak.</p>
+                                )}
                             </div>
                         ) : (
-                            <div className="overflow-x-auto">
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Addendum</TableHead>
-                                            <TableHead>Pekerjaan</TableHead>
-                                            <TableHead>Penyedia</TableHead>
-                                            <TableHead>Tanggal</TableHead>
-                                            <TableHead className="text-right">Nilai Sebelum</TableHead>
-                                            <TableHead className="text-right">Nilai Sesudah</TableHead>
-                                            <TableHead>Status</TableHead>
-                                            <TableHead className="text-right">Aksi</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {visibleGapItems.map((gap) => (
-                                            <TableRow
-                                                key={`gap-${gap.register_id}`}
-                                                className="bg-amber-50/70 hover:bg-amber-50 dark:bg-amber-950/35 dark:hover:bg-amber-950/50"
-                                            >
-                                                <TableCell className="min-w-[220px]">
-                                                    <div className="font-medium text-amber-900 dark:text-amber-200">
-                                                        Register sudah ada
+                            <>
+                                {/* Kartu untuk layar kecil */}
+                                <div className="space-y-3 md:hidden">
+                                    {visibleGapItems.map((gap) => (
+                                        <div key={`gap-${gap.register_id}`} className="rounded-lg border border-amber-500/30 bg-amber-50/70 p-4 dark:bg-amber-950/35">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="font-medium">Register sudah ada</div>
+                                                <Badge variant="outline" className={KELAS_STATUS_ADDENDUM.perlu_dilengkapi}>
+                                                    {labelStatusAddendum('perlu_dilengkapi')}
+                                                </Badge>
+                                            </div>
+                                            <div className="mt-1 text-xs font-mono text-muted-foreground break-all">{gap.nomor_register}</div>
+                                            <div className="mt-2 text-sm">
+                                                <SelPekerjaan pekerjaans={gap.pekerjaans?.length ? gap.pekerjaans : (gap.pekerjaan ? [gap.pekerjaan] : [])} />
+                                            </div>
+                                            <div className="mt-2 text-sm text-muted-foreground">
+                                                {gap.penyedia?.nama || '—'} · {formatTanggalAddendum(gap.tanggal_register)}
+                                            </div>
+                                            <Button variant="outline" size="sm" className="mt-3" asChild>
+                                                <Link to="/kontrak-addendums/gap/$registerId" params={{ registerId: String(gap.register_id) }}>
+                                                    Detail
+                                                </Link>
+                                            </Button>
+                                        </div>
+                                    ))}
+                                    {regularRows.map((addendum) => (
+                                        <div key={addendum.id} className="rounded-lg border p-4">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div>
+                                                    <div className="font-medium">Addendum ke-{addendum.addendum_ke}</div>
+                                                    <div className="text-xs text-muted-foreground break-all">{addendum.nomor_addendum || 'Nomor belum ditetapkan'}</div>
+                                                </div>
+                                                <Badge variant="outline" className={KELAS_STATUS_ADDENDUM[addendum.status] || KELAS_STATUS_ADDENDUM.draft}>
+                                                    {labelStatusAddendum(addendum.status)}
+                                                </Badge>
+                                            </div>
+                                            <div className="mt-2 text-sm">
+                                                <SelPekerjaan pekerjaans={pekerjaansDari(addendum.kontrak)} />
+                                            </div>
+                                            <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                                                <div>
+                                                    <div className="text-xs text-muted-foreground">Jenis</div>
+                                                    {labelJenisAddendum(addendum.jenis_addendum)}
+                                                </div>
+                                                <div>
+                                                    <div className="text-xs text-muted-foreground">Tanggal</div>
+                                                    {formatTanggalAddendum(addendum.tanggal_addendum)}
+                                                </div>
+                                                <div className="col-span-2">
+                                                    <div className="text-xs text-muted-foreground">Nilai sebelum → sesudah</div>
+                                                    <div className="[&_div]:text-left">
+                                                        <SelNilai sebelum={addendum.nilai_kontrak_sebelum} sesudah={addendum.nilai_kontrak_sesudah} />
                                                     </div>
-                                                    <div className="text-xs font-mono text-muted-foreground">{gap.nomor_register}</div>
-                                                    <div className="text-xs text-amber-700/90 dark:text-amber-400/90 mt-1 space-y-0.5">
-                                                        <p>Detail addendum: belum ada</p>
-                                                        <p>Status: belum disetujui</p>
-                                                    </div>
-                                                    {gap.type_name && (
-                                                        <div className="text-xs text-muted-foreground mt-0.5">
-                                                            Tipe register: {gap.type_name}
-                                                        </div>
-                                                    )}
-                                                </TableCell>
-                                                <TableCell className="min-w-[260px]">
-                                                    {(() => {
-                                                        const pekerjaans = gap.pekerjaans?.length
-                                                            ? gap.pekerjaans
-                                                            : (gap.pekerjaan ? [gap.pekerjaan] : []);
-                                                        if (pekerjaans.length > 1) {
-                                                            return (
-                                                                <>
-                                                                    <Badge variant="outline" className="mb-1 bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20">
-                                                                        Konsolidasi ({pekerjaans.length} paket)
-                                                                    </Badge>
-                                                                    <div className="space-y-1">
-                                                                        {pekerjaans.map((p, idx) => (
-                                                                            <div key={`${p.id}-${idx}`}>
-                                                                                <div className="font-medium">{p.nama_paket}</div>
-                                                                                <div className="text-xs text-muted-foreground">{p.kode_rekening || '-'}</div>
-                                                                            </div>
-                                                                        ))}
-                                                                    </div>
-                                                                </>
-                                                            );
-                                                        }
-                                                        return (
-                                                            <>
-                                                                <div className="font-medium">{pekerjaans[0]?.nama_paket || '-'}</div>
-                                                                <div className="text-xs text-muted-foreground">{pekerjaans[0]?.kode_rekening || '-'}</div>
-                                                            </>
-                                                        );
-                                                    })()}
-                                                </TableCell>
-                                                <TableCell className="min-w-[180px]">{gap.penyedia?.nama || '-'}</TableCell>
-                                                <TableCell className="whitespace-nowrap">{formatDate(gap.tanggal_register)}</TableCell>
-                                                <TableCell className="text-right whitespace-nowrap text-muted-foreground">-</TableCell>
-                                                <TableCell className="text-right whitespace-nowrap text-muted-foreground">-</TableCell>
-                                                <TableCell>
-                                                    <Badge variant="outline" className={statusClass.perlu_dilengkapi}>
-                                                        Perlu dilengkapi
-                                                    </Badge>
-                                                </TableCell>
-                                                <TableCell className="text-right">
-                                                    <Link
-                                                        to="/kontrak-addendums/gap/$registerId"
-                                                        params={{ registerId: String(gap.register_id) }}
-                                                        className="text-sm font-medium text-primary hover:underline"
+                                                </div>
+                                            </div>
+                                            <Button variant="outline" size="sm" className="mt-3" asChild>
+                                                <Link to="/kontrak-addendums/$id" params={{ id: String(addendum.id) }}>
+                                                    Detail
+                                                </Link>
+                                            </Button>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Tabel desktop: nilai gabungan, status dan aksi beku di kanan */}
+                                <div className="hidden overflow-x-auto md:block">
+                                    <Table className="min-w-[900px]">
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Addendum</TableHead>
+                                                <TableHead>Pekerjaan</TableHead>
+                                                <TableHead>Penyedia</TableHead>
+                                                <TableHead>Jenis</TableHead>
+                                                <TableHead>
+                                                    <button
+                                                        type="button"
+                                                        className="inline-flex items-center font-medium hover:underline"
+                                                        aria-label="Urutkan berdasarkan tanggal addendum"
+                                                        onClick={() => toggleSort('tanggal_addendum')}
                                                     >
-                                                        Detail
-                                                    </Link>
-                                                </TableCell>
+                                                        Tanggal{ikonSort('tanggal_addendum')}
+                                                    </button>
+                                                </TableHead>
+                                                <TableHead className="text-right">
+                                                    <button
+                                                        type="button"
+                                                        className="inline-flex items-center font-medium hover:underline"
+                                                        aria-label="Urutkan berdasarkan nilai sesudah"
+                                                        onClick={() => toggleSort('nilai_kontrak_sesudah')}
+                                                    >
+                                                        Nilai Sebelum → Sesudah{ikonSort('nilai_kontrak_sesudah')}
+                                                    </button>
+                                                </TableHead>
+                                                <TableHead className="sticky right-[92px] z-10 bg-background shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.25)]">Status</TableHead>
+                                                <TableHead className="sticky right-0 z-10 w-[92px] bg-background text-right">Aksi</TableHead>
                                             </TableRow>
-                                        ))}
-                                        {regularRows.map((addendum) => {
-                                            const kontrak = addendum.kontrak;
-                                            const pekerjaans = (kontrak?.pekerjaans?.length ? kontrak.pekerjaans : (kontrak?.pekerjaan ? [kontrak.pekerjaan] : []));
-                                            return (
-                                                <TableRow key={addendum.id}>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {visibleGapItems.map((gap) => (
+                                                <TableRow
+                                                    key={`gap-${gap.register_id}`}
+                                                    className="bg-amber-50/70 hover:bg-amber-50 dark:bg-amber-950/35 dark:hover:bg-amber-950/50"
+                                                >
                                                     <TableCell className="min-w-[180px]">
-                                                        <div className="font-medium">Addendum ke-{addendum.addendum_ke}</div>
-                                                        <div className="text-xs text-muted-foreground">{addendum.nomor_addendum}</div>
-                                                    </TableCell>
-                                                    <TableCell className="min-w-[260px]">
-                                                        {pekerjaans.length > 1 && (
-                                                            <Badge variant="outline" className="mb-1 bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20">
-                                                                Konsolidasi ({pekerjaans.length} paket)
-                                                            </Badge>
-                                                        )}
-                                                        <div className="space-y-1">
-                                                            {pekerjaans.length > 0 ? pekerjaans.map((p, idx) => (
-                                                                <div key={`${p.id}-${idx}`}>
-                                                                    <div className="font-medium">{p.nama_paket}</div>
-                                                                    <div className="text-xs text-muted-foreground">{p.kode_rekening || '-'}</div>
-                                                                </div>
-                                                            )) : '-'}
+                                                        <div className="font-medium text-amber-900 dark:text-amber-200">
+                                                            Register sudah ada
                                                         </div>
+                                                        <div className="text-xs font-mono text-muted-foreground break-all">{gap.nomor_register}</div>
+                                                        <div className="text-xs text-amber-700/90 dark:text-amber-400/90 mt-1">
+                                                            Detail addendum belum ada
+                                                        </div>
+                                                        {gap.type_name && (
+                                                            <div className="text-xs text-muted-foreground mt-0.5">
+                                                                Tipe register: {gap.type_name}
+                                                            </div>
+                                                        )}
                                                     </TableCell>
-                                                    <TableCell className="min-w-[180px]">{kontrak?.penyedia?.nama || '-'}</TableCell>
-                                                    <TableCell className="whitespace-nowrap">{formatDate(addendum.tanggal_addendum)}</TableCell>
-                                                    <TableCell className="text-right whitespace-nowrap">{formatCurrency(addendum.nilai_kontrak_sebelum)}</TableCell>
-                                                    <TableCell className="text-right whitespace-nowrap">{formatCurrency(addendum.nilai_kontrak_sesudah)}</TableCell>
-                                                    <TableCell>
-                                                        <Badge variant="outline" className={statusClass[addendum.status] || statusClass.draft}>
-                                                            {labelStatusAddendum(addendum.status)}
+                                                    <TableCell className="min-w-[220px]">
+                                                        <SelPekerjaan pekerjaans={gap.pekerjaans?.length ? gap.pekerjaans : (gap.pekerjaan ? [gap.pekerjaan] : [])} />
+                                                    </TableCell>
+                                                    <TableCell className="min-w-[140px]">{gap.penyedia?.nama || '—'}</TableCell>
+                                                    <TableCell>—</TableCell>
+                                                    <TableCell className="whitespace-nowrap">{formatTanggalAddendum(gap.tanggal_register)}</TableCell>
+                                                    <TableCell className="text-right text-muted-foreground">—</TableCell>
+                                                    <TableCell className="sticky right-[92px] z-10 bg-amber-50 dark:bg-amber-950 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.25)]">
+                                                        <Badge variant="outline" className={KELAS_STATUS_ADDENDUM.perlu_dilengkapi}>
+                                                            {labelStatusAddendum('perlu_dilengkapi')}
                                                         </Badge>
                                                     </TableCell>
-                                                    <TableCell className="text-right">
+                                                    <TableCell className="sticky right-0 z-10 w-[92px] bg-amber-50 text-right dark:bg-amber-950">
                                                         <Link
-                                                            to="/kontrak-addendums/$id"
-                                                            params={{ id: String(addendum.id) }}
-                                                            className="text-sm font-medium text-primary hover:underline"
+                                                            to="/kontrak-addendums/gap/$registerId"
+                                                            params={{ registerId: String(gap.register_id) }}
+                                                            className="inline-flex min-h-9 items-center rounded-md px-2 text-sm font-medium text-primary hover:underline"
+                                                            aria-label={`Detail addendum perlu dilengkapi ${gap.nomor_register}`}
                                                         >
                                                             Detail
                                                         </Link>
                                                     </TableCell>
                                                 </TableRow>
-                                            );
-                                        })}
-                                    </TableBody>
-                                </Table>
-                            </div>
+                                            ))}
+                                            {regularRows.map((addendum) => (
+                                                <TableRow key={addendum.id}>
+                                                    <TableCell className="min-w-[180px]">
+                                                        <div className="font-medium">Addendum ke-{addendum.addendum_ke}</div>
+                                                        <div className="text-xs text-muted-foreground break-all">{addendum.nomor_addendum || 'Nomor belum ditetapkan'}</div>
+                                                    </TableCell>
+                                                    <TableCell className="min-w-[220px]">
+                                                        <SelPekerjaan pekerjaans={pekerjaansDari(addendum.kontrak)} />
+                                                    </TableCell>
+                                                    <TableCell className="min-w-[140px]">{addendum.kontrak?.penyedia?.nama || '—'}</TableCell>
+                                                    <TableCell className="whitespace-nowrap">{labelJenisAddendum(addendum.jenis_addendum)}</TableCell>
+                                                    <TableCell className="whitespace-nowrap">{formatTanggalAddendum(addendum.tanggal_addendum)}</TableCell>
+                                                    <TableCell>
+                                                        <SelNilai sebelum={addendum.nilai_kontrak_sebelum} sesudah={addendum.nilai_kontrak_sesudah} />
+                                                    </TableCell>
+                                                    <TableCell className="sticky right-[92px] z-10 bg-background shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.25)]">
+                                                        <Badge variant="outline" className={KELAS_STATUS_ADDENDUM[addendum.status] || KELAS_STATUS_ADDENDUM.draft}>
+                                                            {labelStatusAddendum(addendum.status)}
+                                                        </Badge>
+                                                    </TableCell>
+                                                    <TableCell className="sticky right-0 z-10 w-[92px] bg-background text-right">
+                                                        <Link
+                                                            to="/kontrak-addendums/$id"
+                                                            params={{ id: String(addendum.id) }}
+                                                            className="inline-flex min-h-9 items-center rounded-md px-2 text-sm font-medium text-primary hover:underline"
+                                                            aria-label={`Detail Addendum ke-${addendum.addendum_ke}`}
+                                                        >
+                                                            Detail
+                                                        </Link>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                </div>
+                            </>
                         )}
 
                         {showRegularRows && totalPages > 1 && (
-                            <div className="mt-6 flex justify-end">
-                                <Pagination>
+                            <div className="mt-6 flex items-center justify-between gap-4">
+                                <p className="text-sm text-muted-foreground">
+                                    Halaman {currentPage} dari {totalPages} · {totalHasil} hasil
+                                </p>
+                                <Pagination className="mx-0 w-auto justify-end">
                                     <PaginationContent>
                                         <PaginationItem>
                                             <PaginationPrevious
                                                 href="#"
+                                                aria-label="Halaman sebelumnya"
                                                 onClick={(event) => {
                                                     event.preventDefault();
-                                                    setCurrentPage((page) => Math.max(1, page - 1));
+                                                    onSearchChange({ page: Math.max(1, currentPage - 1) });
                                                 }}
                                                 className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
                                             />
                                         </PaginationItem>
                                         <PaginationItem>
-                                            <PaginationLink href="#" isActive>
+                                            <PaginationLink href="#" isActive aria-label={`Halaman ${currentPage}`}>
                                                 {currentPage}
                                             </PaginationLink>
                                         </PaginationItem>
                                         <PaginationItem>
                                             <PaginationNext
                                                 href="#"
+                                                aria-label="Halaman berikutnya"
                                                 onClick={(event) => {
                                                     event.preventDefault();
-                                                    setCurrentPage((page) => Math.min(totalPages, page + 1));
+                                                    onSearchChange({ page: Math.min(totalPages, currentPage + 1) });
                                                 }}
                                                 className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
                                             />
