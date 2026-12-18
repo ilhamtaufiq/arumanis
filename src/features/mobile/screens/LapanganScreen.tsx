@@ -42,7 +42,7 @@ export function LapanganScreen() {
 
     return (
         <>
-            <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-32 pt-3">
+            <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-32 pt-3 lg:max-w-2xl 2xl:max-w-3xl">
                 <div>
                     <h1 className="m-display text-3xl font-bold tracking-tight">Lapangan</h1>
                     <p className="text-sm text-muted-foreground">Catatan pengawas dari lapangan</p>
@@ -114,7 +114,7 @@ export function LapanganScreen() {
                 ) : null}
             </main>
 
-            <div className="fixed inset-x-0 z-40 flex justify-end px-4" style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}>
+            <div className="fixed inset-x-0 z-40 flex justify-end px-4 sm:inset-x-auto sm:right-6 sm:px-0" style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}>
                 <button
                     type="button"
                     onClick={() => setBuka(true)}
@@ -211,7 +211,7 @@ function Posting({ onTutup }: { onTutup: () => void }) {
             </div>
 
             <div className="flex-1 overflow-y-auto">
-                <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 py-4">
+                <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 py-4 lg:max-w-2xl 2xl:max-w-3xl">
                     <section className="flex flex-col gap-2">
                         <span className="text-sm font-bold">Foto lapangan</span>
                         <button type="button" onClick={() => inputFoto.current?.click()} className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-card">

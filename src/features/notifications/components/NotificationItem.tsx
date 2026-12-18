@@ -135,7 +135,7 @@ export function NotificationItem({
             </div>
 
             {!compact && onMarkRead ? (
-                <div className="opacity-0 transition-opacity group-hover:opacity-100">
+                <div className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">

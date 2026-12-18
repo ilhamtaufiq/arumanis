@@ -124,7 +124,7 @@ export default function NphdListPage() {
                                             <TableHead className="min-w-[160px]">Nomor NPHD</TableHead>
                                             <TableHead className="hidden md:table-cell min-w-[200px]">Jenis Pengelola</TableHead>
                                             <TableHead className="hidden md:table-cell min-w-[240px]">Nama Penerima Manfaat</TableHead>
-                                            <TableHead className="text-right">Aksi</TableHead>
+                                            <TableHead className="sticky right-0 bg-background shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)] text-right">Aksi</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -152,7 +152,7 @@ export default function NphdListPage() {
                                                             <span className="text-muted-foreground">-</span>
                                                         )}
                                                     </TableCell>
-                                                    <TableCell className="align-top">
+                                                    <TableCell className="sticky right-0 bg-background shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)] align-top">
                                                         <div className="flex justify-end gap-2">
                                                             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setDipilih(p)}>
                                                                 <Pencil className="h-4 w-4" />

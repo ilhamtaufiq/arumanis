@@ -15,10 +15,9 @@ export default function RabAnalyzerPage() {
             <Header fixed />
 
             <Main className="space-y-6">
-                <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-primary/8 via-background to-background p-6 shadow-sm">
-                    <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />
+                <div className="rounded-xl border bg-card px-4 py-3 shadow-sm">
 
-                    <div className="relative space-y-2">
+                    <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="outline" className="gap-1 border-primary/20 bg-primary/5 text-primary">
                                 <Calculator className="h-3 w-3" />
@@ -28,10 +27,10 @@ export default function RabAnalyzerPage() {
                                 MCK · SPAM JP
                             </Badge>
                         </div>
-                        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
                             Analisa RAB
                         </h1>
-                        <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
+                        <p className="max-w-2xl text-sm text-muted-foreground">
                             Upload berkas RAB dari Excel untuk mengurai item pekerjaan, menghitung DPP, PPN 11%, dan total secara otomatis.
                         </p>
                     </div>

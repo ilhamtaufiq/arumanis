@@ -597,9 +597,8 @@ export default function Sp2dRealisasiPage() {
         <>
             <Header fixed />
             <Main className="space-y-6">
-                <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-emerald-500/10 via-background to-background p-6 shadow-sm">
-                    <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl" />
-                    <div className="relative space-y-2">
+                <div className="rounded-xl border bg-card px-4 py-3 shadow-sm">
+                    <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="outline" className="gap-1 border-emerald-500/30 bg-emerald-500/5 text-emerald-700">
                                 <FileSpreadsheet className="h-3 w-3" />
@@ -609,17 +608,17 @@ export default function Sp2dRealisasiPage() {
                                 TA {tahunAnggaran}
                             </Badge>
                         </div>
-                        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
                             Import Register SP2D
                         </h1>
-                        <p className="max-w-3xl text-sm text-muted-foreground sm:text-base">
+                        <p className="max-w-3xl text-sm text-muted-foreground">
                             Upload Register SP2D. Hanya baris yang <strong>Sub Keg.</strong> di Keterangan cocok
                             master sub kegiatan (TA aktif) yang dianalisis. Lalu cocokkan penyedia + nama paket.
                         </p>
                     </div>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
                     <Card>
                         <CardHeader className="pb-2">
                             <CardDescription>Sub kegiatan (master)</CardDescription>

@@ -925,7 +925,7 @@ function CommentNode({
               />
             </div>
           ) : comment.body ? (
-            <p className="mt-1 whitespace-pre-line break-words text-sm leading-6 text-foreground/90">
+            <p className="mt-1 max-w-3xl whitespace-pre-line break-words text-sm leading-6 text-foreground/90">
               {shared.renderBody
                 ? shared.renderBody(comment)
                 : renderRichText(comment.body, comment.mentions ?? [])}

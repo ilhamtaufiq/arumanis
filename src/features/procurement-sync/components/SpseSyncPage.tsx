@@ -536,7 +536,7 @@ export default function SpseSyncPage() {
 
                 {connected && (
                     <Card>
-                        <CardHeader className="flex flex-row items-center justify-between gap-4">
+                        <CardHeader className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
                             <div>
                                 <CardTitle className="text-lg">Preview staging</CardTitle>
                                 <CardDescription>
@@ -545,17 +545,17 @@ export default function SpseSyncPage() {
                                     Tahun: {tahunAnggaran}.
                                 </CardDescription>
                             </div>
-                            <div className="flex flex-wrap gap-2 items-center">
+                            <div className="flex w-full flex-wrap items-center gap-2 xl:w-auto">
                                 <Input
                                     placeholder="Cari nama / kode paket"
                                     value={searchInput}
                                     onChange={(e) => setSearchInput(e.target.value)}
-                                    className="w-56"
+                                    className="w-full sm:w-56"
                                 />
                                 <select
                                     value={matchFilter}
                                     onChange={(e) => setMatchFilter(e.target.value)}
-                                    className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+                                    className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm sm:w-auto"
                                     title="Filter status match"
                                 >
                                     <option value="">Semua status</option>

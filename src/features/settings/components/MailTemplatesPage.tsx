@@ -185,7 +185,7 @@ export default function MailTemplatesPage() {
                         </div>
                     </div>
                 </div>
-                <Button onClick={handleSave} disabled={saving} className="gap-2 self-start">
+                <Button onClick={handleSave} disabled={saving} className="sticky bottom-4 z-10 w-full gap-2 self-start shadow-lg lg:static lg:w-auto lg:shadow-none">
                     <Save className="h-4 w-4" />
                     {saving ? 'Menyimpan...' : 'Simpan Semua Template'}
                 </Button>
@@ -193,8 +193,27 @@ export default function MailTemplatesPage() {
 
             <SettingsSubNav />
 
+            <div className="space-y-2 lg:hidden">
+                <Label htmlFor="template_email_mobile">Template</Label>
+                <Select
+                    value={selectedKey}
+                    onValueChange={(value) => setSelectedKey(value as EmailTemplateKey)}
+                >
+                    <SelectTrigger id="template_email_mobile" className="w-full">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {templates.map((template) => (
+                            <SelectItem key={template.key} value={template.key}>
+                                {template.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
+
             <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-                <Card className="h-fit">
+                <Card className="hidden h-fit lg:block">
                     <CardHeader className="pb-3">
                         <CardTitle className="text-base">Katalog Template</CardTitle>
                         <CardDescription>{templates.length} template rekomendasi</CardDescription>

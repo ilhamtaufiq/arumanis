@@ -260,9 +260,9 @@ export default function ProgressRekap() {
 
     return (
         <>
-            <div className="mb-6 flex justify-end">
-                    {isFiltered && (
-                        <Button
+            {isFiltered && (
+                <div className="mb-6 flex justify-end">
+                    <Button
                             variant="outline"
                             size="sm"
                             onClick={handleResetFilters}
@@ -271,8 +271,8 @@ export default function ProgressRekap() {
                             <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
                             Reset Filter
                         </Button>
-                    )}
-            </div>
+                </div>
+            )}
 
                 {/* Ringkasan, sama dengan versi mobile */}
                 {!loading && pekerjaanList.length > 0 && (
@@ -303,7 +303,7 @@ export default function ProgressRekap() {
 
                 <Card className="rounded-xl border border-border/70 bg-card/60 backdrop-blur-md shadow-sm">
                     <CardHeader className="space-y-3 pb-4">
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-12 xl:items-end">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(14,minmax(0,1fr))] xl:items-end">
                             <div className="flex min-w-0 flex-col gap-1 sm:col-span-2 xl:col-span-2">
                                 <span className="ml-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                                     Cari Pekerjaan

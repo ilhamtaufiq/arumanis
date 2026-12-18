@@ -20,6 +20,7 @@ import {
 import { cn, orEmpty } from '@/lib/utils'
 import { formatCurrency } from '@/lib/format'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import {
     fetchSipdCachedRincian,
@@ -74,6 +75,7 @@ export function SipdRincianPage() {
     const [filterKategori, setFilterKategori] = useState<FilterKategori>('semua')
     const [urutRincian, setUrutRincian] = useState<UrutRincian>('urutan')
     const queryClient = useQueryClient()
+    const isMobile = useIsMobile()
 
     const rincianQuery = useQuery({
         queryKey: ['sipd-cached-rincian', id, SIPD_IS_ANGGARAN_PENGANGGARAN],
@@ -322,7 +324,7 @@ export function SipdRincianPage() {
                                         <BarChart data={statLokasi.perKecamatan} layout="vertical" margin={{ left: 8, right: 24 }}>
                                             <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                                             <XAxis type="number" allowDecimals={false} />
-                                            <YAxis type="category" dataKey="kecamatan" width={130} tick={{ fontSize: 12 }} />
+                                            <YAxis type="category" dataKey="kecamatan" width={isMobile ? 88 : 130} tick={{ fontSize: isMobile ? 11 : 12 }} />
                                             <Tooltip />
                                             <Bar dataKey="jumlah" name="Jumlah lokasi" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
                                         </BarChart>
@@ -347,7 +349,7 @@ export function SipdRincianPage() {
                                         >
                                             <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                                             <XAxis type="number" allowDecimals={false} />
-                                            <YAxis type="category" dataKey="label" width={200} tick={{ fontSize: 12 }} />
+                                            <YAxis type="category" dataKey="label" width={isMobile ? 110 : 200} tick={{ fontSize: isMobile ? 11 : 12 }} />
                                             <Tooltip />
                                             <Bar dataKey="jumlah" name="Jumlah lokasi" fill="hsl(var(--chart-2, var(--primary)))" radius={[0, 4, 4, 0]} />
                                         </BarChart>

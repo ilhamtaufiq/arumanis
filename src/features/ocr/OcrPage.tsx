@@ -101,7 +101,7 @@ export default function OcrPage() {
 
     return (
         <PageContainer>
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 lg:max-w-5xl xl:max-w-6xl">
                 <div className="flex items-center gap-2">
                     <ScanText className="h-5 w-5" />
                     <h1 className="text-xl font-semibold">Ekstrak dokumen</h1>
@@ -125,7 +125,7 @@ export default function OcrPage() {
                             <FileUp className="mr-2 h-4 w-4" />
                             Pilih berkas
                         </Button>
-                        <span className="text-sm text-muted-foreground">
+                        <span className="min-w-0 break-all text-sm text-muted-foreground">
                             {file ? `${file.name} (${Math.round(file.size / 1024)} KB)` : 'Belum ada berkas'}
                         </span>
                     </div>
@@ -142,7 +142,7 @@ export default function OcrPage() {
                             id="jenis-ekstrak"
                             value={jenis}
                             onChange={(e) => setJenis(e.target.value as JenisOcr)}
-                            className="h-9 rounded-md border bg-background px-2 text-sm"
+                            className="h-9 max-w-full rounded-md border bg-background px-2 text-sm"
                         >
                             <option value="teks">Teks bebas (semua yang tertulis)</option>
                             <option value="spk">Dokumen kontrak / SPK (field terstruktur)</option>
@@ -153,7 +153,7 @@ export default function OcrPage() {
                             Ekstrak
                         </Button>
                         {loading && status ? (
-                            <span className="text-sm text-muted-foreground">{status}</span>
+                            <span className="min-w-0 break-all text-sm text-muted-foreground">{status}</span>
                         ) : null}
                     </div>
                 </div>
@@ -210,14 +210,14 @@ export default function OcrPage() {
 
                         {fields.length > 0 ? (
                             <>
-                                <table className="w-full text-sm">
+                                <table className="w-full table-fixed text-sm sm:table-auto">
                                     <tbody>
                                         {fields.map(([k, v]) => (
                                             <tr key={k} className="border-b last:border-0">
-                                                <td className="w-44 py-1.5 pr-2 align-top font-medium">
+                                                <td className="w-32 break-words py-1.5 pr-2 align-top font-medium sm:w-44">
                                                     {LABEL_FIELD[k] ?? k}
                                                 </td>
-                                                <td className="py-1.5">
+                                                <td className="break-words py-1.5">
                                                     {v ?? <span className="text-muted-foreground">tidak terbaca</span>}
                                                 </td>
                                             </tr>
@@ -300,13 +300,13 @@ export default function OcrPage() {
                         ) : null}
 
                         {fields.length === 0 && !(nego && nego.items.length > 0) ? (
-                            <pre className="whitespace-pre-wrap rounded bg-muted p-3 text-sm">{hasil.raw || '(kosong)'}</pre>
+                            <pre className="whitespace-pre-wrap break-all rounded bg-muted p-3 text-sm">{hasil.raw || '(kosong)'}</pre>
                         ) : (
                             <details>
                                 <summary className="cursor-pointer text-sm text-muted-foreground">
                                     Teks mentah hasil ekstraksi
                                 </summary>
-                                <pre className="mt-2 whitespace-pre-wrap rounded bg-muted p-3 text-sm">
+                                <pre className="mt-2 whitespace-pre-wrap break-all rounded bg-muted p-3 text-sm">
                                     {hasil.raw || '(kosong)'}
                                 </pre>
                             </details>

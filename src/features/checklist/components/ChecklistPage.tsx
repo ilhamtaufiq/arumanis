@@ -427,7 +427,7 @@ export default function ChecklistPage() {
                 </div>
 
                 <Card>
-                    <CardContent className="pt-6">
+                    <CardContent className="pt-4 sm:pt-6">
                         <div className="flex flex-col gap-4 md:flex-row md:items-center">
                             <div className="flex-1">
                                 <div className="relative">
@@ -461,29 +461,29 @@ export default function ChecklistPage() {
                 </Card>
 
                 {!isLoading && data.length > 0 && (
-                    <div className="grid gap-4 md:grid-cols-3">
+                    <div className="grid grid-cols-3 gap-2 sm:gap-4">
                         <Card>
-                            <CardContent className="pt-6">
+                            <CardContent className="pt-4 sm:pt-6">
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900">
+                                    <div className="hidden p-2 rounded-full sm:block bg-blue-100 dark:bg-blue-900">
                                         <Settings2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                                     </div>
                                     <div>
                                         <p className="text-sm text-muted-foreground">Total Pekerjaan</p>
-                                        <p className="text-2xl font-bold">{totalItems}</p>
+                                        <p className="text-lg font-bold sm:text-2xl">{totalItems}</p>
                                     </div>
                                 </div>
                             </CardContent>
                         </Card>
                         <Card>
-                            <CardContent className="pt-6">
+                            <CardContent className="pt-4 sm:pt-6">
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2 rounded-full bg-green-100 dark:bg-green-900">
+                                    <div className="hidden p-2 rounded-full sm:block bg-green-100 dark:bg-green-900">
                                         <Check className="h-5 w-5 text-green-600 dark:text-green-400" />
                                     </div>
                                     <div>
                                         <p className="text-sm text-muted-foreground">Semua Checklist Selesai</p>
-                                        <p className="text-2xl font-bold">
+                                        <p className="text-lg font-bold sm:text-2xl">
                                             {data.filter((p) =>
                                                 columns.every((col) => p.checklist[col.id]?.is_checked),
                                             ).length}
@@ -493,14 +493,14 @@ export default function ChecklistPage() {
                             </CardContent>
                         </Card>
                         <Card>
-                            <CardContent className="pt-6">
+                            <CardContent className="pt-4 sm:pt-6">
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2 rounded-full bg-orange-100 dark:bg-orange-900">
+                                    <div className="hidden p-2 rounded-full sm:block bg-orange-100 dark:bg-orange-900">
                                         <X className="h-5 w-5 text-orange-600 dark:text-orange-400" />
                                     </div>
                                     <div>
                                         <p className="text-sm text-muted-foreground">Belum Lengkap</p>
-                                        <p className="text-2xl font-bold">
+                                        <p className="text-lg font-bold sm:text-2xl">
                                             {data.filter((p) =>
                                                 !columns.every((col) => p.checklist[col.id]?.is_checked),
                                             ).length}

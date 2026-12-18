@@ -537,15 +537,15 @@ export default function PeripaanPage() {
             <Header />
             <Main fixed className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 md:gap-4 md:p-4">
                 <section className="shrink-0 rounded-2xl border bg-card p-3 shadow-sm md:p-4">
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
                         <div className="min-w-0">
                             <h1 className="text-xl font-bold tracking-tight md:text-2xl">Peta Perpipaan</h1>
-                            <p className="mt-1 text-sm text-muted-foreground">
+                            <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
                                 Unggah KMZ/KML Google Earth, gambar jalur, tambah marker &amp; ukur jarak
                             </p>
                         </div>
 
-                        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                        <div className="flex flex-row flex-wrap items-center gap-2">
                             {/* toolbar draw */}
                             <div className="flex overflow-hidden rounded-xl border">
                                 <Button
