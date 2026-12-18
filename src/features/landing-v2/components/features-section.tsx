@@ -12,6 +12,16 @@ const featureMeta: Array<{ number: string; visual: string; link?: string }> = [
     visual: "survey",
     link: import.meta.env.VITE_ESURVEY_URL ?? "https://esurvey.cianjur.space",
   },
+  {
+    number: "06",
+    visual: "pengawasan",
+    link: "https://pengawasan.arumanis.cianjur.space",
+  },
+  {
+    number: "07",
+    visual: "arsgis",
+    link: "https://arsgis.cianjur.space",
+  },
 ];
 
 function DeployVisual() {
@@ -288,12 +298,120 @@ function SurveyVisual() {
   );
 }
 
+function PengawasanVisual() {
+  return (
+    <svg viewBox="0 0 200 160" className="w-full h-full">
+      {/* Bingkai foto dokumentasi */}
+      <rect x="35" y="25" width="110" height="85" rx="6" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="62" cy="48" r="8" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.7">
+        <animate attributeName="opacity" values="0.35;0.85;0.35" dur="2.5s" repeatCount="indefinite" />
+      </circle>
+      <path
+        d="M 35 110 L 70 70 L 95 95 L 115 75 L 145 110"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        opacity="0.55"
+      />
+
+      {/* Pin GPS */}
+      <g>
+        <path
+          d="M 172 78 c 0 12 -14 22 -14 22 s -14 -10 -14 -22 a 14 14 0 0 1 28 0 z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        />
+        <circle cx="158" cy="78" r="5" fill="currentColor">
+          <animate attributeName="r" values="5;6.5;5" dur="2s" repeatCount="indefinite" />
+        </circle>
+        <ellipse cx="158" cy="106" rx="10" ry="3" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.4" />
+      </g>
+
+      {/* Bilah progres milestone 0% sampai 100% */}
+      <rect x="35" y="128" width="130" height="8" rx="4" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.35" />
+      <rect x="35" y="128" width="65" height="8" rx="4" fill="currentColor" opacity="0.7">
+        <animate attributeName="width" values="33;98;130;33" dur="4s" repeatCount="indefinite" />
+      </rect>
+      {[35, 67.5, 100, 132.5, 165].map((x) => (
+        <line key={x} x1={x} y1="124" x2={x} y2="140" stroke="currentColor" strokeWidth="1.5" opacity="0.4" />
+      ))}
+    </svg>
+  );
+}
+
+function ArsgisVisual() {
+  const pipes = [
+    "M 20 125 H 70 V 75 H 120 V 35 H 180",
+    "M 70 100 H 145 V 125 H 180",
+    "M 120 55 H 160 V 90",
+  ];
+  const nodes: Array<[number, number]> = [
+    [20, 125],
+    [70, 75],
+    [120, 35],
+    [180, 35],
+    [145, 125],
+    [160, 90],
+  ];
+  return (
+    <svg viewBox="0 0 200 160" className="w-full h-full">
+      {/* Jalur pipa */}
+      {pipes.map((d) => (
+        <path key={`base-${d}`} d={d} fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity="0.14" />
+      ))}
+      {pipes.map((d) => (
+        <path
+          key={`flow-${d}`}
+          d={d}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="6 8"
+          opacity="0.75"
+        >
+          <animate attributeName="stroke-dashoffset" from="28" to="0" dur="1.6s" repeatCount="indefinite" />
+        </path>
+      ))}
+
+      {/* Node jaringan */}
+      {nodes.map(([cx, cy], i) => (
+        <g key={`${cx}-${cy}`}>
+          <circle cx={cx} cy={cy} r="6" fill="none" stroke="currentColor" strokeWidth="2" />
+          <circle cx={cx} cy={cy} r="2" fill="currentColor">
+            <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
+          </circle>
+        </g>
+      ))}
+
+      {/* Tetes air di node ujung */}
+      <path
+        d="M 180 8 c 0 6 -5 9 -5 14 c 0 5 4 8 5 8 s 5 -3 5 -8 c 0 -5 -5 -8 -5 -14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        opacity="0.8"
+      >
+        <animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2s" repeatCount="indefinite" />
+      </path>
+    </svg>
+  );
+}
+
 function AnimatedVisual({ type }: { type: string }) {
   switch (type) {
     case "water":
       return <WaterVisual />;
     case "survey":
       return <SurveyVisual />;
+    case "pengawasan":
+      return <PengawasanVisual />;
+    case "arsgis":
+      return <ArsgisVisual />;
     case "deploy":
       return <DeployVisual />;
     case "ai":

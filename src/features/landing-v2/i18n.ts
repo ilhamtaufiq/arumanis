@@ -129,6 +129,18 @@ const id: LandingV2Copy = {
           'Aplikasi survey kebutuhan data perencanaan SPAM Perpipaan, SPAM Pengeboran, dan MCK — dengan foto lampiran, titik GPS, penugasan tim, dan mode offline untuk daerah tanpa sinyal.',
         linkLabel: 'Buka e-Survey',
       },
+      {
+        title: 'Aplikasi Pengawasan Lapangan',
+        description:
+          'Aplikasi untuk pengawas lapangan memantau paket pekerjaan yang ditugaskan — progres mingguan, foto dokumentasi ber-GPS pada milestone 0% sampai 100%, penerima manfaat, berkas, dan tiket — terhubung satu akun dengan Arumanis.',
+        linkLabel: 'Buka Pengawasan',
+      },
+      {
+        title: 'arsgis — WebGIS Perpipaan SPAM',
+        description:
+          'Peta jaringan perpipaan SPAM Kabupaten Cianjur untuk melihat jalur pipa, unit SPAM, dan titik layanan, dilengkapi simulasi hidrolika EPANET untuk menguji tekanan dan aliran sebelum pembangunan.',
+        linkLabel: 'Buka arsgis',
+      },
     ],
     openApp: 'Buka aplikasi',
     waterAlt: 'Ilustrasi air minum dan sanitasi',
@@ -354,6 +366,18 @@ const en: LandingV2Copy = {
         description:
           'A survey app for planning data on piped water systems, borehole water systems, and public toilets — with photo attachments, GPS points, team assignments, and offline mode for areas without signal.',
         linkLabel: 'Open e-Survey',
+      },
+      {
+        title: 'Field Supervision App',
+        description:
+          'An app for field supervisors to monitor their assigned work packages — weekly progress, GPS-tagged photo documentation at 0% to 100% milestones, beneficiaries, files, and tickets — connected to Arumanis with a single account.',
+        linkLabel: 'Open Supervision',
+      },
+      {
+        title: 'arsgis — SPAM Piping WebGIS',
+        description:
+          "A map of Cianjur Regency's piped water (SPAM) networks showing pipelines, water system units, and service points, with EPANET hydraulic simulation to test pressure and flow before construction.",
+        linkLabel: 'Open arsgis',
       },
     ],
     openApp: 'Open app',
