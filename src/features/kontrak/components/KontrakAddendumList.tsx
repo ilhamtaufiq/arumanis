@@ -15,6 +15,7 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 import { SearchInput } from '@/components/shared/SearchInput';
 import { TableSkeleton } from '@/components/shared/TableSkeleton';
 import { orEmpty } from '@/lib/utils';
+import { labelStatusAddendum } from '../lib/addendum-utils';
 
 const statusClass: Record<string, string> = {
     draft: 'bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/20',
@@ -121,7 +122,7 @@ export default function KontrakAddendumList() {
                             <SelectContent>
                                 <SelectItem value="all">Semua Status</SelectItem>
                                 {isAdmin && (
-                                    <SelectItem value="perlu_dilengkapi">Perlu Dilengkapi</SelectItem>
+                                    <SelectItem value="perlu_dilengkapi">Perlu dilengkapi</SelectItem>
                                 )}
                                 <SelectItem value="draft">Draft</SelectItem>
                                 <SelectItem value="diajukan">Diajukan</SelectItem>
@@ -272,7 +273,7 @@ export default function KontrakAddendumList() {
                                                     <TableCell className="text-right whitespace-nowrap">{formatCurrency(addendum.nilai_kontrak_sesudah)}</TableCell>
                                                     <TableCell>
                                                         <Badge variant="outline" className={statusClass[addendum.status] || statusClass.draft}>
-                                                            {addendum.status}
+                                                            {labelStatusAddendum(addendum.status)}
                                                         </Badge>
                                                     </TableCell>
                                                     <TableCell className="text-right">

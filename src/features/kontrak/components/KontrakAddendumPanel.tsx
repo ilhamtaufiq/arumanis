@@ -1,16 +1,35 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Plus, Send, Check, X, Upload, FileText, Eye } from 'lucide-react';
+import { Plus, Send, Check, X, Upload, FileText, Eye, PlayCircle, Trash2, Wand2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
     approveKontrakAddendum,
     createKontrakAddendum,
+    deleteKontrakAddendum,
+    generateAddendumNumbers,
+    processKontrakAddendum,
     rejectKontrakAddendum,
     submitKontrakAddendum,
     uploadKontrakAddendum,
 } from '../api/kontrak';
+import { batalkanNomor } from '../api/penomoran';
+import { ADDENDUM_ATTACHMENT_TYPES, type AddendumAttachmentType } from '../lib/addendum-constants';
+import {
+    aksiAddendum,
+    adaKesalahanForm,
+    formatRupiahAddendum,
+    formatTanggalAddendum,
+    KELAS_STATUS_ADDENDUM,
+    labelStatusAddendum,
+    validasiFormAddendum,
+    type KesalahanFormAddendum,
+} from '../lib/addendum-utils';
+import { getApiErrorMessage } from '@/lib/api-error-message';
 import type { Kontrak, KontrakAddendum, KontrakAddendumPayload } from '../types';
+import { AddendumFormFields } from './AddendumFormFields';
+import { ConfirmAddendumDialog, RejectAddendumDialog } from './AddendumWorkflowDialogs';
+import { invalidateAddendumQueries } from './addendum-cache';
 import { useAuthStore } from '@/stores/auth-stores';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,17 +42,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
     Select,
@@ -42,7 +50,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 import {
     Table,
     TableBody,
@@ -51,43 +58,23 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { CurrencyInput } from '@/components/shared/CurrencyInput';
-import { DatePickerField } from '@/components/shared/DatePickerField';
 import { orEmpty } from '@/lib/utils';
-
-const statusVariant: Record<string, string> = {
-    utama: 'bg-slate-500/10 text-slate-700 border-slate-500/20',
-    draft: 'bg-slate-500/10 text-slate-700 border-slate-500/20',
-    diajukan: 'bg-blue-500/10 text-blue-700 border-blue-500/20',
-    diproses: 'bg-violet-500/10 text-violet-700 border-violet-500/20',
-    disetujui: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20',
-    ditolak: 'bg-rose-500/10 text-rose-700 border-rose-500/20',
-};
-
-const formatDate = (value?: string | null) => {
-    if (!value) return '-';
-    return new Date(value).toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-    });
-};
-
-const formatCurrency = (value?: number | null) =>
-    new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 20,
-    }).format(value || 0);
 
 function statusBadge(status: string) {
     return (
-        <Badge variant="outline" className={statusVariant[status] || statusVariant.draft}>
-            {status}
+        <Badge variant="outline" className={KELAS_STATUS_ADDENDUM[status] || KELAS_STATUS_ADDENDUM.draft}>
+            {labelStatusAddendum(status)}
         </Badge>
     );
 }
+
+type Konfirmasi = {
+    judul: string;
+    deskripsi: string;
+    label: string;
+    destructive?: boolean;
+    jalankan: () => void;
+} | null;
 
 export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
     const queryClient = useQueryClient();
@@ -101,14 +88,10 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
         .sort((a, b) => b.addendum_ke - a.addendum_ke)[0];
 
     const nextAddendumKe = (addendums.reduce((max, item) => Math.max(max, item.addendum_ke), 0) || 0) + 1;
-    const defaultNilaiSebelum = latestApproved?.nilai_kontrak_sesudah ?? kontrak.nilai_kontrak ?? 0;
-    const defaultTglSelesaiSebelum = latestApproved?.tgl_selesai_sesudah ?? kontrak.tgl_selesai ?? '';
+    const defaultNilaiSebelum = latestApproved?.nilai_kontrak_sesudah ?? kontrak.nilai_kontrak_berjalan ?? kontrak.nilai_kontrak ?? 0;
+    const defaultTglSelesaiSebelum = latestApproved?.tgl_selesai_sesudah ?? kontrak.tgl_selesai_berjalan ?? kontrak.tgl_selesai ?? '';
 
-    const [dialogOpen, setDialogOpen] = useState(false);
-    const [approveOpen, setApproveOpen] = useState(false);
-    const [approveTarget, setApproveTarget] = useState<KontrakAddendum | null>(null);
-    const [approveNomor, setApproveNomor] = useState('');
-    const [form, setForm] = useState<KontrakAddendumPayload>({
+    const formAwal = (): KontrakAddendumPayload => ({
         addendum_ke: nextAddendumKe,
         nomor_addendum: '',
         tanggal_addendum: new Date().toISOString().slice(0, 10),
@@ -121,9 +104,20 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
         tgl_selesai_sesudah: defaultTglSelesaiSebelum,
     });
 
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [form, setForm] = useState<KontrakAddendumPayload>(formAwal);
+    const [errors, setErrors] = useState<KesalahanFormAddendum>({});
+    const [konfirmasi, setKonfirmasi] = useState<Konfirmasi>(null);
+    const [rejectTarget, setRejectTarget] = useState<KontrakAddendum | null>(null);
+    const [uploadTarget, setUploadTarget] = useState<KontrakAddendum | null>(null);
+    const [uploadType, setUploadType] = useState<AddendumAttachmentType>('cco');
+    const uploadInputRef = useRef<HTMLInputElement | null>(null);
+    // Reservasi nomor hasil generate yang belum tersimpan; dibatalkan saat form Batal.
+    const [reservasiLedgerIds, setReservasiLedgerIds] = useState<number[]>([]);
+    const [membatalkanReservasi, setMembatalkanReservasi] = useState(false);
+
     const versions = useMemo(() => {
         if (kontrak.contract_versions?.length) return kontrak.contract_versions;
-
         return [
             {
                 type: 'utama' as const,
@@ -148,84 +142,119 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
         ];
     }, [addendums, kontrak]);
 
-    const invalidate = () => queryClient.invalidateQueries({ queryKey: ['kontrak', String(kontrak.id)] });
+    const invalidate = (addendumId?: number) =>
+        invalidateAddendumQueries(queryClient, { addendumId, kontrakId: kontrak.id });
 
     const createMutation = useMutation({
         mutationFn: () => createKontrakAddendum(kontrak.id, form),
-        onSuccess: () => {
-            toast.success('Addendum berhasil dibuat');
+        onSuccess: (result) => {
+            toast.success('Addendum berhasil dibuat sebagai Draft');
+            setReservasiLedgerIds([]);
             setDialogOpen(false);
-            invalidate();
+            invalidate(result.data.id);
         },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal membuat addendum'),
+        onError: (error) => toast.error(getApiErrorMessage(error, 'Gagal membuat addendum')),
     });
 
     const submitMutation = useMutation({
         mutationFn: (id: number) => submitKontrakAddendum(id),
-        onSuccess: () => {
-            toast.success('Addendum berhasil diajukan');
-            invalidate();
-        },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal mengajukan addendum'),
+        onSuccess: (_r, id) => { toast.success('Addendum berhasil diajukan'); setKonfirmasi(null); invalidate(id); },
+        onError: (error) => toast.error(getApiErrorMessage(error, 'Gagal mengajukan addendum')),
+    });
+
+    const processMutation = useMutation({
+        mutationFn: (addendum: KontrakAddendum) =>
+            processKontrakAddendum(addendum.id, { nomor_addendum: addendum.nomor_addendum?.trim() || undefined }),
+        onSuccess: (_r, addendum) => { toast.success('Addendum diproses'); setKonfirmasi(null); invalidate(addendum.id); },
+        onError: (error) => toast.error(getApiErrorMessage(error, 'Gagal memproses addendum')),
     });
 
     const approveMutation = useMutation({
-        mutationFn: ({ id, nomor_addendum }: { id: number; nomor_addendum: string }) => approveKontrakAddendum(id, { nomor_addendum }),
-        onSuccess: () => {
-            toast.success('Addendum disetujui');
-            invalidate();
-        },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal menyetujui addendum'),
+        mutationFn: (addendum: KontrakAddendum) =>
+            approveKontrakAddendum(addendum.id, { nomor_addendum: addendum.nomor_addendum?.trim() || undefined }),
+        onSuccess: (_r, addendum) => { toast.success('Addendum disetujui'); setKonfirmasi(null); invalidate(addendum.id); },
+        onError: (error) => toast.error(getApiErrorMessage(error, 'Gagal menyetujui addendum')),
     });
 
     const rejectMutation = useMutation({
-        mutationFn: (id: number) => rejectKontrakAddendum(id),
-        onSuccess: () => {
-            toast.success('Addendum ditolak');
-            invalidate();
-        },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal menolak addendum'),
+        mutationFn: ({ id, alasan }: { id: number; alasan: string }) => rejectKontrakAddendum(id, alasan),
+        onSuccess: (_r, { id }) => { toast.success('Addendum ditolak'); setRejectTarget(null); invalidate(id); },
+        onError: (error) => toast.error(getApiErrorMessage(error, 'Gagal menolak addendum')),
+    });
+
+    const deleteMutation = useMutation({
+        mutationFn: (id: number) => deleteKontrakAddendum(id),
+        onSuccess: (_r, id) => { toast.success('Draft addendum dihapus'); setKonfirmasi(null); invalidate(id); },
+        onError: (error) => toast.error(getApiErrorMessage(error, 'Gagal menghapus draft addendum')),
     });
 
     const uploadMutation = useMutation({
-        mutationFn: ({ id, file }: { id: number; file: File }) => {
+        mutationFn: ({ id, type, file }: { id: number; type: AddendumAttachmentType; file: File }) => {
             const formData = new FormData();
             formData.append('file', file);
+            formData.append('type', type);
             return uploadKontrakAddendum(id, formData);
         },
-        onSuccess: () => {
-            toast.success('Dokumen addendum berhasil diupload');
-            invalidate();
-        },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal upload dokumen'),
+        onSuccess: (_r, { id }) => { toast.success('Dokumen addendum berhasil diunggah'); setUploadTarget(null); invalidate(id); },
+        onError: (error) => toast.error(getApiErrorMessage(error, 'Gagal mengunggah dokumen addendum')),
     });
 
-    const resetForm = () => {
-        setForm({
-            addendum_ke: nextAddendumKe,
-            nomor_addendum: '',
-            tanggal_addendum: new Date().toISOString().slice(0, 10),
-            jenis_addendum: 'lainnya',
-            alasan: '',
-            deskripsi_perubahan: '',
-            nilai_kontrak_sebelum: defaultNilaiSebelum,
-            nilai_kontrak_sesudah: defaultNilaiSebelum,
-            tgl_selesai_sebelum: defaultTglSelesaiSebelum,
-            tgl_selesai_sesudah: defaultTglSelesaiSebelum,
-        });
+    const generateMutation = useMutation({
+        mutationFn: () => generateAddendumNumbers(kontrak.id, {
+            tanggal: form.tanggal_addendum || new Date().toISOString().slice(0, 10),
+            count: 1,
+        }),
+        onSuccess: (result) => {
+            const nomor = result.numbers?.[0];
+            if (!nomor) {
+                toast.error('Server tidak mengembalikan nomor addendum.');
+                return;
+            }
+            const ledgerIds = result.ledger_ids
+                ?? result.reservations?.map((r) => r.ledger_id)
+                ?? [];
+            setReservasiLedgerIds(ledgerIds);
+            setForm((prev) => ({ ...prev, nomor_addendum: nomor }));
+            toast.success(`Nomor addendum dibuat: ${nomor}`);
+            if (ledgerIds.length === 0) {
+                toast.warning('Reservasi nomor tidak membawa ledger_id, sehingga pembatalan otomatis saat form dibatalkan belum dapat dilakukan.');
+            }
+        },
+        onError: (error) => toast.error(getApiErrorMessage(error, 'Gagal membuat nomor addendum')),
+    });
+
+    const batalkanReservasi = async () => {
+        if (reservasiLedgerIds.length === 0) return;
+        setMembatalkanReservasi(true);
+        try {
+            await Promise.all(reservasiLedgerIds.map((ledgerId) =>
+                batalkanNomor(ledgerId, 'Form addendum dibatalkan sebelum disimpan')));
+            setReservasiLedgerIds([]);
+            void queryClient.invalidateQueries({ queryKey: ['penomoran'] });
+        } catch (error) {
+            toast.error(getApiErrorMessage(error, 'Gagal membatalkan reservasi nomor addendum'));
+        } finally {
+            setMembatalkanReservasi(false);
+        }
+    };
+
+    const tutupForm = async () => {
+        await batalkanReservasi();
+        setDialogOpen(false);
     };
 
     const handleCreate = () => {
-        if (!form.tanggal_addendum) {
-            toast.error('Tanggal addendum wajib diisi');
+        const hasil = validasiFormAddendum({ ...form, tgl_mulai: kontrak.tgl_spk });
+        setErrors(hasil);
+        if (adaKesalahanForm(hasil)) {
+            toast.error('Periksa kembali isian form addendum.');
             return;
         }
-
         createMutation.mutate();
     };
 
-    const canSubmit = (addendum: KontrakAddendum) =>
-        (isAdmin || isPengawas) && ['draft', 'ditolak'].includes(addendum.status);
+    const aksiPending = submitMutation.isPending || processMutation.isPending
+        || approveMutation.isPending || rejectMutation.isPending || deleteMutation.isPending;
 
     return (
         <>
@@ -240,7 +269,9 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
                             <Button
                                 size="sm"
                                 onClick={() => {
-                                    resetForm();
+                                    setForm(formAwal());
+                                    setErrors({});
+                                    setReservasiLedgerIds([]);
                                     setDialogOpen(true);
                                 }}
                             >
@@ -269,73 +300,118 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
                                     const addendum = version.type === 'addendum'
                                         ? addendums.find((item) => item.id === version.id)
                                         : undefined;
-
+                                    const aksi = addendum ? aksiAddendum(addendum, { isAdmin, isPengawas }) : null;
                                     return (
                                         <TableRow key={`${version.type}-${version.id ?? 'utama'}`}>
                                             <TableCell className="font-medium whitespace-nowrap">{version.label}</TableCell>
-                                            <TableCell className="min-w-[180px]">{version.nomor || '-'}</TableCell>
-                                            <TableCell className="whitespace-nowrap">{formatDate(version.tanggal)}</TableCell>
-                                            <TableCell className="text-right whitespace-nowrap">{formatCurrency(version.nilai_kontrak)}</TableCell>
-                                            <TableCell className="whitespace-nowrap">{formatDate(version.tgl_selesai)}</TableCell>
+                                            <TableCell className="min-w-[180px]">{version.nomor || '—'}</TableCell>
+                                            <TableCell className="whitespace-nowrap">{formatTanggalAddendum(version.tanggal)}</TableCell>
+                                            <TableCell className="text-right whitespace-nowrap">{formatRupiahAddendum(version.nilai_kontrak)}</TableCell>
+                                            <TableCell className="whitespace-nowrap">{formatTanggalAddendum(version.tgl_selesai)}</TableCell>
                                             <TableCell>{statusBadge(version.status)}</TableCell>
                                             <TableCell className="text-right">
-                                                {addendum ? (
-                                                    <div className="flex justify-end gap-2">
-                                                        <Button size="icon" variant="outline" title="Detail addendum" asChild>
-                                                            <Link
-                                                                to="/kontrak-addendums/$id"
-                                                                params={{ id: String(addendum.id) }}
-                                                            >
+                                                {addendum && aksi ? (
+                                                    <div className="flex flex-wrap justify-end gap-2">
+                                                        <Button size="icon" variant="outline" title="Detail addendum" aria-label={`Detail Addendum ke-${addendum.addendum_ke}`} asChild>
+                                                            <Link to="/kontrak-addendums/$id" params={{ id: String(addendum.id) }}>
                                                                 <Eye className="w-4 h-4" />
                                                             </Link>
                                                         </Button>
-                                                        {canSubmit(addendum) && (
+                                                        {aksi.canSubmit && (
                                                             <Button
                                                                 size="icon"
                                                                 variant="outline"
                                                                 title="Ajukan addendum"
-                                                                onClick={() => submitMutation.mutate(addendum.id)}
+                                                                aria-label={`Ajukan Addendum ke-${addendum.addendum_ke}`}
+                                                                disabled={aksiPending}
+                                                                onClick={() => setKonfirmasi({
+                                                                    judul: 'Ajukan Addendum',
+                                                                    deskripsi: 'Addendum Draft akan diajukan. Nomor dan lampiran wajib harus lengkap, kecuali override kelengkapan aktif.',
+                                                                    label: 'Ajukan',
+                                                                    jalankan: () => submitMutation.mutate(addendum.id),
+                                                                })}
                                                             >
                                                                 <Send className="w-4 h-4" />
                                                             </Button>
                                                         )}
-                                                        {isAdmin && addendum.status === 'diajukan' && (
-                                                            <>
-                                                                <Button
-                                                                    size="icon"
-                                                                    variant="outline"
-                                                                    title="Setujui addendum"
-                                                                    onClick={() => {
-                                                                        setApproveTarget(addendum);
-                                                                        setApproveNomor(addendum.nomor_addendum?.trim() || '');
-                                                                        setApproveOpen(true);
-                                                                    }}
-                                                                >
-                                                                    <Check className="w-4 h-4" />
-                                                                </Button>
-                                                                <Button
-                                                                    size="icon"
-                                                                    variant="outline"
-                                                                    title="Tolak addendum"
-                                                                    onClick={() => rejectMutation.mutate(addendum.id)}
-                                                                >
-                                                                    <X className="w-4 h-4" />
-                                                                </Button>
-                                                            </>
+                                                        {aksi.canProcess && (
+                                                            <Button
+                                                                size="icon"
+                                                                variant="outline"
+                                                                title="Proses addendum"
+                                                                aria-label={`Proses Addendum ke-${addendum.addendum_ke}`}
+                                                                disabled={aksiPending}
+                                                                onClick={() => setKonfirmasi({
+                                                                    judul: 'Proses Addendum',
+                                                                    deskripsi: 'Addendum Diajukan akan diproses admin sebelum dapat disetujui.',
+                                                                    label: 'Proses',
+                                                                    jalankan: () => processMutation.mutate(addendum),
+                                                                })}
+                                                            >
+                                                                <PlayCircle className="w-4 h-4" />
+                                                            </Button>
                                                         )}
-                                                        {isAdmin && addendum.status !== 'disetujui' && (
-                                                            <label className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border bg-background hover:bg-accent">
+                                                        {aksi.canApprove && (
+                                                            <Button
+                                                                size="icon"
+                                                                variant="outline"
+                                                                title="Setujui addendum"
+                                                                aria-label={`Setujui Addendum ke-${addendum.addendum_ke}`}
+                                                                disabled={aksiPending}
+                                                                className="border-emerald-500/40 text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
+                                                                onClick={() => setKonfirmasi({
+                                                                    judul: 'Setujui Addendum',
+                                                                    deskripsi: 'Addendum Diproses akan disetujui dan menjadi versi kontrak yang berlaku.',
+                                                                    label: 'Setujui',
+                                                                    jalankan: () => approveMutation.mutate(addendum),
+                                                                })}
+                                                            >
+                                                                <Check className="w-4 h-4" />
+                                                            </Button>
+                                                        )}
+                                                        {aksi.canReject && (
+                                                            <Button
+                                                                size="icon"
+                                                                variant="outline"
+                                                                title="Tolak addendum"
+                                                                aria-label={`Tolak Addendum ke-${addendum.addendum_ke}`}
+                                                                disabled={aksiPending}
+                                                                className="ml-2 border-destructive/40 text-destructive hover:bg-destructive/10"
+                                                                onClick={() => setRejectTarget(addendum)}
+                                                            >
+                                                                <X className="w-4 h-4" />
+                                                            </Button>
+                                                        )}
+                                                        {aksi.canEdit && (
+                                                            <Button
+                                                                size="icon"
+                                                                variant="outline"
+                                                                title="Unggah dokumen addendum"
+                                                                aria-label={`Unggah dokumen Addendum ke-${addendum.addendum_ke}`}
+                                                                disabled={uploadMutation.isPending}
+                                                                onClick={() => setUploadTarget(addendum)}
+                                                            >
                                                                 <Upload className="w-4 h-4" />
-                                                                <input
-                                                                    type="file"
-                                                                    className="hidden"
-                                                                    onChange={(event) => {
-                                                                        const file = event.target.files?.[0];
-                                                                        if (file) uploadMutation.mutate({ id: addendum.id, file });
-                                                                        event.target.value = '';
-                                                                    }}
-                                                                />
-                                                            </label>
+                                                            </Button>
+                                                        )}
+                                                        {aksi.canDelete && (
+                                                            <Button
+                                                                size="icon"
+                                                                variant="outline"
+                                                                title="Hapus draft addendum"
+                                                                aria-label={`Hapus draft Addendum ke-${addendum.addendum_ke}`}
+                                                                disabled={aksiPending}
+                                                                className="border-destructive/40 text-destructive hover:bg-destructive/10"
+                                                                onClick={() => setKonfirmasi({
+                                                                    judul: 'Hapus Draft Addendum',
+                                                                    deskripsi: 'Draft addendum ini akan dihapus. Tindakan ini tidak dapat dibatalkan.',
+                                                                    label: 'Hapus Draft',
+                                                                    destructive: true,
+                                                                    jalankan: () => deleteMutation.mutate(addendum.id),
+                                                                })}
+                                                            >
+                                                                <Trash2 className="w-4 h-4" />
+                                                            </Button>
                                                         )}
                                                     </div>
                                                 ) : (
@@ -351,151 +427,109 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
                 </CardContent>
             </Card>
 
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <Dialog open={dialogOpen} onOpenChange={(open) => { if (!open) void tutupForm(); }}>
                 <DialogContent className="max-h-[90vh] w-[calc(100vw-2rem)] overflow-y-auto sm:max-w-[1080px]">
                     <DialogHeader>
                         <DialogTitle>Tambah Addendum Kontrak</DialogTitle>
                         <DialogDescription>
-                            Addendum disimpan sebagai versi baru tanpa mengubah data kontrak utama.
+                            Addendum disimpan sebagai Draft tanpa mengubah data kontrak utama.
+                            Alur: Draft, Diajukan, Diproses, lalu Disetujui atau Ditolak.
                         </DialogDescription>
                     </DialogHeader>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <Label>Addendum ke</Label>
-                            <Input
-                                type="number"
-                                min={1}
-                                value={form.addendum_ke}
-                                onChange={(event) => setForm((prev) => ({ ...prev, addendum_ke: Number(event.target.value) }))}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Tanggal Addendum</Label>
-                            <DatePickerField
-                                value={form.tanggal_addendum}
-                                onChange={(tanggal_addendum) =>
-                                    setForm((prev) => ({ ...prev, tanggal_addendum }))
-                                }
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Jenis Addendum</Label>
-                            <Select
-                                value={form.jenis_addendum}
-                                onValueChange={(value: KontrakAddendumPayload['jenis_addendum']) =>
-                                    setForm((prev) => ({ ...prev, jenis_addendum: value }))
-                                }
+                    <AddendumFormFields
+                        form={form}
+                        onChange={setForm}
+                        errors={errors}
+                        nomorHint="Nomor wajib terisi sebelum addendum diajukan. Membatalkan form membatalkan reservasi nomor hasil Buat nomor."
+                        nomorAction={!form.nomor_addendum ? (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="shrink-0"
+                                disabled={generateMutation.isPending}
+                                onClick={() => generateMutation.mutate()}
                             >
-                                <SelectTrigger>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="teknis">Teknis</SelectItem>
-                                    <SelectItem value="biaya">Biaya</SelectItem>
-                                    <SelectItem value="waktu">Waktu</SelectItem>
-                                    <SelectItem value="teknis_biaya">Teknis & Biaya</SelectItem>
-                                    <SelectItem value="lainnya">Lainnya</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Nilai Sebelum</Label>
-                            <CurrencyInput
-                                name="nilai_kontrak_sebelum"
-                                value={form.nilai_kontrak_sebelum || 0}
-                                onChange={(name, value) => setForm((prev) => ({ ...prev, [name]: value }))}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Nilai Sesudah</Label>
-                            <CurrencyInput
-                                name="nilai_kontrak_sesudah"
-                                value={form.nilai_kontrak_sesudah || 0}
-                                onChange={(name, value) => setForm((prev) => ({ ...prev, [name]: value }))}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Tgl. Selesai Sebelum</Label>
-                            <DatePickerField
-                                value={form.tgl_selesai_sebelum || ''}
-                                onChange={(tgl_selesai_sebelum) =>
-                                    setForm((prev) => ({ ...prev, tgl_selesai_sebelum }))
-                                }
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Tgl. Selesai Sesudah</Label>
-                            <DatePickerField
-                                value={form.tgl_selesai_sesudah || ''}
-                                onChange={(tgl_selesai_sesudah) =>
-                                    setForm((prev) => ({ ...prev, tgl_selesai_sesudah }))
-                                }
-                            />
-                        </div>
-                        <div className="md:col-span-2 space-y-2">
-                            <Label>Alasan</Label>
-                            <Textarea
-                                value={form.alasan || ''}
-                                onChange={(event) => setForm((prev) => ({ ...prev, alasan: event.target.value }))}
-                            />
-                        </div>
-                        <div className="md:col-span-2 space-y-2">
-                            <Label>Deskripsi Perubahan</Label>
-                            <Textarea
-                                value={form.deskripsi_perubahan || ''}
-                                onChange={(event) => setForm((prev) => ({ ...prev, deskripsi_perubahan: event.target.value }))}
-                            />
-                        </div>
-                    </div>
-
+                                <Wand2 className="mr-1.5 h-4 w-4" />
+                                {generateMutation.isPending ? 'Membuat…' : 'Buat nomor'}
+                            </Button>
+                        ) : undefined}
+                    />
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setDialogOpen(false)}>
+                        <Button variant="outline" onClick={() => void tutupForm()} disabled={createMutation.isPending || membatalkanReservasi}>
                             Batal
                         </Button>
                         <Button onClick={handleCreate} disabled={createMutation.isPending}>
-                            Simpan Addendum
+                            {createMutation.isPending ? 'Menyimpan…' : 'Simpan Draft Addendum'}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
 
-            <AlertDialog open={approveOpen} onOpenChange={setApproveOpen}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Setujui Addendum</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Masukkan nomor addendum untuk menyetujui pengajuan ini.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <Input
-                        value={approveNomor}
-                        onChange={(event) => setApproveNomor(event.target.value)}
-                        placeholder="Nomor addendum"
+            <Dialog open={Boolean(uploadTarget)} onOpenChange={(open) => { if (!open) setUploadTarget(null); }}>
+                <DialogContent className="sm:max-w-[520px]">
+                    <DialogHeader>
+                        <DialogTitle>Unggah Dokumen Addendum</DialogTitle>
+                        <DialogDescription>
+                            Pilih tipe dokumen, lalu pilih berkas. Tipe dikirim ke server bersama berkas.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-2">
+                        <Label>Tipe Dokumen</Label>
+                        <Select value={uploadType} onValueChange={(value: AddendumAttachmentType) => setUploadType(value)}>
+                            <SelectTrigger aria-label="Tipe Dokumen Addendum">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {Object.entries(ADDENDUM_ATTACHMENT_TYPES).map(([value, label]) => (
+                                    <SelectItem key={value} value={value}>{label}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <input
+                        ref={uploadInputRef}
+                        type="file"
+                        className="sr-only"
+                        aria-label="Pilih berkas dokumen addendum"
+                        disabled={uploadMutation.isPending}
+                        onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            if (file && uploadTarget) {
+                                uploadMutation.mutate({ id: uploadTarget.id, type: uploadType, file });
+                            }
+                            event.target.value = '';
+                        }}
                     />
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Batal</AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={() => {
-                                if (!approveNomor.trim()) {
-                                    toast.error('Nomor addendum wajib diisi saat approve');
-                                    return;
-                                }
-                                if (approveTarget) {
-                                    approveMutation.mutate({
-                                        id: approveTarget.id,
-                                        nomor_addendum: approveNomor.trim(),
-                                    });
-                                }
-                                setApproveOpen(false);
-                            }}
-                            disabled={approveMutation.isPending}
-                        >
-                            Setujui
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setUploadTarget(null)} disabled={uploadMutation.isPending}>
+                            Batal
+                        </Button>
+                        <Button onClick={() => uploadInputRef.current?.click()} disabled={uploadMutation.isPending}>
+                            <Upload className="mr-1.5 h-4 w-4" />
+                            {uploadMutation.isPending ? 'Mengunggah…' : 'Pilih Berkas'}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            <RejectAddendumDialog
+                open={Boolean(rejectTarget)}
+                onOpenChange={(open) => { if (!open) setRejectTarget(null); }}
+                pending={rejectMutation.isPending}
+                onConfirm={(alasan) => {
+                    if (rejectTarget) rejectMutation.mutate({ id: rejectTarget.id, alasan });
+                }}
+            />
+            <ConfirmAddendumDialog
+                open={Boolean(konfirmasi)}
+                onOpenChange={(open) => { if (!open) setKonfirmasi(null); }}
+                title={konfirmasi?.judul ?? ''}
+                description={konfirmasi?.deskripsi ?? ''}
+                confirmLabel={konfirmasi?.label ?? 'Lanjutkan'}
+                destructive={konfirmasi?.destructive}
+                pending={aksiPending}
+                onConfirm={() => konfirmasi?.jalankan()}
+            />
         </>
     );
 }

@@ -65,8 +65,12 @@ export const getKontrakAddendums = async (kontrakId: number) => {
 
 export const getAllKontrakAddendums = async (params?: {
     page?: number;
+    per_page?: number;
     search?: string;
     status?: string;
+    sort?: string;
+    direction?: 'asc' | 'desc';
+    tahun?: string;
 }) => {
     return api.get<KontrakAddendumResponse>('/kontrak-addendums', { params });
 };
@@ -106,18 +110,29 @@ export const overrideKontrakAddendumKelengkapan = async (id: number, kelengkapan
     return api.post<{ data: KontrakAddendum }>(`/kontrak-addendums/${id}/override-kelengkapan`, { kelengkapan_override });
 };
 
-export const processKontrakAddendum = async (id: number, data: {
-    nomor_addendum: string;
-    dokumen: { type: string; nomor: string; tanggal: string }[];
+export const processKontrakAddendum = async (id: number, data?: {
+    nomor_addendum?: string;
+    dokumen?: { type: string; nomor: string; tanggal: string }[];
 }) => {
-    return api.post<{ data: KontrakAddendum }>(`/kontrak-addendums/${id}/process`, data);
+    return api.post<{ data: KontrakAddendum }>(`/kontrak-addendums/${id}/process`, data ?? {});
 };
+
+export interface GenerateAddendumNumbersResult {
+    numbers: string[];
+    /** Id ledger penomoran satu pintu untuk tiap nomor, bila server mengirimnya. */
+    ledger_ids?: number[];
+    reservations?: Array<{ ledger_id: number; nomor: string }>;
+}
 
 export const generateAddendumNumbers = async (kontrakId: number, data: {
     tanggal: string;
     count: number;
 }) => {
-    return api.post<{ numbers: string[] }>(`/kontrak/${kontrakId}/addendum-numbers`, data);
+    const respons = await api.post<GenerateAddendumNumbersResult | { data: GenerateAddendumNumbersResult }>(
+        `/kontrak/${kontrakId}/addendum-numbers`,
+        data,
+    );
+    return 'data' in respons && respons.data ? respons.data : respons;
 };
 
 export const approveKontrakAddendum = async (id: number, data: { nomor_addendum?: string }) => {
@@ -130,8 +145,8 @@ export const updateAddendumAttachmentNumbers = async (id: number, data: {
     return api.put<{ data: KontrakAddendum }>(`/kontrak-addendums/${id}/attachment-numbers`, data);
 };
 
-export const rejectKontrakAddendum = async (id: number) => {
-    return api.post<{ data: KontrakAddendum }>(`/kontrak-addendums/${id}/reject`);
+export const rejectKontrakAddendum = async (id: number, alasan_penolakan: string) => {
+    return api.post<{ data: KontrakAddendum }>(`/kontrak-addendums/${id}/reject`, { alasan_penolakan });
 };
 
 export const uploadKontrakAddendum = async (id: number, formData: FormData) => {

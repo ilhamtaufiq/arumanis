@@ -1,29 +1,36 @@
-import { useState } from 'react';
-import { Link, useParams } from '@tanstack/react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     ArrowLeft,
     Briefcase,
     Building2,
-    Check,
-    CheckCircle2,
     Clock,
     FileText,
     PlusCircle,
-    Send,
     User,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-    approveKontrakAddendum,
     createKontrakAddendum,
     getKontrakAddendumRegisterGaps,
-    submitKontrakAddendum,
+    getKontrakById,
 } from '../api/kontrak';
+import { getApiErrorMessage } from '@/lib/api-error-message';
+import {
+    adaKesalahanForm,
+    formatRupiahAddendum,
+    formatTanggalPanjangAddendum,
+    KELAS_STATUS_ADDENDUM,
+    labelStatusAddendum,
+    validasiFormAddendum,
+    type KesalahanFormAddendum,
+} from '../lib/addendum-utils';
 import type { KontrakAddendumPayload } from '../types';
 import { AddendumDocumentChecklist } from './AddendumDocumentChecklist';
+import { AddendumFormFields } from './AddendumFormFields';
 import { RegisterGapBanner } from './RegisterGapBanner';
-import { RegisterGapStatusInfo } from './RegisterGapStatusInfo';
+import { invalidateAddendumQueries } from './addendum-cache';
 import { useAuthStore } from '@/stores/auth-stores';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -39,38 +46,24 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { CurrencyInput } from '@/components/shared/CurrencyInput';
-import { DatePickerField } from '@/components/shared/DatePickerField';
-
-const statusClass = 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30';
-
-const formatDate = (value?: string | null) => {
-    if (!value) return '-';
-    return new Date(value).toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    });
-};
 
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
     return (
         <div className="grid grid-cols-1 gap-1 border-b border-border/50 py-3 last:border-0 sm:grid-cols-3">
             <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
-            <span className="text-sm font-medium sm:col-span-2 break-words">{value ?? '-'}</span>
+            <span className="text-sm font-medium sm:col-span-2 break-words">{value ?? '—'}</span>
         </div>
     );
 }
 
 export default function KontrakAddendumGapDetail() {
     const { registerId } = useParams({ strict: false });
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const user = useAuthStore((state) => state.auth.user);
     const isAdmin = Boolean(user?.roles?.includes('admin'));
 
-    const { data: registerGaps, isLoading } = useQuery({
+    const { data: registerGaps, isLoading, error, refetch } = useQuery({
         queryKey: ['kontrak-addendums', 'register-gaps'],
         queryFn: getKontrakAddendumRegisterGaps,
         enabled: isAdmin,
@@ -80,61 +73,88 @@ export default function KontrakAddendumGapDetail() {
         (item) => item.register_id === Number(registerId),
     );
 
-    const queryClient = useQueryClient();
-    const [createOpen, setCreateOpen] = useState(false);
-    const [createdId, setCreatedId] = useState<number | null>(null);
-    const [form, setForm] = useState<KontrakAddendumPayload>({
-        addendum_ke: 1,
-        nomor_addendum: registerGaps?.items.find((i) => i.register_id === Number(registerId))?.nomor_register ?? '',
-        tanggal_addendum: new Date().toISOString().slice(0, 10),
-        jenis_addendum: 'lainnya',
-        alasan: 'Penambahan dan/atau pengurangan volume pekerjaan',
-        deskripsi_perubahan:
-            'Berdasarkan hasil perhitungan ulang volume pekerjaan di lapangan (Mutual Check/MC-0), ditemukan beberapa kondisi yang mengharuskan dilakukannya perubahan beberapa volume pekerjaan.',
-        nilai_kontrak_sebelum: 0,
-        nilai_kontrak_sesudah: 0,
-        tgl_selesai_sebelum: '',
-        tgl_selesai_sesudah: '',
+    // Kontrak induk untuk nilai/tanggal berjalan dan addendum_ke berikutnya.
+    const { data: kontrakData } = useQuery({
+        queryKey: ['kontrak', gap ? String(gap.kontrak_id) : 'gap'],
+        queryFn: () => getKontrakById(gap!.kontrak_id),
+        enabled: Boolean(gap),
     });
+    const kontrak = kontrakData?.data;
 
-    const invalidateGaps = () => {
-        queryClient.invalidateQueries({ queryKey: ['kontrak-addendums', 'register-gaps'] });
-    };
+    const [createOpen, setCreateOpen] = useState(false);
+    const [form, setForm] = useState<KontrakAddendumPayload | null>(null);
+    const [errors, setErrors] = useState<KesalahanFormAddendum>({});
+    const formDisiapkanUntuk = useRef<number | null>(null);
+
+    useEffect(() => {
+        if (!gap || formDisiapkanUntuk.current === gap.register_id) return;
+        // Tunggu kontrak bila belum termuat agar nilai default bukan 0.
+        if (!kontrak && gap.nilai_kontrak_berjalan == null && gap.nilai_kontrak == null) return;
+        formDisiapkanUntuk.current = gap.register_id;
+        const addendums = kontrak?.addendums ?? [];
+        const keBerikutnya = gap.addendum_ke_berikutnya
+            ?? (addendums.length > 0
+                ? Math.max(...addendums.map((a) => a.addendum_ke)) + 1
+                : gap.addendum_count + 1);
+        const nilaiBerjalan = kontrak?.nilai_kontrak_berjalan
+            ?? gap.nilai_kontrak_berjalan
+            ?? kontrak?.latest_approved_addendum?.nilai_kontrak_sesudah
+            ?? kontrak?.nilai_kontrak
+            ?? gap.nilai_kontrak
+            ?? gap.nilai
+            ?? 0;
+        const tglSelesaiBerjalan = kontrak?.tgl_selesai_berjalan
+            ?? gap.tgl_selesai_berjalan
+            ?? kontrak?.latest_approved_addendum?.tgl_selesai_sesudah
+            ?? kontrak?.tgl_selesai
+            ?? gap.tgl_selesai
+            ?? '';
+        setForm({
+            addendum_ke: keBerikutnya,
+            nomor_addendum: gap.nomor_register,
+            tanggal_addendum: gap.tanggal_register?.slice(0, 10) || new Date().toISOString().slice(0, 10),
+            jenis_addendum: 'lainnya',
+            alasan: 'Penambahan dan/atau pengurangan volume pekerjaan',
+            deskripsi_perubahan:
+                'Berdasarkan hasil perhitungan ulang volume pekerjaan di lapangan (Mutual Check/MC-0), ditemukan beberapa kondisi yang mengharuskan dilakukannya perubahan beberapa volume pekerjaan.',
+            nilai_kontrak_sebelum: nilaiBerjalan,
+            nilai_kontrak_sesudah: nilaiBerjalan,
+            tgl_selesai_sebelum: tglSelesaiBerjalan,
+            tgl_selesai_sesudah: tglSelesaiBerjalan,
+            register_id: gap.register_id,
+        });
+    }, [gap, kontrak]);
 
     const createMutation = useMutation({
         mutationFn: (payload: KontrakAddendumPayload) =>
-            createKontrakAddendum(gap!.kontrak_id, { ...payload, nomor_addendum: gap!.nomor_register }),
+            // Nomor hasil editan pengguna dipakai apa adanya, tidak ditimpa nomor register.
+            createKontrakAddendum(gap!.kontrak_id, payload),
         onSuccess: (result) => {
-            toast.success('Addendum berhasil dibuat');
-            setCreatedId(result.data.id);
+            toast.success('Addendum berhasil dibuat sebagai Draft');
             setCreateOpen(false);
-            invalidateGaps();
+            invalidateAddendumQueries(queryClient, {
+                addendumId: result.data.id,
+                kontrakId: gap?.kontrak_id,
+            });
+            // Arahkan ke detail addendum baru, bukan tetap di halaman gap yang
+            // datanya sudah tidak ada setelah dilengkapi.
+            void navigate({
+                to: '/kontrak-addendums/$id',
+                params: { id: String(result.data.id) },
+            });
         },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal membuat addendum'),
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal membuat addendum')),
     });
 
-    const submitMutation = useMutation({
-        mutationFn: (id: number) => submitKontrakAddendum(id),
-        onSuccess: () => {
-            toast.success('Addendum berhasil diajukan');
-            invalidateGaps();
-        },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal mengajukan addendum'),
-    });
-
-    const approveMutation = useMutation({
-        mutationFn: ({ id, nomor_addendum }: { id: number; nomor_addendum: string }) =>
-            approveKontrakAddendum(id, { nomor_addendum }),
-        onSuccess: () => {
-            toast.success('Addendum disetujui');
-            invalidateGaps();
-        },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal menyetujui addendum'),
-    });
-
-    const handleApprove = () => {
-        if (!createdId) return;
-        approveMutation.mutate({ id: createdId, nomor_addendum: gap.nomor_register });
+    const handleCreate = () => {
+        if (!form) return;
+        const hasil = validasiFormAddendum(form);
+        setErrors(hasil);
+        if (adaKesalahanForm(hasil)) {
+            toast.error('Periksa kembali isian form addendum.');
+            return;
+        }
+        createMutation.mutate(form);
     };
 
     if (!isAdmin) {
@@ -165,18 +185,25 @@ export default function KontrakAddendumGapDetail() {
         );
     }
 
-    if (!gap) {
+    if (error || !gap) {
         return (
             <>
                 <Header />
                 <Main>
                     <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-center">
                         <p className="font-medium text-destructive">
-                            Data ketidaksesuaian register tidak ditemukan atau sudah dilengkapi.
+                            {error
+                                ? getApiErrorMessage(error, 'Data register-gap gagal dimuat.')
+                                : 'Data ketidaksesuaian register tidak ditemukan atau sudah dilengkapi.'}
                         </p>
-                        <Button variant="outline" className="mt-4" asChild>
-                            <Link to="/kontrak-addendums">Kembali ke daftar</Link>
-                        </Button>
+                        <div className="mt-4 flex justify-center gap-2">
+                            {error && (
+                                <Button variant="outline" onClick={() => void refetch()}>Coba lagi</Button>
+                            )}
+                            <Button variant="outline" asChild>
+                                <Link to="/kontrak-addendums">Kembali ke daftar</Link>
+                            </Button>
+                        </div>
                     </div>
                 </Main>
             </>
@@ -196,13 +223,14 @@ export default function KontrakAddendumGapDetail() {
                     </Button>
                     <div className="flex flex-wrap items-center gap-2">
                         <h1 className="text-2xl font-bold tracking-tight">Addendum Perlu Dilengkapi</h1>
-                        <Badge variant="outline" className={statusClass}>
-                            Perlu dilengkapi
+                        <Badge variant="outline" className={KELAS_STATUS_ADDENDUM.perlu_dilengkapi}>
+                            {labelStatusAddendum('perlu_dilengkapi')}
                         </Badge>
                     </div>
                     <p className="font-mono text-sm text-muted-foreground">{gap.nomor_register}</p>
                 </div>
 
+                {/* Satu kartu peringatan saja; status rinci ada di dalamnya. */}
                 <RegisterGapBanner gaps={[gap]} />
 
                 {(gap.description || gap.nilai != null) && (
@@ -218,66 +246,31 @@ export default function KontrakAddendumGapDetail() {
                                 <DetailRow label="Keterangan" value={gap.description} />
                             ) : null}
                             {gap.nilai != null ? (
-                                <DetailRow
-                                    label="Nilai"
-                                    value={new Intl.NumberFormat('id-ID', {
-                                        style: 'currency',
-                                        currency: 'IDR',
-                                        maximumFractionDigits: 0,
-                                    }).format(gap.nilai)}
-                                />
+                                <DetailRow label="Nilai" value={formatRupiahAddendum(gap.nilai)} />
                             ) : null}
                         </CardContent>
                     </Card>
                 )}
 
-                <Card className="mt-6 border-amber-300/70 bg-amber-50/40 dark:border-amber-800 dark:bg-amber-950/20">
-                    <CardContent className="pt-6">
-                        <RegisterGapStatusInfo gap={gap} />
-                    </CardContent>
-                </Card>
-
                 <Card className="mt-6 border-primary/30 bg-primary/5">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base">
                             <PlusCircle className="h-5 w-5 text-primary" />
-                            Proses Addendum
+                            Lengkapi Addendum
                         </CardTitle>
                     </CardHeader>
-                    <CardContent>
-                        {createdId ? (
-                            <div className="space-y-4">
-                                <div className="flex items-center gap-2 rounded-lg border bg-background px-4 py-3">
-                                    <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                                    <p className="text-sm">
-                                        Addendum berhasil dibuat. Lanjutkan pengajuan dan persetujuan.
-                                    </p>
-                                </div>
-                                <div className="flex flex-wrap gap-2">
-                                    <Button
-                                        variant="outline"
-                                        onClick={() => submitMutation.mutate(createdId)}
-                                        disabled={submitMutation.isPending}
-                                    >
-                                        <Send className="mr-2 h-4 w-4" />
-                                        Ajukan (Submit)
-                                    </Button>
-                                    <Button
-                                        className="bg-emerald-600 text-white hover:bg-emerald-700"
-                                        onClick={handleApprove}
-                                        disabled={approveMutation.isPending}
-                                    >
-                                        <Check className="mr-2 h-4 w-4" />
-                                        Setujui Langsung
-                                    </Button>
-                                </div>
-                            </div>
-                        ) : (
-                            <Button onClick={() => setCreateOpen(true)} disabled={createMutation.isPending}>
-                                <PlusCircle className="mr-2 h-4 w-4" />
-                                Buat Addendum untuk Gap Ini
-                            </Button>
-                        )}
+                    <CardContent className="space-y-3">
+                        <p className="text-sm text-muted-foreground">
+                            Buat data addendum sebagai Draft dari nomor register ini, lalu
+                            lengkapi lampiran dan ajukan dari halaman detailnya.
+                        </p>
+                        <Button
+                            onClick={() => setCreateOpen(true)}
+                            disabled={createMutation.isPending || !form}
+                        >
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Buat Addendum untuk Register Ini
+                        </Button>
                     </CardContent>
                 </Card>
 
@@ -286,21 +279,15 @@ export default function KontrakAddendumGapDetail() {
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-base">
                                 <FileText className="h-5 w-5 text-primary" />
-                                Informasi Addendum
+                                Informasi Register
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <DetailRow label="Addendum Ke" value="-" />
+                            <DetailRow label="Addendum Ke" value={form?.addendum_ke ?? '—'} />
                             <DetailRow label="Nomor Addendum" value={gap.nomor_register} />
-                            <DetailRow label="Status" value="Nomor register sudah ada · Detail belum ada · Belum disetujui" />
-                            <DetailRow label="Tanggal Addendum" value={formatDate(gap.tanggal_register)} />
-                            <DetailRow label="Jenis Addendum" value="-" />
-                            <DetailRow label="Nilai Kontrak Sebelum" value="-" />
-                            <DetailRow label="Nilai Kontrak Sesudah" value="-" />
-                            <DetailRow label="Tgl. Selesai Sebelum" value="-" />
-                            <DetailRow label="Tgl. Selesai Sesudah" value="-" />
-                            <DetailRow label="Alasan" value="-" />
-                            <DetailRow label="Deskripsi Perubahan" value="-" />
+                            <DetailRow label="Status" value={labelStatusAddendum('perlu_dilengkapi')} />
+                            <DetailRow label="Tanggal Register" value={formatTanggalPanjangAddendum(gap.tanggal_register)} />
+                            <DetailRow label="Nilai Kontrak Berjalan" value={formatRupiahAddendum(form?.nilai_kontrak_sebelum)} />
                         </CardContent>
                     </Card>
 
@@ -321,9 +308,9 @@ export default function KontrakAddendumGapDetail() {
                                             return pekerjaans.length > 0 ? pekerjaans.map((p) => (
                                                 <div key={p.id}>
                                                     <p className="font-medium">{p.nama_paket}</p>
-                                                    <p className="text-xs text-muted-foreground">{p.kode_rekening || '-'}</p>
+                                                    <p className="text-xs text-muted-foreground">{p.kode_rekening || '—'}</p>
                                                 </div>
-                                            )) : <p className="font-medium">-</p>;
+                                            )) : <p className="font-medium">—</p>;
                                         })()}
                                     </div>
                                 </div>
@@ -331,14 +318,14 @@ export default function KontrakAddendumGapDetail() {
                                     <Building2 className="mt-0.5 h-4 w-4 text-muted-foreground" />
                                     <div>
                                         <p className="text-xs uppercase text-muted-foreground">Penyedia</p>
-                                        <p className="font-medium">{gap.penyedia?.nama || '-'}</p>
+                                        <p className="font-medium">{gap.penyedia?.nama || '—'}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-2">
                                     <User className="mt-0.5 h-4 w-4 text-muted-foreground" />
                                     <div>
                                         <p className="text-xs uppercase text-muted-foreground">Pengawas</p>
-                                        <p className="font-medium">{gap.pengawas?.nama || '-'}</p>
+                                        <p className="font-medium">{gap.pengawas?.nama || '—'}</p>
                                     </div>
                                 </div>
                             </CardContent>
@@ -374,100 +361,30 @@ export default function KontrakAddendumGapDetail() {
                     </CardContent>
                 </Card>
 
-                <Card className="mt-6">
-                    <CardHeader>
-                        <CardTitle className="text-base">Rincian Item</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="py-6 text-center text-sm text-muted-foreground">
-                            Belum ada rincian item addendum. Lengkapi data melalui pengajuan addendum.
-                        </p>
-                    </CardContent>
-                </Card>
-
                 <Dialog open={createOpen} onOpenChange={setCreateOpen}>
                     <DialogContent className="max-h-[90vh] w-[calc(100vw-2rem)] overflow-y-auto sm:max-w-[720px]">
                         <DialogHeader>
-                            <DialogTitle>Buat Addendum untuk Gap</DialogTitle>
+                            <DialogTitle>Buat Addendum dari Register</DialogTitle>
                             <DialogDescription>
                                 Lengkapi data addendum untuk register {gap.nomor_register}.
+                                Nilai dan tanggal awal diambil dari kontrak berjalan dan
+                                tanggal register; nomor dapat diubah dan hasil ubahan dipakai.
                             </DialogDescription>
                         </DialogHeader>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label>Addendum ke</Label>
-                                <Input
-                                    type="number"
-                                    min={1}
-                                    value={form.addendum_ke}
-                                    onChange={(event) => setForm((prev) => ({ ...prev, addendum_ke: Number(event.target.value) }))}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label>Tanggal Addendum</Label>
-                                <DatePickerField
-                                    value={form.tanggal_addendum}
-                                    onChange={(tanggal_addendum) => setForm((prev) => ({ ...prev, tanggal_addendum }))}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label>Nilai Sebelum</Label>
-                                <CurrencyInput
-                                    name="nilai_kontrak_sebelum"
-                                    value={form.nilai_kontrak_sebelum || 0}
-                                    onChange={(name, value) => setForm((prev) => ({ ...prev, [name]: value }))}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label>Nilai Sesudah</Label>
-                                <CurrencyInput
-                                    name="nilai_kontrak_sesudah"
-                                    value={form.nilai_kontrak_sesudah || 0}
-                                    onChange={(name, value) => setForm((prev) => ({ ...prev, [name]: value }))}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label>Tgl. Selesai Sebelum</Label>
-                                <DatePickerField
-                                    value={form.tgl_selesai_sebelum || ''}
-                                    onChange={(tgl_selesai_sebelum) => setForm((prev) => ({ ...prev, tgl_selesai_sebelum }))}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label>Tgl. Selesai Sesudah</Label>
-                                <DatePickerField
-                                    value={form.tgl_selesai_sesudah || ''}
-                                    onChange={(tgl_selesai_sesudah) => setForm((prev) => ({ ...prev, tgl_selesai_sesudah }))}
-                                />
-                            </div>
-                            <div className="md:col-span-2 space-y-2">
-                                <Label>Nomor Addendum</Label>
-                                <Input
-                                    value={form.nomor_addendum || ''}
-                                    onChange={(event) => setForm((prev) => ({ ...prev, nomor_addendum: event.target.value }))}
-                                />
-                            </div>
-                            <div className="md:col-span-2 space-y-2">
-                                <Label>Alasan</Label>
-                                <Textarea
-                                    value={form.alasan || ''}
-                                    onChange={(event) => setForm((prev) => ({ ...prev, alasan: event.target.value }))}
-                                />
-                            </div>
-                            <div className="md:col-span-2 space-y-2">
-                                <Label>Deskripsi Perubahan</Label>
-                                <Textarea
-                                    value={form.deskripsi_perubahan || ''}
-                                    onChange={(event) => setForm((prev) => ({ ...prev, deskripsi_perubahan: event.target.value }))}
-                                />
-                            </div>
-                        </div>
+                        {form && (
+                            <AddendumFormFields
+                                form={form}
+                                onChange={setForm}
+                                errors={errors}
+                                nomorHint="Nomor awal dari register dokumen. Bila diubah, nomor hasil ubahan yang disimpan."
+                            />
+                        )}
                         <DialogFooter>
-                            <Button variant="outline" onClick={() => setCreateOpen(false)}>
+                            <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={createMutation.isPending}>
                                 Batal
                             </Button>
-                            <Button onClick={() => createMutation.mutate(form)} disabled={createMutation.isPending}>
-                                Simpan Addendum
+                            <Button onClick={handleCreate} disabled={createMutation.isPending || !form}>
+                                {createMutation.isPending ? 'Menyimpan…' : 'Simpan Draft Addendum'}
                             </Button>
                         </DialogFooter>
                     </DialogContent>
