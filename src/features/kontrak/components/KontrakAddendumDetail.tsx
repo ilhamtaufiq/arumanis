@@ -33,6 +33,7 @@ import {
 import { getApiErrorMessage } from '@/lib/api-error-message';
 import {
     aksiAddendum,
+    bangunTimelineAddendum,
     adaKesalahanForm,
     deltaHariAddendum,
     deltaNilaiAddendum,
@@ -562,31 +563,26 @@ export default function KontrakAddendumDetail() {
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2 text-base">
                                     <Clock className="h-5 w-5 text-primary" />
-                                    Riwayat & Persetujuan
+                                    Timeline & Riwayat Persetujuan
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-3 text-sm">
-                                <div>
-                                    <p className="text-xs uppercase text-muted-foreground">Dibuat oleh</p>
-                                    <p className="font-medium">{addendum.creator?.name || '—'}</p>
-                                    <p className="text-xs text-muted-foreground">{formatWaktuAddendum(addendum.created_at)}</p>
-                                </div>
-                                <div>
-                                    <p className="text-xs uppercase text-muted-foreground">Disetujui oleh</p>
-                                    <p className="font-medium">{addendum.approver?.name || '—'}</p>
-                                    <p className="text-xs text-muted-foreground">{formatWaktuAddendum(addendum.approved_at)}</p>
-                                </div>
-                                {addendum.rejected_at && (
-                                    <div>
-                                        <p className="text-xs uppercase text-muted-foreground">Ditolak oleh</p>
-                                        <p className="font-medium">{addendum.rejector?.name || '—'}</p>
-                                        <p className="text-xs text-muted-foreground">{formatWaktuAddendum(addendum.rejected_at)}</p>
-                                    </div>
-                                )}
-                                <div>
-                                    <p className="text-xs uppercase text-muted-foreground">Terakhir diperbarui</p>
-                                    <p className="font-medium">{formatWaktuAddendum(addendum.updated_at)}</p>
-                                </div>
+                            <CardContent>
+                                <ol className="relative space-y-4 border-l border-border pl-4">
+                                    {bangunTimelineAddendum(addendum).map((peristiwa) => (
+                                        <li key={peristiwa.kunci} className="relative">
+                                            <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-primary" aria-hidden />
+                                            <p className="text-sm font-medium">{peristiwa.aksi}</p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {[peristiwa.aktor, peristiwa.waktu ? formatWaktuAddendum(peristiwa.waktu) : null]
+                                                    .filter(Boolean)
+                                                    .join(' · ') || '—'}
+                                            </p>
+                                            {peristiwa.alasan && (
+                                                <p className="mt-1 text-sm">{peristiwa.alasan}</p>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ol>
                             </CardContent>
                         </Card>
                     </div>

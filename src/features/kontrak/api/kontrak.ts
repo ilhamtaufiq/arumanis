@@ -59,10 +59,6 @@ export const deleteKontrak = async (id: number) => {
     await api.delete(`/kontrak/${id}`);
 };
 
-export const getKontrakAddendums = async (kontrakId: number) => {
-    return api.get<{ data: KontrakAddendum[] }>(`/kontrak/${kontrakId}/addendums`);
-};
-
 export const getAllKontrakAddendums = async (params?: {
     page?: number;
     per_page?: number;
