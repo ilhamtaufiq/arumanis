@@ -42,6 +42,30 @@ export function createDefaultBmdForm(today: Date = new Date()): BmdSuratPernyata
     }
 }
 
+/** Nomor BMD yang sudah tercatat di ledger Penomoran untuk kontrak ini. */
+export type BmdNomorExisting = {
+    nomor: string
+    tanggal_dokumen: string | null
+}
+
+/**
+ * Isian awal modal dari nomor existing: nomor surat dan tanggal surat
+ * mengikuti catatan Penomoran apa adanya, tanggal perolehan tetap hari ini.
+ * Tanggal dokumen yang tidak berformat YYYY-MM-DD yang valid tidak dipakai.
+ */
+export function createBmdFormFromExisting(
+    existing: BmdNomorExisting,
+    today: Date = new Date(),
+): BmdSuratPernyataanForm {
+    const form = createDefaultBmdForm(today)
+    const tanggalDokumen = existing.tanggal_dokumen?.slice(0, 10) ?? ''
+    return {
+        ...form,
+        nomor_surat: existing.nomor,
+        tanggal_surat: isValidIsoDateString(tanggalDokumen) ? tanggalDokumen : form.tanggal_surat,
+    }
+}
+
 /** Mengembalikan daftar pesan kesalahan; daftar kosong berarti isian sudah valid. */
 export function validateBmdForm(form: BmdSuratPernyataanForm): string[] {
     const errors: string[] = []

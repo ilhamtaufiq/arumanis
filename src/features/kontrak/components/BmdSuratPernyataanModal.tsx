@@ -12,11 +12,13 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { DatePickerField } from '@/components/shared/DatePickerField';
+import { getPenomoran } from '@/features/penomoran/api';
 import { exportKontrakBmd } from '../api/kontrak';
 import type { Kontrak } from '../types';
 import {
     BMD_NOMOR_SURAT_MAX_LENGTH,
     buildBmdExportPayload,
+    createBmdFormFromExisting,
     createDefaultBmdForm,
     validateBmdForm,
     type BmdSuratPernyataanForm,
@@ -36,17 +38,51 @@ type BmdSuratPernyataanModalProps = {
 export function BmdSuratPernyataanModal({ open, onOpenChange, kontrak }: BmdSuratPernyataanModalProps) {
     const [form, setForm] = useState<BmdSuratPernyataanForm>(() => createDefaultBmdForm());
     const [isBusy, setIsBusy] = useState(false);
+    const [isLoadingExisting, setIsLoadingExisting] = useState(false);
+    const [existingLoadFailed, setExistingLoadFailed] = useState(false);
+    const [nomorDariPenomoran, setNomorDariPenomoran] = useState(false);
 
-    // Isian dimulai ulang setiap dialog dibuka.
+    // Isian dimulai ulang setiap dialog dibuka. Bila kontrak ini sudah punya
+    // nomor BMD aktif di ledger Penomoran, nomor terakhir itu dimunculkan
+    // beserta tanggal suratnya; selama dimuat isian nonaktif supaya tidak
+    // tertimpa. Gagal memuat tidak menghalangi isian manual.
+    const kontrakId = kontrak?.id ?? null;
     useEffect(() => {
-        if (open) {
-            setForm(createDefaultBmdForm());
-        }
-    }, [open]);
+        if (!open) return;
+        setForm(createDefaultBmdForm());
+        setExistingLoadFailed(false);
+        setNomorDariPenomoran(false);
+        setIsLoadingExisting(false);
+        if (kontrakId === null) return;
+
+        let cancelled = false;
+        setIsLoadingExisting(true);
+        getPenomoran({ modul: 'bmd', status: 'aktif', kontrak_id: kontrakId, page: 1, per_page: 1 })
+            .then((respons) => {
+                if (cancelled) return;
+                const existing = respons.data[0];
+                if (existing) {
+                    setForm(createBmdFormFromExisting(existing));
+                    setNomorDariPenomoran(true);
+                }
+            })
+            .catch((err: unknown) => {
+                if (cancelled) return;
+                console.error('Memuat nomor BMD existing gagal:', err);
+                setExistingLoadFailed(true);
+            })
+            .finally(() => {
+                if (!cancelled) setIsLoadingExisting(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [open, kontrakId]);
 
     const pekerjaanName = kontrak?.pekerjaans?.[0]?.nama_paket || 'Kontrak';
     const errors = validateBmdForm(form);
-    const canSubmit = errors.length === 0 && !isBusy && kontrak !== null;
+    const isDisabled = isBusy || isLoadingExisting;
+    const canSubmit = errors.length === 0 && !isDisabled && kontrak !== null;
 
     const handleExport = async () => {
         if (!kontrak || !canSubmit) return;
@@ -81,18 +117,49 @@ export function BmdSuratPernyataanModal({ open, onOpenChange, kontrak }: BmdSura
 
                 <div className="space-y-4 py-2">
                     <div className="space-y-2">
-                        <Label htmlFor="bmd_nomor_surat">Nomor surat</Label>
+                        <div className="flex items-center justify-between gap-2">
+                            <Label htmlFor="bmd_nomor_surat">Nomor surat</Label>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 px-2 text-xs"
+                                disabled={isDisabled || form.nomor_surat === ''}
+                                onClick={() => setForm({ ...form, nomor_surat: '' })}
+                            >
+                                Kosongkan
+                            </Button>
+                        </div>
                         <Input
                             id="bmd_nomor_surat"
                             value={form.nomor_surat}
-                            placeholder="Contoh: 900/001/KEU-SP/DPKP/2026"
+                            placeholder={
+                                isLoadingExisting
+                                    ? 'Memuat nomor yang sudah ada...'
+                                    : 'Contoh: 900/001/KEU-SP/DPKP/2026'
+                            }
                             maxLength={BMD_NOMOR_SURAT_MAX_LENGTH}
-                            disabled={isBusy}
+                            disabled={isDisabled}
                             onChange={(e) => setForm({ ...form, nomor_surat: e.target.value })}
                         />
-                        <p className="text-xs text-muted-foreground">
-                            Format: 900/nomor urut/KEU-SP/DPKP/tahun. Maksimal {BMD_NOMOR_SURAT_MAX_LENGTH} karakter.
-                        </p>
+                        {isLoadingExisting ? (
+                            <p className="text-xs text-muted-foreground">
+                                Memuat nomor BMD yang sudah ada untuk kontrak ini...
+                            </p>
+                        ) : existingLoadFailed ? (
+                            <p className="text-xs text-muted-foreground">
+                                Nomor yang sudah ada gagal dimuat. Isi nomor surat secara manual.
+                            </p>
+                        ) : nomorDariPenomoran ? (
+                            <p className="text-xs text-muted-foreground">
+                                Nomor terakhir tercatat di Penomoran. Kosongkan bila ingin memakai nomor lain.
+                            </p>
+                        ) : (
+                            <p className="text-xs text-muted-foreground">
+                                Format: 900/nomor urut/KEU-SP/DPKP/tahun. Maksimal {BMD_NOMOR_SURAT_MAX_LENGTH}{' '}
+                                karakter.
+                            </p>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -100,6 +167,7 @@ export function BmdSuratPernyataanModal({ open, onOpenChange, kontrak }: BmdSura
                             <Label>Tanggal surat</Label>
                             <DatePickerField
                                 value={form.tanggal_surat}
+                                disabled={isDisabled}
                                 onChange={(value) => setForm({ ...form, tanggal_surat: value || '' })}
                             />
                         </div>
@@ -107,12 +175,13 @@ export function BmdSuratPernyataanModal({ open, onOpenChange, kontrak }: BmdSura
                             <Label>Tanggal perolehan</Label>
                             <DatePickerField
                                 value={form.tanggal_perolehan}
+                                disabled={isDisabled}
                                 onChange={(value) => setForm({ ...form, tanggal_perolehan: value || '' })}
                             />
                         </div>
                     </div>
 
-                    {errors.length > 0 && (
+                    {errors.length > 0 && !isLoadingExisting && (
                         <p className="text-xs text-muted-foreground">
                             Belum bisa diunduh: {errors[0]}
                         </p>
