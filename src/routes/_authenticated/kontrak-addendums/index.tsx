@@ -9,6 +9,7 @@ const addendumListSearchSchema = z.object({
   page: z.coerce.number().int().positive().optional().catch(undefined),
   sort: z.enum(['tanggal_addendum', 'nilai_kontrak_sesudah']).optional().catch(undefined),
   direction: z.enum(['asc', 'desc']).optional().catch(undefined),
+  tahun: z.string().regex(/^\d{4}$/).optional().catch(undefined),
 })
 
 export const Route = createFileRoute('/_authenticated/kontrak-addendums/')({

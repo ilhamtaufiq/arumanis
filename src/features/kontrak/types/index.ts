@@ -56,12 +56,14 @@ export interface KontrakAddendumItem {
     nama_item?: string | null;
     spesifikasi_sebelum?: string | null;
     spesifikasi_sesudah?: string | null;
-    volume_sebelum?: number | null;
-    volume_sesudah?: number | null;
-    harga_sebelum?: number | null;
-    harga_sesudah?: number | null;
-    subtotal_sebelum?: number | null;
-    subtotal_sesudah?: number | null;
+    // Backend mengirim angka item sebagai string (CAST AS CHAR); payload
+    // balasan boleh angka. Normalisasi lewat angkaAddendum sebelum dihitung.
+    volume_sebelum?: number | string | null;
+    volume_sesudah?: number | string | null;
+    harga_sebelum?: number | string | null;
+    harga_sesudah?: number | string | null;
+    subtotal_sebelum?: number | string | null;
+    subtotal_sesudah?: number | string | null;
 }
 
 export interface KontrakAddendumAttachment {
@@ -76,20 +78,18 @@ export interface KontrakAddendumAttachment {
     tanggal?: string | null;
 }
 
-export interface KontrakAddendumAuditEntry {
-    id?: number;
-    action?: string | null;
-    aksi?: string | null;
-    status_from?: string | null;
-    status_to?: string | null;
-    actor?: { id: number; name: string } | null;
-    actor_name?: string | null;
-    user?: { id: number; name: string } | null;
-    reason?: string | null;
-    alasan?: string | null;
+/** Satu baris `riwayat` audit pada detail addendum (kontrak backend apiamis). */
+export interface KontrakAddendumRiwayatEntry {
+    id: number;
+    /** Event audit: created, updated, atau deleted. Transisi status ada di status_dari/status_ke. */
+    event: string;
+    actor: { id: number | null; name: string | null };
+    status_dari?: string | null;
+    status_ke?: string | null;
     alasan_penolakan?: string | null;
+    old_values?: Record<string, unknown> | null;
+    new_values?: Record<string, unknown> | null;
     created_at?: string | null;
-    at?: string | null;
 }
 
 export interface KontrakAddendum {
@@ -110,27 +110,26 @@ export interface KontrakAddendum {
     kelengkapan_override?: boolean;
     alasan_penolakan?: string | null;
     created_by?: number | null;
+    // Penolakan juga mengisi approved_by/approved_at (aktor dan waktu penolakan).
     approved_by?: number | null;
     approved_at?: string | null;
-    rejected_by?: number | null;
-    rejected_at?: string | null;
     creator?: { id: number; name: string } | null;
     approver?: { id: number; name: string } | null;
-    rejector?: { id: number; name: string } | null;
     can_submit?: boolean;
     can_edit?: boolean;
     can_process?: boolean;
     can_approve?: boolean;
     can_reject?: boolean;
-    /** Riwayat audit dari server bila tersedia (aksi, aktor, waktu, alasan). */
-    audit_trail?: KontrakAddendumAuditEntry[];
-    history?: KontrakAddendumAuditEntry[];
+    /** Riwayat audit dari server, hanya pada detail (GET /kontrak-addendums/{id}). */
+    riwayat?: KontrakAddendumRiwayatEntry[];
     kontrak?: {
         id: number;
         spk: string | null;
         kode_paket: string | null;
         nilai_kontrak: number | null;
+        nilai_kontrak_berjalan?: number | null;
         tgl_selesai: string | null;
+        tgl_selesai_berjalan?: string | null;
         pekerjaan?: {
             id: number;
             nama_paket: string;
@@ -176,9 +175,19 @@ export type KontrakAddendumPayload = {
     tgl_selesai_sebelum?: string | null;
     tgl_selesai_sesudah?: string | null;
     items?: KontrakAddendumItem[];
-    /** Nomor lampiran wajib dikirim ulang saat edit agar tidak terhapus server. */
-    attachment_nomors?: Partial<Record<string, { nomor: string; tanggal?: string | null }>> | null;
-    /** Register-gap yang dilengkapi, bila dibuat dari halaman perlu dilengkapi. */
+    /**
+     * Nomor lampiran per tipe dokumen. Backend membaca `attachment_nomor`
+     * dan `attachment_tanggal` (bukan `attachment_nomors` bentuk respons);
+     * kirim ulang saat edit agar nomor tercatat tidak terhapus server.
+     */
+    attachment_nomor?: Partial<Record<string, string>>;
+    attachment_tanggal?: Partial<Record<string, string | null>>;
+    /**
+     * Register-gap yang dilengkapi, bila dibuat dari halaman perlu dilengkapi.
+     * Backend mendeteksi sendiri register belum tertaut milik kontrak yang
+     * sama untuk pengecualian nomor dan penautan, jadi field ini hanya
+     * penanda maksud dan diabaikan server.
+     */
     register_id?: number | null;
 };
 
@@ -339,23 +348,16 @@ export interface KontrakAddendumRegisterGapResponse {
 
 export interface KontrakAddendumPengawasInstructionResult {
     message: string;
-    notified_count: number;
-    email_sent_count: number;
-    recipients: Array<{
-        user_id: number;
-        name: string;
-        email: string | null;
-        notification_sent: boolean;
-        email_sent: boolean;
-        email_skipped_reason: string | null;
-    }>;
+    register_id: number;
+    kontrak_id: number;
+    /** User pengawas terassign yang menerima notifikasi in-app. */
+    notified_user_ids: number[];
 }
 
 export interface KontrakAddendumResponse {
     data: KontrakAddendum[];
-    total?: number;
+    /** Jumlah per status (menghormati search dan tahun, tanpa filter status). */
     counts?: Partial<Record<string, number>>;
-    counts_by_status?: Partial<Record<string, number>>;
     links: {
         first: string;
         last: string;
@@ -416,4 +418,33 @@ export interface KontrakSuketDesaExportParams {
     serah_terima_kepada: string;
     nomor_ba: string;
     tanggal_ba: string;
+}
+
+/** Satu baris GET /kontrak-addendums/export?format=json, termasuk baris perlu dilengkapi. */
+export interface KontrakAddendumExportRow {
+    id: number | null;
+    register_id?: number | null;
+    kontrak_id: number;
+    pekerjaan: string | null;
+    pekerjaans?: Array<{ id: number; nama_paket: string; kode_rekening?: string | null }>;
+    penyedia: string | null;
+    addendum_ke: number;
+    nomor_addendum: string | null;
+    tanggal_addendum: string | null;
+    jenis_addendum: string | null;
+    alasan: string | null;
+    nilai_kontrak_sebelum: number | null;
+    nilai_kontrak_sesudah: number | null;
+    tgl_selesai_sebelum: string | null;
+    tgl_selesai_sesudah: string | null;
+    status: string;
+    alasan_penolakan: string | null;
+    kelengkapan_override: boolean;
+}
+
+export interface KontrakAddendumExportResponse {
+    data: KontrakAddendumExportRow[];
+    total: number;
+    /** True bila hasil melebihi batas 10000 baris server dan terpotong. */
+    truncated?: boolean;
 }

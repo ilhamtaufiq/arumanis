@@ -22,11 +22,9 @@ export function RegisterGapBanner({ gaps }: RegisterGapBannerProps) {
     const notifyMutation = useMutation({
         mutationFn: (registerId: number) => notifyKontrakAddendumRegisterGapPengawas(registerId),
         onSuccess: (result) => {
-            const emailInfo = result.email_sent_count > 0
-                ? `${result.email_sent_count} email terkirim`
-                : 'notifikasi in-app terkirim';
-
-            toast.success(`Instruksi pengawas dikirim ke ${result.notified_count} pengawas (${emailInfo})`);
+            toast.success(
+                `Instruksi pengawas terkirim sebagai notifikasi in-app ke ${result.notified_user_ids.length} pengawas terassign`,
+            );
         },
         onError: (error) => {
             toast.error(getApiErrorMessage(error, 'Gagal mengirim instruksi pengawas'));

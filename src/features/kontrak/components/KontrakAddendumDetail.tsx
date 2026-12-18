@@ -46,7 +46,9 @@ import {
     KELAS_STATUS_ADDENDUM,
     labelJenisAddendum,
     labelStatusAddendum,
+    payloadNomorLampiran,
     TEKS_BANTUAN_OVERRIDE,
+    TEKS_SYARAT_AJUKAN,
     toastOverride,
     validasiFormAddendum,
     type KesalahanFormAddendum,
@@ -185,12 +187,12 @@ export default function KontrakAddendumDetail() {
     const deleteMutation = useMutation({
         mutationFn: (addendumId: number) => deleteKontrakAddendum(addendumId),
         onSuccess: () => {
-            toast.success('Draft addendum dihapus');
+            toast.success('Addendum dihapus');
             setKonfirmasi(null);
             invalidate();
             void navigate({ to: '/kontrak-addendums' });
         },
-        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal menghapus draft addendum')),
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal menghapus addendum')),
     });
 
     const uploadMutation = useMutation({
@@ -268,8 +270,9 @@ export default function KontrakAddendumDetail() {
             nilai_kontrak_sesudah: target.nilai_kontrak_sesudah ?? undefined,
             tgl_selesai_sebelum: target.tgl_selesai_sebelum?.slice(0, 10) || undefined,
             tgl_selesai_sesudah: target.tgl_selesai_sesudah?.slice(0, 10) || undefined,
-            // Nomor lampiran dan item dikirim ulang agar edit tidak menghapusnya.
-            attachment_nomors: target.attachment_nomors ?? undefined,
+            // Nomor lampiran dan item dikirim ulang agar edit tidak
+            // menghapusnya, dalam bentuk attachment_nomor/tanggal backend.
+            ...payloadNomorLampiran(target.attachment_nomors),
             items: target.items ?? undefined,
         });
         setEditErrors({});
@@ -380,7 +383,7 @@ export default function KontrakAddendumDetail() {
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {isAdmin && (addendum.status === 'draft' || addendum.status === 'diajukan') && (
+                            {isAdmin && addendum.status !== 'disetujui' && (
                                 <div className="flex items-center justify-between gap-4 rounded-lg border bg-background px-4 py-3">
                                     <div>
                                         <p className="text-sm font-medium">Override Kelengkapan Lampiran</p>
@@ -407,7 +410,7 @@ export default function KontrakAddendumDetail() {
                                         disabled={aksiPending}
                                         onClick={() => setKonfirmasi({
                                             judul: 'Ajukan Addendum',
-                                            deskripsi: 'Addendum Draft akan diajukan. Nomor dan lampiran wajib harus lengkap, kecuali override kelengkapan aktif.',
+                                            deskripsi: `Addendum akan diajukan. ${TEKS_SYARAT_AJUKAN}`,
                                             label: 'Ajukan',
                                             jalankan: () => submitMutation.mutate(addendum.id),
                                         })}
@@ -462,15 +465,15 @@ export default function KontrakAddendumDetail() {
                                         className="ml-4 border-destructive/40 text-destructive hover:bg-destructive/10"
                                         disabled={aksiPending}
                                         onClick={() => setKonfirmasi({
-                                            judul: 'Hapus Draft Addendum',
-                                            deskripsi: 'Draft addendum ini akan dihapus. Tindakan ini tidak dapat dibatalkan.',
-                                            label: 'Hapus Draft',
+                                            judul: 'Hapus Addendum',
+                                            deskripsi: 'Addendum ini akan dihapus beserta lampirannya. Tindakan ini tidak dapat dibatalkan.',
+                                            label: 'Hapus',
                                             destructive: true,
                                             jalankan: () => deleteMutation.mutate(addendum.id),
                                         })}
                                     >
                                         <Trash2 className="mr-2 h-4 w-4" />
-                                        Hapus Draft
+                                        Hapus
                                     </Button>
                                 )}
                             </div>
@@ -571,7 +574,14 @@ export default function KontrakAddendumDetail() {
                                     {bangunTimelineAddendum(addendum).map((peristiwa) => (
                                         <li key={peristiwa.kunci} className="relative">
                                             <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-primary" aria-hidden />
-                                            <p className="text-sm font-medium">{peristiwa.aksi}</p>
+                                            <p className="text-sm font-medium">
+                                                {peristiwa.aksi}
+                                                {peristiwa.transisi && (
+                                                    <span className="ml-2 text-xs font-normal text-muted-foreground">
+                                                        {peristiwa.transisi}
+                                                    </span>
+                                                )}
+                                            </p>
                                             <p className="text-xs text-muted-foreground">
                                                 {[peristiwa.aktor, peristiwa.waktu ? formatWaktuAddendum(peristiwa.waktu) : null]
                                                     .filter(Boolean)

@@ -8,7 +8,10 @@ import {
     formatRupiahAddendum,
     formatTanggalAddendum,
     labelStatusAddendum,
+    payloadNomorLampiran,
+    petakanBarisExportAddendum,
     ringkasAddendum,
+    sortAddendumUntukServer,
     toastOverride,
     totalItemsAddendum,
     validasiFormAddendum,
@@ -130,8 +133,9 @@ describe('aksiAddendum', () => {
         expect(aksiAddendum({ status: 'disetujui' }, admin)).toMatchObject({
             canSubmit: false, canEdit: false, canApprove: false, canReject: false, canDelete: false,
         })
+        // Backend menerima submit dan hapus dari ditolak juga.
         expect(aksiAddendum({ status: 'ditolak' }, admin)).toMatchObject({
-            canEdit: true, canSubmit: false, canApprove: false,
+            canEdit: true, canSubmit: true, canApprove: false, canDelete: true,
         })
     })
 
@@ -152,7 +156,7 @@ describe('aksiAddendum', () => {
 })
 
 describe('checklist lampiran', () => {
-    it('lengkap hanya bila berkas dan nomor ada, duplikat tampil semua', () => {
+    it('lengkap berarti berkas terupload (definisi backend), duplikat tampil semua', () => {
         const checklist = buildAttachmentChecklist(
             [
                 { id: 1, name: 'cco-1.pdf', url: '/1', type: 'pdf', size: 1, document_type: 'cco' },
@@ -166,9 +170,11 @@ describe('checklist lampiran', () => {
         expect(cco.complete).toBe(true)
         const nego = checklist.find((item) => item.type === 'dokumen_nego_addendum')!
         expect(nego.uploaded).toBe(true)
-        expect(nego.complete).toBe(false)
+        // Berkas tanpa nomor tetap lengkap untuk syarat Ajukan backend.
+        expect(nego.complete).toBe(true)
         const ba = checklist.find((item) => item.type === 'ba_cco_addendum')!
         expect(ba.nomor).toBe('002/BA')
+        // Nomor saja tanpa berkas tidak lengkap.
         expect(ba.complete).toBe(false)
     })
 })
@@ -204,30 +210,58 @@ describe('timeline dan ringkasan', () => {
         const timeline = bangunTimelineAddendum(contohAddendum({
             status: 'ditolak',
             alasan_penolakan: 'Lampiran belum lengkap',
-            rejected_at: '2026-12-10T00:00:00Z',
-            rejector: { id: 2, name: 'Admin' },
+            // Backend mengisi approved_by/approved_at juga untuk penolakan.
+            approved_at: '2026-12-10T00:00:00Z',
+            approver: { id: 2, name: 'Admin' },
         }))
         const ditolak = timeline.find((item) => item.aksi === 'Ditolak')!
         expect(ditolak.alasan).toBe('Lampiran belum lengkap')
         expect(ditolak.aktor).toBe('Admin')
     })
 
-    it('timeline memakai audit server bila ada', () => {
+    it('timeline membaca riwayat server (event, status_dari/ke, aktor, alasan)', () => {
         const timeline = bangunTimelineAddendum(contohAddendum({
-            audit_trail: [{
-                id: 9,
-                action: 'submitted',
-                actor: { id: 3, name: 'Pengawas' },
-                created_at: '2026-12-05T00:00:00Z',
-            }],
+            status: 'ditolak',
+            riwayat: [
+                {
+                    id: 8, event: 'created',
+                    actor: { id: 3, name: 'Pengawas' },
+                    status_dari: null, status_ke: 'draft',
+                    alasan_penolakan: null,
+                    created_at: '2026-12-01T00:00:00Z',
+                },
+                {
+                    id: 9, event: 'updated',
+                    actor: { id: 3, name: 'Pengawas' },
+                    status_dari: 'draft', status_ke: 'diajukan',
+                    alasan_penolakan: null,
+                    created_at: '2026-12-05T00:00:00Z',
+                },
+                {
+                    id: 10, event: 'updated',
+                    actor: { id: 2, name: 'Admin' },
+                    status_dari: 'diajukan', status_ke: 'ditolak',
+                    alasan_penolakan: 'Lampiran kurang',
+                    created_at: '2026-12-06T00:00:00Z',
+                },
+                {
+                    id: 11, event: 'updated',
+                    actor: { id: 3, name: 'Pengawas' },
+                    status_dari: 'ditolak', status_ke: 'ditolak',
+                    alasan_penolakan: null,
+                    new_values: { lampiran_type: 'cco' },
+                    created_at: '2026-12-07T00:00:00Z',
+                },
+            ],
         }))
-        expect(timeline).toEqual([{
-            kunci: '9',
-            aksi: 'Diajukan',
-            aktor: 'Pengawas',
-            waktu: '2026-12-05T00:00:00Z',
-            alasan: null,
-        }])
+        expect(timeline.map((t) => t.aksi)).toEqual([
+            'Dibuat', 'Diajukan', 'Ditolak', 'Lampiran diunggah: CCO',
+        ])
+        expect(timeline[1]).toMatchObject({
+            kunci: '9', transisi: 'Draft → Diajukan', aktor: 'Pengawas',
+            waktu: '2026-12-05T00:00:00Z', alasan: null,
+        })
+        expect(timeline[2].alasan).toBe('Lampiran kurang')
     })
 
     it('ringkasan per status dan tahun', () => {
@@ -248,5 +282,63 @@ describe('timeline dan ringkasan', () => {
         ]
         expect(totalItemsAddendum(items, 'sesudah')).toBe(75)
         expect(totalItemsAddendum([], 'sesudah')).toBeNull()
+    })
+
+    it('total item CCO menormalisasi angka string dari backend', () => {
+        const items = [
+            { nama_item: 'Pipa', volume_sesudah: '2', harga_sesudah: '30', subtotal_sesudah: '60' },
+            { nama_item: 'Sambungan', volume_sesudah: '1', harga_sesudah: '15' },
+        ]
+        expect(totalItemsAddendum(items, 'sesudah')).toBe(75)
+    })
+})
+
+describe('kontrak API backend', () => {
+    it('sort kolom dan direction diterjemahkan ke nilai sort backend', () => {
+        expect(sortAddendumUntukServer('tanggal_addendum', 'desc')).toBe('tanggal_desc')
+        expect(sortAddendumUntukServer('tanggal_addendum', 'asc')).toBe('tanggal_asc')
+        expect(sortAddendumUntukServer('nilai_kontrak_sesudah', 'desc')).toBe('nilai_desc')
+        expect(sortAddendumUntukServer('nilai_kontrak_sesudah', 'asc')).toBe('nilai_asc')
+        expect(sortAddendumUntukServer(undefined, undefined)).toBe('tanggal_desc')
+    })
+
+    it('payload nomor lampiran memakai attachment_nomor dan attachment_tanggal', () => {
+        expect(payloadNomorLampiran({
+            cco: { nomor: '001/CCO', tanggal: '2026-12-18' },
+            ba_cco_addendum: { nomor: '002/BA' },
+            dokumen_nego_addendum: { nomor: '  ', tanggal: '2026-12-18' },
+        })).toEqual({
+            attachment_nomor: { cco: '001/CCO', ba_cco_addendum: '002/BA' },
+            attachment_tanggal: { cco: '2026-12-18', ba_cco_addendum: null },
+        })
+        expect(payloadNomorLampiran(null)).toEqual({})
+        expect(payloadNomorLampiran(undefined)).toEqual({})
+    })
+
+    it('baris export backend dipisah menjadi addendum dan perlu dilengkapi', () => {
+        const { addendums, gaps } = petakanBarisExportAddendum([
+            {
+                id: 5, register_id: null, kontrak_id: 10, pekerjaan: 'Paket A',
+                pekerjaans: [{ id: 1, nama_paket: 'Paket A' }], penyedia: 'PT Uji',
+                addendum_ke: 1, nomor_addendum: '001/ADD', tanggal_addendum: '2026-12-18',
+                jenis_addendum: 'biaya', alasan: 'Volume', nilai_kontrak_sebelum: 100,
+                nilai_kontrak_sesudah: 120, tgl_selesai_sebelum: null, tgl_selesai_sesudah: null,
+                status: 'disetujui', alasan_penolakan: null, kelengkapan_override: false,
+            },
+            {
+                id: null, register_id: 77, kontrak_id: 11, pekerjaan: 'Paket B',
+                pekerjaans: [], penyedia: null,
+                addendum_ke: 2, nomor_addendum: '002/ADD', tanggal_addendum: '2026-12-19',
+                jenis_addendum: null, alasan: 'Register', nilai_kontrak_sebelum: null,
+                nilai_kontrak_sesudah: 200, tgl_selesai_sebelum: null, tgl_selesai_sesudah: null,
+                status: 'perlu_dilengkapi', alasan_penolakan: null, kelengkapan_override: false,
+            },
+        ])
+        expect(addendums).toHaveLength(1)
+        expect(addendums[0].kontrak?.pekerjaan?.nama_paket).toBe('Paket A')
+        expect(gaps).toHaveLength(1)
+        expect(gaps[0]).toMatchObject({
+            register_id: 77, nomor_register: '002/ADD', nilai: 200, addendum_count: 1,
+        })
     })
 })

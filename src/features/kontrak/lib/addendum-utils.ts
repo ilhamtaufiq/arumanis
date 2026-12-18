@@ -1,4 +1,5 @@
-import type { KontrakAddendum, KontrakAddendumPayload } from '../types';
+import type { KontrakAddendum, KontrakAddendumExportRow, KontrakAddendumPayload, KontrakAddendumRegisterGap } from '../types';
+import { ADDENDUM_ATTACHMENT_TYPES } from './addendum-constants';
 
 /**
  * Satu kamus label status addendum untuk daftar, detail, panel kontrak,
@@ -42,15 +43,27 @@ export function labelJenisAddendum(jenis?: string | null): string {
     return LABEL_JENIS_ADDENDUM[jenis] ?? jenis;
 }
 
+/**
+ * Angka addendum dari server: nilai kontrak berupa number, angka item berupa
+ * string. Kembalikan number atau null, jangan pernah menghitung string mentah
+ * (penjumlahan string menghasilkan konkatenasi).
+ */
+export function angkaAddendum(value?: number | string | null): number | null {
+    if (value === null || value === undefined || value === '') return null;
+    const angka = typeof value === 'number' ? value : Number(value);
+    return Number.isFinite(angka) ? angka : null;
+}
+
 /** Nilai null/kosong tampil "—", bukan Rp0. Nilai 0 yang nyata tetap Rp0. */
-export function formatRupiahAddendum(value?: number | null): string {
-    if (value === null || value === undefined || Number.isNaN(value)) return '—';
+export function formatRupiahAddendum(value?: number | string | null): string {
+    const angka = angkaAddendum(value);
+    if (angka === null) return '—';
     return new Intl.NumberFormat('id-ID', {
         style: 'currency',
         currency: 'IDR',
         minimumFractionDigits: 0,
         maximumFractionDigits: 20,
-    }).format(value);
+    }).format(angka);
 }
 
 /** Tanggal Indonesia dd/mm/yyyy dari tanggal ISO (tanpa geser zona waktu). */
@@ -94,10 +107,12 @@ export type DeltaNilai = {
 };
 
 export function deltaNilaiAddendum(
-    sebelum?: number | null,
-    sesudah?: number | null,
+    sebelumMentah?: number | string | null,
+    sesudahMentah?: number | string | null,
 ): DeltaNilai {
-    if (sebelum === null || sebelum === undefined || sesudah === null || sesudah === undefined) {
+    const sebelum = angkaAddendum(sebelumMentah);
+    const sesudah = angkaAddendum(sesudahMentah);
+    if (sebelum === null || sesudah === null) {
         return { selisih: null, persen: null, tidakBerubah: false };
     }
     const selisih = sesudah - sebelum;
@@ -211,7 +226,10 @@ export function validasiFormAddendum(form: FormAddendum): KesalahanFormAddendum 
                 item.harga_sebelum, item.harga_sesudah,
             ];
             return !item.nama_item?.trim()
-                || angka.some((nilai) => nilai !== null && nilai !== undefined && nilai < 0);
+                || angka.some((nilai) => {
+                    const terurai = angkaAddendum(nilai);
+                    return terurai !== null && terurai < 0;
+                });
         });
         if (itemBermasalah) {
             errors.items = 'Setiap rincian item wajib bernama dan volume/harga tidak boleh negatif.';
@@ -246,19 +264,26 @@ export function aksiAddendum(
 ): AksiAddendum {
     const { status } = addendum;
     const pengaju = opts.isAdmin || Boolean(opts.isPengawas);
+    const dapatDiubah = status === 'draft' || status === 'ditolak';
     return {
-        canSubmit: addendum.can_submit ?? (pengaju && status === 'draft'),
-        canEdit: addendum.can_edit ?? (pengaju && (status === 'draft' || status === 'ditolak')),
+        // Backend menerima submit dan hapus dari draft maupun ditolak.
+        canSubmit: addendum.can_submit ?? (pengaju && dapatDiubah),
+        canEdit: addendum.can_edit ?? (pengaju && dapatDiubah),
         canProcess: addendum.can_process ?? (opts.isAdmin && status === 'diajukan'),
         canApprove: addendum.can_approve ?? (opts.isAdmin && status === 'diproses'),
         canReject: addendum.can_reject ?? (opts.isAdmin && (status === 'diajukan' || status === 'diproses')),
-        canDelete: pengaju && status === 'draft',
+        // Tidak ada can_delete dari server; hak hapus sama dengan hak edit.
+        canDelete: addendum.can_edit ?? (pengaju && dapatDiubah),
     };
 }
 
+/** Syarat Ajukan menurut backend: bernomor dan berkas 9 tipe lampiran terupload. */
+export const TEKS_SYARAT_AJUKAN =
+    'Nomor addendum wajib terisi dan berkas 9 tipe lampiran wajib sudah terunggah. Nomor lampiran saja tanpa berkas tidak dihitung lengkap. Syarat berkas dilewati hanya bila override kelengkapan admin aktif.';
+
 /** Teks bantuan override kelengkapan, dipakai konsisten di detail dan panel. */
 export const TEKS_BANTUAN_OVERRIDE =
-    'Melewati syarat kelengkapan lampiran wajib saat pengajuan. Hanya admin, dan pemakaiannya tercatat.';
+    'Melewati syarat berkas 9 tipe lampiran wajib saat pengajuan (nomor addendum tetap wajib). Hanya admin, dan pemakaiannya tercatat.';
 
 export function toastOverride(aktif: boolean): string {
     return aktif
@@ -269,70 +294,89 @@ export function toastOverride(aktif: boolean): string {
 export type PeristiwaTimelineAddendum = {
     kunci: string;
     aksi: string;
+    /** Transisi status, mis. "Draft → Diajukan", bila peristiwa mengubah status. */
+    transisi: string | null;
     aktor: string | null;
     waktu: string | null;
     alasan: string | null;
 };
 
-const LABEL_AKSI_TIMELINE: Record<string, string> = {
-    created: 'Dibuat',
-    create: 'Dibuat',
-    updated: 'Diperbarui',
-    update: 'Diperbarui',
-    submitted: 'Diajukan',
-    submit: 'Diajukan',
-    processed: 'Diproses',
-    process: 'Diproses',
-    approved: 'Disetujui',
-    approve: 'Disetujui',
-    rejected: 'Ditolak',
-    reject: 'Ditolak',
-    override: 'Override kelengkapan',
-    uploaded: 'Dokumen diunggah',
-    upload: 'Dokumen diunggah',
+const LABEL_TRANSISI_TIMELINE: Record<string, string> = {
+    draft: 'Dikembalikan ke Draft',
+    diajukan: 'Diajukan',
+    diproses: 'Diproses',
+    disetujui: 'Disetujui',
+    ditolak: 'Ditolak',
 };
 
+function labelPeristiwaRiwayat(entry: NonNullable<KontrakAddendum['riwayat']>[number]): string {
+    if (entry.event === 'created') return 'Dibuat';
+    if (entry.event === 'deleted') return 'Dihapus';
+    const dari = entry.status_dari ?? null;
+    const ke = entry.status_ke ?? null;
+    if (ke && ke !== dari) {
+        return LABEL_TRANSISI_TIMELINE[ke] ?? labelStatusAddendum(ke);
+    }
+    const baru = entry.new_values ?? {};
+    if (typeof baru.lampiran_type === 'string') {
+        const label = ADDENDUM_ATTACHMENT_TYPES[baru.lampiran_type as keyof typeof ADDENDUM_ATTACHMENT_TYPES];
+        return label ? `Lampiran diunggah: ${label}` : 'Lampiran diunggah';
+    }
+    if (typeof baru.kelengkapan_override === 'boolean') {
+        return baru.kelengkapan_override
+            ? 'Override kelengkapan diaktifkan'
+            : 'Override kelengkapan dimatikan';
+    }
+    if ('nomor_addendum' in baru) return 'Nomor addendum ditetapkan';
+    if ('attachment_nomors' in baru) return 'Nomor lampiran diperbarui';
+    return 'Diperbarui';
+}
+
 /**
- * Timeline audit addendum. Memakai riwayat audit server bila dikirim
- * (`audit_trail`/`history`); bila belum ada, diturunkan dari cap waktu dan
- * aktor yang sudah ada pada respons detail.
+ * Timeline audit addendum dari `riwayat` detail server (event, aktor, waktu,
+ * status_dari/status_ke, alasan_penolakan). Bila riwayat kosong (mis. data
+ * lama tanpa audit), diturunkan dari cap waktu dan aktor pada respons detail;
+ * penolakan mengisi approved_by/approved_at di backend.
  */
 export function bangunTimelineAddendum(addendum: KontrakAddendum): PeristiwaTimelineAddendum[] {
-    const riwayat = addendum.audit_trail ?? addendum.history;
+    const riwayat = addendum.riwayat;
     if (riwayat && riwayat.length > 0) {
-        return riwayat.map((entry, index) => {
-            const aksiMentah = entry.action ?? entry.aksi ?? entry.status_to ?? '';
-            return {
-                kunci: String(entry.id ?? index),
-                aksi: LABEL_AKSI_TIMELINE[aksiMentah] ?? labelStatusAddendum(aksiMentah),
-                aktor: entry.actor?.name ?? entry.user?.name ?? entry.actor_name ?? null,
-                waktu: entry.created_at ?? entry.at ?? null,
-                alasan: entry.alasan_penolakan ?? entry.alasan ?? entry.reason ?? null,
-            };
-        });
+        return riwayat.map((entry) => ({
+            kunci: String(entry.id),
+            aksi: labelPeristiwaRiwayat(entry),
+            transisi: entry.status_dari && entry.status_ke && entry.status_dari !== entry.status_ke
+                ? `${labelStatusAddendum(entry.status_dari)} → ${labelStatusAddendum(entry.status_ke)}`
+                : null,
+            aktor: entry.actor?.name ?? null,
+            waktu: entry.created_at ?? null,
+            alasan: entry.alasan_penolakan ?? null,
+        }));
     }
     const peristiwa: PeristiwaTimelineAddendum[] = [{
         kunci: 'dibuat',
         aksi: 'Dibuat sebagai Draft',
+        transisi: null,
         aktor: addendum.creator?.name ?? null,
         waktu: addendum.created_at ?? null,
         alasan: null,
     }];
-    if (addendum.approved_at) {
+    if (addendum.status === 'disetujui' && addendum.approved_at) {
         peristiwa.push({
             kunci: 'disetujui',
             aksi: 'Disetujui',
+            transisi: null,
             aktor: addendum.approver?.name ?? null,
             waktu: addendum.approved_at,
             alasan: null,
         });
     }
-    if (addendum.rejected_at || addendum.status === 'ditolak') {
+    if (addendum.status === 'ditolak') {
         peristiwa.push({
             kunci: 'ditolak',
             aksi: 'Ditolak',
-            aktor: addendum.rejector?.name ?? null,
-            waktu: addendum.rejected_at ?? null,
+            transisi: null,
+            aktor: addendum.approver?.name ?? null,
+            waktu: addendum.approved_at ?? null,
             alasan: addendum.alasan_penolakan ?? null,
         });
     }
@@ -340,6 +384,7 @@ export function bangunTimelineAddendum(addendum: KontrakAddendum): PeristiwaTime
         peristiwa.push({
             kunci: 'override',
             aksi: 'Override kelengkapan aktif',
+            transisi: null,
             aktor: null,
             waktu: null,
             alasan: TEKS_BANTUAN_OVERRIDE,
@@ -349,6 +394,7 @@ export function bangunTimelineAddendum(addendum: KontrakAddendum): PeristiwaTime
         peristiwa.push({
             kunci: 'diperbarui',
             aksi: `Terakhir diperbarui (status ${labelStatusAddendum(addendum.status)})`,
+            transisi: null,
             aktor: null,
             waktu: addendum.updated_at,
             alasan: null,
@@ -390,13 +436,16 @@ export function ringkasAddendum(rows: KontrakAddendum[]): RingkasanAddendum {
 
 /** Subtotal item CCO dari volume × harga bila subtotal tidak dikirim. */
 export function subtotalItemAddendum(
-    volume?: number | null,
-    harga?: number | null,
-    subtotal?: number | null,
+    volume?: number | string | null,
+    harga?: number | string | null,
+    subtotal?: number | string | null,
 ): number | null {
-    if (subtotal !== null && subtotal !== undefined) return subtotal;
-    if (volume === null || volume === undefined || harga === null || harga === undefined) return null;
-    return volume * harga;
+    const subtotalAngka = angkaAddendum(subtotal);
+    if (subtotalAngka !== null) return subtotalAngka;
+    const volumeAngka = angkaAddendum(volume);
+    const hargaAngka = angkaAddendum(harga);
+    if (volumeAngka === null || hargaAngka === null) return null;
+    return volumeAngka * hargaAngka;
 }
 
 export function totalItemsAddendum(
@@ -416,4 +465,101 @@ export function totalItemsAddendum(
         }
     }
     return ada ? total : null;
+}
+
+/**
+ * Nilai `sort` backend daftar addendum. URL FE memakai kolom + direction;
+ * backend hanya mengenal empat nilai ini dan mengabaikan nilai lain
+ * (jatuh ke tanggal_desc), jadi terjemahan wajib di sini.
+ */
+export function sortAddendumUntukServer(
+    sort?: string,
+    direction?: 'asc' | 'desc',
+): 'tanggal_asc' | 'tanggal_desc' | 'nilai_asc' | 'nilai_desc' {
+    if (sort === 'nilai_kontrak_sesudah') {
+        return direction === 'asc' ? 'nilai_asc' : 'nilai_desc';
+    }
+    return direction === 'asc' ? 'tanggal_asc' : 'tanggal_desc';
+}
+
+/**
+ * Bentuk payload nomor lampiran backend dari `attachment_nomors` respons:
+ * dua objek sejajar `attachment_nomor` dan `attachment_tanggal`. Entri tanpa
+ * nomor dibuang karena backend tidak menyimpannya.
+ */
+export function payloadNomorLampiran(
+    attachmentNomors?: KontrakAddendum['attachment_nomors'],
+): Pick<KontrakAddendumPayload, 'attachment_nomor' | 'attachment_tanggal'> {
+    const attachment_nomor: Record<string, string> = {};
+    const attachment_tanggal: Record<string, string | null> = {};
+    for (const [tipe, entri] of Object.entries(attachmentNomors ?? {})) {
+        const nomor = entri?.nomor?.trim();
+        if (!nomor) continue;
+        attachment_nomor[tipe] = nomor;
+        attachment_tanggal[tipe] = entri?.tanggal ?? null;
+    }
+    return Object.keys(attachment_nomor).length > 0
+        ? { attachment_nomor, attachment_tanggal }
+        : {};
+}
+
+/**
+ * Pisahkan baris export backend menjadi addendum dan register-gap
+ * (status perlu_dilengkapi) dalam bentuk yang dipakai export Excel/cetak.
+ */
+export function petakanBarisExportAddendum(baris: KontrakAddendumExportRow[]): {
+    addendums: KontrakAddendum[];
+    gaps: KontrakAddendumRegisterGap[];
+} {
+    const addendums: KontrakAddendum[] = [];
+    const gaps: KontrakAddendumRegisterGap[] = [];
+    for (const row of baris) {
+        const pekerjaans = row.pekerjaans ?? [];
+        if (row.status === 'perlu_dilengkapi') {
+            gaps.push({
+                register_id: row.register_id ?? 0,
+                nomor_register: row.nomor_addendum ?? '',
+                tanggal_register: row.tanggal_addendum ?? '',
+                kontrak_id: row.kontrak_id,
+                addendum_count: Math.max(0, row.addendum_ke - 1),
+                description: row.alasan,
+                nilai: row.nilai_kontrak_sesudah,
+                pekerjaan: row.pekerjaan ? { id: 0, nama_paket: row.pekerjaan } : null,
+                pekerjaans,
+                penyedia: row.penyedia ? { id: 0, nama: row.penyedia } : null,
+                pengawas: null,
+            });
+            continue;
+        }
+        addendums.push({
+            id: row.id ?? 0,
+            kontrak_id: row.kontrak_id,
+            addendum_ke: row.addendum_ke,
+            nomor_addendum: row.nomor_addendum ?? '',
+            tanggal_addendum: row.tanggal_addendum ?? '',
+            jenis_addendum: (row.jenis_addendum ?? 'lainnya') as KontrakAddendum['jenis_addendum'],
+            alasan: row.alasan,
+            deskripsi_perubahan: null,
+            nilai_kontrak_sebelum: row.nilai_kontrak_sebelum,
+            nilai_kontrak_sesudah: row.nilai_kontrak_sesudah,
+            tgl_selesai_sebelum: row.tgl_selesai_sebelum,
+            tgl_selesai_sesudah: row.tgl_selesai_sesudah,
+            status: row.status as KontrakAddendum['status'],
+            kelengkapan_override: row.kelengkapan_override,
+            alasan_penolakan: row.alasan_penolakan,
+            kontrak: {
+                id: row.kontrak_id,
+                spk: null,
+                kode_paket: null,
+                nilai_kontrak: null,
+                tgl_selesai: null,
+                pekerjaan: row.pekerjaan ? { id: 0, nama_paket: row.pekerjaan, kode_rekening: null } : null,
+                pekerjaans: pekerjaans.map((p) => ({ ...p, kode_rekening: p.kode_rekening ?? null })),
+                penyedia: row.penyedia ? { id: 0, nama: row.penyedia } : null,
+            },
+            created_at: '',
+            updated_at: '',
+        });
+    }
+    return { addendums, gaps };
 }
