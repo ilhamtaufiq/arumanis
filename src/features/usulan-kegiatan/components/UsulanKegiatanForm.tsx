@@ -204,7 +204,7 @@ export default function UsulanKegiatanForm({ initialData, onSuccess, onCancel }:
                         />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="kecamatan">Kecamatan <span className="text-red-500">*</span></Label>
                             <Select

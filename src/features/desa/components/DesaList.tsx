@@ -21,6 +21,7 @@ import { SearchInput } from '@/components/shared/SearchInput';
 import { useKecamatanList } from '@/features/kecamatan/hooks/useKecamatan';
 import { useDeleteDesa, useDesaList } from '../hooks/useDesa';
 import { TableSkeleton } from '@/components/shared/TableSkeleton';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { ListPageLayout } from '@/components/shared/ListPageLayout';
 import { ListPagination } from '@/components/shared/ListPagination';
 import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog';
@@ -87,7 +88,7 @@ export default function DesaList({ initialSearch = '' }: { initialSearch?: strin
                                 setCurrentPage(1);
                             }}
                         >
-                            <SelectTrigger className="w-[200px]">
+                            <SelectTrigger className="w-full sm:w-[200px]">
                                 <SelectValue placeholder="Semua Kecamatan" />
                             </SelectTrigger>
                             <SelectContent>
@@ -113,19 +114,16 @@ export default function DesaList({ initialSearch = '' }: { initialSearch?: strin
                 {loading ? (
                     <TableSkeleton columns={6} rows={8} />
                 ) : desaList.length === 0 ? (
-                    <div className="text-center py-12 text-muted-foreground">
-                        Belum ada data desa.
-                    </div>
+                    <EmptyState title="Belum ada data desa" />
                 ) : (
-                    <div className="overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
                                     <TableHead className="min-w-[200px]">Nama Desa</TableHead>
                                     <TableHead className="min-w-[150px]">Kecamatan</TableHead>
-                                    <TableHead className="min-w-[120px]">Luas (Ha)</TableHead>
-                                    <TableHead className="min-w-[150px]">Jumlah Penduduk</TableHead>
-                                    <TableHead className="min-w-[120px]">Jumlah KK</TableHead>
+                                    <TableHead className="hidden md:table-cell min-w-[120px]">Luas (Ha)</TableHead>
+                                    <TableHead className="hidden md:table-cell min-w-[150px]">Jumlah Penduduk</TableHead>
+                                    <TableHead className="hidden md:table-cell min-w-[120px]">Jumlah KK</TableHead>
                                     <TableHead className="text-right sticky right-0 bg-background shadow-[-10px_0_10px_-5px_rgba(0,0,0,0.1)] z-10">Aksi</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -142,9 +140,9 @@ export default function DesaList({ initialSearch = '' }: { initialSearch?: strin
   </Link>
 </TableCell>
                                         <TableCell>{item.kecamatan?.nama_kecamatan || '-'}</TableCell>
-                                        <TableCell>{formatDesaNumber(item.luas)}</TableCell>
-                                        <TableCell>{formatDesaNumber(item.jumlah_penduduk)}</TableCell>
-                                        <TableCell>{formatDesaNumber(item.jumlah_kk)}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{formatDesaNumber(item.luas)}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{formatDesaNumber(item.jumlah_penduduk)}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{formatDesaNumber(item.jumlah_kk)}</TableCell>
                                         <TableCell className="text-right sticky right-0 bg-background shadow-[-10px_0_10px_-5px_rgba(0,0,0,0.1)]">
                                             <ListRowActions
                                                 edit={(
@@ -161,7 +159,6 @@ export default function DesaList({ initialSearch = '' }: { initialSearch?: strin
                                 ))}
                             </TableBody>
                         </Table>
-                    </div>
                 )}
             </ListPageLayout>
 

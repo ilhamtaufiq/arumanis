@@ -13,6 +13,7 @@ import { Plus, Pencil, FileText } from 'lucide-react';
 import { useDeletePenyedia, usePenyediaList } from '../hooks/usePenyedia';
 import { SearchInput } from '@/components/shared/SearchInput';
 import { TableSkeleton } from '@/components/shared/TableSkeleton';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { ListPageLayout } from '@/components/shared/ListPageLayout';
 import { ListPagination } from '@/components/shared/ListPagination';
 import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog';
@@ -79,19 +80,16 @@ export default function PenyediaList() {
                 {loading ? (
                     <TableSkeleton columns={6} rows={10} />
                 ) : data.length === 0 ? (
-                    <div className="text-center py-12 text-muted-foreground">
-                        Belum ada data penyedia.
-                    </div>
+                    <EmptyState title="Belum ada data penyedia" />
                 ) : (
-                    <div className="overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
                                     <TableHead className="min-w-[200px]">Nama Penyedia</TableHead>
                                     <TableHead className="min-w-[150px]">Direktur</TableHead>
-                                    <TableHead className="min-w-[160px]">NPWP</TableHead>
-                                    <TableHead className="min-w-[250px]">Alamat</TableHead>
-                                    <TableHead className="min-w-[120px]">Dokumen</TableHead>
+                                    <TableHead className="hidden md:table-cell min-w-[160px]">NPWP</TableHead>
+                                    <TableHead className="hidden md:table-cell min-w-[250px]">Alamat</TableHead>
+                                    <TableHead className="hidden md:table-cell min-w-[120px]">Dokumen</TableHead>
                                     <TableHead className="text-right sticky right-0 bg-background shadow-[-10px_0_10px_-5px_rgba(0,0,0,0.1)] z-10">Aksi</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -100,9 +98,9 @@ export default function PenyediaList() {
                                     <TableRow key={item.id}>
                                         <TableCell className="font-medium">{item.nama}</TableCell>
                                         <TableCell>{item.direktur || '-'}</TableCell>
-                                        <TableCell>{item.npwp || '-'}</TableCell>
-                                        <TableCell>{item.alamat || '-'}</TableCell>
-                                        <TableCell>
+                                        <TableCell className="hidden md:table-cell">{item.npwp || '-'}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{item.alamat || '-'}</TableCell>
+                                        <TableCell className="hidden md:table-cell">
                                             {item.dokumen && item.dokumen.length > 0 ? (
                                                 <span className="flex items-center text-xs bg-primary/10 text-primary px-2 py-1 rounded-full w-fit">
                                                     <FileText className="w-3 h-3 mr-1" />
@@ -126,7 +124,6 @@ export default function PenyediaList() {
                                 ))}
                             </TableBody>
                         </Table>
-                    </div>
                 )}
             </ListPageLayout>
 

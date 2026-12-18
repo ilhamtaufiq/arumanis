@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/table';
 import { Pencil, Plus } from 'lucide-react';
 import { TableSkeleton } from '@/components/shared/TableSkeleton';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { ListPageLayout } from '@/components/shared/ListPageLayout';
 import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog';
 import { ListRowActions } from '@/components/shared/ListRowActions';
@@ -48,11 +49,8 @@ export default function KecamatanList() {
                 {loading ? (
                     <TableSkeleton columns={3} rows={8} />
                 ) : kecamatanList.length === 0 ? (
-                    <div className="text-center py-12 text-muted-foreground">
-                        Belum ada data kecamatan.
-                    </div>
+                    <EmptyState title="Belum ada data kecamatan" />
                 ) : (
-                    <div className="overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -82,7 +80,6 @@ export default function KecamatanList() {
                                 ))}
                             </TableBody>
                         </Table>
-                    </div>
                 )}
             </ListPageLayout>
 

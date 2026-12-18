@@ -38,6 +38,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Header } from '@/components/layout/header';
+import { StatGrid } from '@/components/shared/StatGrid';
 import { Main } from '@/components/layout/main';
 import { useAppSettingsValues } from '@/hooks/use-app-settings';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -241,7 +242,7 @@ export default function OutputList() {
                     </Button>
                 </div>
 
-                <div className="mb-6 grid gap-4 md:grid-cols-3">
+                <StatGrid className="mb-6 md:grid-cols-3 lg:grid-cols-3">
                     <Card>
                         <CardContent className="flex items-center gap-3 p-4">
                             <FileText className="h-5 w-5 text-primary" />
@@ -269,7 +270,7 @@ export default function OutputList() {
                             </div>
                         </CardContent>
                     </Card>
-                </div>
+                </StatGrid>
 
                 <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
                     <Card className="lg:sticky lg:top-20 lg:self-start">

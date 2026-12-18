@@ -54,24 +54,23 @@ export default function KegiatanList() {
                         Belum ada data kegiatan.
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead className="min-w-[200px]">Program</TableHead>
+                                    <TableHead className="hidden md:table-cell min-w-[200px]">Program</TableHead>
                                     <TableHead className="min-w-[120px]">Sub Bidang</TableHead>
-                                    <TableHead className="min-w-[200px]">Kegiatan</TableHead>
+                                    <TableHead className="hidden md:table-cell min-w-[200px]">Kegiatan</TableHead>
                                     <TableHead className="min-w-[200px]">Sub Kegiatan</TableHead>
-                                    <TableHead className="min-w-[100px]">Tahun</TableHead>
+                                    <TableHead className="hidden md:table-cell min-w-[100px]">Tahun</TableHead>
                                     <TableHead className="min-w-[150px]">Pagu</TableHead>
-                                    <TableHead className="min-w-[160px]">PPTK</TableHead>
+                                    <TableHead className="hidden md:table-cell min-w-[160px]">PPTK</TableHead>
                                     <TableHead className="text-right sticky right-0 bg-background shadow-[-10px_0_10px_-5px_rgba(0,0,0,0.1)] z-10">Aksi</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {kegiatanList.map((item) => (
                                     <TableRow key={item.id}>
-                                        <TableCell>{item.nama_program}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{item.nama_program}</TableCell>
                                         <TableCell>
                                             {item.sub_bidang === 'Air Minum' ? (
                                                 <span className="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
@@ -87,16 +86,16 @@ export default function KegiatanList() {
                                                 </span>
                                             )}
                                         </TableCell>
-                                        <TableCell>{item.nama_kegiatan}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{item.nama_kegiatan}</TableCell>
                                         <TableCell>{item.nama_sub_kegiatan}</TableCell>
-                                        <TableCell>{item.tahun_anggaran}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{item.tahun_anggaran}</TableCell>
                                         <TableCell>
                                             {new Intl.NumberFormat('id-ID', {
                                                 style: 'currency',
                                                 currency: 'IDR',
                                             }).format(item.pagu)}
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="hidden md:table-cell">
                                             {item.nama_pptk?.trim() ? (
                                                 <span className="text-sm">{item.nama_pptk}</span>
                                             ) : (
@@ -119,7 +118,6 @@ export default function KegiatanList() {
                                 ))}
                             </TableBody>
                         </Table>
-                    </div>
                 )}
             </ListPageLayout>
 

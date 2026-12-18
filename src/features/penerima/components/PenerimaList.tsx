@@ -33,16 +33,9 @@ import { Main } from '@/components/layout/main';
 import { useAppSettingsValues } from '@/hooks/use-app-settings';
 import { getDesaName, getKecamatanName } from '@/lib/wilayah-fields';
 import { TableSkeleton } from '@/components/shared/TableSkeleton';
+import { StatGrid } from '@/components/shared/StatGrid';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-    Pagination,
-    PaginationContent,
-    PaginationItem,
-    PaginationLink,
-    PaginationNext,
-    PaginationPrevious,
-    PaginationEllipsis,
-} from '@/components/ui/pagination';
+import { ListPagination } from '@/components/shared/ListPagination';
 import {
     Dialog,
     DialogContent,
@@ -134,82 +127,6 @@ export default function PenerimaList() {
         queryClient.invalidateQueries({ queryKey: ['penerima'] });
     };
 
-    const renderPagination = () => {
-        if (!pekerjaanData) return null;
-        const totalPages = pekerjaanData.meta.last_page;
-        const pages: (number | string)[] = [];
-        const maxVisiblePages = 5;
-
-        if (totalPages <= maxVisiblePages) {
-            for (let i = 1; i <= totalPages; i++) pages.push(i);
-        } else {
-            if (page <= 3) {
-                for (let i = 1; i <= 3; i++) pages.push(i);
-                pages.push('ellipsis');
-                pages.push(totalPages);
-            } else if (page >= totalPages - 2) {
-                pages.push(1);
-                pages.push('ellipsis');
-                for (let i = totalPages - 2; i <= totalPages; i++) pages.push(i);
-            } else {
-                pages.push(1);
-                pages.push('ellipsis');
-                pages.push(page - 1);
-                pages.push(page);
-                pages.push(page + 1);
-                pages.push('ellipsis');
-                pages.push(totalPages);
-            }
-        }
-
-        return (
-            <Pagination>
-                <PaginationContent>
-                    <PaginationItem>
-                        <PaginationPrevious
-                            href="#"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                if (page > 1) setPage(page - 1);
-                            }}
-                            className={page === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                        />
-                    </PaginationItem>
-
-                    {pages.map((p, index) => (
-                        <PaginationItem key={index}>
-                            {p === 'ellipsis' ? (
-                                <PaginationEllipsis />
-                            ) : (
-                                <PaginationLink
-                                    href="#"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        setPage(p as number);
-                                    }}
-                                    isActive={page === p}
-                                >
-                                    {p}
-                                </PaginationLink>
-                            )}
-                        </PaginationItem>
-                    ))}
-
-                    <PaginationItem>
-                        <PaginationNext
-                            href="#"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                if (page < totalPages) setPage(page + 1);
-                            }}
-                            className={page === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                        />
-                    </PaginationItem>
-                </PaginationContent>
-            </Pagination>
-        );
-    };
-
     return (
         <>
             <Header />
@@ -250,7 +167,7 @@ export default function PenerimaList() {
                     </div>
                 </div>
 
-                <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <StatGrid className="mb-6">
                     <DashboardStatCard
                         title="Total Penerima"
                         value={formatNumber(summary?.total_penerima)}
@@ -287,7 +204,7 @@ export default function PenerimaList() {
                         isLoading={isLoadingSummary}
                         variant="warning"
                     />
-                </div>
+                </StatGrid>
 
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                     <div className="flex flex-wrap items-center gap-2">
@@ -359,7 +276,6 @@ export default function PenerimaList() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="overflow-x-auto">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
@@ -426,14 +342,17 @@ export default function PenerimaList() {
                                         ))}
                                     </TableBody>
                                 </Table>
-                            </div>
                         )}
                     </CardContent>
                 </Card>
 
                 {pekerjaanData && pekerjaanData.meta.last_page > 1 && (
                     <div className="flex justify-end py-4">
-                        {renderPagination()}
+                        <ListPagination
+                            page={page}
+                            totalPages={pekerjaanData.meta.last_page}
+                            onPageChange={setPage}
+                        />
                     </div>
                 )}
 
