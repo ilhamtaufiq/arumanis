@@ -1,6 +1,15 @@
 import type { ReactNode } from 'react';
 import type { KontrakAddendumPayload } from '../types';
-import { LABEL_JENIS_ADDENDUM, type KesalahanFormAddendum } from '../lib/addendum-utils';
+import {
+    formatRupiahAddendum,
+    LABEL_JENIS_ADDENDUM,
+    subtotalItemAddendum,
+    totalItemsAddendum,
+    type KesalahanFormAddendum,
+} from '../lib/addendum-utils';
+import type { KontrakAddendumItem } from '../types';
+import { Button } from '@/components/ui/button';
+import { Plus, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -126,6 +135,110 @@ export function AddendumFormFields({ form, onChange, errors, nomorAction, nomorH
                     onChange={(event) => set({ alasan: event.target.value })}
                 />
                 <FieldError message={errors.alasan} />
+            </div>
+            <div className="space-y-3 md:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Label>Rincian Item CCO</Label>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => set({ items: [...(form.items ?? []), { nama_item: '' }] })}
+                    >
+                        <Plus className="mr-1.5 h-3.5 w-3.5" />
+                        Tambah Item
+                    </Button>
+                </div>
+                {(form.items ?? []).length === 0 ? (
+                    <p className="text-xs text-muted-foreground">
+                        Belum ada rincian item. Tambahkan bila addendum mengubah volume atau harga item pekerjaan.
+                    </p>
+                ) : (
+                    <div className="space-y-3">
+                        {(form.items ?? []).map((item, index) => {
+                            const ubahItem = (patch: Partial<KontrakAddendumItem>) => {
+                                const items = [...(form.items ?? [])];
+                                items[index] = { ...items[index], ...patch };
+                                set({ items });
+                            };
+                            const angka = (nilai: string) => (nilai === '' ? null : Number(nilai));
+                            const subtotalSesudah = subtotalItemAddendum(
+                                item.volume_sesudah, item.harga_sesudah, item.subtotal_sesudah,
+                            );
+                            return (
+                                <div key={item.id ?? index} className="rounded-lg border p-3">
+                                    <div className="flex items-start gap-2">
+                                        <div className="flex-1 space-y-2">
+                                            <Label htmlFor={`item-nama-${index}`}>Nama Item</Label>
+                                            <Input
+                                                id={`item-nama-${index}`}
+                                                value={item.nama_item || ''}
+                                                onChange={(event) => ubahItem({ nama_item: event.target.value })}
+                                            />
+                                        </div>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="icon"
+                                            className="mt-6 border-destructive/40 text-destructive hover:bg-destructive/10"
+                                            aria-label={`Hapus item ${item.nama_item || index + 1}`}
+                                            onClick={() => set({
+                                                items: (form.items ?? []).filter((_, i) => i !== index),
+                                            })}
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                    <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+                                        <div className="space-y-1">
+                                            <Label htmlFor={`item-vol-sebelum-${index}`}>Volume Sebelum</Label>
+                                            <Input id={`item-vol-sebelum-${index}`} type="number" min={0} step="any"
+                                                value={item.volume_sebelum ?? ''}
+                                                onChange={(e) => ubahItem({ volume_sebelum: angka(e.target.value), subtotal_sebelum: null })} />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <Label htmlFor={`item-harga-sebelum-${index}`}>Harga Sebelum</Label>
+                                            <Input id={`item-harga-sebelum-${index}`} type="number" min={0} step="any"
+                                                value={item.harga_sebelum ?? ''}
+                                                onChange={(e) => ubahItem({ harga_sebelum: angka(e.target.value), subtotal_sebelum: null })} />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <Label htmlFor={`item-vol-sesudah-${index}`}>Volume Sesudah</Label>
+                                            <Input id={`item-vol-sesudah-${index}`} type="number" min={0} step="any"
+                                                value={item.volume_sesudah ?? ''}
+                                                onChange={(e) => ubahItem({ volume_sesudah: angka(e.target.value), subtotal_sesudah: null })} />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <Label htmlFor={`item-harga-sesudah-${index}`}>Harga Sesudah</Label>
+                                            <Input id={`item-harga-sesudah-${index}`} type="number" min={0} step="any"
+                                                value={item.harga_sesudah ?? ''}
+                                                onChange={(e) => ubahItem({ harga_sesudah: angka(e.target.value), subtotal_sesudah: null })} />
+                                        </div>
+                                    </div>
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        Subtotal sesudah: {formatRupiahAddendum(subtotalSesudah)}
+                                    </p>
+                                </div>
+                            );
+                        })}
+                        <div className="rounded-lg bg-muted/50 px-3 py-2 text-sm">
+                            <p>Total item sebelum: {formatRupiahAddendum(totalItemsAddendum(form.items, 'sebelum'))}</p>
+                            <p>
+                                Total item sesudah: {formatRupiahAddendum(totalItemsAddendum(form.items, 'sesudah'))}
+                                {' '}· Nilai kontrak sesudah: {formatRupiahAddendum(form.nilai_kontrak_sesudah)}
+                            </p>
+                            {totalItemsAddendum(form.items, 'sesudah') !== null
+                                && form.nilai_kontrak_sesudah !== null
+                                && form.nilai_kontrak_sesudah !== undefined
+                                && totalItemsAddendum(form.items, 'sesudah') !== form.nilai_kontrak_sesudah && (
+                                <p className="text-xs text-amber-700 dark:text-amber-300">
+                                    Total item sesudah berbeda dari nilai kontrak sesudah. Periksa kembali rincian atau nilai kontrak.
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                )}
+                <FieldError message={errors.items} />
             </div>
             <div className="space-y-2 md:col-span-2">
                 <Label htmlFor="deskripsi-addendum">Deskripsi Perubahan</Label>

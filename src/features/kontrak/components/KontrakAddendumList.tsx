@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, ArrowUpDown, FileText } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, FileDown, FileText, Printer } from 'lucide-react';
+import { toast } from 'sonner';
 import { getAllKontrakAddendums, getKontrakAddendumRegisterGaps } from '../api/kontrak';
 import { getApiErrorMessage } from '@/lib/api-error-message';
 import {
@@ -26,6 +27,7 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 import { SearchInput } from '@/components/shared/SearchInput';
 import { TableSkeleton } from '@/components/shared/TableSkeleton';
 import { orEmpty } from '@/lib/utils';
+import { cetakRekapAddendum, exportRekapAddendum } from '../lib/addendum-export';
 
 export type AddendumListSearch = {
     q?: string;
@@ -175,6 +177,41 @@ export default function KontrakAddendumList({ search, onSearchChange }: Props) {
             : <ArrowDown className="ml-1 inline h-3.5 w-3.5" aria-hidden />;
     };
 
+    const [menyiapkanRekap, setMenyiapkanRekap] = useState(false);
+
+    // Rekap mengikuti pencarian dan filter status yang aktif. Data diambil
+    // ulang dengan per_page besar; bila server membatasi, yang diexport
+    // adalah baris yang dikembalikan server untuk filter tersebut.
+    const siapkanRekap = async (mode: 'excel' | 'cetak') => {
+        setMenyiapkanRekap(true);
+        try {
+            let rows = regularRows;
+            if (showRegularRows) {
+                const hasil = await getAllKontrakAddendums({
+                    page: 1,
+                    per_page: 1000,
+                    search: query || undefined,
+                    status,
+                    sort,
+                    direction,
+                });
+                rows = (hasil.data ?? []).filter((addendum) => cocokPencarian(addendum, query));
+            }
+            const gaps = showGapRows ? visibleGapItems : [];
+            const labelStatus = status === 'all' ? 'semua-status' : status;
+            if (mode === 'excel') {
+                exportRekapAddendum(rows, gaps, `rekap-addendum-${labelStatus}.xlsx`);
+                toast.success(`Rekap addendum diexport: ${rows.length} addendum${gaps.length ? ` dan ${gaps.length} perlu dilengkapi` : ''}.`);
+            } else if (!cetakRekapAddendum(rows, gaps, `Rekap Addendum Kontrak (${status === 'all' ? 'Semua Status' : labelStatusAddendum(status)})`)) {
+                toast.error('Jendela cetak diblokir peramban. Izinkan pop-up untuk mencetak rekap.');
+            }
+        } catch (err) {
+            toast.error(getApiErrorMessage(err, 'Gagal menyiapkan rekap addendum'));
+        } finally {
+            setMenyiapkanRekap(false);
+        }
+    };
+
     const hitunganStatus = (nilai: string): number | null => {
         if (nilai === 'perlu_dilengkapi') return gapItems.length;
         if (counts && typeof counts[nilai] === 'number') return counts[nilai] as number;
@@ -256,6 +293,26 @@ export default function KontrakAddendumList({ search, onSearchChange }: Props) {
                                     Reset pencarian dan filter
                                 </Button>
                             )}
+                            <span className="ml-auto flex gap-2">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={menyiapkanRekap || !hasRows}
+                                    onClick={() => void siapkanRekap('excel')}
+                                >
+                                    <FileDown className="mr-1.5 h-3.5 w-3.5" />
+                                    {menyiapkanRekap ? 'Menyiapkan…' : 'Export Excel'}
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={menyiapkanRekap || !hasRows}
+                                    onClick={() => void siapkanRekap('cetak')}
+                                >
+                                    <Printer className="mr-1.5 h-3.5 w-3.5" />
+                                    Cetak Rekap
+                                </Button>
+                            </span>
                         </div>
                     </CardHeader>
                     <CardContent>

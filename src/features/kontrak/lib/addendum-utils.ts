@@ -204,6 +204,20 @@ export function validasiFormAddendum(form: FormAddendum): KesalahanFormAddendum 
         errors.tgl_mulai = 'Tanggal mulai tidak boleh sesudah tanggal selesai.';
     }
 
+    if (form.items && form.items.length > 0) {
+        const itemBermasalah = form.items.some((item) => {
+            const angka = [
+                item.volume_sebelum, item.volume_sesudah,
+                item.harga_sebelum, item.harga_sesudah,
+            ];
+            return !item.nama_item?.trim()
+                || angka.some((nilai) => nilai !== null && nilai !== undefined && nilai < 0);
+        });
+        if (itemBermasalah) {
+            errors.items = 'Setiap rincian item wajib bernama dan volume/harga tidak boleh negatif.';
+        }
+    }
+
     return errors;
 }
 
@@ -250,4 +264,156 @@ export function toastOverride(aktif: boolean): string {
     return aktif
         ? 'Override kelengkapan diaktifkan: syarat lampiran wajib dilewati dan tercatat.'
         : 'Override kelengkapan dimatikan: syarat lampiran wajib berlaku lagi.';
+}
+
+export type PeristiwaTimelineAddendum = {
+    kunci: string;
+    aksi: string;
+    aktor: string | null;
+    waktu: string | null;
+    alasan: string | null;
+};
+
+const LABEL_AKSI_TIMELINE: Record<string, string> = {
+    created: 'Dibuat',
+    create: 'Dibuat',
+    updated: 'Diperbarui',
+    update: 'Diperbarui',
+    submitted: 'Diajukan',
+    submit: 'Diajukan',
+    processed: 'Diproses',
+    process: 'Diproses',
+    approved: 'Disetujui',
+    approve: 'Disetujui',
+    rejected: 'Ditolak',
+    reject: 'Ditolak',
+    override: 'Override kelengkapan',
+    uploaded: 'Dokumen diunggah',
+    upload: 'Dokumen diunggah',
+};
+
+/**
+ * Timeline audit addendum. Memakai riwayat audit server bila dikirim
+ * (`audit_trail`/`history`); bila belum ada, diturunkan dari cap waktu dan
+ * aktor yang sudah ada pada respons detail.
+ */
+export function bangunTimelineAddendum(addendum: KontrakAddendum): PeristiwaTimelineAddendum[] {
+    const riwayat = addendum.audit_trail ?? addendum.history;
+    if (riwayat && riwayat.length > 0) {
+        return riwayat.map((entry, index) => {
+            const aksiMentah = entry.action ?? entry.aksi ?? entry.status_to ?? '';
+            return {
+                kunci: String(entry.id ?? index),
+                aksi: LABEL_AKSI_TIMELINE[aksiMentah] ?? labelStatusAddendum(aksiMentah),
+                aktor: entry.actor?.name ?? entry.user?.name ?? entry.actor_name ?? null,
+                waktu: entry.created_at ?? entry.at ?? null,
+                alasan: entry.alasan_penolakan ?? entry.alasan ?? entry.reason ?? null,
+            };
+        });
+    }
+    const peristiwa: PeristiwaTimelineAddendum[] = [{
+        kunci: 'dibuat',
+        aksi: 'Dibuat sebagai Draft',
+        aktor: addendum.creator?.name ?? null,
+        waktu: addendum.created_at ?? null,
+        alasan: null,
+    }];
+    if (addendum.approved_at) {
+        peristiwa.push({
+            kunci: 'disetujui',
+            aksi: 'Disetujui',
+            aktor: addendum.approver?.name ?? null,
+            waktu: addendum.approved_at,
+            alasan: null,
+        });
+    }
+    if (addendum.rejected_at || addendum.status === 'ditolak') {
+        peristiwa.push({
+            kunci: 'ditolak',
+            aksi: 'Ditolak',
+            aktor: addendum.rejector?.name ?? null,
+            waktu: addendum.rejected_at ?? null,
+            alasan: addendum.alasan_penolakan ?? null,
+        });
+    }
+    if (addendum.kelengkapan_override) {
+        peristiwa.push({
+            kunci: 'override',
+            aksi: 'Override kelengkapan aktif',
+            aktor: null,
+            waktu: null,
+            alasan: TEKS_BANTUAN_OVERRIDE,
+        });
+    }
+    if (addendum.updated_at && addendum.updated_at !== addendum.created_at) {
+        peristiwa.push({
+            kunci: 'diperbarui',
+            aksi: `Terakhir diperbarui (status ${labelStatusAddendum(addendum.status)})`,
+            aktor: null,
+            waktu: addendum.updated_at,
+            alasan: null,
+        });
+    }
+    return peristiwa;
+}
+
+export type RingkasanAddendum = {
+    perStatus: Array<{ status: string; label: string; jumlah: number; totalSesudah: number }>;
+    perTahun: Array<{ tahun: string; jumlah: number; totalSesudah: number }>;
+};
+
+/** Ringkasan rekap addendum per status dan per tahun untuk export/print. */
+export function ringkasAddendum(rows: KontrakAddendum[]): RingkasanAddendum {
+    const statusMap = new Map<string, { jumlah: number; totalSesudah: number }>();
+    const tahunMap = new Map<string, { jumlah: number; totalSesudah: number }>();
+    for (const row of rows) {
+        const nilai = row.nilai_kontrak_sesudah ?? 0;
+        const status = statusMap.get(row.status) ?? { jumlah: 0, totalSesudah: 0 };
+        status.jumlah += 1;
+        status.totalSesudah += nilai;
+        statusMap.set(row.status, status);
+        const tahun = row.tanggal_addendum?.slice(0, 4) || '—';
+        const perTahun = tahunMap.get(tahun) ?? { jumlah: 0, totalSesudah: 0 };
+        perTahun.jumlah += 1;
+        perTahun.totalSesudah += nilai;
+        tahunMap.set(tahun, perTahun);
+    }
+    return {
+        perStatus: [...statusMap.entries()]
+            .map(([status, nilai]) => ({ status, label: labelStatusAddendum(status), ...nilai }))
+            .sort((a, b) => a.label.localeCompare(b.label)),
+        perTahun: [...tahunMap.entries()]
+            .map(([tahun, nilai]) => ({ tahun, ...nilai }))
+            .sort((a, b) => a.tahun.localeCompare(b.tahun)),
+    };
+}
+
+/** Subtotal item CCO dari volume × harga bila subtotal tidak dikirim. */
+export function subtotalItemAddendum(
+    volume?: number | null,
+    harga?: number | null,
+    subtotal?: number | null,
+): number | null {
+    if (subtotal !== null && subtotal !== undefined) return subtotal;
+    if (volume === null || volume === undefined || harga === null || harga === undefined) return null;
+    return volume * harga;
+}
+
+export function totalItemsAddendum(
+    items: KontrakAddendum['items'],
+    sisi: 'sebelum' | 'sesudah',
+): number | null {
+    if (!items || items.length === 0) return null;
+    let total = 0;
+    let ada = false;
+    for (const item of items) {
+        const subtotal = sisi === 'sebelum'
+            ? subtotalItemAddendum(item.volume_sebelum, item.harga_sebelum, item.subtotal_sebelum)
+            : subtotalItemAddendum(item.volume_sesudah, item.harga_sesudah, item.subtotal_sesudah);
+        if (subtotal !== null) {
+            total += subtotal;
+            ada = true;
+        }
+    }
+    return ada ? total : null;
 }
