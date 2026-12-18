@@ -1,6 +1,6 @@
 ---
 title: Pemecahan Masalah (Troubleshooting)
-description: Solusi error login, unduhan, OnlyOffice, SPSE, WhatsApp, dan panel pengawas.
+description: Solusi error login, unduhan, OnlyOffice, SPSE, penomoran, ekstrak dokumen, dan panel pengawas.
 ---
 
 ## Login & sesi
@@ -12,7 +12,7 @@ description: Solusi error login, unduhan, OnlyOffice, SPSE, WhatsApp, dan panel 
 | Account is inactive | Akun nonaktif | Hubungi admin |
 | Loop redirect pengawas | SSO token salah | Update app; login ulang dari Arumanis |
 
-## Panel Pengawasan (`www/pengawas` · `/pengawasan`)
+## Panel Pengawasan (pengawasan.arumanis.cianjur.space)
 
 Panduan lengkap: [Panel Pengawasan](/docs/pengawas-panel)
 
@@ -65,12 +65,14 @@ Lihat: [SIPD Renja](/docs/sipd-renja)
 
 Lihat: [SPSE Import](/docs/spse-import)
 
-## WhatsApp
+## Penomoran dan Ekstrak Dokumen
 
 | Gejala | Solusi |
 |--------|--------|
-| Inbox kosong | Bridge offline — reconnect di APIAMIS |
-| Gagal kirim | Sesi putus; scan QR ulang di server |
+| Menu Penomoran/Ekstrak Dokumen tidak muncul | Minta izin menu ke admin (`ekstrak-dokumen` untuk Ekstrak Dokumen) |
+| Nomor tahun lama tidak dapat diterbitkan | Tahun anggaran lama terkunci; nomor otomatis mengikuti tahun anggaran aktif |
+| Ekstraksi berhenti di tengah / peringatan batas | Batas ekstraksi per pengguna tercapai; hasil sebagian tetap tampil, tunggu beberapa menit |
+| Hasil ekstrak tidak cocok | Cocokkan dengan dokumen asli; scan buram atau lebih dari 5 halaman perlu diunggah ulang per bagian |
 
 ## Upload & form
 

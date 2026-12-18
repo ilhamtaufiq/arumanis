@@ -5,17 +5,21 @@ description: Peta modul lengkap dan cara memakai panduan.
 
 **ARUMANIS** (Air Minum & Sanitasi Cianjur) adalah sistem informasi untuk merencanakan, melaksanakan, mendokumentasikan, dan memantau program air minum & sanitasi.
 
+Arumanis adalah inisiatif mandiri, bukan kanal resmi Pemerintah Kabupaten Cianjur atau Dinas Perumahan dan Kawasan Permukiman. Data dan pengumuman resmi disampaikan melalui kanal resmi instansi terkait.
+
 Dokumentasi ini dibuka lewat menu **Panduan** di aplikasi (atau tautan di halaman login).
 
-## Dua permukaan aplikasi
+## Layanan Arumanis
 
-| Aplikasi | Path / repo | Siapa |
-|----------|-------------|--------|
-| **Arumanis Utama** | portal web (`www/bun`) | Admin, operator, PPTK, viewer |
-| **Panel Pengawasan** | `/pengawasan` · `www/pengawas` | Pengawas / konsultan pengawas (SSO) |
-| **Puspen** | modul di portal | Pusat pengendalian (KPI, progress, media) |
+| Layanan | Alamat | Siapa |
+|---------|--------|-------|
+| **Arumanis Utama** | arumanis.cianjur.space | Admin, operator, PPTK, viewer |
+| **arumanis+** | `/plus` | Pemantauan tiga bidang: AMS, PKP, Bangtah |
+| **Panel Pengawasan** | pengawasan.arumanis.cianjur.space | Pengawas / konsultan pengawas |
+| **arsgis** | arsgis.cianjur.space/peta | Peta jaringan SPAM dan simulasi EPANET |
+| **Arumanis Podcast** | `/podcast` | Publik, episode baru tiap Senin pagi |
 
-Semua memakai akun **APIAMIS** yang sama. Panel pengawas **tidak punya form login mandiri yang terpisah dari APIAMIS** — masuk lewat Arumanis (SSO) atau login di `/pengawasan/login`.
+Portal utama, arumanis+, dan Panel Pengawasan memakai akun **APIAMIS** yang sama. arsgis memakai akunnya sendiri.
 
 <img src="/docs/assets/screenshots/landing-01-hero.png" alt="Landing Arumanis" className="rounded-lg border" />
 
@@ -25,7 +29,8 @@ Semua memakai akun **APIAMIS** yang sama. Panel pengawas **tidak punya form logi
 2. Pahami [navigasi global](/docs/navigasi-global) (sidebar, notifikasi, profil)
 3. Sesuai peran:
    - **Admin/operator** → [Dashboard](/docs/dashboard) → [Pekerjaan](/docs/pekerjaan-output)
-   - **Pengawas** → otomatis diarahkan ke [Panel Pengawasan (`www/pengawas`)](/docs/pengawas-panel)
+   - **Pengawas** → [Panel Pengawasan](https://pengawasan.arumanis.cianjur.space), panduan di [pengawas-panel](/docs/pengawas-panel)
+   - **Pemantauan bidang** → [arumanis+](/docs/arumanis-plus)
 4. Unduh/preview dokumen → [OnlyOffice](/docs/dokumen-onlyoffice)
 5. Masalah? → [Pemecahan masalah](/docs/pemecahan-masalah)
 
@@ -40,16 +45,21 @@ Lihat juga [halaman home](/docs) untuk kartu navigasi bergaya portal dokumentasi
 | Kegiatan | [kegiatan](/docs/kegiatan) |
 | Pekerjaan & Output | [pekerjaan-output](/docs/pekerjaan-output) |
 | Kontrak | [kontrak](/docs/kontrak) |
+| Addendum Kontrak | [addendum-kontrak](/docs/addendum-kontrak) |
 | Berkas & Foto | [berkas-foto](/docs/berkas-foto) |
 | OnlyOffice | [dokumen-onlyoffice](/docs/dokumen-onlyoffice) |
 | Checklist | [checklist](/docs/checklist) |
 | Tiket | [tiket](/docs/tiket) |
+| Kanban | [kanban](/docs/kanban) |
+| Penomoran Satu Pintu | [penomoran](/docs/penomoran) |
+| Ekstrak Dokumen | [ekstrak-dokumen](/docs/ekstrak-dokumen) |
 
-### Lapangan & pengendalian
+### Lapangan & bidang
 | Modul | Panduan |
 |-------|---------|
-| **Panel Pengawasan** (`/pengawasan`) | [pengawas-panel](/docs/pengawas-panel) |
-| Puspen | [puspen](/docs/puspen) |
+| Panel Pengawasan | [pengawas-panel](/docs/pengawas-panel) |
+| arumanis+ | [arumanis-plus](/docs/arumanis-plus) |
+| Ekosistem (arsgis, Podcast) | [ekosistem](/docs/ekosistem) |
 
 ### Integrasi
 | Modul | Panduan |
@@ -58,13 +68,12 @@ Lihat juga [halaman home](/docs) untuk kartu navigasi bergaya portal dokumentasi
 | SPSE Import | [spse-import](/docs/spse-import) |
 | SPAM Unit | [spam-unit](/docs/spam-unit) |
 | SPM & Capaian | [spm-capaian](/docs/spm-capaian) |
-| WhatsApp | [whatsapp](/docs/whatsapp) |
-| Asisten AI | [asisten-ai](/docs/asisten-ai) |
 
 ### Administrasi
 | Modul | Panduan |
 |-------|---------|
 | Users / Roles | [users](/docs/users), [roles](/docs/roles-permissions) |
+| Manajemen akses & bidang | [manajemen-akses](/docs/manajemen-akses) |
 | Settings & backup | [settings](/docs/settings) |
 | Troubleshooting | [pemecahan-masalah](/docs/pemecahan-masalah) |
 | Glosarium | [glosarium](/docs/glosarium) |

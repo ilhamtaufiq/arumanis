@@ -73,10 +73,10 @@ Session berlaku selama token valid. Keluar aplikasi:
 
 ## SSO ke Panel Pengawasan
 
-Panel Pengawasan **tidak memiliki form login email/password**. Alurnya:
+Panel Pengawasan berada di pengawasan.arumanis.cianjur.space dan memakai akun APIAMIS yang sama. Alurnya:
 
 1. User login di Arumanis utama
-2. Jika role pengawas/konsultan_pengawas **tanpa** role admin atau manager, diarahkan ke Panel Pengawasan
+2. Jika role pengawas/konsultan_pengawas **tanpa** role admin atau manager, diarahkan ke Panel Pengawasan di pengawasan.arumanis.cianjur.space
 3. Panel pengawasan sinkron token via BFF → sesi cookie diset
 4. Token dihapus dari URL; user masuk dashboard pengawasan
 
@@ -95,6 +95,6 @@ Detail lengkap: [Panel Pengawasan](/docs/pengawas-panel)
 ## Keamanan
 
 - Password disimpan dengan enkripsi (server-side)
-- Token akses disimpan di browser
+- Sesi memakai cookie httpOnly; token tidak disimpan di penyimpanan browser
 - Session expiry otomatis
 - Impersonasi oleh admin (lihat banner kuning saat aktif)

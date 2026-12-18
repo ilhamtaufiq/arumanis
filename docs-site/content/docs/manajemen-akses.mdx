@@ -27,7 +27,7 @@ Sistem **RBAC** (Role-Based Access Control) + **Route Permissions** dari databas
 ### Pengawas / Konsultan Pengawas
 - Login di Arumanis → redirect otomatis ke Panel Pengawasan (SSO)
 - Tidak mengakses sidebar Arumanis utama (kecuali juga punya role admin/manager)
-- Panel pengawasan tidak punya login terpisah
+- Panel Pengawasan berada di pengawasan.arumanis.cianjur.space dan memakai akun APIAMIS yang sama
 - Admin dapat **impersonate** untuk review tampilan pengawas
 
 Detail: [Panel Pengawasan](/docs/pengawas-panel)
@@ -37,12 +37,9 @@ Detail: [Panel Pengawasan](/docs/pengawas-panel)
 ```
 Akses route →
  ├ Admin? → IZINKAN (bypass)
- ├ Ada aturan route?
- │  ├ Tidak → IZINKAN (default allow)
- │  └ Ya → Role sesuai?
- │         ├ Ya → IZINKAN
- │         └ Tidak → 403
- └ Selesai
+ └ Role tercantum pada aturan route?
+    ├ Ya → IZINKAN
+    └ Tidak → 403 (fail-closed)
 ```
 
 ## Route Permission — Atur oleh Admin
@@ -53,3 +50,7 @@ Akses route →
 ## Impersonasi
 Admin → Users → Impersonate → banner kuning → lihat sbg user tsb
 Stop: klik Stop Impersonating pd banner
+
+## Penugasan bidang dan menu baru
+
+Pengguna non-admin hanya melihat bidang yang ditugaskan (AMS, PKP, Bangtah) di arumanis+, dan sinkronisasi SIPD/SPSE serta addendum dibatasi pada bidang itu. Menu Ekstrak Dokumen dan Addendum Kontrak memerlukan izin menu `ekstrak-dokumen` dan `kontrak-addendum` untuk role non-admin.

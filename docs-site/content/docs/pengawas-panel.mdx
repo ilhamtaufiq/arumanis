@@ -1,13 +1,14 @@
 ---
-title: Panel Pengawasan (www/pengawas)
-description: Panduan lengkap aplikasi lapangan pengawas di /pengawasan — login SSO, dashboard, pekerjaan, foto, progress, laporan, tiket, notifikasi.
+title: Panel Pengawasan
+description: Panduan aplikasi lapangan pengawas di pengawasan.arumanis.cianjur.space — login, dashboard, pekerjaan, foto, progress, addendum, tiket, notifikasi.
 ---
 
 **Target pengguna:** role **pengawas**, **konsultan_pengawas**  
-**Aplikasi:** repo `www/pengawas` · production base path **`/pengawasan`**  
-**URL contoh:** `https://arumanis.cianjur.space/pengawasan`
+**Alamat:** [pengawasan.arumanis.cianjur.space](https://pengawasan.arumanis.cianjur.space)
 
-<img src="/docs/assets/screenshots/pengawas.png" alt="Panel Pengawasan — Dashboard" className="rounded-lg border" />
+<img src="/docs/assets/screenshots/pengawasan-menu.svg" alt="Menu Panel Pengawasan" className="rounded-lg border" />
+
+*Menu Panel Pengawasan: Dashboard, Pekerjaan, Tiket, Panduan, dan Profil. Menu Buat Laporan tidak ditampilkan.*
 
 ## Ringkasan
 
@@ -16,22 +17,14 @@ Panel Pengawasan adalah SPA lapangan (React + Bun BFF) untuk personil yang ditug
 | Area | Fungsi |
 |------|--------|
 | Dashboard | KPI, paket perlu perhatian, filter tahun |
-| Pekerjaan | Daftar + detail (6 tab) |
+| Pekerjaan | Daftar berbentuk tabel + detail dengan tab, termasuk tab Addendum |
 | Foto lapangan | Slot 0–100% per output, GPS/EXIF |
-| Progress estimasi | Fisik & keuangan mingguan (sinkron Puspen) |
-| Buat laporan | Laporan RAB rencana/realisasi per paket |
+| Progress estimasi | Fisik & keuangan mingguan |
 | Tiket | Isu lapangan + komentar |
 | Notifikasi | Inbox & broadcast |
-| Panduan in-app | `/pengawasan/panduan` |
+| Panduan in-app | Menu Panduan di panel |
 
-```text
-Arumanis (/sign-in) ──SSO/handoff──►  /pengawasan  (www/pengawas)
-                                            │
-                         cookie httpOnly    │
-                         (pengawas_session) │
-                                            ▼
-                                       APIAMIS Laravel
-```
+Masuk lewat Arumanis dengan akun APIAMIS yang sama; pengawas diarahkan ke panel di pengawasan.arumanis.cianjur.space.
 
 ---
 
@@ -40,19 +33,15 @@ Arumanis (/sign-in) ──SSO/handoff──►  /pengawasan  (www/pengawas)
 ### Alur utama (SSO dari Arumanis)
 
 1. Login di **Arumanis** (`/sign-in`) dengan akun APIAMIS.
-2. Jika role pengawas/konsultan pengawas **tanpa** role admin/manager, browser dialihkan ke panel (`/pengawasan/...` + token/handoff).
+2. Jika role pengawas/konsultan pengawas **tanpa** role admin/manager, browser dialihkan ke panel di pengawasan.arumanis.cianjur.space.
 3. Panel menampilkan **Menyinkronkan sesi SSO…** lalu menghapus token dari URL.
 4. Cookie **`pengawas_session`** (httpOnly) dipakai untuk request berikutnya.
 
 Detail teknis SSO: [Autentikasi](/docs/auth#sso-ke-panel-pengawasan).
 
-### Halaman login panel
+### Membuka panel langsung
 
-| Path | Keterangan |
-|------|------------|
-| `/pengawasan/login` | Form login (email/password APIAMIS) bila dibuka langsung |
-| `/pengawasan/sign-in` | Alias login |
-| Tanpa sesi di rute terlindungi | Redirect ke Sign In Arumanis (+ path asal) |
+Buka pengawasan.arumanis.cianjur.space. Bila belum ada sesi, Anda diarahkan masuk dengan akun APIAMIS yang sama seperti portal utama.
 
 ### Logout & impersonate
 
@@ -74,23 +63,21 @@ Detail teknis SSO: [Autentikasi](/docs/auth#sso-ke-panel-pengawasan).
 |-------|------|--------|
 | Dashboard | `/` | Ringkasan KPI & tabel paket |
 | Pekerjaan | `/pekerjaan` | Daftar lengkap + paginasi |
-| Buat Laporan | `/buat-laporan` | Daftar paket → form laporan |
 | Tiket | `/tiket` | Isu lapangan |
 | Notifikasi | `/notifikasi` | Inbox notifikasi |
 | Panduan | `/panduan` | Panduan interaktif in-app |
 | Profil | `/profile` | Data user + kecocokan master pengawas |
 
-Sidebar bisa di-collapse; status disimpan di localStorage.
+Sidebar dapat diciutkan menjadi rel ikon. Di ponsel, navigasi bawah hanya berisi **Dashboard**, **Pekerjaan**, dan **Profil**. Menu Buat Laporan tidak ditampilkan di panel ini.
 
 ### Rute penting
 
 | Path | Halaman |
 |------|---------|
 | `/pekerjaan/:id` | Detail pekerjaan (tab) |
-| `/buat-laporan/:pekerjaanId` | Form laporan untuk satu paket |
 | `/forbidden`, `/error` | Akses ditolak / error server |
 
-Basename SPA: **`/pengawasan`**. Health: `/pengawasan/health`.
+Alamat panel: pengawasan.arumanis.cianjur.space.
 
 ---
 
@@ -147,7 +134,7 @@ Hanya paket yang **ditugaskan** ke pengawas login yang muncul.
 | **Progress** | Estimasi fisik & keuangan per minggu |
 | **Tiket** | Tiket terkait paket + pintasan ke halaman Tiket |
 
-Ada juga akses **Berkas** / addendum kontrak sesuai fitur yang aktif di build Anda.
+Tab **Addendum** menampilkan addendum kontrak paket tersebut; status dan alasan penolakan addendum juga tampil di sana. Lihat [Addendum Kontrak](/docs/addendum-kontrak).
 
 ---
 
@@ -184,25 +171,10 @@ Upload gagal di jaringan buruk: cek antrian unggah tertunda (banner) dan coba la
 3. Isi **Rencana** dan **Realisasi** per item
 4. **Simpan** (aktif hanya jika ada perubahan)
 
-Data tersinkron dengan **Puspen / rekap estimasi** di Arumanis.  
+Data progress tampil pada rekap di Arumanis utama.  
 Paket **dibatalkan (canceled)** tidak perlu dilanjutkan di lapangan.
 
-Lihat juga: [Puspen](/docs/puspen)
 
----
-
-## Buat laporan
-
-<img src="/docs/assets/screenshots/pengawas-buat-laporan.png" alt="Buat laporan" className="rounded-lg border" />
-
-| Langkah | Aksi |
-|---------|------|
-| 1 | Buka **Buat Laporan** di sidebar |
-| 2 | Pilih paket dari daftar |
-| 3 | Isi form RAB **rencana** & **realisasi** |
-| 4 | Simpan |
-
-Laporan mingguan melengkapi input progress di tab Progress.
 
 ---
 
@@ -244,7 +216,7 @@ Panduan admin/operator: [Tiket](/docs/tiket)
 3. Buka detail → lengkapi **Output** & **Penerima**
 4. **Unggah foto** slot progress + GPS
 5. Isi **Progress** minggu berjalan
-6. **Buat laporan** bila diminta
+6. Periksa tab **Addendum** bila paket memiliki addendum
 7. **Tiket** jika ada kendala lapangan
 
 Skenario peran lain: [Skenario penggunaan](/docs/skenario-penggunaan)
@@ -254,7 +226,7 @@ Skenario peran lain: [Skenario penggunaan](/docs/skenario-penggunaan)
 ## FAQ
 
 **Bagaimana login?**  
-Lewat Arumanis `/sign-in`. SSO mengalihkan ke `/pengawasan`. Bisa juga login di `/pengawasan/login` jika diizinkan.
+Lewat Arumanis `/sign-in`, atau buka langsung pengawasan.arumanis.cianjur.space dengan akun APIAMIS yang sama.
 
 **Kenapa paket saya kosong?**  
 Assignment user–pekerjaan belum diset di Arumanis (menu penugasan), atau filter tahun salah.
@@ -287,26 +259,3 @@ Izinkan lokasi browser, atau isi koordinat manual.
 
 Lihat juga: [Pemecahan masalah](/docs/pemecahan-masalah)
 
----
-
-## Referensi teknis (pengembang)
-
-| Item | Lokasi |
-|------|--------|
-| Repo app | `C:\laragon\www\pengawas` (GitHub: arumanis-pengawasan) |
-| Base path produksi | `/pengawasan` |
-| BFF | Bun/Hono di repo pengawas (`server/`) |
-| SSO helpers | `pengawas/src/lib/sso-token.ts` |
-| Entry gate | `pengawas/src/components/SsoEntryGate.tsx` |
-| Redirect dari Arumanis | `bun/src/lib/pengawas-app.ts` |
-| Panduan in-app | `/pengawasan/panduan` · `GuidePage.tsx` |
-| Env | `APIAMIS_BASE_URL` (jangan hardcode) |
-
-**Perintah lokal (ringkas):**
-
-```bash
-cd C:\laragon\www\pengawas
-bun install
-cp .env.example .env   # set APIAMIS_BASE_URL
-bun run dev            # biasanya http://localhost:3000
-```
