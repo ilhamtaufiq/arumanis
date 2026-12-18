@@ -76,6 +76,22 @@ export interface KontrakAddendumAttachment {
     tanggal?: string | null;
 }
 
+export interface KontrakAddendumAuditEntry {
+    id?: number;
+    action?: string | null;
+    aksi?: string | null;
+    status_from?: string | null;
+    status_to?: string | null;
+    actor?: { id: number; name: string } | null;
+    actor_name?: string | null;
+    user?: { id: number; name: string } | null;
+    reason?: string | null;
+    alasan?: string | null;
+    alasan_penolakan?: string | null;
+    created_at?: string | null;
+    at?: string | null;
+}
+
 export interface KontrakAddendum {
     id: number;
     kontrak_id: number;
@@ -92,13 +108,23 @@ export interface KontrakAddendum {
     tgl_selesai_sesudah: string | null;
     status: 'draft' | 'diajukan' | 'diproses' | 'disetujui' | 'ditolak';
     kelengkapan_override?: boolean;
+    alasan_penolakan?: string | null;
     created_by?: number | null;
     approved_by?: number | null;
     approved_at?: string | null;
+    rejected_by?: number | null;
+    rejected_at?: string | null;
     creator?: { id: number; name: string } | null;
     approver?: { id: number; name: string } | null;
+    rejector?: { id: number; name: string } | null;
     can_submit?: boolean;
     can_edit?: boolean;
+    can_process?: boolean;
+    can_approve?: boolean;
+    can_reject?: boolean;
+    /** Riwayat audit dari server bila tersedia (aksi, aktor, waktu, alasan). */
+    audit_trail?: KontrakAddendumAuditEntry[];
+    history?: KontrakAddendumAuditEntry[];
     kontrak?: {
         id: number;
         spk: string | null;
@@ -150,6 +176,10 @@ export type KontrakAddendumPayload = {
     tgl_selesai_sebelum?: string | null;
     tgl_selesai_sesudah?: string | null;
     items?: KontrakAddendumItem[];
+    /** Nomor lampiran wajib dikirim ulang saat edit agar tidak terhapus server. */
+    attachment_nomors?: Partial<Record<string, { nomor: string; tanggal?: string | null }>> | null;
+    /** Register-gap yang dilengkapi, bila dibuat dari halaman perlu dilengkapi. */
+    register_id?: number | null;
 };
 
 export interface KontrakImportResult {
@@ -276,6 +306,11 @@ export interface KontrakAddendumRegisterGap {
     addendum_count: number;
     description?: string | null;
     nilai?: number | null;
+    nilai_kontrak?: number | null;
+    nilai_kontrak_berjalan?: number | null;
+    tgl_selesai?: string | null;
+    tgl_selesai_berjalan?: string | null;
+    addendum_ke_berikutnya?: number | null;
     pekerjaan?: {
         id: number;
         nama_paket: string;
@@ -318,6 +353,9 @@ export interface KontrakAddendumPengawasInstructionResult {
 
 export interface KontrakAddendumResponse {
     data: KontrakAddendum[];
+    total?: number;
+    counts?: Partial<Record<string, number>>;
+    counts_by_status?: Partial<Record<string, number>>;
     links: {
         first: string;
         last: string;

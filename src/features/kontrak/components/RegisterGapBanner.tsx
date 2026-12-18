@@ -4,20 +4,13 @@ import { useMutation } from '@tanstack/react-query';
 import { AlertTriangle, ExternalLink, Send, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { notifyKontrakAddendumRegisterGapPengawas } from '../api/kontrak';
+import { getApiErrorMessage } from '@/lib/api-error-message';
+import { formatTanggalAddendum } from '../lib/addendum-utils';
 import { ADDENDUM_REGISTER_GAP_DESCRIPTION } from '../lib/addendum-register-gap';
 import type { KontrakAddendumRegisterGap } from '../types';
 import { RegisterGapStatusInfo } from './RegisterGapStatusInfo';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-
-const formatDate = (value?: string | null) => {
-    if (!value) return '-';
-    return new Date(value).toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-    });
-};
 
 type RegisterGapBannerProps = {
     gaps: KontrakAddendumRegisterGap[];
@@ -35,8 +28,8 @@ export function RegisterGapBanner({ gaps }: RegisterGapBannerProps) {
 
             toast.success(`Instruksi pengawas dikirim ke ${result.notified_count} pengawas (${emailInfo})`);
         },
-        onError: (error: { response?: { data?: { message?: string } } }) => {
-            toast.error(error?.response?.data?.message || 'Gagal mengirim instruksi pengawas');
+        onError: (error) => {
+            toast.error(getApiErrorMessage(error, 'Gagal mengirim instruksi pengawas'));
         },
         onSettled: () => setActiveRegisterId(null),
     });
@@ -93,7 +86,7 @@ export function RegisterGapBanner({ gaps }: RegisterGapBannerProps) {
                                     Nomor register:{' '}
                                     <span className="font-mono font-medium text-foreground">{gap.nomor_register}</span>
                                     {' · '}
-                                    {formatDate(gap.tanggal_register)}
+                                    {formatTanggalAddendum(gap.tanggal_register)}
                                     {gap.type_name && (
                                         <>
                                             {' · '}
@@ -124,7 +117,7 @@ export function RegisterGapBanner({ gaps }: RegisterGapBannerProps) {
                                 <Button
                                     variant="secondary"
                                     size="sm"
-                                    disabled={notifyMutation.isPending && activeRegisterId === gap.register_id}
+                                    disabled={notifyMutation.isPending}
                                     onClick={() => handleNotifyPengawas(gap)}
                                 >
                                     <Send className="mr-1.5 h-3.5 w-3.5" />

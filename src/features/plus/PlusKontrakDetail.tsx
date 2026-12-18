@@ -23,6 +23,7 @@ import {
     useJudulPlus,
 } from '@/features/plus/format'
 import { getKontrakById } from '@/features/kontrak/api/kontrak'
+import { LABEL_JENIS_ADDENDUM, LABEL_STATUS_ADDENDUM } from '@/features/kontrak/lib/addendum-utils'
 import { formatPekerjaanLokasi } from '@/lib/wilayah-fields'
 import '@/features/plus/plus.css'
 
@@ -33,21 +34,6 @@ export type PlusKontrakDetailSearch = {
     page?: number
 }
 
-const LABEL_JENIS_ADDENDUM: Record<string, string> = {
-    teknis: 'Teknis',
-    biaya: 'Biaya',
-    waktu: 'Waktu',
-    teknis_biaya: 'Teknis & biaya',
-    lainnya: 'Lainnya',
-}
-
-const LABEL_STATUS_ADDENDUM: Record<string, string> = {
-    draft: 'Draf',
-    diajukan: 'Diajukan',
-    diproses: 'Diproses',
-    disetujui: 'Disetujui',
-    ditolak: 'Ditolak',
-}
 
 /**
  * Detail kontrak di lingkungan arumanis+.

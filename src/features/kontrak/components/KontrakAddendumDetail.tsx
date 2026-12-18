@@ -1,4 +1,4 @@
-import { Link, useParams } from '@tanstack/react-router';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -9,18 +9,55 @@ import {
     Check,
     Clock,
     FileText,
+    PlayCircle,
     Plus,
+    Send,
     ShieldCheck,
+    Trash2,
     User,
     X,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { getKontrakAddendumById, updateKontrakAddendum, overrideKontrakAddendumKelengkapan, approveKontrakAddendum, rejectKontrakAddendum, updateAddendumAttachmentNumbers } from '../api/kontrak';
-import { ADDENDUM_ATTACHMENT_TYPES } from '../lib/addendum-constants';
+import {
+    approveKontrakAddendum,
+    deleteKontrakAddendum,
+    getKontrakAddendumById,
+    processKontrakAddendum,
+    rejectKontrakAddendum,
+    submitKontrakAddendum,
+    updateAddendumAttachmentNumbers,
+    updateKontrakAddendum,
+    overrideKontrakAddendumKelengkapan,
+    uploadKontrakAddendum,
+} from '../api/kontrak';
+import { getApiErrorMessage } from '@/lib/api-error-message';
+import {
+    aksiAddendum,
+    adaKesalahanForm,
+    deltaHariAddendum,
+    deltaNilaiAddendum,
+    formatDeltaHari,
+    formatDeltaNilai,
+    formatRupiahAddendum,
+    formatTanggalAddendum,
+    formatTanggalPanjangAddendum,
+    formatWaktuAddendum,
+    KELAS_STATUS_ADDENDUM,
+    labelJenisAddendum,
+    labelStatusAddendum,
+    TEKS_BANTUAN_OVERRIDE,
+    toastOverride,
+    validasiFormAddendum,
+    type KesalahanFormAddendum,
+} from '../lib/addendum-utils';
+import type { AddendumAttachmentType } from '../lib/addendum-constants';
 import { getDocumentTypes, getDocumentRegisters, createDocumentRegister, deleteDocumentRegister } from '@/features/pekerjaan/api/pekerjaan';
-import type { DocumentType, DocumentRegister } from '@/features/pekerjaan/types';
+import type { DocumentType } from '@/features/pekerjaan/types';
 import type { KontrakAddendum, KontrakAddendumPayload } from '../types';
 import { AddendumDocumentChecklist } from './AddendumDocumentChecklist';
+import { AddendumFormFields } from './AddendumFormFields';
+import { ConfirmAddendumDialog, RejectAddendumDialog } from './AddendumWorkflowDialogs';
+import { invalidateAddendumQueries } from './addendum-cache';
 import { useAuthStore } from '@/stores/auth-stores';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -44,84 +81,40 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { CurrencyInput } from '@/components/shared/CurrencyInput';
 import { DatePickerField } from '@/components/shared/DatePickerField';
-
-const statusClass: Record<string, string> = {
-    draft: 'bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/20',
-    diajukan: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20',
-    diproses: 'bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20',
-    disetujui: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20',
-    ditolak: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20',
-};
-
-const jenisLabel: Record<string, string> = {
-    teknis: 'Teknis',
-    biaya: 'Biaya',
-    waktu: 'Waktu',
-    teknis_biaya: 'Teknis & Biaya',
-    lainnya: 'Lainnya',
-};
-
-const formatDate = (value?: string | null) => {
-    if (!value) return '-';
-    return new Date(value).toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    });
-};
-
-const formatDateTime = (value?: string | null) => {
-    if (!value) return '-';
-    return new Date(value).toLocaleString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
-};
-
-const formatCurrency = (value?: number | null) =>
-    new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 20,
-    }).format(value || 0);
 
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
     return (
         <div className="grid grid-cols-1 gap-1 border-b border-border/50 py-3 last:border-0 sm:grid-cols-3">
             <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
-            <span className="text-sm font-medium sm:col-span-2 break-words">{value ?? '-'}</span>
+            <span className="text-sm font-medium sm:col-span-2 break-words">{value ?? '—'}</span>
         </div>
     );
 }
 
+type Konfirmasi = {
+    judul: string;
+    deskripsi: string;
+    label: string;
+    destructive?: boolean;
+    jalankan: () => void;
+} | null;
+
 export default function KontrakAddendumDetail() {
     const { id } = useParams({ strict: false });
+    const navigate = useNavigate();
     const queryClient = useQueryClient();
     const user = useAuthStore((state) => state.auth.user);
-    const isAdmin = Boolean(user?.roles?.includes('admin'));
+    const roles = user?.roles?.map((role) => role.toLowerCase()) ?? [];
+    const isAdmin = roles.includes('admin');
+    const isPengawas = roles.includes('pengawas');
 
-    const { data: addendum, isLoading, error } = useQuery({
+    const { data: addendum, isLoading, error, refetch } = useQuery({
         queryKey: ['kontrak-addendum', id],
         queryFn: () => getKontrakAddendumById(Number(id)),
         enabled: Boolean(id),
@@ -129,22 +122,26 @@ export default function KontrakAddendumDetail() {
 
     const [editOpen, setEditOpen] = useState(false);
     const [editForm, setEditForm] = useState<KontrakAddendumPayload | null>(null);
+    const [editErrors, setEditErrors] = useState<KesalahanFormAddendum>({});
     const [rejectOpen, setRejectOpen] = useState(false);
-    const [editingNumbers, setEditingNumbers] = useState(false);
-    const [numbersForm, setNumbersForm] = useState<Record<string, { nomor: string; tanggal: string }>>({});
+    const [konfirmasi, setKonfirmasi] = useState<Konfirmasi>(null);
+    const [uploadingType, setUploadingType] = useState<string | null>(null);
     const [registerOpen, setRegisterOpen] = useState(false);
     const [regForm, setRegForm] = useState({ type_id: '', nomor: '', tanggal: '', description: '' });
 
-    const invalidate = () => queryClient.invalidateQueries({ queryKey: ['kontrak-addendum', id] });
+    const invalidate = () => invalidateAddendumQueries(queryClient, {
+        addendumId: id,
+        kontrakId: addendum?.kontrak_id ?? addendum?.kontrak?.id,
+    });
 
     const overrideMutation = useMutation({
         mutationFn: ({ id: addendumId, kelengkapan_override }: { id: number; kelengkapan_override: boolean }) =>
             overrideKontrakAddendumKelengkapan(addendumId, kelengkapan_override),
-        onSuccess: () => {
-            toast.success('Kelengkapan di-override');
+        onSuccess: (_r, variables) => {
+            toast.success(toastOverride(variables.kelengkapan_override));
             invalidate();
         },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal mengubah override kelengkapan'),
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal mengubah override kelengkapan')),
     });
 
     const updateMutation = useMutation({
@@ -154,26 +151,58 @@ export default function KontrakAddendumDetail() {
             setEditOpen(false);
             invalidate();
         },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal memperbarui addendum'),
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal memperbarui addendum')),
+    });
+
+    const submitMutation = useMutation({
+        mutationFn: (addendumId: number) => submitKontrakAddendum(addendumId),
+        onSuccess: () => { toast.success('Addendum berhasil diajukan'); setKonfirmasi(null); invalidate(); },
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal mengajukan addendum')),
+    });
+
+    const processMutation = useMutation({
+        mutationFn: (target: KontrakAddendum) =>
+            processKontrakAddendum(target.id, { nomor_addendum: target.nomor_addendum?.trim() || undefined }),
+        onSuccess: () => { toast.success('Addendum diproses'); setKonfirmasi(null); invalidate(); },
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal memproses addendum')),
     });
 
     const approveMutation = useMutation({
-        mutationFn: ({ id: addendumId, nomor_addendum }: { id: number; nomor_addendum?: string }) =>
-            approveKontrakAddendum(addendumId, nomor_addendum ? { nomor_addendum } : {}),
-        onSuccess: () => {
-            toast.success('Addendum disetujui');
-            invalidate();
-        },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal menyetujui addendum'),
+        mutationFn: (target: KontrakAddendum) =>
+            approveKontrakAddendum(target.id, { nomor_addendum: target.nomor_addendum?.trim() || undefined }),
+        onSuccess: () => { toast.success('Addendum disetujui'); setKonfirmasi(null); invalidate(); },
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal menyetujui addendum')),
     });
 
     const rejectMutation = useMutation({
-        mutationFn: (addendumId: number) => rejectKontrakAddendum(addendumId),
+        mutationFn: ({ addendumId, alasan }: { addendumId: number; alasan: string }) =>
+            rejectKontrakAddendum(addendumId, alasan),
+        onSuccess: () => { toast.success('Addendum ditolak'); setRejectOpen(false); invalidate(); },
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal menolak addendum')),
+    });
+
+    const deleteMutation = useMutation({
+        mutationFn: (addendumId: number) => deleteKontrakAddendum(addendumId),
         onSuccess: () => {
-            toast.success('Addendum ditolak');
+            toast.success('Draft addendum dihapus');
+            setKonfirmasi(null);
             invalidate();
+            void navigate({ to: '/kontrak-addendums' });
         },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal menolak addendum'),
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal menghapus draft addendum')),
+    });
+
+    const uploadMutation = useMutation({
+        mutationFn: ({ type, file }: { type: AddendumAttachmentType; file: File }) => {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('type', type);
+            return uploadKontrakAddendum(Number(id), formData);
+        },
+        onMutate: ({ type }) => setUploadingType(type),
+        onSuccess: () => { toast.success('Dokumen addendum berhasil diunggah'); invalidate(); },
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal mengunggah dokumen addendum')),
+        onSettled: () => setUploadingType(null),
     });
 
     const { data: documentTypes } = useQuery({
@@ -203,60 +232,58 @@ export default function KontrakAddendumDetail() {
             toast.success('Nomor dokumen ditambahkan');
             setRegisterOpen(false);
             setRegForm({ type_id: '', nomor: '', tanggal: '', description: '' });
-            queryClient.invalidateQueries({ queryKey: ['kontrak-addendum', id, 'registers'] });
+            void queryClient.invalidateQueries({ queryKey: ['kontrak-addendum', id, 'registers'] });
+            invalidate();
         },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal menambahkan nomor dokumen'),
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal menambahkan nomor dokumen')),
     });
 
     const updateNumbersMutation = useMutation({
         mutationFn: (numbers: Record<string, { nomor?: string; tanggal?: string }>) =>
             updateAddendumAttachmentNumbers(Number(id), { numbers }),
-        onSuccess: () => {
-            toast.success('Nomor dokumen diperbarui');
-            setEditingNumbers(false);
-            invalidate();
-        },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal memperbarui nomor dokumen'),
+        onSuccess: () => { toast.success('Nomor dokumen diperbarui'); invalidate(); },
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal memperbarui nomor dokumen')),
     });
 
     const deleteRegisterMutation = useMutation({
         mutationFn: (registerId: number) => deleteDocumentRegister(registerId),
         onSuccess: () => {
             toast.success('Nomor dokumen dihapus');
-            queryClient.invalidateQueries({ queryKey: ['kontrak-addendum', id, 'registers'] });
+            void queryClient.invalidateQueries({ queryKey: ['kontrak-addendum', id, 'registers'] });
+            invalidate();
         },
-        onError: (error: any) => toast.error(error?.response?.data?.message || 'Gagal menghapus nomor dokumen'),
+        onError: (err) => toast.error(getApiErrorMessage(err, 'Gagal menghapus nomor dokumen')),
     });
 
-    const handleReject = () => {
-        if (!addendum) return;
-        rejectMutation.mutate(addendum.id);
-        setRejectOpen(false);
-    };
-
-    const openEdit = (addendum: KontrakAddendum) => {
+    const openEdit = (target: KontrakAddendum) => {
         setEditForm({
-            addendum_ke: addendum.addendum_ke,
-            nomor_addendum: addendum.nomor_addendum || '',
-            tanggal_addendum: addendum.tanggal_addendum,
-            jenis_addendum: addendum.jenis_addendum,
-            alasan: addendum.alasan || '',
-            deskripsi_perubahan: addendum.deskripsi_perubahan || '',
-            nilai_kontrak_sebelum: addendum.nilai_kontrak_sebelum ?? undefined,
-            nilai_kontrak_sesudah: addendum.nilai_kontrak_sesudah ?? undefined,
-            tgl_selesai_sebelum: addendum.tgl_selesai_sebelum || undefined,
-            tgl_selesai_sesudah: addendum.tgl_selesai_sesudah || undefined,
+            addendum_ke: target.addendum_ke,
+            nomor_addendum: target.nomor_addendum || '',
+            tanggal_addendum: target.tanggal_addendum?.slice(0, 10) || '',
+            jenis_addendum: target.jenis_addendum,
+            alasan: target.alasan || '',
+            deskripsi_perubahan: target.deskripsi_perubahan || '',
+            nilai_kontrak_sebelum: target.nilai_kontrak_sebelum ?? undefined,
+            nilai_kontrak_sesudah: target.nilai_kontrak_sesudah ?? undefined,
+            tgl_selesai_sebelum: target.tgl_selesai_sebelum?.slice(0, 10) || undefined,
+            tgl_selesai_sesudah: target.tgl_selesai_sesudah?.slice(0, 10) || undefined,
+            // Nomor lampiran dan item dikirim ulang agar edit tidak menghapusnya.
+            attachment_nomors: target.attachment_nomors ?? undefined,
+            items: target.items ?? undefined,
         });
+        setEditErrors({});
         setEditOpen(true);
     };
 
-    const openApprove = () => {
-        if (!addendum) return;
-        // Setujui langsung — nomor hasil generate pengawas dipertahankan bila ada.
-        approveMutation.mutate({
-            id: addendum.id,
-            nomor_addendum: addendum.nomor_addendum?.trim() || undefined,
-        });
+    const handleUpdate = () => {
+        if (!editForm) return;
+        const hasil = validasiFormAddendum(editForm);
+        setEditErrors(hasil);
+        if (adaKesalahanForm(hasil)) {
+            toast.error('Periksa kembali isian form addendum.');
+            return;
+        }
+        updateMutation.mutate(editForm);
     };
 
     if (isLoading) {
@@ -277,10 +304,15 @@ export default function KontrakAddendumDetail() {
                 <Header />
                 <Main>
                     <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-center">
-                        <p className="font-medium text-destructive">Addendum tidak ditemukan atau gagal dimuat.</p>
-                        <Button variant="outline" className="mt-4" asChild>
-                            <Link to="/kontrak-addendums">Kembali ke daftar</Link>
-                        </Button>
+                        <p className="font-medium text-destructive">
+                            {error ? getApiErrorMessage(error, 'Addendum gagal dimuat.') : 'Addendum tidak ditemukan.'}
+                        </p>
+                        <div className="mt-4 flex justify-center gap-2">
+                            <Button variant="outline" onClick={() => void refetch()}>Coba lagi</Button>
+                            <Button variant="outline" asChild>
+                                <Link to="/kontrak-addendums">Kembali ke daftar</Link>
+                            </Button>
+                        </div>
                     </div>
                 </Main>
             </>
@@ -288,6 +320,12 @@ export default function KontrakAddendumDetail() {
     }
 
     const items = addendum.items ?? [];
+    const aksi = aksiAddendum(addendum, { isAdmin, isPengawas });
+    const aksiPending = submitMutation.isPending || processMutation.isPending
+        || approveMutation.isPending || rejectMutation.isPending || deleteMutation.isPending;
+    const deltaNilai = deltaNilaiAddendum(addendum.nilai_kontrak_sebelum, addendum.nilai_kontrak_sesudah);
+    const deltaHari = deltaHariAddendum(addendum.tgl_selesai_sebelum, addendum.tgl_selesai_sesudah);
+    const adaAksi = aksi.canSubmit || aksi.canEdit || aksi.canProcess || aksi.canApprove || aksi.canReject || aksi.canDelete;
 
     return (
         <>
@@ -304,66 +342,136 @@ export default function KontrakAddendumDetail() {
                         <h1 className="text-2xl font-bold tracking-tight">
                             Addendum ke-{addendum.addendum_ke}
                         </h1>
-                        <Badge variant="outline" className={statusClass[addendum.status] || statusClass.draft}>
-                            {addendum.status}
+                        <Badge variant="outline" className={KELAS_STATUS_ADDENDUM[addendum.status] || KELAS_STATUS_ADDENDUM.draft}>
+                            {labelStatusAddendum(addendum.status)}
                         </Badge>
+                        {addendum.kelengkapan_override && (
+                            <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300">
+                                Override kelengkapan aktif
+                            </Badge>
+                        )}
                     </div>
                     <p className="text-muted-foreground">
                         {addendum.nomor_addendum || 'Nomor addendum belum ditetapkan'}
                     </p>
+                    <p className="text-xs text-muted-foreground">
+                        Alur addendum: Draft → Diajukan → Diproses → Disetujui. Penolakan dari
+                        Diajukan atau Diproses wajib beralasan; mengedit addendum Ditolak
+                        mengembalikannya menjadi Draft.
+                    </p>
                 </div>
 
-                {isAdmin && addendum.status !== 'disetujui' && (
+                {addendum.status === 'ditolak' && addendum.alasan_penolakan && (
+                    <Card className="mb-6 border-destructive/30 bg-destructive/5">
+                        <CardContent className="pt-6">
+                            <p className="text-sm font-medium text-destructive">Alasan penolakan</p>
+                            <p className="mt-1 text-sm">{addendum.alasan_penolakan}</p>
+                        </CardContent>
+                    </Card>
+                )}
+
+                {adaAksi && (
                     <Card className="mb-6 border-primary/30 bg-primary/5">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-base">
                                 <ShieldCheck className="h-5 w-5 text-primary" />
-                                Aksi Admin
+                                Aksi Addendum
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <div className="flex items-center justify-between gap-4 rounded-lg border bg-background px-4 py-3">
-                                <div>
-                                    <p className="text-sm font-medium">Override Kelengkapan Dokumen</p>
-                                    <p className="text-xs text-muted-foreground">
-                                        Tandai kelengkapan lengkap meski belum semua dokumen diunggah.
-                                    </p>
+                            {isAdmin && (addendum.status === 'draft' || addendum.status === 'diajukan') && (
+                                <div className="flex items-center justify-between gap-4 rounded-lg border bg-background px-4 py-3">
+                                    <div>
+                                        <p className="text-sm font-medium">Override Kelengkapan Lampiran</p>
+                                        <p className="text-xs text-muted-foreground">{TEKS_BANTUAN_OVERRIDE}</p>
+                                    </div>
+                                    <Switch
+                                        aria-label="Override kelengkapan lampiran"
+                                        checked={Boolean(addendum.kelengkapan_override)}
+                                        onCheckedChange={(checked) =>
+                                            overrideMutation.mutate({ id: addendum.id, kelengkapan_override: checked })}
+                                        disabled={overrideMutation.isPending}
+                                    />
                                 </div>
-                                <Switch
-                                    checked={Boolean(addendum.kelengkapan_override)}
-                                    onCheckedChange={(checked) =>
-                                        overrideMutation.mutate({ id: addendum.id, kelengkapan_override: checked })
-                                    }
-                                    disabled={overrideMutation.isPending}
-                                />
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                                <Button
-                                    variant="outline"
-                                    onClick={() => openEdit(addendum)}
-                                    disabled={updateMutation.isPending}
-                                >
-                                    <FileText className="mr-2 h-4 w-4" />
-                                    Edit Data & Nilai
-                                </Button>
-                                {addendum.status !== 'disetujui' && (
-                                    <Button
-                                        className="bg-emerald-600 text-white hover:bg-emerald-700"
-                                        onClick={openApprove}
-                                        disabled={approveMutation.isPending}
-                                    >
-                                        <Check className="mr-2 h-4 w-4" />
-                                        Setujui Langsung
+                            )}
+                            <div className="flex flex-wrap items-center gap-2">
+                                {aksi.canEdit && (
+                                    <Button variant="outline" onClick={() => openEdit(addendum)} disabled={updateMutation.isPending}>
+                                        <FileText className="mr-2 h-4 w-4" />
+                                        Edit Data & Nilai
                                     </Button>
                                 )}
-                                <Button
-                                    variant="destructive"
-                                    onClick={() => setRejectOpen(true)}
-                                    disabled={rejectMutation.isPending}
-                                >
-                                    <X className="mr-2 h-4 w-4" />
-                                    Tolak
-                                </Button>
+                                {aksi.canSubmit && (
+                                    <Button
+                                        disabled={aksiPending}
+                                        onClick={() => setKonfirmasi({
+                                            judul: 'Ajukan Addendum',
+                                            deskripsi: 'Addendum Draft akan diajukan. Nomor dan lampiran wajib harus lengkap, kecuali override kelengkapan aktif.',
+                                            label: 'Ajukan',
+                                            jalankan: () => submitMutation.mutate(addendum.id),
+                                        })}
+                                    >
+                                        <Send className="mr-2 h-4 w-4" />
+                                        Ajukan
+                                    </Button>
+                                )}
+                                {aksi.canProcess && (
+                                    <Button
+                                        disabled={aksiPending}
+                                        onClick={() => setKonfirmasi({
+                                            judul: 'Proses Addendum',
+                                            deskripsi: 'Addendum Diajukan akan diproses admin sebelum dapat disetujui.',
+                                            label: 'Proses',
+                                            jalankan: () => processMutation.mutate(addendum),
+                                        })}
+                                    >
+                                        <PlayCircle className="mr-2 h-4 w-4" />
+                                        Proses
+                                    </Button>
+                                )}
+                                {aksi.canApprove && (
+                                    <Button
+                                        className="bg-emerald-600 text-white hover:bg-emerald-700"
+                                        disabled={aksiPending}
+                                        onClick={() => setKonfirmasi({
+                                            judul: 'Setujui Addendum',
+                                            deskripsi: 'Addendum Diproses akan disetujui dan menjadi versi kontrak yang berlaku.',
+                                            label: 'Setujui',
+                                            jalankan: () => approveMutation.mutate(addendum),
+                                        })}
+                                    >
+                                        <Check className="mr-2 h-4 w-4" />
+                                        Setujui
+                                    </Button>
+                                )}
+                                {aksi.canReject && (
+                                    <Button
+                                        variant="destructive"
+                                        className="ml-4"
+                                        disabled={aksiPending}
+                                        onClick={() => setRejectOpen(true)}
+                                    >
+                                        <X className="mr-2 h-4 w-4" />
+                                        Tolak
+                                    </Button>
+                                )}
+                                {aksi.canDelete && (
+                                    <Button
+                                        variant="outline"
+                                        className="ml-4 border-destructive/40 text-destructive hover:bg-destructive/10"
+                                        disabled={aksiPending}
+                                        onClick={() => setKonfirmasi({
+                                            judul: 'Hapus Draft Addendum',
+                                            deskripsi: 'Draft addendum ini akan dihapus. Tindakan ini tidak dapat dibatalkan.',
+                                            label: 'Hapus Draft',
+                                            destructive: true,
+                                            jalankan: () => deleteMutation.mutate(addendum.id),
+                                        })}
+                                    >
+                                        <Trash2 className="mr-2 h-4 w-4" />
+                                        Hapus Draft
+                                    </Button>
+                                )}
                             </div>
                         </CardContent>
                     </Card>
@@ -379,15 +487,20 @@ export default function KontrakAddendumDetail() {
                         </CardHeader>
                         <CardContent>
                             <DetailRow label="Addendum Ke" value={addendum.addendum_ke} />
-                            <DetailRow label="Nomor Addendum" value={addendum.nomor_addendum} />
-                            <DetailRow label="Tanggal Addendum" value={formatDate(addendum.tanggal_addendum)} />
-                            <DetailRow label="Jenis Addendum" value={jenisLabel[addendum.jenis_addendum] || addendum.jenis_addendum} />
-                            <DetailRow label="Nilai Kontrak Sebelum" value={formatCurrency(addendum.nilai_kontrak_sebelum)} />
-                            <DetailRow label="Nilai Kontrak Sesudah" value={formatCurrency(addendum.nilai_kontrak_sesudah)} />
-                            <DetailRow label="Tgl. Selesai Sebelum" value={formatDate(addendum.tgl_selesai_sebelum)} />
-                            <DetailRow label="Tgl. Selesai Sesudah" value={formatDate(addendum.tgl_selesai_sesudah)} />
-                            <DetailRow label="Alasan" value={addendum.alasan} />
-                            <DetailRow label="Deskripsi Perubahan" value={addendum.deskripsi_perubahan} />
+                            <DetailRow label="Nomor Addendum" value={addendum.nomor_addendum || '—'} />
+                            <DetailRow label="Tanggal Addendum" value={formatTanggalPanjangAddendum(addendum.tanggal_addendum)} />
+                            <DetailRow label="Jenis Addendum" value={labelJenisAddendum(addendum.jenis_addendum)} />
+                            <DetailRow label="Nilai Kontrak Sebelum" value={formatRupiahAddendum(addendum.nilai_kontrak_sebelum)} />
+                            <DetailRow label="Nilai Kontrak Sesudah" value={formatRupiahAddendum(addendum.nilai_kontrak_sesudah)} />
+                            <DetailRow label="Selisih Nilai" value={formatDeltaNilai(deltaNilai)} />
+                            <DetailRow label="Tgl. Selesai Sebelum" value={formatTanggalAddendum(addendum.tgl_selesai_sebelum)} />
+                            <DetailRow label="Tgl. Selesai Sesudah" value={formatTanggalAddendum(addendum.tgl_selesai_sesudah)} />
+                            <DetailRow label="Selisih Waktu" value={formatDeltaHari(deltaHari)} />
+                            <DetailRow label="Alasan" value={addendum.alasan || '—'} />
+                            <DetailRow label="Deskripsi Perubahan" value={addendum.deskripsi_perubahan || '—'} />
+                            {addendum.alasan_penolakan && (
+                                <DetailRow label="Alasan Penolakan" value={addendum.alasan_penolakan} />
+                            )}
                         </CardContent>
                     </Card>
 
@@ -408,9 +521,9 @@ export default function KontrakAddendumDetail() {
                                             return pekerjaans.length > 0 ? pekerjaans.map((p) => (
                                                 <div key={p.id}>
                                                     <p className="font-medium">{p.nama_paket}</p>
-                                                    <p className="text-xs text-muted-foreground">{p.kode_rekening || '-'}</p>
+                                                    <p className="text-xs text-muted-foreground">{p.kode_rekening || '—'}</p>
                                                 </div>
-                                            )) : <p className="font-medium">-</p>;
+                                            )) : <p className="font-medium">—</p>;
                                         })()}
                                     </div>
                                 </div>
@@ -418,28 +531,28 @@ export default function KontrakAddendumDetail() {
                                     <Building2 className="mt-0.5 h-4 w-4 text-muted-foreground" />
                                     <div>
                                         <p className="text-xs uppercase text-muted-foreground">Penyedia</p>
-                                        <p className="font-medium">{addendum.kontrak?.penyedia?.nama || '-'}</p>
+                                        <p className="font-medium">{addendum.kontrak?.penyedia?.nama || '—'}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-2">
                                     <User className="mt-0.5 h-4 w-4 text-muted-foreground" />
                                     <div>
                                         <p className="text-xs uppercase text-muted-foreground">SPK / Kode Paket</p>
-                                        <p className="font-medium">{addendum.kontrak?.spk || addendum.kontrak?.kode_paket || '-'}</p>
+                                        <p className="font-medium">{addendum.kontrak?.spk || addendum.kontrak?.kode_paket || '—'}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-2">
                                     <Calendar className="mt-0.5 h-4 w-4 text-muted-foreground" />
                                     <div>
                                         <p className="text-xs uppercase text-muted-foreground">Nilai Kontrak Utama</p>
-                                        <p className="font-medium">{formatCurrency(addendum.kontrak?.nilai_kontrak)}</p>
+                                        <p className="font-medium">{formatRupiahAddendum(addendum.kontrak?.nilai_kontrak)}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-2">
                                     <Calendar className="mt-0.5 h-4 w-4 text-muted-foreground" />
                                     <div>
                                         <p className="text-xs uppercase text-muted-foreground">Tgl. Selesai Kontrak</p>
-                                        <p className="font-medium">{formatDate(addendum.kontrak?.tgl_selesai)}</p>
+                                        <p className="font-medium">{formatTanggalAddendum(addendum.kontrak?.tgl_selesai)}</p>
                                     </div>
                                 </div>
                             </CardContent>
@@ -455,17 +568,24 @@ export default function KontrakAddendumDetail() {
                             <CardContent className="space-y-3 text-sm">
                                 <div>
                                     <p className="text-xs uppercase text-muted-foreground">Dibuat oleh</p>
-                                    <p className="font-medium">{addendum.creator?.name || '-'}</p>
-                                    <p className="text-xs text-muted-foreground">{formatDateTime(addendum.created_at)}</p>
+                                    <p className="font-medium">{addendum.creator?.name || '—'}</p>
+                                    <p className="text-xs text-muted-foreground">{formatWaktuAddendum(addendum.created_at)}</p>
                                 </div>
                                 <div>
                                     <p className="text-xs uppercase text-muted-foreground">Disetujui oleh</p>
-                                    <p className="font-medium">{addendum.approver?.name || '-'}</p>
-                                    <p className="text-xs text-muted-foreground">{formatDateTime(addendum.approved_at)}</p>
+                                    <p className="font-medium">{addendum.approver?.name || '—'}</p>
+                                    <p className="text-xs text-muted-foreground">{formatWaktuAddendum(addendum.approved_at)}</p>
                                 </div>
+                                {addendum.rejected_at && (
+                                    <div>
+                                        <p className="text-xs uppercase text-muted-foreground">Ditolak oleh</p>
+                                        <p className="font-medium">{addendum.rejector?.name || '—'}</p>
+                                        <p className="text-xs text-muted-foreground">{formatWaktuAddendum(addendum.rejected_at)}</p>
+                                    </div>
+                                )}
                                 <div>
                                     <p className="text-xs uppercase text-muted-foreground">Terakhir diperbarui</p>
-                                    <p className="font-medium">{formatDateTime(addendum.updated_at)}</p>
+                                    <p className="font-medium">{formatWaktuAddendum(addendum.updated_at)}</p>
                                 </div>
                             </CardContent>
                         </Card>
@@ -480,9 +600,12 @@ export default function KontrakAddendumDetail() {
                         <AddendumDocumentChecklist
                             attachments={addendum.attachments}
                             attachmentNomors={addendum.attachment_nomors}
-                            isAdmin={isAdmin}
+                            isAdmin={isAdmin && aksi.canEdit}
                             savingNumbers={updateNumbersMutation.isPending}
-                            onSaveNumbers={async (numbers) => updateNumbersMutation.mutateAsync(numbers)}
+                            onSaveNumbers={async (numbers) => { await updateNumbersMutation.mutateAsync(numbers); }}
+                            canUpload={aksi.canEdit}
+                            uploadingType={uploadingType}
+                            onUpload={(type, file) => uploadMutation.mutate({ type, file })}
                         />
                     </CardContent>
                 </Card>
@@ -491,7 +614,7 @@ export default function KontrakAddendumDetail() {
                     <CardHeader>
                         <div className="flex items-center justify-between">
                             <CardTitle className="text-base">Nomor Dokumen Terkait</CardTitle>
-                            {isAdmin && (
+                            {isAdmin && aksi.canEdit && (
                                 <Button variant="outline" size="sm" onClick={() => setRegisterOpen(true)}>
                                     <Plus className="mr-2 h-4 w-4" />
                                     Tambah Nomor Dokumen
@@ -512,22 +635,24 @@ export default function KontrakAddendumDetail() {
                                         <TableHead>Nomor</TableHead>
                                         <TableHead>Tanggal</TableHead>
                                         <TableHead>Keterangan</TableHead>
-                                        {isAdmin && <TableHead className="text-right">Aksi</TableHead>}
+                                        {isAdmin && aksi.canEdit && <TableHead className="text-right">Aksi</TableHead>}
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {registers.map((register) => (
                                         <TableRow key={register.id}>
-                                            <TableCell className="font-medium">{register.type?.name || '-'}</TableCell>
+                                            <TableCell className="font-medium">{register.type?.name || '—'}</TableCell>
                                             <TableCell className="font-mono text-xs">{register.nomor}</TableCell>
-                                            <TableCell className="whitespace-nowrap">{formatDate(register.tanggal)}</TableCell>
-                                            <TableCell>{register.description || '-'}</TableCell>
-                                            {isAdmin && (
+                                            <TableCell className="whitespace-nowrap">{formatTanggalAddendum(register.tanggal)}</TableCell>
+                                            <TableCell>{register.description || '—'}</TableCell>
+                                            {isAdmin && aksi.canEdit && (
                                                 <TableCell className="text-right">
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        title="Hapus"
+                                                        title="Hapus nomor dokumen"
+                                                        aria-label={`Hapus nomor dokumen ${register.nomor}`}
+                                                        disabled={deleteRegisterMutation.isPending}
                                                         onClick={() => deleteRegisterMutation.mutate(register.id)}
                                                     >
                                                         <X className="h-4 w-4" />
@@ -565,17 +690,17 @@ export default function KontrakAddendumDetail() {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {items.map((item) => (
-                                        <TableRow key={item.id}>
-                                            <TableCell className="font-medium">{item.nama_item || '-'}</TableCell>
-                                            <TableCell>{item.spesifikasi_sebelum || '-'}</TableCell>
-                                            <TableCell>{item.spesifikasi_sesudah || '-'}</TableCell>
-                                            <TableCell className="text-right">{item.volume_sebelum ?? '-'}</TableCell>
-                                            <TableCell className="text-right">{item.volume_sesudah ?? '-'}</TableCell>
-                                            <TableCell className="text-right">{formatCurrency(item.harga_sebelum)}</TableCell>
-                                            <TableCell className="text-right">{formatCurrency(item.harga_sesudah)}</TableCell>
-                                            <TableCell className="text-right">{formatCurrency(item.subtotal_sebelum)}</TableCell>
-                                            <TableCell className="text-right">{formatCurrency(item.subtotal_sesudah)}</TableCell>
+                                    {items.map((item, index) => (
+                                        <TableRow key={item.id ?? index}>
+                                            <TableCell className="font-medium">{item.nama_item || '—'}</TableCell>
+                                            <TableCell>{item.spesifikasi_sebelum || '—'}</TableCell>
+                                            <TableCell>{item.spesifikasi_sesudah || '—'}</TableCell>
+                                            <TableCell className="text-right">{item.volume_sebelum ?? '—'}</TableCell>
+                                            <TableCell className="text-right">{item.volume_sesudah ?? '—'}</TableCell>
+                                            <TableCell className="text-right">{formatRupiahAddendum(item.harga_sebelum)}</TableCell>
+                                            <TableCell className="text-right">{formatRupiahAddendum(item.harga_sesudah)}</TableCell>
+                                            <TableCell className="text-right">{formatRupiahAddendum(item.subtotal_sebelum)}</TableCell>
+                                            <TableCell className="text-right">{formatRupiahAddendum(item.subtotal_sesudah)}</TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>
@@ -589,111 +714,46 @@ export default function KontrakAddendumDetail() {
                         <DialogHeader>
                             <DialogTitle>Edit Data Addendum</DialogTitle>
                             <DialogDescription>
-                                Ubah nilai kontrak, tanggal selesai, dan detail addendum sebelum disetujui.
+                                {addendum.status === 'ditolak'
+                                    ? 'Menyimpan perubahan mengembalikan addendum Ditolak menjadi Draft.'
+                                    : 'Ubah nilai kontrak, tanggal selesai, dan detail addendum.'}
+                                {' '}Nomor lampiran yang sudah tercatat tetap dipertahankan.
                             </DialogDescription>
                         </DialogHeader>
                         {editForm && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label>Addendum ke</Label>
-                                    <Input
-                                        type="number"
-                                        min={1}
-                                        value={editForm.addendum_ke}
-                                        onChange={(event) => setEditForm((prev) => prev && ({ ...prev, addendum_ke: Number(event.target.value) }))}
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>Tanggal Addendum</Label>
-                                    <DatePickerField
-                                        value={editForm.tanggal_addendum}
-                                        onChange={(tanggal_addendum) => setEditForm((prev) => prev && ({ ...prev, tanggal_addendum }))}
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>Nilai Sebelum</Label>
-                                    <CurrencyInput
-                                        name="nilai_kontrak_sebelum"
-                                        value={editForm.nilai_kontrak_sebelum || 0}
-                                        onChange={(name, value) => setEditForm((prev) => prev && ({ ...prev, [name]: value }))}
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>Nilai Sesudah</Label>
-                                    <CurrencyInput
-                                        name="nilai_kontrak_sesudah"
-                                        value={editForm.nilai_kontrak_sesudah || 0}
-                                        onChange={(name, value) => setEditForm((prev) => prev && ({ ...prev, [name]: value }))}
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>Tgl. Selesai Sebelum</Label>
-                                    <DatePickerField
-                                        value={editForm.tgl_selesai_sebelum || ''}
-                                        onChange={(tgl_selesai_sebelum) => setEditForm((prev) => prev && ({ ...prev, tgl_selesai_sebelum }))}
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>Tgl. Selesai Sesudah</Label>
-                                    <DatePickerField
-                                        value={editForm.tgl_selesai_sesudah || ''}
-                                        onChange={(tgl_selesai_sesudah) => setEditForm((prev) => prev && ({ ...prev, tgl_selesai_sesudah }))}
-                                    />
-                                </div>
-                                <div className="md:col-span-2 space-y-2">
-                                    <Label>Nomor Addendum</Label>
-                                    <Input
-                                        value={editForm.nomor_addendum || ''}
-                                        onChange={(event) => setEditForm((prev) => prev && ({ ...prev, nomor_addendum: event.target.value }))}
-                                    />
-                                </div>
-                                <div className="md:col-span-2 space-y-2">
-                                    <Label>Alasan</Label>
-                                    <Textarea
-                                        value={editForm.alasan || ''}
-                                        onChange={(event) => setEditForm((prev) => prev && ({ ...prev, alasan: event.target.value }))}
-                                    />
-                                </div>
-                                <div className="md:col-span-2 space-y-2">
-                                    <Label>Deskripsi Perubahan</Label>
-                                    <Textarea
-                                        value={editForm.deskripsi_perubahan || ''}
-                                        onChange={(event) => setEditForm((prev) => prev && ({ ...prev, deskripsi_perubahan: event.target.value }))}
-                                    />
-                                </div>
-                            </div>
+                            <AddendumFormFields
+                                form={editForm}
+                                onChange={setEditForm}
+                                errors={editErrors}
+                            />
                         )}
                         <DialogFooter>
-                            <Button variant="outline" onClick={() => setEditOpen(false)}>
+                            <Button variant="outline" onClick={() => setEditOpen(false)} disabled={updateMutation.isPending}>
                                 Batal
                             </Button>
-                            <Button onClick={() => editForm && updateMutation.mutate(editForm)} disabled={updateMutation.isPending}>
-                                Simpan Perubahan
+                            <Button onClick={handleUpdate} disabled={updateMutation.isPending}>
+                                {updateMutation.isPending ? 'Menyimpan…' : 'Simpan Perubahan'}
                             </Button>
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
 
-                <AlertDialog open={rejectOpen} onOpenChange={setRejectOpen}>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Tolak Addendum</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                Anda yakin ingin menolak addendum ini? Pengawas dapat memperbaiki dan mengajukan kembali.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Batal</AlertDialogCancel>
-                            <AlertDialogAction
-                                onClick={handleReject}
-                                disabled={rejectMutation.isPending}
-                                className="bg-destructive text-white hover:bg-destructive/90"
-                            >
-                                Tolak
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
+                <RejectAddendumDialog
+                    open={rejectOpen}
+                    onOpenChange={setRejectOpen}
+                    pending={rejectMutation.isPending}
+                    onConfirm={(alasan) => rejectMutation.mutate({ addendumId: addendum.id, alasan })}
+                />
+                <ConfirmAddendumDialog
+                    open={Boolean(konfirmasi)}
+                    onOpenChange={(open) => { if (!open) setKonfirmasi(null); }}
+                    title={konfirmasi?.judul ?? ''}
+                    description={konfirmasi?.deskripsi ?? ''}
+                    confirmLabel={konfirmasi?.label ?? 'Lanjutkan'}
+                    destructive={konfirmasi?.destructive}
+                    pending={aksiPending}
+                    onConfirm={() => konfirmasi?.jalankan()}
+                />
 
                 <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
                     <DialogContent className="sm:max-w-[520px]">
@@ -710,7 +770,7 @@ export default function KontrakAddendumDetail() {
                                     value={regForm.type_id}
                                     onValueChange={(value) => setRegForm((prev) => ({ ...prev, type_id: value }))}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger aria-label="Jenis Dokumen">
                                         <SelectValue placeholder="Pilih jenis dokumen" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -723,8 +783,9 @@ export default function KontrakAddendumDetail() {
                                 </Select>
                             </div>
                             <div className="space-y-2">
-                                <Label>Nomor</Label>
+                                <Label htmlFor="nomor-register">Nomor</Label>
                                 <Input
+                                    id="nomor-register"
                                     value={regForm.nomor}
                                     onChange={(event) => setRegForm((prev) => ({ ...prev, nomor: event.target.value }))}
                                     placeholder="Nomor dokumen"
@@ -732,22 +793,22 @@ export default function KontrakAddendumDetail() {
                             </div>
                             <div className="space-y-2">
                                 <Label>Tanggal</Label>
-                                <Input
-                                    type="date"
+                                <DatePickerField
                                     value={regForm.tanggal}
-                                    onChange={(event) => setRegForm((prev) => ({ ...prev, tanggal: event.target.value }))}
+                                    onChange={(tanggal) => setRegForm((prev) => ({ ...prev, tanggal }))}
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label>Keterangan</Label>
+                                <Label htmlFor="keterangan-register">Keterangan</Label>
                                 <Textarea
+                                    id="keterangan-register"
                                     value={regForm.description}
                                     onChange={(event) => setRegForm((prev) => ({ ...prev, description: event.target.value }))}
                                 />
                             </div>
                         </div>
                         <DialogFooter>
-                            <Button variant="outline" onClick={() => setRegisterOpen(false)}>
+                            <Button variant="outline" onClick={() => setRegisterOpen(false)} disabled={createRegisterMutation.isPending}>
                                 Batal
                             </Button>
                             <Button
@@ -759,7 +820,7 @@ export default function KontrakAddendumDetail() {
                                 })}
                                 disabled={createRegisterMutation.isPending || !regForm.type_id || !regForm.nomor || !regForm.tanggal}
                             >
-                                Simpan
+                                {createRegisterMutation.isPending ? 'Menyimpan…' : 'Simpan'}
                             </Button>
                         </DialogFooter>
                     </DialogContent>
