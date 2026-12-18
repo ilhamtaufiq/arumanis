@@ -6,6 +6,7 @@ import {
     getEmbeddedBuildInfo,
     hardReloadApp,
     markReloadPending,
+    RELOAD_PENDING_TTL_MS,
     rememberBuildId,
     shouldShowBuildUpdate,
     type AppBuildInfo,
@@ -33,6 +34,7 @@ type UseAppVersionCheckOptions = {
  */
 export function useAppVersionCheck({ enabled = true }: UseAppVersionCheckOptions = {}) {
     const reloadStarted = useRef(false)
+    const reloadFailsafeId = useRef<number | null>(null)
     const [state, setState] = useState<AppVersionState>(() => ({
         embedded: getEmbeddedBuildInfo(),
         remote: null,
@@ -54,6 +56,22 @@ export function useAppVersionCheck({ enabled = true }: UseAppVersionCheckOptions
         if (!dimulai) {
             reloadStarted.current = false
             setState((current) => ({ ...current, isReloading: false }))
+            return
+        }
+
+        // Pengaman bila reload ternyata tidak berpindah halaman: kembalikan
+        // banner agar Refresh bisa ditekan lagi, bukan overlay tanpa akhir.
+        reloadFailsafeId.current = window.setTimeout(() => {
+            reloadStarted.current = false
+            setState((current) => ({ ...current, isReloading: false }))
+        }, RELOAD_PENDING_TTL_MS)
+    }, [])
+
+    useEffect(() => {
+        return () => {
+            if (reloadFailsafeId.current !== null) {
+                window.clearTimeout(reloadFailsafeId.current)
+            }
         }
     }, [])
 

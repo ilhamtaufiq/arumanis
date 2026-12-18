@@ -1,15 +1,26 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+    clearReloadPendingOnBoot,
     hasNewBuildAvailable,
     isAssetLoadError,
     isChunkLoadError,
+    isReloadPending,
     isValidBuildId,
+    markReloadPending,
     MAX_AUTO_RELOAD_ATTEMPTS,
+    RELOAD_ATTEMPT_KEY,
+    RELOAD_PENDING_KEY,
+    RELOAD_PENDING_TTL_MS,
     shouldShowBuildUpdate,
 } from '../app-cache'
 
 describe('app-cache', () => {
+    beforeEach(() => {
+        sessionStorage.clear()
+    })
+
     afterEach(() => {
+        sessionStorage.clear()
         vi.unstubAllEnvs()
     })
 
@@ -64,6 +75,37 @@ describe('app-cache', () => {
 
     it('limits automatic reload attempts', () => {
         expect(MAX_AUTO_RELOAD_ATTEMPTS).toBeGreaterThan(0)
+    })
+
+    it('reads a fresh reload pending flag as pending', () => {
+        markReloadPending()
+
+        expect(isReloadPending()).toBe(true)
+        expect(Number(sessionStorage.getItem(RELOAD_PENDING_KEY))).toBeGreaterThan(1)
+    })
+
+    it('expires and clears a reload pending flag older than its TTL', () => {
+        sessionStorage.setItem(RELOAD_PENDING_KEY, String(Date.now() - RELOAD_PENDING_TTL_MS - 1))
+
+        expect(isReloadPending()).toBe(false)
+        expect(sessionStorage.getItem(RELOAD_PENDING_KEY)).toBeNull()
+    })
+
+    it('expires and clears the legacy reload pending flag without a timestamp', () => {
+        sessionStorage.setItem(RELOAD_PENDING_KEY, '1')
+
+        expect(isReloadPending()).toBe(false)
+        expect(sessionStorage.getItem(RELOAD_PENDING_KEY)).toBeNull()
+    })
+
+    it('clears only the pending flag on boot and keeps the attempt counter', () => {
+        markReloadPending()
+        sessionStorage.setItem(RELOAD_ATTEMPT_KEY, '2')
+
+        clearReloadPendingOnBoot()
+
+        expect(sessionStorage.getItem(RELOAD_PENDING_KEY)).toBeNull()
+        expect(sessionStorage.getItem(RELOAD_ATTEMPT_KEY)).toBe('2')
     })
 
     it('rejects placeholder build ids', () => {

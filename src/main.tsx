@@ -17,6 +17,7 @@ import { ThemeProvider } from './context/theme-provider'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { registerClientErrorReporting } from '@/lib/client-error-reporting'
 import {
+  clearReloadPendingOnBoot,
   scheduleReloadAttemptReset,
   getServedBuildInfoFromDOM,
   handleStaleAppError,
@@ -169,6 +170,9 @@ if (servedBuild?.buildId) {
   rememberBuildId(servedBuild.buildId)
 }
 
+// Bundle aplikasi berhasil termuat, jadi masa transisi reload selesai.
+// Flag pending dihapus sekarang; penghitung anti-loop tetap menunggu sehat.
+clearReloadPendingOnBoot()
 scheduleReloadAttemptReset()
 
 // Aplikasi sudah berjalan; overlay boot dari index.html tidak perlu lagi.
