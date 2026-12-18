@@ -6,6 +6,7 @@ import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { useAuthStore } from '@/stores/auth-stores'
 import { createPostLapangan, deletePostLapangan, getPostLapangan, type PostLapangan } from '../api/lapangan-post'
+import { MOBILE_CONTAINER_CLASS, MobileContainer } from '../components/MobileShell'
 
 const CAPTION_MAKS = 500
 const PER_HALAMAN = 10
@@ -42,7 +43,8 @@ export function LapanganScreen() {
 
     return (
         <>
-            <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-32 pt-3 lg:max-w-2xl 2xl:max-w-3xl">
+            {/* pb-16: ruang tombol melayang; padding dasar dari MobileShell. */}
+            <MobileContainer as='main' className='flex flex-col gap-5 px-4 pb-16 pt-3 lg:max-w-2xl 2xl:max-w-3xl'>
                 <div>
                     <h1 className="m-display text-3xl font-bold tracking-tight">Lapangan</h1>
                     <p className="text-sm text-muted-foreground">Catatan pengawas dari lapangan</p>
@@ -112,9 +114,9 @@ export function LapanganScreen() {
                         {feed.isFetchingNextPage ? 'Memuat…' : 'Muat lebih banyak'}
                     </button>
                 ) : null}
-            </main>
+            </MobileContainer>
 
-            <div className="fixed inset-x-0 z-40 flex justify-end px-4 sm:inset-x-auto sm:right-6 sm:px-0" style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}>
+            <div className="fixed inset-x-0 z-40 mx-auto flex w-full max-w-md justify-end px-4 sm:max-w-xl lg:max-w-2xl 2xl:max-w-3xl" style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}>
                 <button
                     type="button"
                     onClick={() => setBuka(true)}
@@ -211,7 +213,7 @@ function Posting({ onTutup }: { onTutup: () => void }) {
             </div>
 
             <div className="flex-1 overflow-y-auto">
-                <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 py-4 lg:max-w-2xl 2xl:max-w-3xl">
+                <div className={`${MOBILE_CONTAINER_CLASS} flex flex-col gap-5 px-4 py-4 lg:max-w-2xl 2xl:max-w-3xl`}>
                     <section className="flex flex-col gap-2">
                         <span className="text-sm font-bold">Foto lapangan</span>
                         <button type="button" onClick={() => inputFoto.current?.click()} className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-card">

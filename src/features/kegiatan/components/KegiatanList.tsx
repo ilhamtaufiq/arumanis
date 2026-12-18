@@ -10,7 +10,8 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Pencil, Plus } from 'lucide-react';
-import { TableSkeleton } from '@/components/shared/TableSkeleton';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { LoadingState } from '@/components/shared/LoadingState';
 import { ListPageLayout } from '@/components/shared/ListPageLayout';
 import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog';
 import { ListRowActions } from '@/components/shared/ListRowActions';
@@ -38,7 +39,6 @@ export default function KegiatanList() {
                 shell
                 title="Daftar Kegiatan"
                 description="Kelola data kegiatan dan anggaran"
-                cardTitle="Data Kegiatan"
                 action={(
                     <Button asChild>
                         <Link to="/kegiatan/new">
@@ -48,11 +48,9 @@ export default function KegiatanList() {
                 )}
             >
                 {loading ? (
-                    <TableSkeleton columns={8} rows={8} />
+                    <LoadingState rows={8} />
                 ) : kegiatanList.length === 0 ? (
-                    <div className="text-center py-12 text-muted-foreground">
-                        Belum ada data kegiatan.
-                    </div>
+                    <EmptyState title="Belum ada data kegiatan" />
                 ) : (
                         <Table>
                             <TableHeader>

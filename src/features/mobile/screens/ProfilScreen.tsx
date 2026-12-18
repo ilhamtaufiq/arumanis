@@ -4,6 +4,7 @@ import { ChevronRight, LogOut, Settings } from 'lucide-react'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 import { useAuthStore } from '@/stores/auth-stores'
 import { Kartu } from '../components/mobile-ui'
+import { MobileContainer } from '../components/MobileShell'
 
 function namaPeran(r: unknown): string {
     return typeof r === 'string' ? r : ((r as { name?: string }).name ?? '')
@@ -17,7 +18,7 @@ export function ProfilScreen() {
     const peran = (user?.roles ?? []).map(namaPeran).filter(Boolean)
 
     return (
-        <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-8 pt-4">
+        <MobileContainer as='main' className='flex flex-col gap-5 px-4 pt-4'>
             <h1 className="m-display text-3xl font-bold tracking-tight">Profil</h1>
 
             <Kartu className="flex items-center gap-4">
@@ -57,6 +58,6 @@ export function ProfilScreen() {
             </section>
 
             <SignOutDialog open={keluarBuka} onOpenChange={setKeluarBuka} />
-        </main>
+        </MobileContainer>
     )
 }

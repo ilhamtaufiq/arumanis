@@ -1,4 +1,5 @@
 import { LoungeContent } from '@/features/lounge/components/LoungePage'
+import { MobileContainer } from '../components/MobileShell'
 
 /**
  * Lounge versi mobile: isi sama dengan halaman Lounge (utas satu kolom +
@@ -6,8 +7,8 @@ import { LoungeContent } from '@/features/lounge/components/LoungePage'
  */
 export function LoungeScreen() {
     return (
-        <div className="w-full px-4 pb-6 pt-2">
+        <MobileContainer className='px-4 pt-2'>
             <LoungeContent />
-        </div>
+        </MobileContainer>
     )
 }

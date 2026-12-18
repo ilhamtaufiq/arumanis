@@ -20,7 +20,7 @@ import { Pencil, Plus, Search } from 'lucide-react';
 import { SearchInput } from '@/components/shared/SearchInput';
 import { useKecamatanList } from '@/features/kecamatan/hooks/useKecamatan';
 import { useDeleteDesa, useDesaList } from '../hooks/useDesa';
-import { TableSkeleton } from '@/components/shared/TableSkeleton';
+import { LoadingState } from '@/components/shared/LoadingState';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ListPageLayout } from '@/components/shared/ListPageLayout';
 import { ListPagination } from '@/components/shared/ListPagination';
@@ -61,7 +61,6 @@ export default function DesaList({ initialSearch = '' }: { initialSearch?: strin
                 shell
                 title="Daftar Desa"
                 description="Kelola data master desa"
-                cardTitle="Data Desa"
                 action={(
                     <div className="flex flex-wrap items-center gap-2">
                         <Button asChild>
@@ -112,7 +111,7 @@ export default function DesaList({ initialSearch = '' }: { initialSearch?: strin
                 ) : undefined}
             >
                 {loading ? (
-                    <TableSkeleton columns={6} rows={8} />
+                    <LoadingState rows={8} />
                 ) : desaList.length === 0 ? (
                     <EmptyState title="Belum ada data desa" />
                 ) : (

@@ -270,7 +270,7 @@ export function SipdRincianPage() {
             )}
         >
             <div className="space-y-4">
-                <div className="grid gap-3 sm:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
                     <Card>
                         <CardContent className="pt-4">
                             <p className="text-xs text-muted-foreground">Total Baris</p>
@@ -292,13 +292,13 @@ export function SipdRincianPage() {
                     <Card>
                         <CardContent className="pt-4">
                             <p className="text-xs text-muted-foreground">Total Sebelum Perubahan</p>
-                            <p className="text-lg font-semibold">{formatCurrency(totalSebelum)}</p>
+                            <p className="text-base font-semibold break-words sm:text-lg">{formatCurrency(totalSebelum)}</p>
                         </CardContent>
                     </Card>
-                    <Card>
+                    <Card className="col-span-2 lg:col-span-1">
                         <CardContent className="pt-4">
                             <p className="text-xs text-muted-foreground">Total Sesudah Perubahan</p>
-                            <p className="text-lg font-semibold">{formatCurrency(totalSesudah)}</p>
+                            <p className="text-base font-semibold break-words sm:text-lg">{formatCurrency(totalSesudah)}</p>
                         </CardContent>
                     </Card>
                 </div>

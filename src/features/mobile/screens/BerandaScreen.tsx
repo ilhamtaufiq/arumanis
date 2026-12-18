@@ -8,6 +8,7 @@ import { useSpamRekap } from '@/features/spam-unit/hooks/useSpamRekap'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { useAuthStore } from '@/stores/auth-stores'
 import { DeviasiBadge, Kartu, JudulBagian, Lokasi, ProgressBar } from '../components/mobile-ui'
+import { MobileContainer } from '../components/MobileShell'
 import { persen } from '../lib/format'
 
 const CONTOH_PAKET = 50
@@ -47,7 +48,7 @@ export function BerandaScreen() {
     const tampil = tertinggal.slice(0, 3)
 
     return (
-        <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-6 pt-3">
+        <MobileContainer as='main' className='flex flex-col gap-5 px-4 pt-3'>
             <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden />
                 Tarik ke bawah untuk menyegarkan · {tanggal}
@@ -176,6 +177,6 @@ export function BerandaScreen() {
                     </ul>
                 )}
             </section>
-        </main>
+        </MobileContainer>
     )
 }

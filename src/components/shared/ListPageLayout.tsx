@@ -7,7 +7,7 @@ type ListPageLayoutProps = {
     title: string;
     description?: string;
     action?: ReactNode;
-    cardTitle: string;
+    cardTitle?: string;
     toolbar?: ReactNode;
     children: ReactNode;
     footer?: ReactNode;
@@ -36,12 +36,16 @@ function ListPageContent({
             </div>
 
             <Card className="min-w-0 overflow-hidden">
-                <CardHeader>
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                        <CardTitle className="min-w-0 break-words">{cardTitle}</CardTitle>
-                        {toolbar ? <div className="w-full min-w-0 sm:w-auto">{toolbar}</div> : null}
-                    </div>
-                </CardHeader>
+                {cardTitle || toolbar ? (
+                    <CardHeader>
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                            {cardTitle ? (
+                                <CardTitle className="min-w-0 break-words">{cardTitle}</CardTitle>
+                            ) : null}
+                            {toolbar ? <div className="w-full min-w-0 sm:w-auto">{toolbar}</div> : null}
+                        </div>
+                    </CardHeader>
+                ) : null}
                 <CardContent className="min-w-0 overflow-x-auto">{children}</CardContent>
                 {footer ? <CardFooter className="min-w-0">{footer}</CardFooter> : null}
             </Card>
