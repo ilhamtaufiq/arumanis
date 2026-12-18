@@ -6,6 +6,7 @@ import {
     renderRichText,
     syncMentionIds,
 } from '@/components/ui/comment-thread'
+import { appendMentionUserIds } from '../api/lounge'
 
 describe('detectMentionQuery', () => {
     it('mendeteksi query mention yang sedang diketik', () => {
@@ -98,5 +99,21 @@ describe('renderRichText mention', () => {
         expect(html).toContain('data-mention="Budi Santoso"')
         expect(html).toContain('<strong')
         expect(html).toContain('<code')
+    })
+})
+
+describe('appendMentionUserIds', () => {
+    it('mengirim satu field mention_user_ids berisi JSON array', () => {
+        const fd = new FormData()
+        appendMentionUserIds(fd, [2, 3])
+        expect(fd.get('mention_user_ids')).toBe('[2,3]')
+        // Format field berulang tidak dibaca backend.
+        expect(fd.get('mention_user_ids[]')).toBeNull()
+    })
+
+    it('tidak menambahkan field bila tidak ada mention', () => {
+        const fd = new FormData()
+        appendMentionUserIds(fd, [])
+        expect(fd.get('mention_user_ids')).toBeNull()
     })
 })

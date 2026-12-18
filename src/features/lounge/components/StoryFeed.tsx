@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/comment-thread'
 import { useAuthStore } from '@/stores/auth-stores'
 import {
+    appendMentionUserIds,
     createComment,
     createStory,
     deleteComment,
@@ -355,9 +356,7 @@ export function StoryFeed({
                 const fd = new FormData()
                 if (file) fd.append('file', file)
                 if (body) fd.append('caption', body)
-                for (const id of mentionIds) {
-                    fd.append('mention_user_ids[]', String(id))
-                }
+                appendMentionUserIds(fd, mentionIds)
                 await createStory(fd)
                 pilihFile(null)
                 // Cerita baru tampil di atas pada urutan terbaru/semua.

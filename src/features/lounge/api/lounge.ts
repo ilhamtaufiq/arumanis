@@ -127,6 +127,19 @@ export const getStories = (params?: StoryListParams) =>
 export const createStory = (fd: FormData) =>
     api.post<{ data: LoungeStory }>('/lounge/story', fd)
 
+/**
+ * Tambahkan mention ke FormData buat cerita.
+ *
+ * Backend hanya membaca field multipart bernama persis `mention_user_ids`
+ * berisi JSON array (`[1,2]`) atau daftar koma (`1,2`) — field berulang
+ * `mention_user_ids[]` tidak dibaca dan mention akan diam-diam hilang.
+ */
+export function appendMentionUserIds(fd: FormData, mentionIds: number[]): void {
+    if (mentionIds.length > 0) {
+        fd.append('mention_user_ids', JSON.stringify(mentionIds))
+    }
+}
+
 export const updateStory = (
     id: number,
     payload: { caption: string; mention_user_ids?: number[] },
