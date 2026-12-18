@@ -90,14 +90,50 @@ const moduleCards: CardItem[] = [
     href: '/docs/checklist',
     icon: <ClipboardCheck className="size-5" />,
   },
+  {
+    title: 'Penomoran Satu Pintu',
+    description: 'Satu ledger nomor untuk semua modul, reset per tahun anggaran.',
+    href: '/docs/penomoran',
+    icon: <FileText className="size-5" />,
+  },
+  {
+    title: 'Ekstrak Dokumen',
+    description: 'Baca dokumen digital, scan, dan foto menjadi data.',
+    href: '/docs/ekstrak-dokumen',
+    icon: <Download className="size-5" />,
+  },
+  {
+    title: 'Addendum Kontrak',
+    description: 'Alur pengajuan dan persetujuan perubahan kontrak.',
+    href: '/docs/addendum-kontrak',
+    icon: <ClipboardCheck className="size-5" />,
+  },
+  {
+    title: 'Kanban',
+    description: 'Papan kartu pekerjaan dan tindak lanjut tiket.',
+    href: '/docs/kanban',
+    icon: <LayoutDashboard className="size-5" />,
+  },
 ];
 
 const collabCards: CardItem[] = [
   {
     title: 'Panel Pengawasan',
-    description: 'Aplikasi lapangan via SSO dari Arumanis.',
+    description: 'Aplikasi lapangan di pengawasan.arumanis.cianjur.space.',
     href: '/docs/pengawas-panel',
     icon: <Shield className="size-5" />,
+  },
+  {
+    title: 'arumanis+',
+    description: 'Pemantauan tiga bidang: AMS, PKP, dan Bangtah.',
+    href: '/docs/arumanis-plus',
+    icon: <LayoutDashboard className="size-5" />,
+  },
+  {
+    title: 'Ekosistem Arumanis',
+    description: 'arsgis untuk peta SPAM dan simulasi EPANET, serta Podcast.',
+    href: '/docs/ekosistem',
+    icon: <Map className="size-5" />,
   },
 ];
 
@@ -116,7 +152,7 @@ const highlights = [
   },
   {
     title: 'Lapangan siap pakai',
-    description: 'Foto slot, progress, tiket, dan laporan mingguan pengawas.',
+    description: 'Foto slot, progress, addendum, dan tiket pengawas.',
   },
 ];
 
@@ -179,7 +215,8 @@ export function DocsHomePage() {
               <p className="text-lg text-white/90 md:text-xl leading-relaxed">
                 Sistem informasi Air Minum &amp; Sanitasi Kabupaten Cianjur — dari
                 perencanaan kegiatan, pekerjaan lapangan, dokumen SPSE, hingga panel
-                pengawas.
+                pengawas. Arumanis adalah inisiatif mandiri, bukan kanal resmi
+                pemerintah daerah.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -327,7 +364,8 @@ export function DocsHomePage() {
               height={32}
             />
             <p>
-              {brand.appName} Docs · Air Minum &amp; Sanitasi Kabupaten Cianjur
+              {brand.appName} Docs · Air Minum &amp; Sanitasi Kabupaten Cianjur ·
+              Inisiatif mandiri, bukan kanal resmi pemerintah daerah
             </p>
           </div>
         </footer>

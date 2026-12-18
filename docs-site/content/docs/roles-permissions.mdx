@@ -30,10 +30,9 @@ Mengontrol akses ke URL spesifik per method HTTP.
 | Allowed Roles | Multi-select role |
 
 ### Cara Kerja
-1. Jika tdk ada aturan → semua bisa akses
-2. Jika ada aturan → hanya role tertentu bisa akses
-3. Admin bypass semua
-4. User tanpa role sesuai → 403
+1. Route yang dilindungi aturan hanya dapat diakses role yang tercantum (fail-closed)
+2. Admin bypass semua
+3. User tanpa role sesuai → 403
 
 ## Kegiatan Role
 
@@ -41,7 +40,11 @@ Batasi akses role ke kegiatan tertentu.
 
 ## Menu Permissions
 
-Atur visibilitas menu sidebar per role.
+Atur visibilitas menu sidebar per role. Menu baru seperti Ekstrak Dokumen (`ekstrak-dokumen`) dan Addendum Kontrak (`kontrak-addendum`) hanya terlihat admin sampai izinnya diberikan kepada role terkait.
+
+## Penugasan bidang
+
+Setiap pengguna non-admin ditugaskan ke bidang AMS, PKP, dan/atau Bangtah. Penugasan ini menentukan bidang yang terlihat di [arumanis+](/docs/arumanis-plus) dan membatasi sinkronisasi SIPD/SPSE serta data addendum pada bidang tersebut. Admin melihat ketiga bidang.
 
 ## Notifikasi & Error
 - `Nama role sudah digunakan`

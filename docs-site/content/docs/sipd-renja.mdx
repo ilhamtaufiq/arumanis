@@ -10,7 +10,8 @@ description: Membaca cache Renja/Penganggaran SIPD dan rincian belanja lewat Aru
 Arumanis menampilkan data **Penganggaran** (Renja / sub kegiatan) yang sudah di-cache di layanan **SIPD Lite** (`sipd-lite.cianjur.space`).  
 
 - Arumanis **hanya membaca** cache (tidak menulis balik ke SIPD).  
-- Sinkronisasi sumber dari SIPD pusat dilakukan di **SIPD Web** (mode Penganggaran).  
+- Sinkronisasi sumber dari SIPD pusat dilakukan di **SIPD Web** (mode Penganggaran), per akun pengguna masing-masing; hasil sinkronisasi seorang pengguna tidak menimpa sesi pengguna lain.
+- Penulisan kegiatan dari hasil sinkronisasi dibatasi pada bidang yang ditugaskan kepada pengguna.  
 - Setelah cache terisi, data muncul di halaman Renja SIPD di Arumanis.
 
 ## Siapa yang memakai?

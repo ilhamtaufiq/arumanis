@@ -1,0 +1,43 @@
+---
+title: Addendum Kontrak
+description: Alur pengajuan, pemeriksaan, dan persetujuan addendum kontrak.
+---
+
+**Menu:** Addendum Kontrak (`/kontrak-addendums`)
+
+<img src="/docs/assets/screenshots/addendum-kontrak.svg" alt="Daftar Addendum Kontrak" className="rounded-lg border" />
+
+*Daftar Addendum dengan ringkasan status. Baris data paket tidak ditampilkan pada gambar.*
+
+Addendum mencatat perubahan kontrak, misalnya nilai, waktu, atau ruang lingkup. Setiap addendum melewati alur pemeriksaan sebelum berlaku.
+
+Menu ini memerlukan izin menu `kontrak-addendum` untuk pengguna non-admin.
+
+## Alur status
+
+| Status | Arti |
+|--------|------|
+| Perlu dilengkapi | Addendum lama dari register yang datanya belum lengkap |
+| Draft | Sedang disusun, belum diajukan |
+| Diajukan | Menunggu pemeriksaan |
+| Diproses | Sedang diperiksa admin |
+| Disetujui | Addendum berlaku; nilai berjalan kontrak diperbarui |
+| Ditolak | Dikembalikan dengan alasan penolakan |
+
+Alurnya: **draft → diajukan → diproses → disetujui atau ditolak**. Addendum tidak dapat disetujui langsung dari draft.
+
+- Penolakan wajib disertai alasan, dan alasan itu tampil bagi pengaju.
+- Addendum yang ditolak dapat diubah; setelah diubah statusnya kembali ke draft untuk diajukan ulang.
+- Pengawas terkait menerima notifikasi di dalam aplikasi saat addendumnya berubah status.
+
+## Kelengkapan dokumen
+
+Addendum dinyatakan lengkap bila sembilan dokumen lampirannya terunggah. Bila ada dokumen yang memang tidak berlaku, admin dapat memberi override kelengkapan; override itu tercatat untuk keperluan audit.
+
+Nomor addendum dan nomor lampirannya tercatat di [Penomoran Satu Pintu](/docs/penomoran). Mengubah addendum tidak menghapus nomor lampiran yang sudah tercatat.
+
+## Nilai berjalan
+
+Setelah addendum disetujui, nilai berjalan kontrak mengikuti addendum terakhir yang disetujui. Addendum yang hanya mengubah waktu tidak mengembalikan nilai berjalan ke nilai kontrak awal.
+
+Lihat juga: [Kontrak](/docs/kontrak), [Panel Pengawasan](/docs/pengawas-panel).

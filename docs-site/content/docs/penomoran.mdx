@@ -1,0 +1,55 @@
+---
+title: Penomoran Satu Pintu
+description: Satu ledger nomor untuk surat, register, kontrak, addendum, BAP, NPHD, BMD, dan suket.
+---
+
+**Menu:** Penomoran (`/penomoran`)
+
+<img src="/docs/assets/screenshots/penomoran.svg" alt="Halaman Penomoran" className="rounded-lg border" />
+
+*Halaman Penomoran dengan tab Daftar Nomor, Jenis Dokumen, dan Pengaturan. Baris data nomor tidak ditampilkan pada gambar.*
+
+Semua nomor dokumen resmi diterbitkan lewat satu pintu: satu ledger (buku besar nomor) di APIAMIS. Modul yang memakai nomor tidak lagi membuat deretnya sendiri, sehingga urutan nomor dapat ditelusuri dari satu daftar.
+
+## Tab
+
+| Tab | Isi |
+|-----|-----|
+| **Daftar Nomor** | Ledger semua nomor terbit, dapat disaring per modul |
+| **Jenis Dokumen** | Jenis dokumen dan format/template nomornya |
+| **Pengaturan** | Pengaturan penomoran dan riwayat tahun anggaran |
+
+Menu lama Penomoran Surat dan Pengaturan Nomor Surat dialihkan ke menu ini.
+
+## Modul yang tercatat
+
+Surat, Register, Kontrak, Addendum, BAP, NPHD, BMD, Suket, dan Manual. Nomor manual dari luar sistem, misalnya nomor BMD dari bidang keuangan atau surat keterangan desa, tetap dicatat di ledger agar tidak bentrok dengan nomor otomatis.
+
+## Deret dan tahun anggaran
+
+- Satu deret bersama dipakai semua modul.
+- Deret mengikuti **tahun anggaran aktif**. Saat admin mengganti tahun anggaran aktif ke tahun baru, urutan mulai lagi dari 1 dan tahun lama terkunci untuk nomor otomatis baru.
+- Nomor manual mengikuti tahun tanggal dokumennya.
+- Data nomor yang sudah ada sebelum penomoran satu pintu tidak diubah; nomor lama tampil apa adanya di ledger.
+
+## Status nomor
+
+| Status | Arti |
+|--------|------|
+| Aktif | Nomor berlaku |
+| Batal | Nomor dibatalkan; tetap tercatat dan tidak dipakai ulang |
+| Legacy | Nomor lama hasil pencatatan awal |
+| Perlu cek | Nomor lama yang perlu diperiksa admin |
+
+Pembatalan dilakukan dari Daftar Nomor. Nomor batal tidak dihapus, supaya urutan tetap dapat diaudit.
+
+## Nomor BMD pada modal ekspor
+
+Saat mengekspor dokumen BMD, nomor terakhir yang tercatat di Penomoran untuk kontrak tersebut tampil terisi pada modal, beserta tanggal suratnya. Tombol **Kosongkan** hanya mengosongkan isian di modal; catatan di ledger tidak berubah.
+
+Dua kode pada dokumen BMD berbeda dan jangan tertukar:
+
+- **Kode Belanja** berasal dari kode sub kegiatan.
+- **Kode Rekening** adalah kode rekening lengkap pada data pekerjaan.
+
+Lihat juga: [Kontrak](/docs/kontrak), [Addendum Kontrak](/docs/addendum-kontrak).

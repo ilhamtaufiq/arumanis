@@ -1,0 +1,33 @@
+---
+title: Ekstrak Dokumen
+description: Mengambil isi dokumen digital, hasil scan, dan foto menjadi data yang dapat dipakai ulang.
+---
+
+**Menu:** Ekstrak Dokumen (`/ocr`)
+
+<img src="/docs/assets/screenshots/ekstrak-dokumen.svg" alt="Halaman Ekstrak Dokumen" className="rounded-lg border" />
+
+*Formulir unggah Ekstrak Dokumen sebelum berkas dipilih.*
+
+Ekstrak Dokumen membaca isi berkas dan mengubahnya menjadi data terstruktur, misalnya untuk mengisi formulir SPK atau mengambil tabel hasil negosiasi dan RAB.
+
+Menu ini hanya terlihat oleh admin sampai admin memberi izin menu `ekstrak-dokumen` kepada role terkait di Menu Permissions.
+
+## Jenis berkas
+
+| Berkas | Cara dibaca |
+|--------|-------------|
+| PDF digital (prasasti) | Teks diambil langsung dari berkas |
+| PDF hasil scan, maks 5 halaman | Dibaca dengan model vision |
+| Foto/gambar dokumen | Dibaca dengan model vision |
+
+## Hasil ekstraksi
+
+- **SPK:** isian formulir terisi awal (prefill) dari dokumen; periksa kembali sebelum disimpan.
+- **Negosiasi/RAB:** tabel item hasil negosiasi terbaca sebagai baris data yang dapat diimpor, termasuk lewat dialog impor nego pada Buat Laporan.
+
+Hasil ekstraksi adalah draf. Selalu cocokkan angka, nomor, dan tanggal dengan dokumen aslinya sebelum dipakai.
+
+## Batas penggunaan
+
+Ekstraksi dibatasi per pengguna dalam rentang waktu tertentu. Bila batas tercapai, sistem menampilkan peringatan dan hasil yang sudah terbaca tetap ditampilkan sebagian. Tunggu beberapa menit sebelum mencoba lagi, dan hindari mengunggah berkas yang sama berulang kali.
