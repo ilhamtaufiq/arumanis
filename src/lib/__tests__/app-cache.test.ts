@@ -5,6 +5,7 @@ import {
     isChunkLoadError,
     isValidBuildId,
     MAX_AUTO_RELOAD_ATTEMPTS,
+    shouldShowBuildUpdate,
 } from '../app-cache'
 
 describe('app-cache', () => {
@@ -33,6 +34,32 @@ describe('app-cache', () => {
         expect(hasNewBuildAvailable(embedded, remote)).toBe(true)
         expect(hasNewBuildAvailable(embedded, embedded)).toBe(false)
         expect(hasNewBuildAvailable(embedded, { ...remote, buildId: 'dev' })).toBe(false)
+    })
+
+    it('shows refresh action only for a new build that was not dismissed', () => {
+        vi.stubEnv('DEV', false)
+
+        const embedded = { version: '0.4.0', buildId: 'abc123', builtAt: '' }
+        const remote = { version: '0.4.0', buildId: 'xyz789', builtAt: '' }
+        const deployBerikutnya = { version: '0.4.0', buildId: 'def456', builtAt: '' }
+
+        // Build baru dan belum ditunda: action Refresh dimunculkan.
+        expect(shouldShowBuildUpdate(embedded, remote, null)).toBe(true)
+        // Build yang sama sudah ditunda lewat Nanti: tidak dimunculkan lagi.
+        expect(shouldShowBuildUpdate(embedded, remote, 'xyz789')).toBe(false)
+        // Deploy berikutnya buildId-nya beda: dimunculkan lagi.
+        expect(shouldShowBuildUpdate(embedded, deployBerikutnya, 'xyz789')).toBe(true)
+        // Build sama dengan yang berjalan: tidak ada action.
+        expect(shouldShowBuildUpdate(embedded, embedded, null)).toBe(false)
+    })
+
+    it('never shows refresh action in dev mode', () => {
+        vi.stubEnv('DEV', true)
+
+        const embedded = { version: '0.4.0', buildId: 'abc123', builtAt: '' }
+        const remote = { version: '0.4.0', buildId: 'xyz789', builtAt: '' }
+
+        expect(shouldShowBuildUpdate(embedded, remote, null)).toBe(false)
     })
 
     it('limits automatic reload attempts', () => {
