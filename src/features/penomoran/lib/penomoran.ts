@@ -135,6 +135,8 @@ export interface FilterPenomoran {
     tahun_anggaran?: number;
     modul?: string;
     status?: string;
+    kontrak_id?: number;
+    pekerjaan_id?: number;
     search?: string;
     page: number;
     per_page: number;
@@ -149,6 +151,8 @@ export function paramsPenomoran(filter: FilterPenomoran): Record<string, string 
     if (filter.tahun_anggaran) params.tahun_anggaran = filter.tahun_anggaran;
     if (filter.modul) params.modul = filter.modul;
     if (filter.status) params.status = filter.status;
+    if (filter.kontrak_id) params.kontrak_id = filter.kontrak_id;
+    if (filter.pekerjaan_id) params.pekerjaan_id = filter.pekerjaan_id;
     if (filter.search?.trim()) params.search = filter.search.trim();
     return params;
 }

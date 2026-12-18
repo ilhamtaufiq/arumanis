@@ -67,6 +67,23 @@ describe('filter daftar nomor', () => {
             per_page: 15,
         });
     });
+
+    it('mengirim filter kontrak dan pekerjaan untuk nomor existing', () => {
+        expect(
+            paramsPenomoran({
+                modul: 'bmd',
+                status: 'aktif',
+                kontrak_id: 492,
+                page: 1,
+                per_page: 1,
+            }),
+        ).toEqual({ modul: 'bmd', status: 'aktif', kontrak_id: 492, page: 1, per_page: 1 });
+        expect(paramsPenomoran({ pekerjaan_id: 9, page: 1, per_page: 1 })).toEqual({
+            pekerjaan_id: 9,
+            page: 1,
+            per_page: 1,
+        });
+    });
 });
 
 describe('normalisasi respons GET /api/penomoran', () => {

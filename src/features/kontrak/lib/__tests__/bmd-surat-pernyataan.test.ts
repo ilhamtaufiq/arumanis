@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     BMD_NOMOR_SURAT_MAX_LENGTH,
     buildBmdExportPayload,
+    createBmdFormFromExisting,
     createDefaultBmdForm,
     isValidIsoDateString,
     toIsoDateString,
@@ -20,6 +21,34 @@ describe('createDefaultBmdForm', () => {
             tanggal_surat: '2026-11-11',
             tanggal_perolehan: '2026-11-11',
         });
+    });
+});
+
+describe('createBmdFormFromExisting', () => {
+    it('memunculkan nomor dan tanggal surat dari catatan Penomoran apa adanya', () => {
+        expect(
+            createBmdFormFromExisting(
+                { nomor: '900/001/KEU-SP/DPKP/2026', tanggal_dokumen: '2026-12-18' },
+                new Date(2026, 11, 19),
+            ),
+        ).toEqual({
+            nomor_surat: '900/001/KEU-SP/DPKP/2026',
+            tanggal_surat: '2026-12-18',
+            tanggal_perolehan: '2026-12-19',
+        });
+    });
+
+    it('tanggal dokumen kosong atau tidak valid jatuh ke hari ini', () => {
+        const today = new Date(2026, 11, 19);
+        expect(createBmdFormFromExisting({ nomor: '---', tanggal_dokumen: null }, today)).toEqual({
+            nomor_surat: '---',
+            tanggal_surat: '2026-12-19',
+            tanggal_perolehan: '2026-12-19',
+        });
+        expect(
+            createBmdFormFromExisting({ nomor: '900/', tanggal_dokumen: '18/12/2026' }, today)
+                .tanggal_surat,
+        ).toBe('2026-12-19');
     });
 });
 
