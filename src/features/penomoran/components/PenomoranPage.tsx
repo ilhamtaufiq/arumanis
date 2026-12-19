@@ -338,14 +338,14 @@ export default function PenomoranPage() {
                                                     <TableRow>
                                                         <TableHead className="w-[70px]">Urutan</TableHead>
                                                         <TableHead className="min-w-[200px]">Nomor</TableHead>
-                                                        <TableHead className="min-w-[140px]">Jenis</TableHead>
-                                                        <TableHead className="w-[100px]">Modul</TableHead>
+                                                        <TableHead className="hidden min-w-[140px] lg:table-cell">Jenis</TableHead>
+                                                        <TableHead className="hidden w-[100px] lg:table-cell">Modul</TableHead>
                                                         <TableHead className="min-w-[180px]">Perihal</TableHead>
-                                                        <TableHead className="min-w-[130px]">Pekerjaan / Kontrak</TableHead>
-                                                        <TableHead className="min-w-[110px]">Tanggal Dokumen</TableHead>
+                                                        <TableHead className="hidden min-w-[130px] lg:table-cell">Pekerjaan / Kontrak</TableHead>
+                                                        <TableHead className="hidden min-w-[110px] lg:table-cell">Tanggal Dokumen</TableHead>
                                                         <TableHead className="w-[110px]">Status</TableHead>
-                                                        <TableHead className="min-w-[150px]">Dibuat Oleh / Pada</TableHead>
-                                                        <TableHead className="w-[110px] text-right">Aksi</TableHead>
+                                                        <TableHead className="hidden min-w-[150px] lg:table-cell">Dibuat Oleh / Pada</TableHead>
+                                                        <TableHead className="sticky right-0 bg-background shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)] w-[110px] text-right">Aksi</TableHead>
                                                     </TableRow>
                                                 </TableHeader>
                                                 <TableBody>
@@ -385,7 +385,7 @@ export default function PenomoranPage() {
                                                                         </p>
                                                                     )}
                                                                 </TableCell>
-                                                                <TableCell>
+                                                                <TableCell className="hidden lg:table-cell">
                                                                     {row.type_name ?? row.type_code ?? '-'}
                                                                     {row.type_code && row.type_name && (
                                                                         <span className="block text-xs text-muted-foreground">
@@ -393,11 +393,11 @@ export default function PenomoranPage() {
                                                                         </span>
                                                                     )}
                                                                 </TableCell>
-                                                                <TableCell>{LABEL_MODUL[row.modul] ?? row.modul}</TableCell>
+                                                                <TableCell className="hidden lg:table-cell">{LABEL_MODUL[row.modul] ?? row.modul}</TableCell>
                                                                 <TableCell className="text-sm">
                                                                     {row.perihal ?? '-'}
                                                                 </TableCell>
-                                                                <TableCell className="text-sm">
+                                                                <TableCell className="hidden text-sm lg:table-cell">
                                                                     {row.pekerjaan_id && (
                                                                         <span className="block">
                                                                             Pekerjaan #{row.pekerjaan_id}
@@ -410,11 +410,11 @@ export default function PenomoranPage() {
                                                                     )}
                                                                     {!row.pekerjaan_id && !row.kontrak_id && '-'}
                                                                 </TableCell>
-                                                                <TableCell className="text-sm">
+                                                                <TableCell className="hidden text-sm lg:table-cell">
                                                                     {formatTanggal(row.tanggal_dokumen)}
                                                                 </TableCell>
                                                                 <TableCell>{badgeStatus(row.status)}</TableCell>
-                                                                <TableCell className="text-sm">
+                                                                <TableCell className="hidden text-sm lg:table-cell">
                                                                     <span className="block">
                                                                         {row.created_by
                                                                             ? row.created_by === user?.id
@@ -426,7 +426,7 @@ export default function PenomoranPage() {
                                                                         {formatTanggal(row.created_at, true)}
                                                                     </span>
                                                                 </TableCell>
-                                                                <TableCell className="text-right">
+                                                                <TableCell className="sticky right-0 bg-background shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)] text-right">
                                                                     {bolehBatalkanNomor(row, user) && (
                                                                         <Button
                                                                             variant="outline"

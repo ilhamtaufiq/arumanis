@@ -69,14 +69,14 @@ function StatChip({
     loading?: boolean
 }) {
     return (
-        <div className="rounded-xl border border-white/60 bg-white/85 px-3 py-2 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-950/80">
+        <div className="min-w-[128px] shrink-0 rounded-xl border border-white/60 bg-white/85 px-3 py-2 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-950/80 md:min-w-0">
             <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</div>
             {loading ? (
                 <Skeleton className="mt-1 h-6 w-16" />
             ) : (
                 <div className="mt-0.5 text-lg font-bold leading-none">{value}</div>
             )}
-            {hint ? <div className="mt-1 text-[11px] text-muted-foreground">{hint}</div> : null}
+            {hint ? <div className="mt-1 hidden text-[11px] text-muted-foreground sm:block">{hint}</div> : null}
         </div>
     )
 }
@@ -283,10 +283,10 @@ export default function MapPage() {
             <Header />
             <Main fixed className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 md:gap-4 md:p-4">
                 <section className="shrink-0 rounded-2xl border bg-card p-3 shadow-sm md:p-4">
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
                         <div className="min-w-0">
                             <h1 className="text-xl font-bold tracking-tight md:text-2xl">Peta Progress</h1>
-                            <p className="mt-1 text-sm text-muted-foreground">
+                            <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
                                 Monitor sebaran dokumentasi dan kepadatan pekerjaan per desa
                             </p>
                             <Button
@@ -305,7 +305,7 @@ export default function MapPage() {
                             </Button>
                         </div>
 
-                        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                        <div className="flex flex-row flex-wrap items-center gap-2">
                             <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
                                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
@@ -358,7 +358,7 @@ export default function MapPage() {
                         </div>
                     </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-5">
+                    <div className="mt-3 flex gap-2 overflow-x-auto pb-1 md:mt-4 md:grid md:grid-cols-5 md:overflow-visible md:pb-0">
                         <StatChip label="Pekerjaan" value={String(jobs.length)} loading={isJobsLoading} />
                         <StatChip
                             label="Pin lokasi"

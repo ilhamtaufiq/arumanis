@@ -374,10 +374,10 @@ export default function ErrorLogList() {
                                             </TableHead>
                                             <TableHead className="min-w-[150px]">Waktu</TableHead>
                                             <TableHead className="min-w-[110px]">Status</TableHead>
-                                            <TableHead className="min-w-[120px]">Source</TableHead>
+                                            <TableHead className="hidden min-w-[120px] lg:table-cell">Source</TableHead>
                                             <TableHead className="min-w-[360px]">Pesan</TableHead>
-                                            <TableHead className="min-w-[220px]">User</TableHead>
-                                            <TableHead className="text-right">Aksi</TableHead>
+                                            <TableHead className="hidden min-w-[220px] lg:table-cell">User</TableHead>
+                                            <TableHead className="sticky right-0 bg-background shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)] text-right">Aksi</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -387,9 +387,9 @@ export default function ErrorLogList() {
                                                     <TableCell><Skeleton className="h-4 w-4" /></TableCell>
                                                     <TableCell><Skeleton className="h-4 w-28" /></TableCell>
                                                     <TableCell><Skeleton className="h-5 w-20" /></TableCell>
-                                                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                                                    <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-20" /></TableCell>
                                                     <TableCell><Skeleton className="h-4 w-80" /></TableCell>
-                                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                                    <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-32" /></TableCell>
                                                     <TableCell><Skeleton className="ml-auto h-8 w-8" /></TableCell>
                                                 </TableRow>
                                             ))
@@ -411,7 +411,7 @@ export default function ErrorLogList() {
                                                     </TableCell>
                                                     <TableCell className="text-xs font-medium">{formatDate(log.created_at)}</TableCell>
                                                     <TableCell>{getStatusBadge(log)}</TableCell>
-                                                    <TableCell>
+                                                    <TableCell className="hidden lg:table-cell">
                                                         <Badge variant="outline">{sourceLabels[log.source]}</Badge>
                                                     </TableCell>
                                                     <TableCell>
@@ -424,13 +424,13 @@ export default function ErrorLogList() {
                                                             )}
                                                         </div>
                                                     </TableCell>
-                                                    <TableCell>
+                                                    <TableCell className="hidden lg:table-cell">
                                                         <div className="flex items-center gap-2">
                                                             <User className="h-4 w-4 text-muted-foreground" />
                                                             <span className="text-sm">{log.user?.name || 'Unknown'}</span>
                                                         </div>
                                                     </TableCell>
-                                                    <TableCell className="text-right">
+                                                    <TableCell className="sticky right-0 bg-background shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)] text-right">
                                                         <Button variant="ghost" size="icon" onClick={() => openDetails(log)}>
                                                             <Eye className="h-4 w-4" />
                                                         </Button>

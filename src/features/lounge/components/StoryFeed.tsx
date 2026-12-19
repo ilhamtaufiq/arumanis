@@ -628,7 +628,7 @@ export function StoryFeed({
                     <img
                         src={fotoUrl}
                         alt="Foto cerita"
-                        className="aspect-[4/3] w-full border border-border/60 bg-muted object-cover sm:aspect-[16/10]"
+                        className="aspect-[4/3] max-h-[480px] w-full border border-border/60 bg-muted object-cover sm:aspect-[16/10]"
                         loading="lazy"
                     />
                 </button>

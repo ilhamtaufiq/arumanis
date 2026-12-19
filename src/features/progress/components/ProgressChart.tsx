@@ -29,7 +29,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         const activeItems = data.activeItems || [];
         
         return (
-            <div className="bg-background/95 backdrop-blur-md border border-border p-4 rounded-xl shadow-xl min-w-[300px] max-w-[400px]">
+            <div className="bg-background/95 backdrop-blur-md border border-border p-4 rounded-xl shadow-xl w-[min(300px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] sm:w-auto sm:min-w-[300px] sm:max-w-[400px]">
                 <div className="flex justify-between items-center mb-3 border-b pb-2">
                     <p className="text-sm font-black text-muted-foreground uppercase tracking-wider">{label}</p>
                     <div className={`flex items-center gap-1 text-sm font-black px-2 py-0.5 rounded-full ${deviasi < 0 ? 'bg-rose-500/10 text-rose-500' : deviasi > 0 ? 'bg-emerald-500/10 text-emerald-500' : 'bg-slate-500/10 text-slate-500'}`}>
@@ -168,7 +168,7 @@ export default function ProgressChart({ report, weekCount }: ProgressChartProps)
                 </div>
             </CardHeader>
             <CardContent>
-                <div className="h-96 w-full mt-4">
+                <div className="h-64 w-full mt-4 sm:h-80 lg:h-96">
                     <ResponsiveContainer width="100%" height="100%">
                         <ComposedChart
                             data={chartData}

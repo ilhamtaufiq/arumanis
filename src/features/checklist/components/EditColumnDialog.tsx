@@ -84,7 +84,7 @@ export default function EditColumnDialog({ column, onSuccess }: EditColumnDialog
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-6 w-6 ml-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <Button variant="ghost" size="icon" className="h-8 w-8 ml-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity sm:h-6 sm:w-6">
                     <Pencil className="h-3 w-3" />
                 </Button>
             </DialogTrigger>

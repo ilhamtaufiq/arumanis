@@ -86,7 +86,7 @@ export function CatatanPage() {
                 ) : undefined
             }
         >
-        <div className='flex w-full flex-col gap-4'>
+        <div className='mx-auto flex w-full max-w-3xl flex-col gap-4'>
             <Card>
                 <CardHeader>
                     <CardTitle className='text-base'>Catatan baru</CardTitle>
@@ -158,7 +158,7 @@ export function CatatanPage() {
                                         </div>
                                     ) : (
                                         <>
-                                            <p className='whitespace-pre-wrap text-sm'>{c.isi}</p>
+                                            <p className='whitespace-pre-wrap break-words text-sm'>{c.isi}</p>
                                             {c.lampiran && c.lampiran.length > 0 && (
                                                 <div className='flex flex-wrap gap-2'>
                                                     {c.lampiran.map((l) =>
