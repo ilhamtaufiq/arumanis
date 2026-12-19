@@ -160,7 +160,6 @@ export default function BuatLaporanList() {
                     Tidak ada pekerjaan yang ditemukan.
                 </div>
             ) : (
-                <div className="overflow-x-auto">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -183,7 +182,6 @@ export default function BuatLaporanList() {
                             ))}
                         </TableBody>
                     </Table>
-                </div>
             )}
         </ListPageLayout>
     )

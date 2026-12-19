@@ -15,7 +15,6 @@ interface TableSkeletonProps {
 
 export const TableSkeleton = ({ columns, rows = 5 }: TableSkeletonProps) => {
     return (
-        <div className="overflow-x-auto">
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -38,6 +37,5 @@ export const TableSkeleton = ({ columns, rows = 5 }: TableSkeletonProps) => {
                     ))}
                 </TableBody>
             </Table>
-        </div>
     );
 };

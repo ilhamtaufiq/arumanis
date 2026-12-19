@@ -42,15 +42,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import {
-    Pagination,
-    PaginationContent,
-    PaginationItem,
-    PaginationLink,
-    PaginationNext,
-    PaginationPrevious,
-    PaginationEllipsis,
-} from '@/components/ui/pagination';
+import { ListPagination } from '@/components/shared/ListPagination';
 
 interface UsulanKegiatanListProps {
     isAdmin?: boolean;
@@ -125,12 +117,12 @@ export default function UsulanKegiatanList({ isAdmin, onEdit, refreshTrigger }: 
                         <TableRow className="bg-muted/50">
                             <TableHead className="w-[140px]">Sub Bidang</TableHead>
                             <TableHead className="min-w-[200px]">Perihal</TableHead>
-                            <TableHead className="min-w-[150px]">Tanggal Surat Masuk</TableHead>
-                            <TableHead className="min-w-[150px]">Nomor Surat Masuk</TableHead>
-                            <TableHead className="min-w-[120px]">Tanggal Surat</TableHead>
+                            <TableHead className="hidden md:table-cell min-w-[150px]">Tanggal Surat Masuk</TableHead>
+                            <TableHead className="hidden md:table-cell min-w-[150px]">Nomor Surat Masuk</TableHead>
+                            <TableHead className="hidden md:table-cell min-w-[120px]">Tanggal Surat</TableHead>
                             <TableHead className="min-w-[150px]">Pengusul</TableHead>
                             <TableHead className="min-w-[150px]">Lokasi</TableHead>
-                            <TableHead className="min-w-[120px]">Tanggal</TableHead>
+                            <TableHead className="hidden md:table-cell min-w-[120px]">Tanggal</TableHead>
                             <TableHead className="text-right sticky right-0 bg-background shadow-[-10px_0_10px_-5px_rgba(0,0,0,0.1)] z-10">Aksi</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -154,13 +146,13 @@ export default function UsulanKegiatanList({ isAdmin, onEdit, refreshTrigger }: 
                                         <span className="font-semibold text-foreground line-clamp-2">{item.perihal}</span>
                                     </div>
                                 </TableCell>
-                                <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                                <TableCell className="hidden md:table-cell text-xs text-muted-foreground whitespace-nowrap">
                                     {item.tanggal_surat_masuk ? new Date(item.tanggal_surat_masuk).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
                                 </TableCell>
-                                <TableCell className="text-xs text-muted-foreground whitespace-nowrap max-w-[150px]">
+                                <TableCell className="hidden md:table-cell text-xs text-muted-foreground whitespace-nowrap max-w-[150px]">
                                     <span className="line-clamp-2">{item.nomor_surat_masuk || '-'}</span>
                                 </TableCell>
-                                <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                                <TableCell className="hidden md:table-cell text-xs text-muted-foreground whitespace-nowrap">
                                     {item.tanggal_surat ? new Date(item.tanggal_surat).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
                                 </TableCell>
                                 <TableCell>
@@ -177,7 +169,7 @@ export default function UsulanKegiatanList({ isAdmin, onEdit, refreshTrigger }: 
                                         <span className="ml-4">{item.desa?.nama_desa}</span>
                                     </div>
                                 </TableCell>
-                                <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                                <TableCell className="hidden md:table-cell text-xs text-muted-foreground whitespace-nowrap">
                                     {new Date(item.created_at).toLocaleDateString('id-ID', {
                                         day: '2-digit',
                                         month: 'short',
@@ -252,78 +244,7 @@ export default function UsulanKegiatanList({ isAdmin, onEdit, refreshTrigger }: 
 
             {meta && meta.last_page > 1 && (
                 <div className="flex justify-end py-4">
-                    <Pagination>
-                        <PaginationContent>
-                            <PaginationItem>
-                                <PaginationPrevious
-                                    href="#"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        if (page > 1) setPage(page - 1);
-                                    }}
-                                    className={page === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                                />
-                            </PaginationItem>
-
-                            {(() => {
-                                const totalPages = meta.last_page;
-                                const maxVisiblePages = 5;
-                                const pages: (number | string)[] = [];
-
-                                if (totalPages <= maxVisiblePages) {
-                                    for (let i = 1; i <= totalPages; i++) pages.push(i);
-                                } else {
-                                    if (page <= 3) {
-                                        for (let i = 1; i <= 3; i++) pages.push(i);
-                                        pages.push('ellipsis');
-                                        pages.push(totalPages);
-                                    } else if (page >= totalPages - 2) {
-                                        pages.push(1);
-                                        pages.push('ellipsis');
-                                        for (let i = totalPages - 2; i <= totalPages; i++) pages.push(i);
-                                    } else {
-                                        pages.push(1);
-                                        pages.push('ellipsis');
-                                        pages.push(page - 1);
-                                        pages.push(page);
-                                        pages.push(page + 1);
-                                        pages.push('ellipsis');
-                                        pages.push(totalPages);
-                                    }
-                                }
-
-                                return pages.map((p, index) => (
-                                    <PaginationItem key={index}>
-                                        {p === 'ellipsis' ? (
-                                            <PaginationEllipsis />
-                                        ) : (
-                                            <PaginationLink
-                                                href="#"
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    setPage(p as number);
-                                                }}
-                                                isActive={page === p}
-                                            >
-                                                {p}
-                                            </PaginationLink>
-                                        )}
-                                    </PaginationItem>
-                                ));
-                            })()}
-
-                            <PaginationItem>
-                                <PaginationNext
-                                    href="#"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        if (page < meta.last_page) setPage(page + 1);
-                                    }}
-                                    className={page === meta.last_page ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                                />
-                            </PaginationItem>
-                        </PaginationContent>
-                    </Pagination>
+                    <ListPagination page={page} totalPages={meta.last_page} onPageChange={setPage} />
                 </div>
             )}
 

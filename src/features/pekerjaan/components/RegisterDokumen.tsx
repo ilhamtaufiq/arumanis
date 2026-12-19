@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { DatePickerField } from '@/components/shared/DatePickerField';
+import { StatGrid } from '@/components/shared/StatGrid';
 import { cn, orEmpty } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,15 +37,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import {
-    Pagination,
-    PaginationContent,
-    PaginationItem,
-    PaginationLink,
-    PaginationNext,
-    PaginationPrevious,
-    PaginationEllipsis,
-} from '@/components/ui/pagination';
+import { ListPagination } from '@/components/shared/ListPagination';
 import {
     Tooltip,
     TooltipContent,
@@ -415,88 +408,6 @@ export default function RegisterDokumen() {
         }
     };
 
-    const renderPagination = () => {
-        if (!meta) return null;
-        const totalPages = meta.last_page;
-        const currentPage = page;
-
-        const pages: (number | string)[] = [];
-        const maxVisiblePages = 5;
-
-        if (totalPages <= maxVisiblePages) {
-            for (let i = 1; i <= totalPages; i++) {
-                pages.push(i);
-            }
-        } else {
-            if (currentPage <= 3) {
-                for (let i = 1; i <= 3; i++) pages.push(i);
-                pages.push('ellipsis');
-                pages.push(totalPages);
-            } else if (currentPage >= totalPages - 2) {
-                pages.push(1);
-                pages.push('ellipsis');
-                for (let i = totalPages - 2; i <= totalPages; i++) pages.push(i);
-            } else {
-                pages.push(1);
-                pages.push('ellipsis');
-                pages.push(currentPage - 1);
-                pages.push(currentPage);
-                pages.push(currentPage + 1);
-                pages.push('ellipsis');
-                pages.push(totalPages);
-            }
-        }
-
-        return (
-            <Pagination>
-                <PaginationContent>
-                    <PaginationItem>
-                        <PaginationPrevious
-                            href="#"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                if (currentPage > 1) setPage(currentPage - 1);
-                            }}
-                            className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                        />
-                    </PaginationItem>
-
-                    {pages.map((p, index) => (
-                        <PaginationItem key={index}>
-                            {p === 'ellipsis' ? (
-                                <PaginationEllipsis />
-                            ) : (
-                                <PaginationLink
-                                    href="#"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        setPage(p as number);
-                                    }}
-                                    isActive={currentPage === p}
-                                    className="cursor-pointer"
-                                >
-                                    {p}
-                                </PaginationLink>
-                            )}
-                        </PaginationItem>
-                    ))}
-
-                    <PaginationItem>
-                        <PaginationNext
-                            href="#"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                if (currentPage < totalPages) setPage(currentPage + 1);
-                            }}
-                            className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                        />
-                    </PaginationItem>
-                </PaginationContent>
-            </Pagination>
-        );
-    };
-
-
     const confirmDialogContent = pendingConfirm?.type === 'delete-register'
           ? {
               title: 'Hapus registrasi nomor?',
@@ -554,12 +465,12 @@ export default function RegisterDokumen() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <StatGrid className="mb-6">
                     <CardStat label="Total Paket" value={meta?.total || 0} icon={Building2} color="text-blue-600" />
                     <CardStat label="SPK Belum Ada" value={summary?.spk_missing ?? 0} icon={AlertTriangle} color="text-amber-600" />
                     <CardStat label="SPMK Belum Ada" value={summary?.spmk_missing ?? 0} icon={AlertCircle} color="text-rose-600" />
                     <CardStat label="PHO Selesai" value={summary?.pho_completed ?? 0} icon={CheckCircle2} color="text-emerald-600" />
-                </div>
+                </StatGrid>
 
                 <div className="bg-card border rounded-xl p-4 mb-6 shadow-sm">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -620,7 +531,6 @@ export default function RegisterDokumen() {
                         <CardDescription>Nomor SPPBJ, SPK, dan SPMK berdasarkan data kontrak</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="overflow-x-auto">
                             <Table>
                                 <TableHeader>
                                     <TableRow className="bg-muted/50">
@@ -884,7 +794,6 @@ export default function RegisterDokumen() {
                                     )}
                                 </TableBody>
                             </Table>
-                        </div>
                     </CardContent>
                     {meta && (
                         <CardFooter className="flex flex-col sm:flex-row items-center justify-between border-t bg-muted/20 py-4 gap-4">
@@ -907,7 +816,7 @@ export default function RegisterDokumen() {
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                {renderPagination()}
+                                <ListPagination page={page} totalPages={meta.last_page} onPageChange={setPage} />
                             </div>
                         </CardFooter>
                     )}

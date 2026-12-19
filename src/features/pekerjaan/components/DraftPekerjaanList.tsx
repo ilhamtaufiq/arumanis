@@ -24,7 +24,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious, PaginationEllipsis } from '@/components/ui/pagination';
+import { ListPagination } from '@/components/shared/ListPagination';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { useAppSettingsValues } from '@/hooks/use-app-settings';
@@ -140,80 +140,6 @@ export default function DraftPekerjaanList() {
         }
     };
 
-    const renderPagination = () => {
-        const pages: (number | string)[] = [];
-        const maxVisiblePages = 5;
-
-        if (totalPages <= maxVisiblePages) {
-            for (let i = 1; i <= totalPages; i++) pages.push(i);
-        } else {
-            if (currentPage <= 3) {
-                for (let i = 1; i <= 3; i++) pages.push(i);
-                pages.push('ellipsis');
-                pages.push(totalPages);
-            } else if (currentPage >= totalPages - 2) {
-                pages.push(1);
-                pages.push('ellipsis');
-                for (let i = totalPages - 2; i <= totalPages; i++) pages.push(i);
-            } else {
-                pages.push(1);
-                pages.push('ellipsis');
-                pages.push(currentPage - 1);
-                pages.push(currentPage);
-                pages.push(currentPage + 1);
-                pages.push('ellipsis');
-                pages.push(totalPages);
-            }
-        }
-
-        return (
-            <Pagination>
-                <PaginationContent>
-                    <PaginationItem>
-                        <PaginationPrevious
-                            href="#"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                if (currentPage > 1) setCurrentPage(currentPage - 1);
-                            }}
-                            className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                        />
-                    </PaginationItem>
-
-                    {pages.map((page, index) => (
-                        <PaginationItem key={index}>
-                            {page === 'ellipsis' ? (
-                                <PaginationEllipsis />
-                            ) : (
-                                <PaginationLink
-                                    href="#"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        setCurrentPage(page as number);
-                                    }}
-                                    isActive={currentPage === page}
-                                >
-                                    {page}
-                                </PaginationLink>
-                            )}
-                        </PaginationItem>
-                    ))}
-
-                    <PaginationItem>
-                        <PaginationNext
-                            href="#"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                if (currentPage < totalPages) setCurrentPage(currentPage + 1);
-                            }}
-                            className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                        />
-                    </PaginationItem>
-                </PaginationContent>
-            </Pagination>
-        );
-    };
-
     return (
         <>
             <Header />
@@ -257,16 +183,15 @@ export default function DraftPekerjaanList() {
                                 <p>Tidak ada data pekerjaan ditemukan.</p>
                             </div>
                         ) : (
-                            <div className="overflow-x-auto">
-                                <Table className="min-w-[1000px]">
+                                <Table className="md:min-w-[1000px]">
                                     <TableHeader>
                                         <TableRow>
-                                            <TableHead className="min-w-[300px]">Nama Pekerjaan</TableHead>
+                                            <TableHead className="min-w-[180px] md:min-w-[300px]">Nama Pekerjaan</TableHead>
                                             <TableHead className="min-w-[150px]">Kecamatan/Desa</TableHead>
                                             <TableHead className="min-w-[120px]">Pagu (Rp)</TableHead>
-                                            <TableHead className="min-w-[120px]">RUP / Paket</TableHead>
-                                            <TableHead className="min-w-[150px]">Nama Pelaksana</TableHead>
-                                            <TableHead className="min-w-[150px]">Penyedia</TableHead>
+                                            <TableHead className="hidden md:table-cell min-w-[120px]">RUP / Paket</TableHead>
+                                            <TableHead className="hidden md:table-cell min-w-[150px]">Nama Pelaksana</TableHead>
+                                            <TableHead className="hidden md:table-cell min-w-[150px]">Penyedia</TableHead>
                                             <TableHead className="text-right sticky right-0 bg-background shadow-[-10px_0_10px_-5px_rgba(0,0,0,0.1)] min-w-[150px]">Aksi</TableHead>
                                         </TableRow>
                                     </TableHeader>
@@ -274,7 +199,7 @@ export default function DraftPekerjaanList() {
                                         {pekerjaanList.map((p) => (
                                             <TableRow key={p.id}>
                                                 <TableCell className="font-medium">
-                                                    <div className="flex flex-col min-w-[300px] leading-normal py-2">
+                                                    <div className="flex flex-col min-w-[180px] md:min-w-[300px] leading-normal py-2">
                                                         <span>{p.nama_paket}</span>
                                                         <span className="text-xs text-muted-foreground">{p.kode_rekening}</span>
                                                     </div>
@@ -290,20 +215,20 @@ export default function DraftPekerjaanList() {
                                                         {(p.pagu || 0).toLocaleString('id-ID')}
                                                     </div>
                                                 </TableCell>
-                                                <TableCell>
+                                                <TableCell className="hidden md:table-cell">
                                                     <div className="flex flex-col text-xs whitespace-nowrap">
                                                         <span>RUP: {p.draft?.kode_rup || '-'}</span>
                                                         <span>Pkt: {p.draft?.kode_paket || '-'}</span>
                                                     </div>
                                                 </TableCell>
-                                                <TableCell>
+                                                <TableCell className="hidden md:table-cell">
                                                     <div className="min-w-[150px] leading-normal">
                                                         {p.draft?.nama_pelaksana || (
                                                             <span className="text-muted-foreground text-xs italic">Belum diisi</span>
                                                         )}
                                                     </div>
                                                 </TableCell>
-                                                <TableCell>
+                                                <TableCell className="hidden md:table-cell">
                                                     <div className="min-w-[150px] leading-normal">
                                                         {p.draft?.penyedia?.nama || (
                                                             <span className="text-muted-foreground text-xs italic">Belum diisi</span>
@@ -325,11 +250,10 @@ export default function DraftPekerjaanList() {
                                         ))}
                                     </TableBody>
                                 </Table>
-                            </div>
                         )}
                     </CardContent>
                     <CardFooter className="flex justify-end border-t pt-6">
-                        {totalPages > 1 && renderPagination()}
+                        <ListPagination page={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
                     </CardFooter>
                 </Card>
 
@@ -342,7 +266,7 @@ export default function DraftPekerjaanList() {
                             </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="grid gap-2">
                                     <Label htmlFor="kode_rup">Kode RUP</Label>
                                     <Input

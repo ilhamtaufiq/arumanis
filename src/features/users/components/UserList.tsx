@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TableSkeleton } from '@/components/shared/TableSkeleton';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { SearchInput } from '@/components/shared/SearchInput';
 import { AccessPageShell, AccessSection } from '@/components/shared/AccessSecurityShell';
 import { ListPagination } from '@/components/shared/ListPagination';
@@ -179,21 +180,19 @@ export default function UserList() {
                         {isLoading ? (
                             <TableSkeleton columns={8} rows={10} />
                         ) : data?.data.length === 0 ? (
-                            <div className="text-center py-12 text-muted-foreground">
-                                Tidak ada data user
-                            </div>
+                            <EmptyState title="Tidak ada data user" />
                         ) : (
-                            <div className="rounded-md border overflow-x-auto">
+                            <div className="rounded-md border overflow-hidden">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
                                             <TableHead className="min-w-[150px]">Nama</TableHead>
                                             <TableHead className="min-w-[200px]">Email</TableHead>
-                                            <TableHead className="min-w-[150px]">NIP</TableHead>
-                                            <TableHead className="min-w-[150px]">Jabatan</TableHead>
+                                            <TableHead className="hidden md:table-cell min-w-[150px]">NIP</TableHead>
+                                            <TableHead className="hidden md:table-cell min-w-[150px]">Jabatan</TableHead>
                                             <TableHead className="min-w-[150px]">Roles</TableHead>
                                             <TableHead className="min-w-[150px]">Bidang arumanis+</TableHead>
-                                            <TableHead className="min-w-[130px] whitespace-nowrap">Dibuat</TableHead>
+                                            <TableHead className="hidden md:table-cell min-w-[130px] whitespace-nowrap">Dibuat</TableHead>
                                             <TableHead className="text-right sticky right-0 bg-background shadow-[-10px_0_10px_-5px_rgba(0,0,0,0.1)] z-10">Aksi</TableHead>
                                         </TableRow>
                                     </TableHeader>
@@ -202,8 +201,8 @@ export default function UserList() {
                                             <TableRow key={user.id}>
                                                 <TableCell className="font-medium">{user.name}</TableCell>
                                                 <TableCell>{user.email}</TableCell>
-                                                <TableCell className="text-muted-foreground">{user.nip || '-'}</TableCell>
-                                                <TableCell className="text-muted-foreground">{user.jabatan || '-'}</TableCell>
+                                                <TableCell className="hidden md:table-cell text-muted-foreground">{user.nip || '-'}</TableCell>
+                                                <TableCell className="hidden md:table-cell text-muted-foreground">{user.jabatan || '-'}</TableCell>
                                                 <TableCell>
                                                     <div className="flex flex-wrap gap-1">
                                                         {(user.roles ?? []).length === 0 ? (
@@ -243,7 +242,7 @@ export default function UserList() {
                                                         )}
                                                     </div>
                                                 </TableCell>
-                                                <TableCell className="text-muted-foreground whitespace-nowrap text-sm">
+                                                <TableCell className="hidden md:table-cell text-muted-foreground whitespace-nowrap text-sm">
                                                     {user.created_at ? formatDate(user.created_at) : '-'}
                                                 </TableCell>
                                                 <TableCell className="text-right sticky right-0 bg-background shadow-[-10px_0_10px_-5px_rgba(0,0,0,0.1)]">

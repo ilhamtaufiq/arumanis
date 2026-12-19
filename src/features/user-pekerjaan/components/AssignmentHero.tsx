@@ -1,6 +1,7 @@
 import { Briefcase, ClipboardList, Users, Wallet } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { StatGrid } from '@/components/shared/StatGrid'
 import { formatCurrency } from '../lib/format'
 import type { UserPekerjaanAssignment } from '../api/user-pekerjaan'
 
@@ -58,7 +59,7 @@ export function AssignmentHero({ assignments, tahunAnggaran, isLoading }: Assign
                     </p>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <StatGrid>
                     {isLoading
                         ? Array.from({ length: 4 }).map((_, index) => (
                               <div key={index} className="rounded-xl border bg-background/80 p-4">
@@ -78,7 +79,7 @@ export function AssignmentHero({ assignments, tahunAnggaran, isLoading }: Assign
                                   <p className="text-base font-bold leading-tight sm:text-lg">{stat.value}</p>
                               </div>
                           ))}
-                </div>
+                </StatGrid>
             </div>
         </div>
     )

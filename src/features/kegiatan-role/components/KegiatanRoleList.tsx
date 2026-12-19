@@ -13,6 +13,7 @@ import { Plus, Network, KeyRound, Users, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TableSkeleton } from '@/components/shared/TableSkeleton';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { AccessPageShell, AccessSection } from '@/components/shared/AccessSecurityShell';
 import { ListPagination } from '@/components/shared/ListPagination';
 import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog';
@@ -125,18 +126,16 @@ export default function KegiatanRoleList() {
                         {isLoading ? (
                             <TableSkeleton columns={5} rows={8} />
                         ) : !data?.data?.length ? (
-                            <div className="text-center py-12 text-muted-foreground">
-                                Tidak ada data kegiatan-role
-                            </div>
+                            <EmptyState title="Tidak ada data kegiatan-role" />
                         ) : (
-                            <div className="rounded-md border overflow-x-auto">
+                            <div className="rounded-md border overflow-hidden">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
                                             <TableHead>Role</TableHead>
                                             <TableHead>Nama Kegiatan</TableHead>
-                                            <TableHead>Program</TableHead>
-                                            <TableHead>Tahun Anggaran</TableHead>
+                                            <TableHead className="hidden md:table-cell">Program</TableHead>
+                                            <TableHead className="hidden md:table-cell">Tahun Anggaran</TableHead>
                                             <TableHead className="w-[100px]">Aksi</TableHead>
                                         </TableRow>
                                     </TableHeader>
@@ -147,8 +146,8 @@ export default function KegiatanRoleList() {
                                                     <Badge variant="secondary">{kegiatanRole.role?.name || '-'}</Badge>
                                                 </TableCell>
                                                 <TableCell>{kegiatanRole.kegiatan?.nama_sub_kegiatan || '-'}</TableCell>
-                                                <TableCell>{kegiatanRole.kegiatan?.nama_program || '-'}</TableCell>
-                                                <TableCell>{kegiatanRole.kegiatan?.tahun_anggaran || '-'}</TableCell>
+                                                <TableCell className="hidden md:table-cell">{kegiatanRole.kegiatan?.nama_program || '-'}</TableCell>
+                                                <TableCell className="hidden md:table-cell">{kegiatanRole.kegiatan?.tahun_anggaran || '-'}</TableCell>
                                                 <TableCell>
                                                     <ListRowActions onDelete={() => setDeleteId(kegiatanRole.id)} />
                                                 </TableCell>

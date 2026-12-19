@@ -26,6 +26,9 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Header } from '@/components/layout/header';
+import { StatGrid } from '@/components/shared/StatGrid';
+import { PageToolbar } from '@/components/shared/PageToolbar';
+import { LoadingState } from '@/components/shared/LoadingState';
 import { Main } from '@/components/layout/main';
 import { PengawasForm } from './PengawasForm';
 
@@ -173,18 +176,18 @@ export default function PengawasList() {
                             Kelola data pengawas dan pendamping lapangan
                         </p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <PageToolbar className="w-full sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">
                         <Button variant="outline" onClick={handleExportPDF}>
                             <FileDown className="mr-2 h-4 w-4" /> Export PDF
                         </Button>
                         <Button onClick={handleAdd}>
                             <Plus className="mr-2 h-4 w-4" /> Tambah Pengawas
                         </Button>
-                    </div>
+                    </PageToolbar>
                 </div>
 
                 {/* Statistics Cards */}
-                <div className="grid gap-4 md:grid-cols-3 mb-6">
+                <StatGrid className="mb-6 md:grid-cols-3 lg:grid-cols-3">
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium">Total Pengawas</CardTitle>
@@ -241,7 +244,7 @@ export default function PengawasList() {
                             </p>
                         </CardContent>
                     </Card>
-                </div>
+                </StatGrid>
 
                 <Card>
                     <CardHeader>
@@ -262,23 +265,20 @@ export default function PengawasList() {
                     </CardHeader>
                     <CardContent>
                         {isLoading ? (
-                            <div className="flex items-center justify-center py-12">
-                                <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
-                            </div>
+                            <LoadingState label="Memuat data pengawas" />
                         ) : filteredData.length === 0 ? (
                             <div className="text-center py-12 text-muted-foreground">
                                 <p>Belum ada data pengawas.</p>
                             </div>
                         ) : (
-                            <div className="overflow-x-auto">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
                                             <TableHead className="min-w-[200px]">Nama</TableHead>
-                                            <TableHead className="min-w-[150px]">NIP</TableHead>
-                                            <TableHead className="min-w-[150px]">Jabatan</TableHead>
+                                            <TableHead className="hidden md:table-cell min-w-[150px]">NIP</TableHead>
+                                            <TableHead className="hidden md:table-cell min-w-[150px]">Jabatan</TableHead>
                                             <TableHead className="text-center min-w-[120px]">Jumlah Lokasi</TableHead>
-                                            <TableHead className="text-right min-w-[150px]">Total Pagu</TableHead>
+                                            <TableHead className="hidden md:table-cell text-right min-w-[150px]">Total Pagu</TableHead>
                                             <TableHead className="text-right sticky right-0 bg-background shadow-[-10px_0_10px_-5px_rgba(0,0,0,0.1)] z-10">Aksi</TableHead>
                                         </TableRow>
                                     </TableHeader>
@@ -286,15 +286,15 @@ export default function PengawasList() {
                                         {filteredData.map((item) => (
                                             <TableRow key={item.id}>
                                                 <TableCell className="font-medium">{item.nama}</TableCell>
-                                                <TableCell>{item.nip || '-'}</TableCell>
-                                                <TableCell>{item.jabatan || '-'}</TableCell>
+                                                <TableCell className="hidden md:table-cell">{item.nip || '-'}</TableCell>
+                                                <TableCell className="hidden md:table-cell">{item.jabatan || '-'}</TableCell>
                                                 <TableCell className="text-center">
                                                     <span className="inline-flex items-center gap-1">
                                                         <MapPin className="h-3 w-3 text-muted-foreground" />
                                                         {item.jumlah_lokasi} Lokasi
                                                     </span>
                                                 </TableCell>
-                                                <TableCell className="text-right font-medium">
+                                                <TableCell className="hidden md:table-cell text-right font-medium">
                                                     {formatCurrency(item.total_pagu)}
                                                 </TableCell>
                                                 <TableCell className="text-right space-x-2 sticky right-0 bg-background shadow-[-10px_0_10px_-5px_rgba(0,0,0,0.1)]">
@@ -328,7 +328,6 @@ export default function PengawasList() {
                                         ))}
                                     </TableBody>
                                 </Table>
-                            </div>
                         )}
                     </CardContent>
                 </Card>

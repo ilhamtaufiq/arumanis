@@ -116,15 +116,14 @@ export default function NphdListPage() {
                 ) : (
                     <Card>
                         <CardContent className="p-0">
-                            <div className="overflow-x-auto">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
-                                            <TableHead className="w-12">No</TableHead>
+                                            <TableHead className="hidden md:table-cell w-12">No</TableHead>
                                             <TableHead className="min-w-[260px]">Nama Paket Pekerjaan</TableHead>
                                             <TableHead className="min-w-[160px]">Nomor NPHD</TableHead>
-                                            <TableHead className="min-w-[200px]">Jenis Pengelola</TableHead>
-                                            <TableHead className="min-w-[240px]">Nama Penerima Manfaat</TableHead>
+                                            <TableHead className="hidden md:table-cell min-w-[200px]">Jenis Pengelola</TableHead>
+                                            <TableHead className="hidden md:table-cell min-w-[240px]">Nama Penerima Manfaat</TableHead>
                                             <TableHead className="text-right">Aksi</TableHead>
                                         </TableRow>
                                     </TableHeader>
@@ -133,7 +132,7 @@ export default function NphdListPage() {
                                             const data = dataPerPaket.get(p.id);
                                             return (
                                                 <TableRow key={p.id}>
-                                                    <TableCell className="align-top">{index + 1}</TableCell>
+                                                    <TableCell className="hidden md:table-cell align-top">{index + 1}</TableCell>
                                                     <TableCell className="align-top">
                                                         <p className="font-medium break-words">{p.nama_paket}</p>
                                                         <p className="text-xs text-muted-foreground">
@@ -141,8 +140,8 @@ export default function NphdListPage() {
                                                         </p>
                                                     </TableCell>
                                                     <TableCell className="align-top">{data?.nomor_nphd || <span className="text-muted-foreground">Belum dibuat</span>}</TableCell>
-                                                    <TableCell className="align-top">{data?.jenis_pengelola || <span className="text-muted-foreground">-</span>}</TableCell>
-                                                    <TableCell className="align-top">
+                                                    <TableCell className="hidden md:table-cell align-top">{data?.jenis_pengelola || <span className="text-muted-foreground">-</span>}</TableCell>
+                                                    <TableCell className="hidden md:table-cell align-top">
                                                         {data?.penerima_manfaat.length ? (
                                                             <ul className="list-disc pl-4 space-y-0.5">
                                                                 {data.penerima_manfaat.map((nama) => (
@@ -172,7 +171,6 @@ export default function NphdListPage() {
                                         })}
                                     </TableBody>
                                 </Table>
-                            </div>
                         </CardContent>
                     </Card>
                 )}
