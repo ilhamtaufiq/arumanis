@@ -63,7 +63,7 @@ export function DashboardStatCard({
             className={cn(
                 'group rounded-xl border p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md',
                 styles.card,
-                compact && 'p-3',
+                compact && 'p-2.5 sm:p-3',
             )}
         >
             <div className="flex items-start justify-between gap-3">
@@ -71,7 +71,7 @@ export function DashboardStatCard({
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                         {title}
                     </p>
-                    <p className={cn('mt-2 font-bold tracking-tight', compact ? 'text-xl' : 'text-2xl')}>
+                    <p className={cn('mt-2 font-bold tracking-tight', compact ? 'text-lg sm:text-xl' : 'text-2xl')}>
                         {value}
                     </p>
                     {description ? (

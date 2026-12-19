@@ -276,20 +276,23 @@ export default function ProgressRekap() {
 
                 {/* Ringkasan, sama dengan versi mobile */}
                 {!loading && pekerjaanList.length > 0 && (
-                    <div className="mb-6 grid grid-cols-3 gap-4">
+                    <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-4">
                         <DashboardStatCard
+                            compact
                             title="Rata-rata fisik"
                             value={`${stats.rataFisik.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`}
                             icon={TrendingUp}
                             variant="info"
                         />
                         <DashboardStatCard
+                            compact
                             title="Tertinggal"
                             value={formatNumber(stats.tertinggal)}
                             icon={AlertTriangle}
                             variant="warning"
                         />
                         <DashboardStatCard
+                            compact
                             title="Selesai"
                             value={formatNumber(stats.selesai)}
                             icon={CheckCircle2}

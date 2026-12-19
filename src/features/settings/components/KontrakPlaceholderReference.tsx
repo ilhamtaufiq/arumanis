@@ -46,7 +46,7 @@ export function KontrakPlaceholderReference() {
     const totalItems = groups.reduce((sum, group) => sum + group.items.length, 0);
 
     return (
-        <Card className="h-fit lg:sticky lg:top-6">
+        <Card className="h-fit lg:sticky lg:top-24">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                     <BookOpen className="h-5 w-5" />

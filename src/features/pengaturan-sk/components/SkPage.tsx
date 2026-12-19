@@ -1,3 +1,4 @@
+import { PageShell } from '@/components/shared/PageShell'
 import { useState } from 'react';
 import { FileText, PlusCircle, Search, Download, Trash2, Pencil, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -145,12 +146,13 @@ export default function SkPage() {
     };
 
     return (
-        <div className="space-y-6 p-6">
+        <PageShell variant="list">
+        <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <FileText className="h-8 w-8" />
                     <div>
-                        <h1 className="text-3xl font-bold tracking-tight">Pengaturan SK</h1>
+                        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Pengaturan SK</h1>
                         <p className="text-muted-foreground">Arsip dokumen Surat Keputusan — upload, cari, dan kelola file SK</p>
                     </div>
                 </div>
@@ -337,5 +339,6 @@ export default function SkPage() {
                 isLoading={deleteMutation.isPending}
             />
         </div>
+        </PageShell>
     );
 }

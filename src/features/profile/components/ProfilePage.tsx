@@ -269,7 +269,7 @@ export default function ProfilePage() {
 
     if (isLoading) {
         return (
-            <div className="space-y-6 p-6">
+            <div className="space-y-6">
                 <div className="flex min-h-[400px] items-center justify-center">
                     <p className="text-muted-foreground">Memuat profil...</p>
                 </div>
@@ -284,7 +284,7 @@ export default function ProfilePage() {
     }
 
     return (
-        <div className="space-y-6 p-6">
+        <div className="space-y-6">
             <div className="flex items-center space-x-4">
                 <UserIcon className="h-8 w-8" />
                 <div>

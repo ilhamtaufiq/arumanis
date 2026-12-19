@@ -1,3 +1,4 @@
+import { PageShell } from '@/components/shared/PageShell'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
@@ -48,7 +49,8 @@ export default function InformasiPage() {
     }
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-6">
+        <PageShell variant="feed" className="max-w-5xl xl:max-w-5xl 2xl:max-w-5xl">
+        <div className="space-y-6">
             <div className="flex flex-col gap-4 rounded-2xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between md:p-6">
                 <div className="flex items-start gap-3">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
@@ -200,5 +202,6 @@ export default function InformasiPage() {
                 isPending={deleteMutation.isPending}
             />
         </div>
+        </PageShell>
     )
 }

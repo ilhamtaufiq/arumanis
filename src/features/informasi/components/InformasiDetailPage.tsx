@@ -1,3 +1,4 @@
+import { PageShell } from '@/components/shared/PageShell'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, CalendarRange, Clock, Globe, Pencil } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -26,16 +27,19 @@ export function InformasiDetailPage({ id }: InformasiDetailPageProps) {
 
     if (isLoading) {
         return (
-            <div className="mx-auto w-full max-w-3xl space-y-6 p-4 md:p-6">
+            <PageShell variant="baca">
+            <div className="space-y-6">
                 <Skeleton className="h-8 w-40" />
                 <Skeleton className="h-12 w-3/4" />
                 <Skeleton className="h-64 w-full" />
             </div>
+            </PageShell>
         )
     }
 
     if (isError || !data) {
         return (
+            <PageShell variant="baca">
             <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
                 <h2 className="text-2xl font-semibold tracking-tight">Informasi tidak ditemukan</h2>
                 <p className="max-w-md text-sm text-muted-foreground">Informasi mungkin telah dihapus, atau belum tampil untuk Anda.</p>
@@ -46,6 +50,7 @@ export function InformasiDetailPage({ id }: InformasiDetailPageProps) {
                     </Link>
                 </Button>
             </div>
+            </PageShell>
         )
     }
 
@@ -56,7 +61,8 @@ export function InformasiDetailPage({ id }: InformasiDetailPageProps) {
     const dibuat = item.created_at ? tanggalWaktuFormatter.format(new Date(item.created_at)) : null
 
     return (
-        <article className="mx-auto w-full max-w-3xl space-y-8 p-4 md:p-6 animate-in fade-in duration-500">
+        <PageShell variant="baca">
+        <article className="space-y-8 animate-in fade-in duration-500">
             <div className="flex items-center justify-between gap-3">
                 <Button asChild variant="outline" size="sm" className="rounded-full">
                     <Link to="/informasi">
@@ -114,5 +120,6 @@ export function InformasiDetailPage({ id }: InformasiDetailPageProps) {
                 <PublikasiContent html={isiToHtml(item.isi)} />
             </div>
         </article>
+        </PageShell>
     )
 }

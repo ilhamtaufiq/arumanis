@@ -1,3 +1,4 @@
+import { PageShell } from '@/components/shared/PageShell'
 import { FileSpreadsheet } from 'lucide-react';
 import KontrakTemplateSettings from './KontrakTemplateSettings';
 import KontrakPejabatSettings from './KontrakPejabatSettings';
@@ -5,11 +6,12 @@ import { KontrakPlaceholderReference } from './KontrakPlaceholderReference';
 
 export default function KontrakTemplatesPage() {
     return (
-        <div className="space-y-6 p-6">
-            <div className="flex items-center gap-3">
+        <PageShell variant="list">
+        <div className="space-y-6">
+            <div className="flex items-start gap-3 sm:items-center">
                 <FileSpreadsheet className="h-8 w-8 text-primary" />
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Template Dokumen Kontrak</h1>
+                    <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Template Dokumen Kontrak</h1>
                     <p className="text-muted-foreground">
                         Kelola template SPK, ringkasan, cover, dan BAP. Lihat daftar placeholder yang bisa dipakai di
                         dokumen.
@@ -25,5 +27,6 @@ export default function KontrakTemplatesPage() {
                 <KontrakPlaceholderReference />
             </div>
         </div>
+        </PageShell>
     );
 }

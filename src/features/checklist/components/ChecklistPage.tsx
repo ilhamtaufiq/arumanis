@@ -544,7 +544,7 @@ export default function ChecklistPage() {
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
-                                                <TableHead className="sticky left-0 bg-background min-w-[280px]">
+                                                <TableHead className="sticky left-0 z-10 bg-background min-w-[180px] sm:min-w-[280px]">
                                                     Nama Paket
                                                 </TableHead>
                                                 {visibleColumns.map((col) => (
@@ -572,7 +572,7 @@ export default function ChecklistPage() {
                                         <TableBody>
                                             {data.map((pekerjaan) => (
                                                 <TableRow key={pekerjaan.id}>
-                                                    <TableCell className="sticky left-0 bg-background font-medium">
+                                                    <TableCell className="sticky left-0 z-10 bg-background font-medium min-w-[180px] max-w-[180px] break-words sm:min-w-[280px] sm:max-w-none">
                                                         <div>
                                                             <p>{pekerjaan.nama_paket}</p>
                                                             {pekerjaan.kegiatan && (

@@ -262,14 +262,14 @@ function DetailPanel({
     }, [elevation])
 
     return (
-        <div className="pointer-events-auto w-[340px] rounded-2xl border border-white/50 bg-white/92 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/88">
+        <div className="pointer-events-auto w-[min(340px,calc(100vw-1.5rem))] rounded-2xl border border-white/50 bg-white/92 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/88">
             <div className="flex items-center gap-2 border-b px-3 py-2.5">
                 <RouteIcon className="h-4 w-4" style={{ color: feature.color }} />
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">{feature.name}</span>
-                <button type="button" title="Edit jalur" className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" onClick={onEdit}>
+                <button type="button" title="Edit jalur" className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground" onClick={onEdit}>
                     <Pencil className="h-4 w-4" />
                 </button>
-                <button type="button" title="Tutup" className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" onClick={onClose}>
+                <button type="button" title="Tutup" className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground" onClick={onClose}>
                     <X className="h-4 w-4" />
                 </button>
             </div>
@@ -362,6 +362,7 @@ export default function PeripaanPage() {
     const [fitBounds, setFitBounds] = useState<L.LatLngBounds | null>(null)
     const [selectedId, setSelectedId] = useState<string | null>(null)
     const [expandedFiles, setExpandedFiles] = useState<Set<number>>(new Set())
+    const [layerOpen, setLayerOpen] = useState(false)
     const [drawMode, setDrawMode] = useState<DrawMode>(null)
     const [draft, setDraft] = useState<[number, number][]>([])
     const [camera, setCamera] = useState({ lat: -6.82, lng: 107.14, zoom: 11 })
@@ -724,11 +725,29 @@ export default function PeripaanPage() {
                         lat {camera.lat.toFixed(5)} · lng {camera.lng.toFixed(5)} · zoom {camera.zoom}
                     </div>
 
+                    {/* tombol layer mobile: sidebar di bawah md hanya tampil bila dibuka */}
+                    <button
+                        type="button"
+                        onClick={() => setLayerOpen(true)}
+                        aria-expanded={layerOpen}
+                        className="absolute left-3 top-3 z-10 flex min-h-10 items-center gap-2 rounded-full border bg-background/90 px-3 text-sm font-medium shadow-lg backdrop-blur md:hidden"
+                    >
+                        <Layers className="h-4 w-4 text-primary" /> File Jalur ({routes.length})
+                    </button>
+
                     {/* sidebar kiri: daftar file + fitur */}
-                    <div className="absolute bottom-3 left-3 top-3 z-10 hidden w-[300px] md:block">
+                    <div className={cn('absolute bottom-3 left-3 top-3 z-10 w-[min(300px,calc(100vw-1.5rem))]', layerOpen ? 'block' : 'hidden', 'md:block')}>
                         <div className="flex h-full flex-col rounded-2xl border border-white/50 bg-white/92 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/88">
                             <div className="flex items-center gap-2 border-b px-3 py-2.5 text-sm font-semibold">
                                 <Layers className="h-4 w-4 text-primary" /> File Jalur ({routes.length})
+                                <button
+                                    type="button"
+                                    aria-label="Tutup daftar file jalur"
+                                    onClick={() => setLayerOpen(false)}
+                                    className="ml-auto flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-muted md:hidden"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
                             </div>
                             <div className="flex-1 overflow-y-auto p-2">
                                 {routes.length === 0 ? (

@@ -145,13 +145,13 @@ export default function MediaCard({
                     {selected ? <CheckSquare className="h-4 w-4 text-primary" /> : <Square className="h-4 w-4 text-muted-foreground" />}
                 </div>
             ) : null}
-            <div className="absolute right-2 top-2 z-20 opacity-0 transition-opacity group-hover:opacity-100">
+            <div className="absolute right-2 top-2 z-20 opacity-100 transition-opacity group-focus-within:opacity-100 md:opacity-0 md:group-hover:opacity-100">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button
                             variant="secondary"
                             size="icon"
-                            className="h-7 w-7 bg-background/90 backdrop-blur-sm"
+                            className="h-10 w-10 bg-background/90 backdrop-blur-sm md:h-8 md:w-8"
                             onClick={(e) => e.stopPropagation()}
                         >
                             <MoreVertical className="h-4 w-4" />

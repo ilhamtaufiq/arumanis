@@ -7,8 +7,8 @@ export const Route = createFileRoute('/_authenticated/calendar/')({
     component: () => (
         <>
             <Header />
-            <Main>
-                <div className='flex items-center justify-between space-y-2 mb-4'>
+            <Main fixed className='flex min-h-0 flex-1 flex-col'>
+                <div className='flex items-center justify-between space-y-2 mb-4 shrink-0'>
                     <div>
                         <h2 className='text-2xl font-bold tracking-tight'>Calendar</h2>
                         <p className='text-muted-foreground'>
