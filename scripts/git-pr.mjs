@@ -1,179 +1,103 @@
 #!/usr/bin/env node
 /**
- * Open a pull request into dev using GitHub PR templates + gh CLI.
+ * Generate judul + isi pull request otomatis dari branch, commit, dan diff,
+ * lalu membuka PR dengan GitHub CLI. Tanpa CI dan tanpa layanan eksternal.
  *
- * Template placeholders (diisi otomatis dari git, tanpa perlu edit manual):
- *   {{title}}    judul PR (atau subject commit terakhir)
- *   {{branch}}   head branch
- *   {{base}}     base branch
- *   {{commits}}  daftar commit base...head sebagai bullet list
- *   {{files}}    daftar file berubah base...head sebagai bullet list
+ * Placeholder template (.github/PULL_REQUEST_TEMPLATE*.md):
+ *   {{title}} {{summary}} {{type}} {{branch}} {{base}}
+ *   {{commits}} {{files}} {{stats}}
  *
- * Usage:
- *   bun run git:pr
- *   bun run git:pr -- --template fix
- *   bun run git:pr -- --template feature --draft
- *   bun run git:pr -- --base main --title "fix: hotfix cookie"
+ * Contoh:
+ *   node scripts/git-pr.mjs --dry-run          # lihat hasil generate saja
+ *   node scripts/git-pr.mjs                    # push branch + buka PR ke main
+ *   node scripts/git-pr.mjs --template fix --draft
+ *   node scripts/git-pr.mjs --base main --title "fix: perbaiki sesi login"
  *
- * Requires: gh auth login
+ * Syarat mode non-dry-run: gh terpasang dan sudah `gh auth login`.
  */
 import { execSync, spawnSync } from 'node:child_process'
-import { readFileSync, existsSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-
-function sh(cmd) {
-  return execSync(cmd, { cwd: root, encoding: 'utf8' }).trim()
-}
+const sh = (cmd) => execSync(cmd, { cwd: root, encoding: 'utf8' }).trim()
+const trySh = (cmd) => { try { return sh(cmd) } catch { return '' } }
 
 function parseArgs(argv) {
-  const out = {
-    template: null,
-    base: 'dev',
-    draft: false,
-    title: null,
-    fill: true,
-  }
+  const out = { base: 'main', template: 'auto', title: null, draft: false, dryRun: false }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
-    if ((a === '-t' || a === '--template') && argv[i + 1]) out.template = argv[++i]
-    else if ((a === '-b' || a === '--base') && argv[i + 1]) out.base = argv[++i]
+    if (a === '--base' && argv[i + 1]) out.base = argv[++i]
+    else if ((a === '--template' || a === '-t') && argv[i + 1]) out.template = argv[++i]
+    else if (a === '--title' && argv[i + 1]) out.title = argv[++i]
     else if (a === '--draft') out.draft = true
-    else if ((a === '--title') && argv[i + 1]) out.title = argv[++i]
-    else if (a === '--web') out.fill = false
-  }
-  return out
-}
-
-function templatePath(name) {
-  if (!name) return resolve(root, '.github/PULL_REQUEST_TEMPLATE.md')
-  const map = {
-    fix: 'fix.md',
-    feature: 'feature.md',
-    feat: 'feature.md',
-    chore: 'chore.md',
-    default: null,
-  }
-  const file = map[name]
-  if (file === undefined) {
-    console.error(`Unknown template "${name}". Use: default | fix | feature | chore`)
-    process.exit(1)
-  }
-  if (!file) return resolve(root, '.github/PULL_REQUEST_TEMPLATE.md')
-  return resolve(root, '.github/PULL_REQUEST_TEMPLATE', file)
-}
-
-function lastCommitSubject() {
-  try {
-    return sh('git log -1 --pretty=%s')
-  } catch {
-    return null
-  }
-}
-
-function rangeLines(cmd) {
-  try {
-    const out = sh(cmd)
-    return out ? out.split('\n').map((l) => l.trim()).filter(Boolean) : []
-  } catch {
-    return []
-  }
-}
-
-// Bullet list commit base...head, mis. "- feat(auth): login v2 (a1b2c3d)".
-// Aman untuk cmd.exe: format string dikutip ganda, prefix "- " ditambah di JS.
-function commitList(base, head) {
-  const lines = rangeLines(`git log ${base}...${head} --pretty=format:"%h %s"`)
-  if (!lines.length) return '-'
-  return lines
-    .map((line) => {
-      const space = line.indexOf(' ')
-      if (space === -1) return `- ${line}`
-      return `- ${line.slice(space + 1)} (${line.slice(0, space)})`
-    })
-    .join('\n')
-}
-
-function fileList(base, head) {
-  const lines = rangeLines(`git diff --name-only ${base}...${head}`)
-  if (!lines.length) return '-'
-  return lines.map((f) => `- \`${f}\``).join('\n')
-}
-
-// Substitusi placeholder via split/join (aman terhadap karakter `$` di pesan commit).
-function fillTemplate(tpl, ctx) {
-  let out = tpl
-  for (const [key, value] of Object.entries(ctx)) {
-    out = out.split(`{{${key}}}`).join(value)
+    else if (a === '--dry-run') out.dryRun = true
+    else if (a === '--help' || a === '-h') { console.log('Pakai: node scripts/git-pr.mjs [--base main] [--template auto|default|fix|feature|chore] [--title "..."] [--draft] [--dry-run]'); process.exit(0) }
+    else { console.error(`Argumen tidak dikenal: ${a}`); process.exit(1) }
   }
   return out
 }
 
 const flags = parseArgs(process.argv.slice(2))
+const branch = trySh('git rev-parse --abbrev-ref HEAD')
+if (!branch || branch === 'HEAD') { console.error('Tidak berada di branch. Checkout branch fitur dulu.'); process.exit(1) }
+if (branch === flags.base) { console.error(`Sudah di branch target "${flags.base}". Buat branch fitur dari ${flags.base} dulu.`); process.exit(1) }
 
-// gh available?
-try {
-  sh('gh --version')
-} catch {
-  console.error('GitHub CLI (gh) tidak ditemukan. Install: https://cli.github.com/ lalu: gh auth login')
-  process.exit(1)
+const range = `${flags.base}...HEAD`
+const commitLines = trySh(`git log ${range} --reverse --pretty=format:"%h%x09%s"`).split('\n').filter(Boolean)
+const commits = commitLines.map((l) => { const [hash, ...rest] = l.split('\t'); return { hash, subject: rest.join('\t') } })
+const fileLines = trySh(`git diff --name-status ${range}`).split('\n').filter(Boolean)
+const files = fileLines.map((l) => { const [status, ...rest] = l.split('\t'); return { status, path: rest[rest.length - 1] } })
+const stats = trySh(`git diff --shortstat ${range}`) || 'tidak ada perubahan terhadap base'
+
+function detectType() {
+  const fromBranch = branch.split('/')[0].toLowerCase()
+  if (['feat', 'fix', 'docs', 'refactor', 'perf', 'chore', 'build', 'ci'].includes(fromBranch)) return fromBranch
+  for (const c of commits) {
+    const m = c.subject.match(/^(feat|fix|docs|refactor|perf|chore|build|ci)(\([^)]*\))?!?:/)
+    if (m) return m[1]
+  }
+  return 'chore'
+}
+const type = detectType()
+const title = flags.title || (commits.length ? commits[commits.length - 1].subject : branch.replace(/[-_]/g, ' '))
+const summary = commits.length
+  ? commits.map((c) => `- ${c.subject.replace(/^(feat|fix|docs|refactor|perf|chore|build|ci)(\([^)]*\))?!?:\s*/, '')}`).join('\n')
+  : '- (belum ada commit terhadap base; lengkapi ringkasan manual)'
+
+function templatePath() {
+  let name = flags.template
+  if (name === 'auto') name = type === 'fix' ? 'fix' : type === 'feat' ? 'feature' : ['docs', 'refactor', 'perf', 'chore', 'build', 'ci'].includes(type) ? 'chore' : 'default'
+  if (name === 'default') return resolve(root, '.github/PULL_REQUEST_TEMPLATE.md')
+  const file = { fix: 'fix.md', feature: 'feature.md', feat: 'feature.md', chore: 'chore.md' }[name]
+  if (!file) { console.error(`Template tidak dikenal: ${name}. Pakai auto|default|fix|feature|chore.`); process.exit(1) }
+  return resolve(root, '.github/PULL_REQUEST_TEMPLATE', file)
 }
 
-const branch = sh('git rev-parse --abbrev-ref HEAD')
-if (branch === flags.base) {
-  console.error(`Sudah di branch target "${flags.base}". Checkout feature branch dulu.`)
-  process.exit(1)
+const tplFile = templatePath()
+let body = existsSync(tplFile) ? readFileSync(tplFile, 'utf8') : '## Ringkasan\n\n{{summary}}\n\n## Commit\n\n{{commits}}\n\n## File berubah\n\n{{files}}\n'
+const ctx = {
+  title, summary, type, branch, base: flags.base, stats,
+  commits: commits.length ? commits.map((c) => `- ${c.subject} (${c.hash})`).join('\n') : '-',
+  files: files.length ? files.map((f) => `- \`${f.path}\` (${f.status})`).join('\n') : '-',
+}
+for (const [key, value] of Object.entries(ctx)) body = body.split(`{{${key}}}`).join(value)
+if (!body.includes('## File berubah') && !body.includes('File yang berubah')) {
+  body += `\n\n<details>\n<summary>File berubah (${branch} → ${flags.base}, ${stats})</summary>\n\n${ctx.files}\n\n</details>\n`
 }
 
-// Ensure remote has branch
-const push = spawnSync('git', ['push', '-u', 'origin', 'HEAD'], {
-  cwd: root,
-  stdio: 'inherit',
-  shell: process.platform === 'win32',
-})
-if ((push.status ?? 1) !== 0) process.exit(push.status ?? 1)
-
-const tplFile = templatePath(flags.template)
-if (!existsSync(tplFile)) {
-  console.error(`Template missing: ${tplFile}`)
-  process.exit(1)
+if (flags.dryRun) {
+  console.log(`Judul PR: ${title}\n\n${body}`)
+  process.exit(0)
 }
-
-const title = flags.title || lastCommitSubject() || `Update from ${branch}`
-const body = fillTemplate(readFileSync(tplFile, 'utf8'), {
-  title,
-  branch,
-  base: flags.base,
-  commits: commitList(flags.base, branch),
-  files: fileList(flags.base, branch),
-})
-const bodyFile = join(tmpdir(), `arumanis-pr-body-${Date.now()}.md`)
-writeFileSync(bodyFile, body, 'utf8')
-
-const args = [
-  'pr',
-  'create',
-  '--base',
-  flags.base,
-  '--head',
-  branch,
-  '--title',
-  title,
-  '--body-file',
-  bodyFile,
-]
+if (!trySh('gh --version')) { console.error('GitHub CLI (gh) tidak ditemukan. Install https://cli.github.com lalu jalankan: gh auth login'); process.exit(1) }
+const push = spawnSync('git', ['push', '-u', 'origin', 'HEAD'], { cwd: root, stdio: 'inherit' })
+if (push.status !== 0) process.exit(push.status ?? 1)
+const bodyFile = join(tmpdir(), `pr-body-${Date.now()}.md`)
+writeFileSync(bodyFile, body)
+const args = ['pr', 'create', '--base', flags.base, '--head', branch, '--title', title, '--body-file', bodyFile]
 if (flags.draft) args.push('--draft')
-
-console.log(`→ gh ${args.join(' ')}`)
-console.log(`   template: ${tplFile}`)
-const r = spawnSync('gh', args, {
-  cwd: root,
-  stdio: 'inherit',
-  shell: process.platform === 'win32',
-})
-process.exit(r.status ?? 1)
+const pr = spawnSync('gh', args, { cwd: root, stdio: 'inherit' })
+process.exit(pr.status ?? 1)

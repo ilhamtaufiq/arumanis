@@ -1,8 +1,8 @@
 ## Fix
 
-<!-- Bug apa, gejala, root cause singkat -->
+{{summary}}
 
-**Repro**
+**Gejala / repro**
 
 1.
 2.
@@ -13,15 +13,21 @@
 
 {{commits}}
 
+## File berubah
+
+{{files}}
+
+Statistik diff: {{stats}}
+
 ## Checklist
 
-- [ ] Regression test / smoke path terkait
-- [ ] `bun run lint`
-- [ ] `bun run build` (bila menyentuh build/deploy)
-- [ ] Tidak regressi di module tetangga
+- [ ] Repro terkonfirmasi sebelum perbaikan dan tidak muncul lagi sesudahnya
+- [ ] `bun run lint` lulus
+- [ ] `bun run build:spa` lulus (tambah `bun run build` bila panduan/docs ikut berubah)
+- [ ] Tidak ada regresi di modul tetangga
+- [ ] Tidak ada secret atau data pribadi di diff
 
 ## Test plan
 
-1. Repro gagal di `dev` lama
-2. Fix di branch ini
-3.
+1.
+2.
