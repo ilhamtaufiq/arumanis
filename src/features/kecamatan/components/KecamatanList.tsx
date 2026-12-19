@@ -10,7 +10,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Pencil, Plus } from 'lucide-react';
-import { TableSkeleton } from '@/components/shared/TableSkeleton';
+import { LoadingState } from '@/components/shared/LoadingState';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ListPageLayout } from '@/components/shared/ListPageLayout';
 import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog';
@@ -37,7 +37,6 @@ export default function KecamatanList() {
                 shell
                 title="Daftar Kecamatan"
                 description="Kelola data master kecamatan"
-                cardTitle="Data Kecamatan"
                 action={(
                     <Button asChild>
                         <Link to="/kecamatan/new">
@@ -47,7 +46,7 @@ export default function KecamatanList() {
                 )}
             >
                 {loading ? (
-                    <TableSkeleton columns={3} rows={8} />
+                    <LoadingState rows={8} />
                 ) : kecamatanList.length === 0 ? (
                     <EmptyState title="Belum ada data kecamatan" />
                 ) : (

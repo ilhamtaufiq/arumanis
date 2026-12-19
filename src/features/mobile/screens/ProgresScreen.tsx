@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { DeviasiBadge, Kartu, Lokasi, ProgressBar } from '../components/mobile-ui'
+import { MobileContainer } from '../components/MobileShell'
 import { persen } from '../lib/format'
 
 type Kelompok = 'semua' | 'tertinggal' | 'sesuai' | 'selesai'
@@ -64,7 +65,7 @@ export function ProgresScreen() {
     })
 
     return (
-        <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-6 pt-3">
+        <MobileContainer as='main' className='flex flex-col gap-5 px-4 pt-3'>
             <h1 className="m-display text-3xl font-bold tracking-tight">Progres Fisik</h1>
 
             <section aria-label="Ringkasan progres" className="grid grid-cols-3 gap-2">
@@ -158,6 +159,6 @@ export function ProgresScreen() {
                     {daftar.isFetchingNextPage ? 'Memuat…' : 'Muat lebih banyak'}
                 </button>
             ) : null}
-        </main>
+        </MobileContainer>
     )
 }

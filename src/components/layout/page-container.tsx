@@ -8,9 +8,9 @@ function PageSkeleton() {
     return (
         <div className='flex flex-1 animate-pulse flex-col gap-4 p-4 md:px-6'>
             <div className='flex items-center justify-between'>
-                <div>
-                    <div className='bg-muted mb-2 h-8 w-48 rounded' />
-                    <div className='bg-muted h-4 w-96 rounded' />
+                <div className='min-w-0 flex-1'>
+                    <div className='bg-muted mb-2 h-8 w-48 max-w-full rounded' />
+                    <div className='bg-muted h-4 w-full max-w-sm rounded' />
                 </div>
             </div>
             <div className='bg-muted mt-6 h-40 w-full rounded-lg' />

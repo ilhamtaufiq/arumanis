@@ -12,7 +12,7 @@ import {
 import { Plus, Pencil, FileText } from 'lucide-react';
 import { useDeletePenyedia, usePenyediaList } from '../hooks/usePenyedia';
 import { SearchInput } from '@/components/shared/SearchInput';
-import { TableSkeleton } from '@/components/shared/TableSkeleton';
+import { LoadingState } from '@/components/shared/LoadingState';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ListPageLayout } from '@/components/shared/ListPageLayout';
 import { ListPagination } from '@/components/shared/ListPagination';
@@ -51,7 +51,6 @@ export default function PenyediaList() {
                 shell
                 title="Daftar Penyedia"
                 description="Kelola data master referensi penyedia / vendor"
-                cardTitle="Data Penyedia"
                 action={(
                     <Button asChild>
                         <Link to="/penyedia/new">
@@ -78,7 +77,7 @@ export default function PenyediaList() {
                 ) : undefined}
             >
                 {loading ? (
-                    <TableSkeleton columns={6} rows={10} />
+                    <LoadingState rows={10} />
                 ) : data.length === 0 ? (
                     <EmptyState title="Belum ada data penyedia" />
                 ) : (

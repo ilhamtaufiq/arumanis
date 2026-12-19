@@ -6,6 +6,7 @@ import type { LucideIcon } from 'lucide-react'
 import { sidebarData } from '@/components/layout/data/sidebar-data'
 import type { NavGroup } from '@/components/layout/type'
 import { Skeleton } from '@/components/ui/skeleton'
+import { MOBILE_CONTAINER_CLASS, MobileContainer } from './MobileShell'
 import { canViewAdvancedMvpFeatures } from '@/lib/mvp-access'
 import { filterSidebarNavGroups } from '@/lib/sidebar-nav'
 import { useAuthStore } from '@/stores/auth-stores'
@@ -218,7 +219,7 @@ export function MobileSearchPage() {
                 className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md"
                 style={{ paddingTop: 'env(safe-area-inset-top)' }}
             >
-                <div className="mx-auto flex h-16 w-full max-w-md items-center gap-2 px-3">
+                <div className={`${MOBILE_CONTAINER_CLASS} flex h-16 items-center gap-2 px-3`}>
                     <Link to={'/m' as never} aria-label="Kembali ke Beranda" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground active:bg-muted">
                         <ArrowLeft className="h-5 w-5" aria-hidden />
                     </Link>
@@ -248,10 +249,7 @@ export function MobileSearchPage() {
                     </label>
                 </div>
             </header>
-        <main
-            className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pt-4"
-            style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))' }}
-        >
+        <MobileContainer as='main' className='flex flex-1 flex-col gap-4 px-4 pt-4'>
 
             {!isLoaded ? (
                 <p className="text-center text-sm text-muted-foreground">Memuat menu…</p>
@@ -347,7 +345,7 @@ export function MobileSearchPage() {
                     )}
                 </>
             )}
-        </main>
+        </MobileContainer>
         </div>
         </TarikSegarkan>
     )

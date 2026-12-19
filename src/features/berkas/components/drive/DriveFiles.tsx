@@ -57,7 +57,7 @@ type DriveFilesProps = {
 export function DriveFileGrid({ files, isLoading, onRename, onShare, onDelete }: DriveFilesProps) {
     if (isLoading) {
         return (
-            <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-4'>
+            <div className='grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4'>
                 {Array.from({ length: 4 }).map((_, i) => (
                     <Card key={i}>
                         <CardContent>
@@ -88,7 +88,7 @@ export function DriveFileGrid({ files, isLoading, onRename, onShare, onDelete }:
     }
 
     return (
-        <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-4'>
+        <div className='grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4'>
             {files.map((file) => {
                 const kind = fileKindFromMime(file.mime_type, file.original_filename ?? file.name)
                 const KindIcon = KIND_ICONS[kind]

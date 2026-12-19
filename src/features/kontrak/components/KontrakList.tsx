@@ -71,7 +71,8 @@ import api from '@/lib/api-client';
 
 import { useAppSettingsValues } from '@/hooks/use-app-settings';
 import { SearchInput } from '@/components/shared/SearchInput';
-import { TableSkeleton } from '@/components/shared/TableSkeleton';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { LoadingState } from '@/components/shared/LoadingState';
 import { ListPageLayout } from '@/components/shared/ListPageLayout';
 import { ListPagination } from '@/components/shared/ListPagination';
 import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog';
@@ -461,7 +462,7 @@ export default function KontrakList() {
                 shell
                 title="Kontrak"
                 description="Kelola data kontrak pekerjaan"
-                cardTitle={`Daftar Kontrak (${total})`}
+                cardTitle={`${total} kontrak`}
                 action={(
                     <div className="flex flex-wrap items-center justify-end gap-2">
                         <DropdownMenu>
@@ -545,38 +546,36 @@ export default function KontrakList() {
                 ) : undefined}
             >
                 {loading ? (
-                    <TableSkeleton columns={10} rows={10} />
+                    <LoadingState rows={10} />
                 ) : isError ? (
-                    <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-                        <AlertCircle className="h-10 w-10 text-destructive" />
-                        <div className="space-y-1">
-                            <p className="font-medium">Gagal memuat data kontrak</p>
-                            <p className="text-sm text-muted-foreground">
-                                {getApiErrorMessage(error, 'Terjadi kesalahan saat memuat daftar kontrak.')}
-                            </p>
-                        </div>
-                        <Button variant="outline" onClick={() => void refetch()}>
-                            <RefreshCw className="mr-2 h-4 w-4" />
-                            Coba Lagi
-                        </Button>
-                    </div>
-                ) : kontrakList.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-                        <SearchX className="h-10 w-10 text-muted-foreground" />
-                        <div className="space-y-1">
-                            <p className="font-medium">Tidak ada data kontrak</p>
-                            <p className="text-sm text-muted-foreground">
-                                {debouncedSearch
-                                    ? `Tidak ada kontrak yang cocok dengan "${debouncedSearch}".`
-                                    : 'Belum ada kontrak untuk tahun anggaran ini.'}
-                            </p>
-                        </div>
-                        {debouncedSearch && (
-                            <Button variant="outline" size="sm" onClick={handleResetFilters}>
-                                Reset pencarian
+                    <EmptyState
+                        icon={AlertCircle}
+                        title="Gagal memuat data kontrak"
+                        description={getApiErrorMessage(error, 'Terjadi kesalahan saat memuat daftar kontrak.')}
+                        action={
+                            <Button variant="outline" onClick={() => void refetch()}>
+                                <RefreshCw className="mr-2 h-4 w-4" />
+                                Coba Lagi
                             </Button>
-                        )}
-                    </div>
+                        }
+                    />
+                ) : kontrakList.length === 0 ? (
+                    <EmptyState
+                        icon={SearchX}
+                        title="Tidak ada data kontrak"
+                        description={
+                            debouncedSearch
+                                ? `Tidak ada kontrak yang cocok dengan "${debouncedSearch}".`
+                                : 'Belum ada kontrak untuk tahun anggaran ini.'
+                        }
+                        action={
+                            debouncedSearch ? (
+                                <Button variant="outline" size="sm" onClick={handleResetFilters}>
+                                    Reset pencarian
+                                </Button>
+                            ) : undefined
+                        }
+                    />
                 ) : (
                     <>
                         {/* Mobile / tablet kecil: kartu (kolom tabel terlalu lebar untuk layar ini) */}

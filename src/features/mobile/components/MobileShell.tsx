@@ -6,6 +6,27 @@ import { getNotifications } from '@/features/notifications/api/notifications'
 import { useAuthStore } from '@/stores/auth-stores'
 import { MobileMenu } from './MobileMenu'
 
+/**
+ * Lebar kolom bersama layar /m: 448px di ponsel, melebar 576px mulai
+ * sm (tablet kecil) agar tidak terkunci sempit. Dipakai header, nav
+ * bawah, dan semua layar termasuk lounge. Padding bawah halaman
+ * satu sumber di MobileShell; layar tidak menambah pb besar sendiri
+ * (kecuali ruang tombol melayang, lihat ProyekDetail/Lapangan).
+ */
+export const MOBILE_CONTAINER_CLASS = 'mx-auto w-full max-w-md sm:max-w-xl'
+
+export function MobileContainer({
+    as: Tag = 'div',
+    className = '',
+    children,
+}: {
+    as?: 'div' | 'main'
+    className?: string
+    children: ReactNode
+}) {
+    return <Tag className={`${MOBILE_CONTAINER_CLASS} ${className}`}>{children}</Tag>
+}
+
 type Tab = { to: string; label: string; icon: LucideIcon; aktifJika: (path: string) => boolean }
 
 const TABS: Tab[] = [
@@ -32,7 +53,7 @@ function Header({ onBuka }: { onBuka: () => void }) {
             className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70"
             style={{ paddingTop: 'env(safe-area-inset-top)' }}
         >
-            <div className="mx-auto flex h-16 w-full max-w-md items-center justify-between px-4">
+            <div className={`${MOBILE_CONTAINER_CLASS} flex h-16 items-center justify-between px-4`}>
                 <div className="flex items-center gap-1">
                     <button
                         type="button"
@@ -77,7 +98,7 @@ function BottomNav() {
             className="fixed inset-x-0 z-40 px-4"
             style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
         >
-            <ul className="mx-auto grid max-w-md grid-cols-5 rounded-full border bg-background/85 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl">
+            <ul className={`${MOBILE_CONTAINER_CLASS} grid grid-cols-5 rounded-full border bg-background/85 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl`}>
                 {TABS.map((t) => {
                     const aktif = t.aktifJika(path)
                     const Icon = t.icon
@@ -111,7 +132,12 @@ export function MobileShell({ children }: { children: ReactNode }) {
         <div className="m-theme flex min-h-dvh flex-col">
             {pakaiHeaderGlobal ? <Header onBuka={() => setMenuBuka(true)} /> : null}
             <MobileMenu open={menuBuka} onOpenChange={setMenuBuka} />
-            <div className="flex-1 pb-28">{children}</div>
+            <div
+                className={pakaiNav ? 'flex-1' : 'flex-1 pb-6'}
+                style={pakaiNav ? { paddingBottom: 'calc(7rem + env(safe-area-inset-bottom))' } : undefined}
+            >
+                {children}
+            </div>
             {pakaiNav ? <BottomNav /> : null}
         </div>
     )

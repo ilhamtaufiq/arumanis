@@ -43,7 +43,8 @@ import { ImportPekerjaanDialog } from './ImportPekerjaanDialog';
 import { ExportPekerjaanDialog } from './ExportPekerjaanDialog';
 import { useAuthStore } from '@/stores/auth-stores';
 import { SearchInput } from '@/components/shared/SearchInput';
-import { TableSkeleton } from '@/components/shared/TableSkeleton';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { LoadingState } from '@/components/shared/LoadingState';
 import { ListPageLayout } from '@/components/shared/ListPageLayout';
 import { ListPagination } from '@/components/shared/ListPagination';
 import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog';
@@ -440,7 +441,6 @@ export default function PekerjaanList({ initialSearch = '' }: { initialSearch?: 
                 shell
                 title="Daftar Pekerjaan"
                 description="Kelola data pekerjaan dan paket"
-                cardTitle="Data Pekerjaan"
                 action={(
                     <div className="flex flex-wrap items-center gap-2">
                         <Button variant="outline" onClick={() => setExportOpen(true)}>
@@ -643,28 +643,24 @@ export default function PekerjaanList({ initialSearch = '' }: { initialSearch?: 
                 </div>
 
                 {loading ? (
-                            <TableSkeleton columns={9} rows={8} />
+                            <LoadingState rows={8} />
                         ) : pekerjaanList.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center gap-4 py-12 text-center">
-                                <div className="rounded-full border bg-muted/50 p-4">
-                                    <SearchX className="h-8 w-8 text-muted-foreground" />
-                                </div>
-                                <div className="space-y-1">
-                                    <p className="font-medium text-foreground">
-                                        {hasActiveFilters ? 'Tidak ada pekerjaan yang cocok.' : 'Belum ada data pekerjaan.'}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground">
-                                        {hasActiveFilters
-                                            ? 'Coba ubah kata kunci atau reset filter pencarian.'
-                                            : 'Tambahkan pekerjaan baru melalui tombol Tambah di atas.'}
-                                    </p>
-                                </div>
-                                {hasActiveFilters ? (
-                                    <Button variant="outline" size="sm" onClick={handleResetFilters}>
-                                        Reset filter
-                                    </Button>
-                                ) : null}
-                            </div>
+                            <EmptyState
+                                icon={SearchX}
+                                title={hasActiveFilters ? 'Tidak ada pekerjaan yang cocok.' : 'Belum ada data pekerjaan.'}
+                                description={
+                                    hasActiveFilters
+                                        ? 'Coba ubah kata kunci atau reset filter pencarian.'
+                                        : 'Tambahkan pekerjaan baru melalui tombol Tambah di atas.'
+                                }
+                                action={
+                                    hasActiveFilters ? (
+                                        <Button variant="outline" size="sm" onClick={handleResetFilters}>
+                                            Reset filter
+                                        </Button>
+                                    ) : undefined
+                                }
+                            />
                         ) : (
                             <>
                                 {/* Mobile / layar kecil: kartu */}

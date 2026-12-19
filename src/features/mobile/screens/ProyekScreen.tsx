@@ -7,6 +7,7 @@ import { formatCurrency, formatNumber } from '@/features/dashboard/lib/format'
 import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { DeviasiBadge, Kartu, Lokasi, ProgressBar } from '../components/mobile-ui'
+import { MobileContainer } from '../components/MobileShell'
 import { persen } from '../lib/format'
 
 type Status = 'active' | 'canceled' | 'all'
@@ -58,7 +59,7 @@ export function ProyekScreen() {
     const total = daftar.data?.pages[0]?.meta?.total ?? semua.length
 
     return (
-        <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 pb-6 pt-3">
+        <MobileContainer as='main' className='flex flex-col gap-4 px-4 pt-3'>
             <div className="flex items-end justify-between gap-2">
                 <h1 className="m-display text-3xl font-bold tracking-tight">Pekerjaan</h1>
                 <span className="pb-1 text-sm text-muted-foreground tabular-nums">{formatNumber(total)} paket</span>
@@ -168,6 +169,6 @@ export function ProyekScreen() {
                     {daftar.isFetchingNextPage ? 'Memuat paket lainnya…' : `Muat lebih banyak (${semua.length} dari ${formatNumber(total)})`}
                 </button>
             ) : null}
-        </main>
+        </MobileContainer>
     )
 }

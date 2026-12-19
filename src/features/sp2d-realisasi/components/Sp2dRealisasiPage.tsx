@@ -618,7 +618,7 @@ export default function Sp2dRealisasiPage() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
                     <Card>
                         <CardHeader className="pb-2">
                             <CardDescription>Sub kegiatan (master)</CardDescription>
@@ -649,7 +649,7 @@ export default function Sp2dRealisasiPage() {
                             </CardTitle>
                         </CardHeader>
                     </Card>
-                    <Card>
+                    <Card className="col-span-2 lg:col-span-1">
                         <CardHeader className="pb-2">
                             <CardDescription>Match penuh</CardDescription>
                             <CardTitle className="text-2xl text-emerald-600">
@@ -797,7 +797,7 @@ export default function Sp2dRealisasiPage() {
 
                 {matched.length > 0 && (
                     <>
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
                             <SummaryChip label="Total bruto" value={formatRupiah(summary.totalBruto)} />
                             <SummaryChip
                                 label="Uang Muka 30%"

@@ -65,7 +65,7 @@ export function FotoGalleryPage() {
                     </div>
 
                     {isLoading ? (
-                        <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5'>
+                        <div className='grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'>
                             {Array.from({ length: 10 }).map((_, i) => (
                                 <Skeleton key={i} className='aspect-square w-full rounded-lg' />
                             ))}
@@ -100,7 +100,7 @@ export function FotoGalleryPage() {
                         </Empty>
                     ) : (
                         <>
-                            <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5'>
+                            <ul className='grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'>
                                 {items.map((foto) => (
                                     <li key={foto.id}>
                                         <Card className='h-full overflow-hidden'>

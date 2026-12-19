@@ -6,6 +6,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { id as localeId } from 'date-fns/locale'
 import { getNotifications, markAllAsRead, markAsRead, type AppNotification } from '@/features/notifications/api/notifications'
 import { cn } from '@/lib/utils'
+import { MOBILE_CONTAINER_CLASS, MobileContainer } from '../components/MobileShell'
 
 const KEY = ['mobile-notifikasi'] as const
 
@@ -67,7 +68,7 @@ export function NotifikasiScreen() {
     return (
         <div className="m-theme flex min-h-dvh flex-col">
             <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-                <div className="mx-auto flex h-16 w-full max-w-md items-center justify-between gap-2 px-3">
+                <div className={`${MOBILE_CONTAINER_CLASS} flex h-16 items-center justify-between gap-2 px-3`}>
                     <div className="flex min-w-0 items-center gap-1">
                         <Link to={'/m' as never} aria-label="Kembali" className="grid h-11 w-11 shrink-0 place-items-center rounded-full active:bg-muted">
                             <ArrowLeft className="h-5 w-5" aria-hidden />
@@ -82,7 +83,7 @@ export function NotifikasiScreen() {
                 </div>
             </header>
 
-            <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pb-10 pt-4">
+            <MobileContainer as='main' className='flex flex-1 flex-col gap-5 px-4 pt-4'>
                 {daftar.isLoading ? (
                     <p className="py-10 text-center text-sm text-muted-foreground">Memuat notifikasi…</p>
                 ) : daftar.isError ? (
@@ -120,7 +121,7 @@ export function NotifikasiScreen() {
                         ) : null}
                     </>
                 )}
-            </main>
+            </MobileContainer>
         </div>
     )
 }

@@ -6,6 +6,7 @@ import { formatCurrency } from '@/features/dashboard/lib/format'
 import { getFotoThumbUrl, normalizeStorageUrl } from '@/features/foto/lib/foto-url'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { DeviasiBadge, Kartu, ProgressBar } from '../components/mobile-ui'
+import { MOBILE_CONTAINER_CLASS, MobileContainer } from '../components/MobileShell'
 import { persen } from '../lib/format'
 
 type Titik = { tanggal?: string; persen?: number | string | null }
@@ -98,7 +99,7 @@ export function ProyekDetailScreen({ id }: { id: number }) {
     return (
         <>
             <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-                <div className="mx-auto flex h-16 w-full max-w-md items-center justify-between gap-2 px-3">
+                <div className={`${MOBILE_CONTAINER_CLASS} flex h-16 items-center justify-between gap-2 px-3`}>
                     <div className="flex min-w-0 items-center gap-1">
                         <Link to={'/m/proyek' as never} aria-label="Kembali ke Pekerjaan" className="grid h-11 w-11 shrink-0 place-items-center rounded-full active:bg-muted">
                             <ArrowLeft className="h-5 w-5" aria-hidden />
@@ -108,7 +109,8 @@ export function ProyekDetailScreen({ id }: { id: number }) {
                     <DeviasiBadge deviasi={deviasi} />
                 </div>
             </header>
-            <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-32 pt-4">
+            {/* pb-16: ruang tombol melayang; padding dasar dari MobileShell. */}
+            <MobileContainer as='main' className='flex flex-col gap-5 px-4 pb-16 pt-4'>
                 <section aria-label="Informasi paket" className="flex flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-success-container px-2.5 py-0.5 text-xs font-bold text-on-success-container">Aktif</span>
@@ -239,13 +241,13 @@ export function ProyekDetailScreen({ id }: { id: number }) {
                         </ul>
                     )}
                 </section>
-            </main>
+            </MobileContainer>
 
             <div className="fixed inset-x-0 z-30 px-4" style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}>
                 <Link
                     to={'/pekerjaan/$id' as never}
                     params={{ id: String(p.id) } as never}
-                    className="mx-auto flex h-12 max-w-md items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-primary-foreground shadow-lg shadow-black/15"
+                    className="mx-auto flex h-12 w-full max-w-md items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-primary-foreground shadow-lg shadow-black/15 sm:max-w-xl"
                 >
                     <Camera className="h-5 w-5" aria-hidden /> Input progres & foto
                 </Link>
