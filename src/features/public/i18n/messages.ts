@@ -19,8 +19,8 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                 },
                 hero: {
                     eyebrow: 'Portal Infrastruktur Air Minum dan Sanitasi',
-                    titleLine: 'Air Minum dan Sanitasi yang',
-                    words: ['melindungi', 'menjangkau', 'menyehatkan', 'berkelanjutan'],
+                    titleLine: 'Air Lebih Dekat,',
+                    titleLine2: 'Sanitasi Lebih Sehat',
                     description:
                         'Kolaborasi pemerintah, operator, dan mitra untuk memperluas akses air minum dan sanitasi yang layak, aman, dan berkelanjutan di Kabupaten Cianjur.',
                     ctaProgram: 'Kenali program kami',
@@ -447,8 +447,8 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                 },
                 hero: {
                     eyebrow: 'Drinking Water and Sanitation Infrastructure Portal',
-                    titleLine: 'Drinking water and sanitation that',
-                    words: ['protects', 'reaches', 'safeguards health', 'lasts'],
+                    titleLine: 'Water Closer to Home,',
+                    titleLine2: 'Healthier Sanitation',
                     description:
                         'Collaboration between government, operators, and partners to expand access to decent, safe, and sustainable drinking water and sanitation in Cianjur Regency.',
                     ctaProgram: 'Explore our program',

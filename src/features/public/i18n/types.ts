@@ -19,7 +19,7 @@ export type PublicMessages = {
             hero: {
                 eyebrow: string
                 titleLine: string
-                words: string[]
+                titleLine2: string
                 description: string
                 ctaProgram: string
                 ctaPublications: string
