@@ -328,7 +328,7 @@ export default function UsulanKegiatanList({ isAdmin, onEdit, refreshTrigger }: 
             )}
 
             <Dialog open={!!selectedUsulan} onOpenChange={(open) => !open && setSelectedUsulan(null)}>
-                <DialogContent className="max-w-2xl sm:max-w-3xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
+                <DialogContent className="sm:max-w-2xl sm:max-w-3xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
                     {selectedUsulan && (
                         <>
                             <DialogHeader className="p-6 pb-4 border-b">

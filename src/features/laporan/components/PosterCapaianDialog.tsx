@@ -81,7 +81,7 @@ export function PosterCapaianDialog({ open, onOpenChange, tahun }: PosterCapaian
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className='max-h-[92vh] max-w-3xl overflow-y-auto'>
+            <DialogContent className='max-h-[92vh] sm:max-w-3xl overflow-y-auto'>
                 <DialogHeader>
                     <DialogTitle>Poster Capaian TA {tahun}</DialogTitle>
                     <DialogDescription>

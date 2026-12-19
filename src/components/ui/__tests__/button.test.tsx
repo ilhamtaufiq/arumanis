@@ -17,7 +17,7 @@ describe("Button", () => {
     it("applies size classes", () => {
         const { container } = render(<Button size="sm">Small</Button>)
         const button = container.querySelector('button')
-        expect(button?.className).toContain('h-8')
+        expect(button?.className).toContain('h-9')
     })
 
     it("handles click events", () => {

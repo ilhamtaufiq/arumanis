@@ -69,7 +69,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
                 )}
             >
                 <div className="flex min-w-0 w-full items-center gap-1.5 sm:gap-2">
-                    <SidebarTrigger variant='outline' className='size-8 shrink-0 max-md:scale-110' />
+                    <SidebarTrigger variant='outline' className='size-10 shrink-0' />
                     <Separator orientation='vertical' className='hidden h-6 sm:block' />
                     <div className="hidden min-w-0 md:block">
                         <AutoBreadcrumbs />

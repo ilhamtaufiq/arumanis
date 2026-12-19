@@ -438,7 +438,7 @@ export default function PenerimaList() {
                 )}
 
                 <Dialog open={!!selectedPekerjaan} onOpenChange={(open) => !open && setSelectedPekerjaan(null)}>
-                    <DialogContent className="max-w-3xl max-h-[80vh] flex flex-col">
+                    <DialogContent className="sm:max-w-3xl max-h-[80vh] flex flex-col">
                         <DialogHeader>
                             <div className="flex items-center justify-between w-full pr-6">
                                 <DialogTitle className="flex items-center gap-2">

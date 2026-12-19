@@ -69,7 +69,7 @@ export function SpseManualMapDialog({ row, open, onOpenChange, onMapped }: SpseM
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-lg">
+            <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>Map manual ke pekerjaan</DialogTitle>
                     <DialogDescription>
