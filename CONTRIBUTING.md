@@ -1,8 +1,8 @@
 # Berkontribusi ke arumanis
 
-Repo ini adalah portal utama dan dashboard arumanis+ dalam ekosistem arumanis, project kolektif dengan sumber terbuka untuk air minum dan sanitasi Kabupaten Cianjur.
+Repo ini adalah portal utama dan dashboard arumanis+ dalam ekosistem arumanis, project kolektif dengan sumber terbuka untuk air minum dan sanitasi Kabupaten Cianjur. arumanis bukan kanal resmi Pemerintah Kabupaten Cianjur.
 
-Kode di repo ini berlisensi [MIT](LICENSE), Copyright (c) 2025 arumanis. Dengan mengirim kontribusi, Anda menyetujui kontribusi tersebut dilisensikan dengan lisensi yang sama. Keterbukaan kode tidak berarti data bebas digunakan: data yang ditampilkan atau dikelola aplikasi ini (apabila ada) mengacu pada instansi terkait di Pemerintah Kabupaten Cianjur, dan pihak luar tidak boleh menggunakannya secara tidak semestinya, di luar kewenangan, izin, dan tujuan yang ditetapkan instansi terkait. Lisensi MIT mencakup kode, bukan data, kredensial, domain, atau nama dan logo arumanis. Pihak luar yang membutuhkan data atau informasi publik dapat mengaksesnya melalui [PPID Kabupaten Cianjur](https://ppid.cianjurkab.go.id/), kanal resmi permohonan informasi publik Pemerintah Kabupaten Cianjur, mengikuti ketentuan yang berlaku di sana.
+Kode di repo ini berlisensi [MIT](LICENSE), Copyright (c) 2025 arumanis. Dengan mengirim kontribusi, Anda menyetujui kontribusi tersebut dilisensikan dengan lisensi yang sama. Keterbukaan kode tidak serta-merta membuka data: data yang ditampilkan atau dikelola aplikasi ini (apabila ada) mengacu pada instansi terkait di Pemerintah Kabupaten Cianjur dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan yang ditetapkan instansi tersebut. Permintaan informasi publik diajukan melalui [PPID Kabupaten Cianjur](https://ppid.cianjurkab.go.id/), sedangkan dataset yang telah diterbitkan untuk publik tersedia melalui [Open Data Kabupaten Cianjur](https://opendata.cianjurkab.go.id/), masing-masing mengikuti ketentuan layanan tersebut. Lisensi MIT mencakup kode, bukan data, kredensial, domain, atau nama dan logo arumanis.
 
 ## Sebelum mulai
 
