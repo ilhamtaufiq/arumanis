@@ -67,7 +67,7 @@ function LandingPage() {
   const { messages } = usePublicLocale()
 
   return (
-    <div id="top" className="landing-v2 noise-overlay relative min-h-screen overflow-x-hidden antialiased">
+    <div id="top" className="landing-v2 noise-overlay relative min-h-svh overflow-x-hidden antialiased">
       <Navigation />
       <FloatingDriplet />
       <main>

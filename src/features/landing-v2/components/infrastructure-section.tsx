@@ -34,7 +34,7 @@ export function InfrastructureSection() {
   return (
     <section ref={sectionRef} className="relative py-24 lg:py-32 overflow-hidden">
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
-        <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-24 items-center">
           {/* Left: Content */}
           <div
             className={`transition-all duration-700 ${
@@ -55,18 +55,18 @@ export function InfrastructureSection() {
             </p>
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-8">
+            <div className="grid grid-cols-3 gap-4 sm:gap-8">
               <div>
-                <div className="text-4xl lg:text-5xl font-display mb-2">32</div>
-                <div className="text-sm text-muted-foreground">{copy.infrastructure.stats[0]}</div>
+                <div className="text-3xl sm:text-4xl lg:text-5xl font-display mb-2">32</div>
+                <div className="text-xs sm:text-sm text-muted-foreground">{copy.infrastructure.stats[0]}</div>
               </div>
               <div>
-                <div className="text-4xl lg:text-5xl font-display mb-2">1</div>
-                <div className="text-sm text-muted-foreground">{copy.infrastructure.stats[1]}</div>
+                <div className="text-3xl sm:text-4xl lg:text-5xl font-display mb-2">1</div>
+                <div className="text-xs sm:text-sm text-muted-foreground">{copy.infrastructure.stats[1]}</div>
               </div>
               <div>
-                <div className="text-4xl lg:text-5xl font-display mb-2">360°</div>
-                <div className="text-sm text-muted-foreground">{copy.infrastructure.stats[2]}</div>
+                <div className="text-3xl sm:text-4xl lg:text-5xl font-display mb-2">360°</div>
+                <div className="text-xs sm:text-sm text-muted-foreground">{copy.infrastructure.stats[2]}</div>
               </div>
             </div>
           </div>

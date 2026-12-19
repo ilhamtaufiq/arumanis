@@ -82,7 +82,7 @@ export function PublikasiList() {
     return (
         <div className="space-y-14 animate-in fade-in duration-700">
             <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 shadow-sm sm:p-10 lg:p-12">
-                <div className="relative grid gap-8 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
+                <div className="relative">
                     <div className="space-y-5">
                         <span className="inline-flex items-center gap-3 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
                             <span className="h-px w-8 bg-primary" />
@@ -97,21 +97,6 @@ export function PublikasiList() {
                                 Berita, dokumentasi, dan informasi publik seputar pembangunan infrastruktur
                                 air minum dan sanitasi Kabupaten Cianjur.
                             </p>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 sm:max-w-md lg:ml-auto">
-                        <div className="rounded-xl border border-border bg-background p-4">
-                            <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                                Artikel
-                            </p>
-                            <p className="mt-1 font-display text-2xl font-bold text-foreground">{publishedPosts.length}</p>
-                        </div>
-                        <div className="rounded-xl border border-border bg-background p-4">
-                            <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                                Kategori
-                            </p>
-                            <p className="mt-1 font-display text-2xl font-bold text-foreground">{PUBLIKASI_CATEGORIES.length}</p>
                         </div>
                     </div>
                 </div>
@@ -147,7 +132,7 @@ export function PublikasiList() {
                         to="/publikasi"
                         search={{}}
                         className={cn(
-                            'rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors',
+                            'inline-flex min-h-10 items-center rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors',
                             !selectedCategory
                                 ? 'bg-primary text-primary-foreground'
                                 : 'border border-border text-muted-foreground hover:border-primary/50 hover:text-primary',
@@ -161,7 +146,7 @@ export function PublikasiList() {
                             to="/publikasi"
                             search={{ category }}
                             className={cn(
-                                'rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors',
+                                'inline-flex min-h-10 items-center rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors',
                                 selectedCategory === category
                                     ? 'bg-primary text-primary-foreground'
                                     : 'border border-border text-muted-foreground hover:border-primary/50 hover:text-primary',

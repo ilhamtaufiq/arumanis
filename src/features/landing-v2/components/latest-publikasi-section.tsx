@@ -50,7 +50,7 @@ export function LatestPublikasiSection() {
     <section
       id="publikasi"
       ref={sectionRef}
-      className="relative py-24 lg:py-32 border-t border-foreground/10"
+      className="relative py-16 lg:py-24 border-t border-foreground/10"
     >
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
         {/* Header */}

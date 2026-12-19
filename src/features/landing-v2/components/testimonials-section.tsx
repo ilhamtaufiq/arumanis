@@ -37,13 +37,13 @@ export function TestimonialsSection() {
   return (
     <section
       aria-label={copy.testimonials.ariaLabel}
-      className="relative py-32 lg:py-40 border-t border-foreground/10 lg:pb-14"
+      className="relative py-16 lg:py-24 border-t border-foreground/10"
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
       onFocus={() => setIsHovering(true)}
       onBlur={() => setIsHovering(false)}
     >
-      <div className="max-w-7xl mx-auto px-6 lg:px-12">
+      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
         {/* Section Label */}
         <div className="flex items-center gap-4 mb-16">
           <span className="font-mono text-xs tracking-widest text-muted-foreground uppercase">

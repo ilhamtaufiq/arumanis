@@ -57,7 +57,7 @@ export function Navigation() {
         aria-label={copy.mainNavLabel}
         className={`mx-auto transition-all duration-500 ${
           isScrolled || isMobileMenuOpen
-            ? "bg-background/80 backdrop-blur-xl border border-foreground/10 rounded-2xl shadow-lg max-w-[1200px]"
+            ? "bg-background/80 backdrop-blur-xl border border-foreground/10 rounded-2xl shadow-lg max-w-[1400px]"
             : "bg-transparent max-w-[1400px]"
         }`}
       >

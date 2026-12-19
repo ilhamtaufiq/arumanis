@@ -14,19 +14,19 @@ export function AuthLayout({ children }: AuthLayoutProps) {
     return (
         <div className='min-h-svh bg-background text-foreground lg:grid lg:grid-cols-2'>
             {/* Kiri: form login */}
-            <div className='flex flex-col items-center justify-center p-6 sm:p-10'>
+            <div className='flex flex-col items-center justify-center px-4 py-8 sm:p-10'>
                 <div className='w-full max-w-[400px]'>
-                    <div className='mb-8 flex justify-center'>
+                    <div className='mb-6 flex justify-center lg:hidden'>
                         <img
                             src={finalLogo}
                             alt={appName || 'App Logo'}
-                            className='h-14 w-auto'
+                            className='h-12 w-auto sm:h-14'
                             fetchPriority="high"
                             loading="eager"
                             decoding="async"
                         />
                     </div>
-                    <div className='rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8'>
+                    <div className='rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8'>
                         {children}
                     </div>
                 </div>

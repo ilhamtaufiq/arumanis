@@ -204,7 +204,7 @@ export function SpmDetailPage({ sector: sectorProp, tahun }: SpmDetailPageProps)
                 onNavigate={scrollToSection}
             />
 
-            <main className="relative z-10 pt-28 pb-16 lg:pt-36 lg:pb-24">
+            <main className="relative z-10 pt-10 pb-16 lg:pt-14 lg:pb-24">
                 <section className="container mx-auto px-6">
                     <div className="mx-auto max-w-4xl text-center">
                         <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-white/50">
@@ -223,7 +223,7 @@ export function SpmDetailPage({ sector: sectorProp, tahun }: SpmDetailPageProps)
                     </div>
                 </section>
 
-                <section ref={mapSectionRef} className="container mx-auto mt-10 px-6 scroll-mt-32">
+                <section ref={mapSectionRef} className="container mx-auto mt-10 px-6 scroll-mt-36 md:scroll-mt-40">
                     <div className="mb-6 flex justify-center">
                         <SpmSectorTabs
                             sector={sector}
@@ -251,7 +251,7 @@ export function SpmDetailPage({ sector: sectorProp, tahun }: SpmDetailPageProps)
 
                 <section
                     ref={summarySectionRef}
-                    className="container mx-auto mt-10 space-y-6 px-6 scroll-mt-32"
+                    className="container mx-auto mt-10 space-y-6 px-6 scroll-mt-36 md:scroll-mt-40"
                 >
                     <SpmAggregateCards
                         sector={sector}
@@ -279,7 +279,7 @@ export function SpmDetailPage({ sector: sectorProp, tahun }: SpmDetailPageProps)
                     ) : null}
                 </section>
 
-                <section ref={tableSectionRef} className="container mx-auto mt-10 px-6 scroll-mt-32">
+                <section ref={tableSectionRef} className="container mx-auto mt-10 px-6 scroll-mt-36 md:scroll-mt-40">
                     <SpmDesaTable
                         key={`${sector}-${tahun ?? 'all'}`}
                         sector={sector}
