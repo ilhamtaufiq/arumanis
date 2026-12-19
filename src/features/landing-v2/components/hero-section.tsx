@@ -35,7 +35,9 @@ export function HeroSection() {
       {/* Ilustrasi program sebagai background hero, dengan gradien agar judul dan tombol tetap terbaca */}
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
         <img
-          src="/images/hero-arumanis.webp"
+          src="/images/hero-arumanis-768.webp"
+          srcSet="/images/hero-arumanis-480.webp 480w, /images/hero-arumanis-768.webp 768w, /images/hero-arumanis.webp 1280w"
+          sizes="100vw"
           alt=""
           width={1280}
           height={720}
@@ -94,7 +96,7 @@ export function HeroSection() {
                 <span
                   key={wordIndex}
                   aria-hidden="true"
-                  className="inline-flex"
+                  className="inline-flex landing-kata-gradasi"
                 >
                   {words[wordIndex].split("").map((char, i) => (
                     <span
@@ -108,7 +110,7 @@ export function HeroSection() {
                     </span>
                   ))}
                 </span>
-                <span className="absolute -bottom-2 left-0 right-0 h-3 bg-primary/25" />
+                <span className="absolute -bottom-2 left-0 right-0 h-3 rounded-full landing-garis-gradasi" />
               </span>
             </span>
           </h1>
