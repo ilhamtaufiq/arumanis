@@ -1,9 +1,7 @@
 
-import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Sparkles } from "lucide-react";
-import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import { ArrowRight } from "lucide-react";
 import { usePublicLocale } from "@/features/public/i18n/use-public-locale";
 import { AnchorLink } from "./anchor-link";
 
@@ -18,17 +16,6 @@ const heroStats = [
 export function HeroSection() {
   const { messages } = usePublicLocale();
   const copy = messages.landing.shell.hero;
-  const words = copy.words;
-  const reducedMotion = usePrefersReducedMotion();
-  const [wordIndex, setWordIndex] = useState(0);
-
-  useEffect(() => {
-    if (reducedMotion) return;
-    const interval = setInterval(() => {
-      setWordIndex((prev) => (prev + 1) % words.length);
-    }, 2500);
-    return () => clearInterval(interval);
-  }, [reducedMotion, words.length]);
 
   return (
     <section className="relative min-h-svh flex flex-col justify-center overflow-hidden">
@@ -87,32 +74,9 @@ export function HeroSection() {
         {/* Main headline */}
         <div className="mb-12">
           {/* Ukuran juga dibatasi tinggi layar supaya tombol CTA tetap terlihat di laptop 768px */}
-          <h1 className="text-[clamp(2.5rem,min(10vw,14vh),10rem)] font-display leading-[0.9] tracking-tight">
+          <h1 className="text-[clamp(2.5rem,min(10vw,14vh),10rem)] font-display leading-[0.95] tracking-tight text-foreground">
             <span className="block">{copy.titleLine}</span>
-            <span className="block">
-              <Sparkles aria-hidden="true" className="inline-block text-primary w-[0.75em] h-[0.75em] mr-3 align-baseline" />
-              <span className="relative inline-block">
-                <span className="sr-only">{words[wordIndex]}</span>
-                <span
-                  key={wordIndex}
-                  aria-hidden="true"
-                  className="inline-flex landing-kata-gradasi"
-                >
-                  {words[wordIndex].split("").map((char, i) => (
-                    <span
-                      key={`${wordIndex}-${i}`}
-                      className="inline-block animate-char-in"
-                      style={{
-                        animationDelay: `${i * 50}ms`,
-                      }}
-                    >
-                      {char}
-                    </span>
-                  ))}
-                </span>
-                <span className="absolute -bottom-2 left-0 right-0 h-3 rounded-full landing-garis-gradasi" />
-              </span>
-            </span>
+            <span className="block">{copy.titleLine2}</span>
           </h1>
         </div>
 

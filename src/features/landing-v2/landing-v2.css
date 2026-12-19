@@ -120,23 +120,6 @@
   100% { transform: translateX(0); }
 }
 
-.landing-v2 .animate-char-in {
-  animation: landing-char-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  opacity: 1;
-  will-change: transform, opacity;
-}
-
-@keyframes landing-char-in {
-  0% {
-    opacity: 0.2;
-    transform: translateY(40%);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .landing-v2.noise-overlay {
   position: relative;
 }
@@ -158,26 +141,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .landing-v2 .marquee,
-  .landing-v2 .marquee-reverse,
-  .landing-v2 .animate-char-in {
+  .landing-v2 .marquee-reverse {
     animation: none;
   }
-  .landing-v2 .animate-char-in {
-    opacity: 1;
-    filter: none;
-    transform: none;
-  }
-}
-
-/* ---- Aksen merek pink-ungu, dipakai hemat ---- */
-.landing-v2 .landing-kata-gradasi {
-  background: linear-gradient(92deg, #d6336c 0%, #9333ea 58%, #6d28d9 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.landing-v2 .landing-garis-gradasi {
-  background: linear-gradient(92deg, rgb(214 51 108 / 0.28), rgb(147 51 234 / 0.28));
 }
 
 /* Fokus keyboard selalu terlihat di landing */
