@@ -86,6 +86,32 @@ export function PodcastPage() {
                             cerita lapangan, dan manfaat layanan dasar bagi
                             warga.
                         </p>
+                        <p className='mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground'>
+                            Arumanis adalah project kolektif dengan sumber
+                            terbuka dan bukan kanal resmi Pemerintah
+                            Kabupaten Cianjur. Data yang dibahas mengacu
+                            pada instansi terkait. Permintaan informasi
+                            publik diajukan melalui{' '}
+                            <a
+                                href='https://ppid.cianjurkab.go.id/'
+                                target='_blank'
+                                rel='noreferrer'
+                                className='font-medium text-primary hover:underline'
+                            >
+                                PPID Kabupaten Cianjur
+                            </a>
+                            , sedangkan dataset yang telah diterbitkan
+                            untuk publik tersedia melalui{' '}
+                            <a
+                                href='https://opendata.cianjurkab.go.id/'
+                                target='_blank'
+                                rel='noreferrer'
+                                className='font-medium text-primary hover:underline'
+                            >
+                                Open Data Kabupaten Cianjur
+                            </a>
+                            .
+                        </p>
 
                         <dl className='mt-8 flex flex-wrap gap-3 text-sm'>
                             <div className='inline-flex min-h-11 items-center gap-2 rounded-full border border-foreground/10 bg-card px-4'>

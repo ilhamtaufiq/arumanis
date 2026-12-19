@@ -215,8 +215,8 @@ export function DocsHomePage() {
               <p className="text-lg text-white/90 md:text-xl leading-relaxed">
                 Sistem informasi Air Minum &amp; Sanitasi Kabupaten Cianjur — dari
                 perencanaan kegiatan, pekerjaan lapangan, dokumen SPSE, hingga panel
-                pengawas. Arumanis adalah inisiatif mandiri, bukan kanal resmi
-                pemerintah daerah.
+                pengawas. Arumanis adalah project kolektif dengan sumber
+                terbuka, bukan kanal resmi pemerintah daerah.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -365,7 +365,7 @@ export function DocsHomePage() {
             />
             <p>
               {brand.appName} Docs · Air Minum &amp; Sanitasi Kabupaten Cianjur ·
-              Inisiatif mandiri, bukan kanal resmi pemerintah daerah
+              Project kolektif dengan sumber terbuka, bukan kanal resmi pemerintah daerah
             </p>
           </div>
         </footer>
