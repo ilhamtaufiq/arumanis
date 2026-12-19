@@ -87,3 +87,6 @@ docs/~WRL*
 
 # Hasil build Android (scripts/build-android.sh)
 release-artifacts/
+# Varian hero landing dihasilkan saat build (scripts/generate-hero-variants.mjs)
+public/images/hero-arumanis-480.webp
+public/images/hero-arumanis-768.webp

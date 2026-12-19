@@ -168,3 +168,42 @@
     transform: none;
   }
 }
+
+/* ---- Aksen merek pink-ungu, dipakai hemat ---- */
+.landing-v2 .landing-kata-gradasi {
+  background: linear-gradient(92deg, #d6336c 0%, #9333ea 58%, #6d28d9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.landing-v2 .landing-garis-gradasi {
+  background: linear-gradient(92deg, rgb(214 51 108 / 0.28), rgb(147 51 234 / 0.28));
+}
+
+/* Fokus keyboard selalu terlihat di landing */
+.landing-v2 a:focus-visible,
+.landing-v2 button:focus-visible {
+  outline: 3px solid #9333ea;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Kartu dan tautan terasa hidup tanpa menggeser layout */
+.landing-v2 main a[class*='border'] {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+@media (hover: hover) {
+  .landing-v2 main a[class*='border']:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -24px rgb(109 40 217 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-v2 main a[class*='border'] {
+    transition: none;
+  }
+  .landing-v2 main a[class*='border']:hover {
+    transform: none;
+  }
+}

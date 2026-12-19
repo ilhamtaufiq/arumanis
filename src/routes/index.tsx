@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePageSeo } from '@/hooks/use-page-seo'
 import { buildOrganizationJsonLd } from '@/lib/seo'
 import { usePublicLocale } from '@/features/public/i18n/use-public-locale'
@@ -54,6 +54,70 @@ export const Route = createFileRoute('/')({
   component: LandingPage,
 })
 
+/**
+ * Bagian di bawah lipatan baru dimuat saat mendekati layar (IntersectionObserver),
+ * bukan semuanya sekaligus sesudah hero. Placeholder menjaga id jangkar nav dan
+ * tinggi kasar bagian supaya lompatan anchor tetap bekerja dan layout tidak
+ * banyak bergeser. Tanpa IntersectionObserver, bagian langsung dimuat.
+ */
+function BagianTertunda({
+  id,
+  tinggiKasar,
+  children,
+}: {
+  id?: string
+  tinggiKasar: string
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [tampil, setTampil] = useState(false)
+
+  useEffect(() => {
+    if (tampil) return
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setTampil(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setTampil(true)
+      },
+      { rootMargin: '600px 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [tampil])
+
+  if (!tampil) {
+    return <div id={id} ref={ref} aria-hidden="true" style={{ minHeight: tinggiKasar }} />
+  }
+  return <Suspense fallback={<div id={id} aria-hidden="true" style={{ minHeight: tinggiKasar }} />}>{children}</Suspense>
+}
+
+/** Modal informasi publik dimuat saat browser idle, tidak berebut dengan hero. */
+function ModalTertunda() {
+  const [tampil, setTampil] = useState(false)
+  useEffect(() => {
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setTampil(true), { timeout: 3000 })
+      return () => w.cancelIdleCallback?.(id)
+    }
+    const t = window.setTimeout(() => setTampil(true), 1500)
+    return () => window.clearTimeout(t)
+  }, [])
+  if (!tampil) return null
+  return (
+    <Suspense fallback={null}>
+      <InformasiPublikModal />
+    </Suspense>
+  )
+}
+
 function LandingPage() {
   const { copy } = useLandingCopy()
   usePageSeo({
@@ -72,26 +136,44 @@ function LandingPage() {
       <FloatingDriplet />
       <main>
         <HeroSection />
-        <Suspense fallback={null}>
+        <BagianTertunda id="features" tinggiKasar="120vh">
           <FeaturesSection />
+        </BagianTertunda>
+        <BagianTertunda id="how-it-works" tinggiKasar="100vh">
           <HowItWorksSection />
+        </BagianTertunda>
+        <BagianTertunda tinggiKasar="90vh">
           <InfrastructureSection />
+        </BagianTertunda>
+        <BagianTertunda tinggiKasar="70vh">
           <MetricsSection />
+        </BagianTertunda>
+        <BagianTertunda id="integrations" tinggiKasar="80vh">
           <IntegrationsSection />
+        </BagianTertunda>
+        <BagianTertunda id="security" tinggiKasar="80vh">
           <SecuritySection />
+        </BagianTertunda>
+        <BagianTertunda id="developers" tinggiKasar="80vh">
           <DevelopersSection />
+        </BagianTertunda>
+        <BagianTertunda tinggiKasar="80vh">
           <TestimonialsSection />
+        </BagianTertunda>
+        <BagianTertunda id="publikasi" tinggiKasar="90vh">
           <LatestPublikasiSection />
+        </BagianTertunda>
+        <BagianTertunda id="cta" tinggiKasar="60vh">
           <CtaSection />
+        </BagianTertunda>
+        <BagianTertunda tinggiKasar="80vh">
           <LandingContactSection copy={messages.landing.contact} />
-        </Suspense>
+        </BagianTertunda>
       </main>
-      <Suspense fallback={null}>
+      <BagianTertunda tinggiKasar="60vh">
         <FooterSection />
-      </Suspense>
-      <Suspense fallback={null}>
-        <InformasiPublikModal />
-      </Suspense>
+      </BagianTertunda>
+      <ModalTertunda />
     </div>
   )
 }

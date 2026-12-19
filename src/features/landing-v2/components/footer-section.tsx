@@ -112,8 +112,38 @@ export function FooterSection() {
           </div>
         </div>
 
-        <p className="max-w-3xl pb-8 text-sm leading-relaxed text-muted-foreground">
+        <p className="max-w-3xl pb-4 text-sm leading-relaxed text-muted-foreground">
           {copy.footer.disclaimer}
+        </p>
+
+        <p className="max-w-3xl pb-8 text-sm leading-relaxed text-muted-foreground">
+          {copy.footer.atribusiData}{' '}
+          <a
+            href="https://tanahair.indonesia.go.id/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-foreground/80 underline decoration-primary/50 underline-offset-4 hover:text-primary"
+          >
+            tanahair.indonesia.go.id
+          </a>
+          {' · '}
+          <a
+            href="https://ppid.cianjurkab.go.id/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-foreground/80 underline decoration-primary/50 underline-offset-4 hover:text-primary"
+          >
+            PPID Kabupaten Cianjur
+          </a>
+          {' · '}
+          <a
+            href="https://opendata.cianjurkab.go.id/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-foreground/80 underline decoration-primary/50 underline-offset-4 hover:text-primary"
+          >
+            Open Data Kabupaten Cianjur
+          </a>
         </p>
 
         {/* Bottom Bar */}
