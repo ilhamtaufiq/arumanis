@@ -1,20 +1,22 @@
-## Chore / tooling / CI / Docker
+## Chore / dokumentasi / tooling
 
-<!-- Infra, dependensi, script, docs internal — bukan fitur user -->
+{{summary}}
 
 **Alasan**
 
-**Perubahan file utama**
+## File berubah
 
 {{files}}
 
-## Risiko deploy
+Statistik diff: {{stats}}
 
-- [ ] Tidak mengubah runtime production
-- [ ] Mengubah Dockerfile / Coolify build
-- [ ] Mengubah env yang wajib di-set
+## Risiko
+
+- [ ] Tidak mengubah perilaku runtime produksi
+- [ ] Mengubah build/deploy/variabel lingkungan (jelaskan di bawah)
 
 ## Checklist
 
-- [ ] Coolify/local build diverifikasi bila Dockerfile disentuh
-- [ ] Tidak ada secret baru di image layer
+- [ ] `bun run lint` lulus
+- [ ] `bun run build:spa` lulus (tambah `bun run build` bila panduan/docs ikut berubah)
+- [ ] Tidak ada secret baru di repo atau image

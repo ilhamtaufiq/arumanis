@@ -153,7 +153,7 @@ bun run start   # BFF menyajikan dist/ pada PORT
 
 ## Kontribusi
 
-Buat branch dari `main`, jaga perubahan tetap pada domainnya, dan jalankan verifikasi lokal di atas sebelum membuka pull request. Perubahan kontrak API perlu diselesaikan bersama di repo apiamis. Lihat [AGENTS.md](AGENTS.md) untuk konvensi kerja repo ini.
+Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk alur branch, verifikasi lokal, dan cara membuka pull request. Judul dan isi PR dapat di-generate otomatis dari commit dan file yang berubah dengan `node scripts/git-pr.mjs --dry-run`; keterangan merge di-generate dengan `node scripts/git-merge.mjs <nomor-pr>`.
 
 ## Lisensi
 

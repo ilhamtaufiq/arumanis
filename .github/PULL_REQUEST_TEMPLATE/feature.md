@@ -1,17 +1,15 @@
 ## Fitur
 
-<!-- User-facing: siapa yang terbantu, alur baru -->
+{{summary}}
 
-**User story**
-
-Sebagai … saya ingin … agar …
+**Siapa yang terbantu dan alur barunya**
 
 **Perilaku**
 
 {{commits}}
 
 <details>
-<summary>File yang berubah ({{branch}} → {{base}})</summary>
+<summary>File berubah ({{branch}} → {{base}}, {{stats}})</summary>
 
 {{files}}
 
@@ -19,10 +17,12 @@ Sebagai … saya ingin … agar …
 
 ## Checklist
 
-- [ ] UI / permission / route dicek
-- [ ] API contract selaras dengan apiamis (bila ada)
-- [ ] `bun run lint` + build relevan
-- [ ] Docs / panduan di-update bila perlu (`docs-site` atau user-guide)
+- [ ] Peran/izin dan route yang disentuh sudah dicek
+- [ ] `bun run lint` lulus
+- [ ] `bun run build:spa` lulus (tambah `bun run build` bila panduan/docs ikut berubah)
+- [ ] Kontrak API dicek bersama apiamis bila request/response berubah; panel pengawasan disesuaikan bila endpoint pengawas berubah
+- [ ] Dokumentasi/panduan diperbarui bila perilaku pengguna berubah
+- [ ] Tidak ada secret atau data pribadi di diff dan screenshot
 
 ## Test plan
 
