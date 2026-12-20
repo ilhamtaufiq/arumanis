@@ -23,6 +23,7 @@ import { buildSitemapXml } from './sitemap.ts'
 import { proxySipdRequest } from './sipd-proxy.ts'
 import { proxyPodcastFeed } from './podcast-feed-proxy.ts'
 import { proxyPodcastMedia } from './podcast-media-proxy.ts'
+import { withSecurityHeaders } from './security-headers.ts'
 import {
   bffUpstreamTimeoutMs,
   isLargeFileTransferPath,
@@ -52,6 +53,12 @@ const COOKIE_SECURE = Bun.env.SESSION_COOKIE_SECURE != null
 const DIST_DIR = resolve(process.cwd(), 'dist')
 
 const app = new Hono()
+
+// Security header di semua respons BFF (pentest 19 Des 2026).
+app.use('*', async (c, next) => {
+  await next()
+  c.res = withSecurityHeaders(c.res)
+})
 
 app.get('/health/live', (c) => c.json(buildLivenessResponse()))
 
@@ -589,7 +596,7 @@ Bun.serve({
         return new Response('ONLYOFFICE WebSocket upgrade failed', { status: 500 })
       }
 
-      return proxyOnlyOfficeHttp(req, ONLYOFFICE_BASE, isProd)
+      return withSecurityHeaders(await proxyOnlyOfficeHttp(req, ONLYOFFICE_BASE, isProd))
     }
 
     return app.fetch(req)
