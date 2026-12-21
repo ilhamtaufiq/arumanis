@@ -89,6 +89,7 @@ const TRUSTED_EXTERNAL_ORIGINS = new Set([
     'https://ami.cianjur.space', // AMI Asisten AI
     'https://sipd-lite.cianjur.space', // SIPD Lite
     'https://esurvey.cianjur.space', // eSurvey Air Minum & Sanitasi (Astro + Cloudflare Workers)
+    'https://arsgis.cianjur.space', // arsgis WebGIS perpipaan SPAM (SSO handoff)
     'http://localhost:4321', // eSurvey dev lokal (Astro default)
     'http://127.0.0.1:4321', // eSurvey dev lokal (alternatif)
 ])
