@@ -23,10 +23,18 @@ COPY docs-site/package.json docs-site/bun.lock* ./docs-site/
 
 # Do not mount /root/.bun/install-cache — Coolify BuildKit cache often serves
 # corrupted tarballs (IntegrityCheckFailed on tinybench, psl, etc.).
+# bun.lock root hanya mencatat @esbuild/win32-x64 (dibuat di Windows), jadi
+# binary esbuild Linux datang dari postinstall esbuild yang mengunduh varian
+# platform builder. Layer install dari cache bisa menyajikan shim JS tanpa
+# binary itu dan vite build gagal "@esbuild/linux-x64 could not be found".
+# Karena itu install.js dijalankan eksplisit dan hasilnya divalidasi di sini,
+# supaya kegagalan muncul di lapis install, bukan di tengah vite build.
 ENV BUN_INSTALL_CACHE_DIR=/tmp/bun-install-cache
 RUN rm -rf /tmp/bun-install-cache && mkdir -p /tmp/bun-install-cache \
     && bun install --frozen-lockfile \
-    && cd docs-site && bun install --frozen-lockfile && cd ..
+    && cd docs-site && bun install --frozen-lockfile && cd .. \
+    && node node_modules/esbuild/install.js \
+    && node -e "require('esbuild').transformSync('let x=1')"
 
 # Non-secret build args (declared before COPY source)
 ARG VITE_API_BASE_URL=https://apiamis.cianjur.space/api
