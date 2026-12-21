@@ -4,6 +4,7 @@ import {
     isAllowedPublicRedirect,
     isExternalRedirectUrl,
     isPublicOnlyUser,
+    isTrustedExternalOrigin,
     resolvePostLoginPath,
 } from '@/lib/post-login-redirect'
 
@@ -28,8 +29,8 @@ describe('post-login-redirect', () => {
         expect(resolvePostLoginPath(['user'], '/publikasi/artikel-test')).toBe('/publikasi/artikel-test')
     })
 
-    it('sends staff users to dashboard by default', () => {
-        expect(resolvePostLoginPath(['admin'])).toBe('/dashboard')
+    it('sends staff users to lounge by default', () => {
+        expect(resolvePostLoginPath(['admin'])).toBe('/lounge')
     })
 
     it('allows safe public redirect targets', () => {
@@ -40,6 +41,24 @@ describe('post-login-redirect', () => {
     it.skip('detects external redirect URLs', () => {
         expect(isExternalRedirectUrl('https://sipd-lite.cianjur.space/dashboard')).toBe(true)
         expect(isExternalRedirectUrl('/dashboard')).toBe(false)
+    })
+
+    it('trusts the exact arsgis origin for SSO handoff', () => {
+        expect(isTrustedExternalOrigin('https://arsgis.cianjur.space')).toBe(true)
+        expect(isTrustedExternalOrigin('https://arsgis.cianjur.space.evil.example')).toBe(false)
+        expect(isTrustedExternalOrigin('http://arsgis.cianjur.space')).toBe(false)
+    })
+
+    it('builds arsgis callback URL with handoff code', () => {
+        const callback = buildExternalAppCallbackUrl(
+            'https://arsgis.cianjur.space/masuk',
+            'b'.repeat(48),
+        )
+        const url = new URL(callback)
+        expect(url.origin).toBe('https://arsgis.cianjur.space')
+        expect(url.pathname).toBe('/auth/callback')
+        expect(url.searchParams.get('redirect')).toBe('/masuk')
+        expect(url.searchParams.get('code')).toBe('b'.repeat(48))
     })
 
     it('builds external callback URL with handoff code', () => {
