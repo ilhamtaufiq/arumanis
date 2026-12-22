@@ -13,7 +13,13 @@ export async function requireAuthenticatedSession(options?: { force?: boolean })
     if (!session?.user) {
         invalidateSessionCache()
         // Area mobile (/m) memakai login mobile agar tidak tampil layar desktop.
-        const path = typeof window !== 'undefined' ? window.location.pathname : undefined
+        // Query ikut dibawa agar parameter tujuan (mis. hasil balik
+        // bookmarklet session SPSE) tidak hilang diam-diam saat login ulang;
+        // halaman tujuan membersihkannya sesudah ditangani.
+        const path =
+            typeof window !== 'undefined'
+                ? `${window.location.pathname}${window.location.search}`
+                : undefined
         if (path?.startsWith('/m')) {
             throw redirect({ to: '/masuk', search: { redirect: path } })
         }

@@ -1,11 +1,4 @@
-import {
-    useCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-    type MouseEvent,
-} from 'react'
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { BookmarkPlus, Copy, FileDown, Link2, RefreshCw, Unplug } from 'lucide-react'
 import { toast } from 'sonner'
@@ -30,10 +23,11 @@ import {
     buildSpseBookmarkletHref,
     buildSpseCookieHeader,
     normalizeSpseSessionValueInput,
-    readSpseSessionFromSearchParams,
+    omitSpseBookmarkletParams,
     resolveSpseReturnUrl,
     SPSE_BOOKMARKLET_TITLE,
 } from '@/features/procurement-sync/lib/spse-session'
+import { useSpseBookmarkletReturn } from '@/features/procurement-sync/lib/use-spse-bookmarklet-return'
 import type {
     ProcurementStagingPaket,
     ProcurementSyncRun,
@@ -96,7 +90,6 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
     const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 })
     const [loading, setLoading] = useState(false)
     const [syncing, setSyncing] = useState(false)
-    const [importingSession, setImportingSession] = useState(false)
     const [manualOpen, setManualOpen] = useState(false)
     const [importRow, setImportRow] = useState<ProcurementStagingPaket | null>(null)
     const [importOpen, setImportOpen] = useState(false)
@@ -104,7 +97,6 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
     const [mapOpen, setMapOpen] = useState(false)
     const [detailRow, setDetailRow] = useState<ProcurementStagingPaket | null>(null)
     const [detailOpen, setDetailOpen] = useState(false)
-    const lastImportedKey = useRef<string | null>(null)
 
     const connected = Boolean(status?.connected && status?.is_active)
 
@@ -150,10 +142,10 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
     const clearSessionQuery = useCallback(() => {
         void navigate({
             to: '/plus/spse',
-            search: { bidang: search.bidang },
+            search: (prev) => omitSpseBookmarkletParams(prev),
             replace: true,
         })
-    }, [navigate, search.bidang])
+    }, [navigate])
 
     const persistSession = useCallback(
         async (rawInput: string, successMessage: string) => {
@@ -213,60 +205,19 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
         }
     }, [bolehSync, connected, loadStaging, loadSyncRuns])
 
-    // Auto-import session dari bookmarklet (?spse_session= / ?spse_cookie=).
-    useEffect(() => {
-        if (!bolehSync) return
-        const payload = readSpseSessionFromSearchParams({
-            spse_session: search.spse_session,
-            spse_cookie: search.spse_cookie,
-            spse_diagnose: search.spse_diagnose,
-        })
-        if (!payload) return
-        const importKey = `${payload.source}:${payload.input}`
-        if (lastImportedKey.current === importKey) return
-        lastImportedKey.current = importKey
-        let cancelled = false
-        void (async () => {
-            setImportingSession(true)
-            try {
-                await persistSession(payload.input, 'Session SPSE dari bookmarklet tersimpan')
-                if (!cancelled) clearSessionQuery()
-            } catch (e) {
-                if (!cancelled) {
-                    toast.error(getApiErrorMessage(e, 'Gagal simpan session dari bookmarklet'))
-                    clearSessionQuery()
-                    setManualOpen(true)
-                    setSessionValue(normalizeSpseSessionValueInput(payload.input))
-                }
-            } finally {
-                if (!cancelled) setImportingSession(false)
-            }
-        })()
-        return () => {
-            cancelled = true
-        }
-    }, [bolehSync, search, persistSession, clearSessionQuery])
-
-    // Bookmarklet fallback: SPSE_SESSION tak terbaca dari JS (HttpOnly).
-    useEffect(() => {
-        if (!bolehSync) return
-        const flag = search.spse_diagnose
-        if (flag === undefined) return
-        if (lastImportedKey.current === `diagnose:${flag}`) return
-        lastImportedKey.current = `diagnose:${flag}`
-        const visible = flag
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean)
-        toast.warning(
-            visible.length > 0
-                ? `SPSE_SESSION tak terbaca JS; cookie terbaca: ${visible.join(', ')}. Kemungkinan SPSE_SESSION HttpOnly — salin manual via DevTools.`
-                : 'SPSE_SESSION tak terbaca JS sama sekali (kemungkinan HttpOnly) — salin manual via DevTools.',
-            { duration: 10000 },
-        )
-        setManualOpen(true)
-        clearSessionQuery()
-    }, [bolehSync, search.spse_diagnose, clearSessionQuery])
+    // Hasil balik bookmarklet (?spse_session= / ?spse_cookie= / ?spse_diagnose=)
+    // selalu ditangani terlihat: notice inline di kartu Session, bukan diam.
+    const { notice: bookmarkletNotice, importing: importingSession } = useSpseBookmarkletReturn({
+        enabled: bolehSync,
+        routerSearch: search,
+        saveSession: (input) => persistSession(input, 'Session SPSE dari bookmarklet tersimpan'),
+        clearQuery: clearSessionQuery,
+        openManual: (input) => {
+            setManualOpen(true)
+            if (input !== undefined) setSessionValue(input)
+        },
+        formatError: (e) => getApiErrorMessage(e, 'Gagal simpan session dari bookmarklet'),
+    })
 
     const matchedIds = useMemo(
         () => staging.filter((row) => row.match_status !== 'unmatched').map((r) => r.id),
@@ -431,13 +382,23 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                     </div>
                 </div>
 
-                {importingSession ? (
-                    <p className='plus-catatan-admin' aria-live='polite'>
-                        Menyimpan session dari bookmarklet…
+                {bookmarkletNotice ? (
+                    <p
+                        className={
+                            bookmarkletNotice.kind === 'gagal' ||
+                            bookmarkletNotice.kind === 'diagnose'
+                                ? 'plus-peringatan'
+                                : 'plus-catatan-admin'
+                        }
+                        role={bookmarkletNotice.kind === 'gagal' ? 'alert' : 'status'}
+                        aria-live='polite'
+                    >
+                        {importingSession ? 'Menyimpan session dari bookmarklet… ' : null}
+                        {bookmarkletNotice.kind === 'menyimpan' ? null : bookmarkletNotice.message}
                     </p>
                 ) : null}
 
-                {!connected && !importingSession ? (
+                {!connected ? (
                     <>
                         <ol className='plus-langkah'>
                             <li>
@@ -478,8 +439,10 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                         </div>
                         <p className='plus-footnote'>
                             Bookmarklet hanya berjalan di domain SPSE dan kembali ke halaman ini
-                            (/plus/spse). Pastikan Arumanis dibuka di browser yang sama (sudah login
-                            sebagai admin).
+                            (/plus/spse). Bookmark lama dari halaman klasik kembali ke
+                            /procurement-sync — seret ulang dari halaman yang Anda pakai bila
+                            tujuannya tidak sesuai. Pastikan Arumanis dibuka di browser yang sama
+                            (sudah login).
                         </p>
                         <button
                             type='button'
