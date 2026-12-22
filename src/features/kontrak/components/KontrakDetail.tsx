@@ -40,6 +40,8 @@ import {
     createDefaultRingkasanForm,
     type RingkasanFormState,
 } from './RingkasanExportModal';
+import { useAuthStore } from '@/stores/auth-stores';
+import { pilihanNphd } from '../lib/nphd-pilihan';
 import type { Kegiatan } from '@/features/kegiatan/types';
 import type { Pekerjaan } from '@/features/pekerjaan/types';
 import type { Kontrak } from '../types';
@@ -92,6 +94,11 @@ export default function KontrakDetail() {
 
     const kontrak = response?.data;
     const kegiatan = kontrak ? resolveKegiatan(kontrak) : undefined;
+    const user = useAuthStore((state) => state.auth.user);
+    const isAdmin = Boolean(user?.roles?.includes('admin'));
+    // NPHD dibuat per pekerjaan: konsolidasi menampilkan pilihan per paket,
+    // bukan diam-diam memakai pekerjaan pertama.
+    const nphdPilihan = pilihanNphd(kontrak?.pekerjaans, isAdmin);
     const spseConnected = spseStatus?.connected && spseStatus?.is_active;
     const canPushSpse = Boolean(
         spseConnected
@@ -560,6 +567,27 @@ export default function KontrakDetail() {
                                         </div>
                                     </Button>
                                 )}
+                                {nphdPilihan.map((pilihan) => (
+                                    <Button
+                                        key={pilihan.pekerjaanId}
+                                        variant="outline"
+                                        className="w-full justify-between h-auto min-h-11 py-2 text-sm font-medium"
+                                        asChild
+                                    >
+                                        <Link
+                                            to="/pekerjaan/$id/nphd"
+                                            params={{ id: pilihan.pekerjaanId.toString() }}
+                                            title={pilihan.label}
+                                        >
+                                            <div className="flex items-center min-w-0">
+                                                <FileText className="w-4 h-4 mr-2 shrink-0 text-rose-600" />
+                                                <span className="text-left leading-snug line-clamp-2">
+                                                    {pilihan.label}
+                                                </span>
+                                            </div>
+                                        </Link>
+                                    </Button>
+                                ))}
                             </CardContent>
                         </Card>
                     </div>
