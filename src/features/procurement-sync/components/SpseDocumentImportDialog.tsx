@@ -12,7 +12,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -29,6 +28,9 @@ import {
 import type { ProcurementStagingPaket, SpsePackageDocument } from '@/features/procurement-sync/types';
 
 type DocRow = SpsePackageDocument & { jenis_dokumen: string };
+
+// Backend menolak jenis selain ini (procurement_docs.rs JENIS_DOKUMEN_SPSE).
+const JENIS_DOKUMEN_SPSE = 'SPSE Dokumen';
 
 interface SpseDocumentImportDialogProps {
     row: ProcurementStagingPaket | null;
@@ -52,7 +54,7 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
             const res = await fetchSpsePackageDocuments(row.kode_paket, row.jenis_paket ?? undefined);
             const rows = res.data.map((doc) => ({
                 ...doc,
-                jenis_dokumen: doc.label.replace(/\.(pdf|zip|docx?)$/i, '').trim() || doc.label,
+                jenis_dokumen: JENIS_DOKUMEN_SPSE,
             }));
             setDocuments(rows);
             // Only auto-select real file sources. Skip html_page (rincian shell) and
@@ -102,12 +104,6 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
             else next.delete(id);
             return next;
         });
-    };
-
-    const updateJenis = (id: string, value: string) => {
-        setDocuments((prev) =>
-            prev.map((doc) => (doc.id === id ? { ...doc, jenis_dokumen: value } : doc)),
-        );
     };
 
     const handleDownloadZip = async () => {
@@ -284,11 +280,7 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
                                         </div>
                                     </TableCell>
                                     <TableCell>
-                                        <Input
-                                            value={doc.jenis_dokumen}
-                                            onChange={(e) => updateJenis(doc.id, e.target.value)}
-                                            disabled={!selected.has(doc.id)}
-                                        />
+                                        <span className="text-sm">{JENIS_DOKUMEN_SPSE}</span>
                                     </TableCell>
                                     <TableCell className="text-xs text-muted-foreground font-mono">
                                         {doc.source_page}
