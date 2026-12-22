@@ -4,8 +4,13 @@ import {
     buildSpseCookieHeader,
     extractSpseSessionValue,
     normalizeSpseSessionValueInput,
+    omitSpseBookmarkletParams,
+    readSpseBookmarkletReturn,
+    readSpseBookmarkletReturnWithFallback,
     readSpseSessionFromSearchParams,
     resolveSpseReturnUrl,
+    spseDiagnoseMessage,
+    stripSpseBookmarkletParamsFromSearch,
 } from '../spse-session'
 
 describe('buildSpseCookieHeader', () => {
@@ -79,6 +84,133 @@ describe('readSpseSessionFromSearchParams', () => {
 
     it('returns null when empty', () => {
         expect(readSpseSessionFromSearchParams({})).toBeNull()
+    })
+
+    it('keeps session values with pipe, percent, plus and equals intact', () => {
+        // Nilai palsu berbentuk cookie Play: temp|<jwt-like> dengan sisa
+        // percent-encoding dari document.cookie.
+        const value = 'temp|eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig%2Babc%3D%3D'
+        const params = new URLSearchParams(`spse_session=${encodeURIComponent(value)}`)
+        expect(readSpseSessionFromSearchParams(params)).toEqual({
+            input: value,
+            source: 'spse_session',
+        })
+    })
+
+    it('stringifies JSON-parsed primitive router values instead of dropping them', () => {
+        // defaultParseSearch TanStack mem-parse nilai berbentuk JSON:
+        // "12345" menjadi number, "true" menjadi boolean. validateSearch
+        // lama membuangnya karena bukan string.
+        expect(readSpseSessionFromSearchParams({ spse_session: 12345 })).toEqual({
+            input: '12345',
+            source: 'spse_session',
+        })
+        expect(readSpseSessionFromSearchParams({ spse_session: true })).toEqual({
+            input: 'true',
+            source: 'spse_session',
+        })
+    })
+})
+
+describe('readSpseBookmarkletReturn', () => {
+    it('reads session payload from raw query', () => {
+        const result = readSpseBookmarkletReturn(
+            new URLSearchParams('spse_session=temp%7Cpalsu'),
+        )
+        expect(result).toEqual({
+            kind: 'session',
+            payload: { input: 'temp|palsu', source: 'spse_session' },
+            key: 'spse_session:temp|palsu',
+        })
+    })
+
+    it('reads legacy spse_cookie payload from old bookmarks', () => {
+        const result = readSpseBookmarkletReturn({
+            spse_cookie: 'SPSE_SESSION=temp|palsu; XSRF-TOKEN=abc',
+        })
+        expect(result?.kind).toBe('session')
+        if (result?.kind === 'session') {
+            expect(result.payload.source).toBe('spse_cookie')
+        }
+    })
+
+    it('treats empty diagnose as a real result, not silence', () => {
+        expect(readSpseBookmarkletReturn(new URLSearchParams('spse_diagnose='))).toEqual({
+            kind: 'diagnose',
+            visibleCookies: [],
+            key: 'diagnose:',
+        })
+    })
+
+    it('lists visible cookie names from diagnose', () => {
+        expect(
+            readSpseBookmarkletReturn(new URLSearchParams('spse_diagnose=foo%2Cbar')),
+        ).toEqual({
+            kind: 'diagnose',
+            visibleCookies: ['foo', 'bar'],
+            key: 'diagnose:foo,bar',
+        })
+    })
+
+    it('prefers session payload over diagnose when both present', () => {
+        const result = readSpseBookmarkletReturn({
+            spse_session: 'temp|palsu',
+            spse_diagnose: 'foo',
+        })
+        expect(result?.kind).toBe('session')
+    })
+
+    it('returns null without bookmarklet params', () => {
+        expect(readSpseBookmarkletReturn({ bidang: 'AMS' })).toBeNull()
+        expect(readSpseBookmarkletReturn(new URLSearchParams('bidang=AMS'))).toBeNull()
+    })
+
+    it('falls back to raw window query when router search lost the payload', () => {
+        const result = readSpseBookmarkletReturnWithFallback(
+            {},
+            '?spse_session=temp%7Cpalsu%2Babc%3D',
+        )
+        expect(result?.kind).toBe('session')
+        if (result?.kind === 'session') {
+            expect(result.payload.input).toBe('temp|palsu+abc=')
+        }
+    })
+
+    it('uses router search when window query has no bookmarklet params', () => {
+        const result = readSpseBookmarkletReturnWithFallback(
+            { spse_diagnose: '' },
+            '?bidang=AMS',
+        )
+        expect(result).toEqual({ kind: 'diagnose', visibleCookies: [], key: 'diagnose:' })
+    })
+})
+
+describe('bookmarklet param cleanup', () => {
+    it('omits bookmarklet params from router search, keeps the rest', () => {
+        expect(
+            omitSpseBookmarkletParams({
+                bidang: 'AMS',
+                q: 'paket',
+                page: 2,
+                spse_session: 'temp|palsu',
+                spse_diagnose: 'foo',
+            }),
+        ).toEqual({ bidang: 'AMS', q: 'paket', page: 2 })
+    })
+
+    it('strips bookmarklet params from raw query, keeps the rest', () => {
+        expect(
+            stripSpseBookmarkletParamsFromSearch(
+                '?bidang=AMS&spse_session=temp%7Cpalsu&q=paket+air',
+            ),
+        ).toBe('?bidang=AMS&q=paket+air')
+        expect(stripSpseBookmarkletParamsFromSearch('?spse_diagnose=')).toBe('')
+    })
+
+    it('builds diagnose messages with and without visible cookies', () => {
+        expect(spseDiagnoseMessage(['foo', 'bar'])).toContain('cookie terbaca: foo, bar')
+        expect(spseDiagnoseMessage([])).toContain('tak terbaca JS sama sekali')
+        expect(spseDiagnoseMessage([])).toContain('HttpOnly')
     })
 })
 

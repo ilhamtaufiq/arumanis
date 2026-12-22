@@ -60,32 +60,137 @@ export type SpseSessionUrlPayload = {
     source: 'spse_session' | 'spse_cookie'
 }
 
+/** Parameter query yang dibawa bookmarklet saat kembali ke Arumanis. */
+export const SPSE_BOOKMARKLET_PARAMS = ['spse_session', 'spse_cookie', 'spse_diagnose'] as const
+
+export type SpseBookmarkletReturn =
+    | {
+          kind: 'session'
+          payload: SpseSessionUrlPayload
+          /** Kunci anti-proses-ganda; memuat nilai session, jangan ditampilkan/dicatat. */
+          key: string
+      }
+    | {
+          kind: 'diagnose'
+          /** Nama cookie yang terbaca JS di tab SPSE (bukan nilainya). */
+          visibleCookies: string[]
+          key: string
+      }
+
+/**
+ * Baca nilai parameter dari search router maupun URLSearchParams mentah.
+ *
+ * Search router TanStack mem-parse nilai yang berbentuk JSON (angka,
+ * boolean, dst.) menjadi bukan-string; validateSearch lama membuangnya
+ * diam-diam. Nilai primitif dikembalikan ke string apa adanya, sedangkan
+ * objek/array dianggap tidak terbaca dan pemanggil memakai fallback
+ * window.location.search yang mentah.
+ */
+function rawSearchValue(
+    search: URLSearchParams | Record<string, unknown>,
+    key: string,
+): string | undefined {
+    if (search instanceof URLSearchParams) {
+        return search.get(key) ?? undefined
+    }
+    const value = search[key]
+    if (typeof value === 'string') return value
+    if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+    return undefined
+}
+
 /**
  * Read session payload from URL search params (bookmarklet redirect).
  * Prefers bare `spse_session`, falls back to full `spse_cookie`.
  */
 export function readSpseSessionFromSearchParams(
-    search: URLSearchParams | Record<string, string | undefined>,
+    search: URLSearchParams | Record<string, unknown>,
 ): SpseSessionUrlPayload | null {
-    const get = (key: string): string | undefined => {
-        if (search instanceof URLSearchParams) {
-            return search.get(key) ?? undefined
-        }
-        const value = search[key]
-        return typeof value === 'string' && value.length > 0 ? value : undefined
-    }
-
-    const session = get('spse_session')
+    const session = rawSearchValue(search, 'spse_session')
     if (session) {
         return { input: session, source: 'spse_session' }
     }
 
-    const cookie = get('spse_cookie')
+    const cookie = rawSearchValue(search, 'spse_cookie')
     if (cookie) {
         return { input: cookie, source: 'spse_cookie' }
     }
 
     return null
+}
+
+/**
+ * Baca seluruh hasil balik bookmarklet: payload session, atau diagnose
+ * (SPSE_SESSION tak terbaca JS). Diagnose kosong (`?spse_diagnose=`)
+ * tetap hasil yang sah dan harus ditangani, bukan diabaikan.
+ */
+export function readSpseBookmarkletReturn(
+    search: URLSearchParams | Record<string, unknown>,
+): SpseBookmarkletReturn | null {
+    const payload = readSpseSessionFromSearchParams(search)
+    if (payload) {
+        return { kind: 'session', payload, key: `${payload.source}:${payload.input}` }
+    }
+
+    const diagnose = rawSearchValue(search, 'spse_diagnose')
+    if (diagnose !== undefined) {
+        return {
+            kind: 'diagnose',
+            visibleCookies: diagnose
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean),
+            key: `diagnose:${diagnose}`,
+        }
+    }
+
+    return null
+}
+
+/**
+ * Baca hasil balik bookmarklet dengan fallback query mentah browser.
+ *
+ * Query mentah (`window.location.search`) didahulukan karena tidak
+ * melewati parsing JSON router maupun validateSearch, sehingga nilai
+ * session apa pun terbaca persis seperti dikirim bookmarklet. Search
+ * router dipakai bila query mentah tidak membawa parameter bookmarklet
+ * (mis. sesudah navigasi internal).
+ */
+export function readSpseBookmarkletReturnWithFallback(
+    routerSearch: Record<string, unknown>,
+    windowSearch?: string | null,
+): SpseBookmarkletReturn | null {
+    if (windowSearch) {
+        const fromWindow = readSpseBookmarkletReturn(new URLSearchParams(windowSearch))
+        if (fromWindow) return fromWindow
+    }
+    return readSpseBookmarkletReturn(routerSearch)
+}
+
+/** Pesan diagnose untuk pemberitahuan inline + toast. */
+export function spseDiagnoseMessage(visibleCookies: string[]): string {
+    return visibleCookies.length > 0
+        ? `SPSE_SESSION tak terbaca JS; cookie terbaca: ${visibleCookies.join(', ')}. Kemungkinan SPSE_SESSION HttpOnly — salin manual via DevTools di bawah.`
+        : 'SPSE_SESSION tak terbaca JS sama sekali (kemungkinan HttpOnly) — salin manual via DevTools di bawah.'
+}
+
+/** Salin objek search router tanpa parameter bookmarklet (parameter lain utuh). */
+export function omitSpseBookmarkletParams<T extends Record<string, unknown>>(search: T): T {
+    const next = { ...search }
+    for (const key of SPSE_BOOKMARKLET_PARAMS) {
+        delete next[key]
+    }
+    return next
+}
+
+/** Buang parameter bookmarklet dari string query mentah, parameter lain utuh. */
+export function stripSpseBookmarkletParamsFromSearch(search: string): string {
+    const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search)
+    for (const key of SPSE_BOOKMARKLET_PARAMS) {
+        params.delete(key)
+    }
+    const rest = params.toString()
+    return rest ? `?${rest}` : ''
 }
 
 /** Absolute return URL for bookmarklet (no trailing slash, no query). */

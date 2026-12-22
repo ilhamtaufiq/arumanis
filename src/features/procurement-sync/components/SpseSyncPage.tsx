@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import {
@@ -51,10 +51,11 @@ import {
     buildSpseBookmarkletHref,
     buildSpseCookieHeader,
     normalizeSpseSessionValueInput,
-    readSpseSessionFromSearchParams,
+    omitSpseBookmarkletParams,
     resolveSpseReturnUrl,
     SPSE_BOOKMARKLET_TITLE,
 } from '@/features/procurement-sync/lib/spse-session';
+import { useSpseBookmarkletReturn } from '@/features/procurement-sync/lib/use-spse-bookmarklet-return';
 import type { ProcurementStagingPaket, ProcurementSyncRun, SpseSessionStatus } from '@/features/procurement-sync/types';
 import { Route } from '@/routes/_authenticated/procurement-sync/index';
 import { cn } from '@/lib/utils';
@@ -90,7 +91,6 @@ export default function SpseSyncPage() {
     });
     const [loading, setLoading] = useState(false);
     const [syncing, setSyncing] = useState(false);
-    const [importingSession, setImportingSession] = useState(false);
     const [manualOpen, setManualOpen] = useState(false);
     const [importRow, setImportRow] = useState<ProcurementStagingPaket | null>(null);
     const [importOpen, setImportOpen] = useState(false);
@@ -98,8 +98,6 @@ export default function SpseSyncPage() {
     const [mapOpen, setMapOpen] = useState(false);
     const [detailRow, setDetailRow] = useState<ProcurementStagingPaket | null>(null);
     const [detailOpen, setDetailOpen] = useState(false);
-    /** Prevent double-submit for the same bookmarklet payload */
-    const lastImportedKey = useRef<string | null>(null);
 
     const connected = status?.connected && status?.is_active;
 
@@ -135,7 +133,7 @@ export default function SpseSyncPage() {
     const clearSessionQuery = useCallback(() => {
         void navigate({
             to: '/procurement-sync',
-            search: {},
+            search: (prev) => omitSpseBookmarkletParams(prev),
             replace: true,
         });
     }, [navigate]);
@@ -209,60 +207,20 @@ export default function SpseSyncPage() {
         }
     }, [connected, loadStaging, loadSyncRuns]);
 
-    // Auto-import session from bookmarklet redirect (?spse_session= / ?spse_cookie=)
-    useEffect(() => {
-        const payload = readSpseSessionFromSearchParams(urlSearch);
-        if (!payload) return;
-
-        const importKey = `${payload.source}:${payload.input}`;
-        if (lastImportedKey.current === importKey) return;
-        lastImportedKey.current = importKey;
-
-        let cancelled = false;
-
-        void (async () => {
-            setImportingSession(true);
-            try {
-                await persistSession(payload.input, 'Session SPSE dari bookmarklet tersimpan');
-                if (!cancelled) clearSessionQuery();
-            } catch (e) {
-                if (!cancelled) {
-                    toast.error(e instanceof Error ? e.message : 'Gagal simpan session dari bookmarklet');
-                    clearSessionQuery();
-                    setManualOpen(true);
-                    setSpseSessionValue(normalizeSpseSessionValueInput(payload.input));
-                }
-            } finally {
-                if (!cancelled) setImportingSession(false);
-            }
-        })();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [urlSearch, persistSession, clearSessionQuery]);
-
-    // Bookmarklet fallback: SPSE_SESSION tak terbaca dari JS (umumnya HttpOnly).
-    // Buka panduan tempel manual + jelaskan penyebabnya.
-    useEffect(() => {
-        const flag = urlSearch.spse_diagnose;
-        if (flag === undefined) return;
-        if (lastImportedKey.current === `diagnose:${flag}`) return;
-        lastImportedKey.current = `diagnose:${flag}`;
-
-        const visible = flag
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean);
-        toast.warning(
-            visible.length > 0
-                ? `SPSE_SESSION tak terbaca JS; cookie terbaca: ${visible.join(', ')}. Kemungkinan SPSE_SESSION HttpOnly — salin manual via DevTools.`
-                : 'SPSE_SESSION tak terbaca JS sama sekali (kemungkinan HttpOnly) — salin manual via DevTools.',
-            { duration: 10000 },
-        );
-        setManualOpen(true);
-        clearSessionQuery();
-    }, [urlSearch, clearSessionQuery]);
+    // Hasil balik bookmarklet (?spse_session= / ?spse_cookie= / ?spse_diagnose=)
+    // selalu ditangani terlihat: notice inline di kartu Session, bukan diam.
+    const { notice: bookmarkletNotice, importing: importingSession } = useSpseBookmarkletReturn({
+        enabled: true,
+        routerSearch: urlSearch,
+        saveSession: (input) => persistSession(input, 'Session SPSE dari bookmarklet tersimpan'),
+        clearQuery: clearSessionQuery,
+        openManual: (input) => {
+            setManualOpen(true);
+            if (input !== undefined) setSpseSessionValue(input);
+        },
+        formatError: (e) =>
+            e instanceof Error ? e.message : 'Gagal simpan session dari bookmarklet',
+    });
 
     const matchedIds = useMemo(
         () => staging.filter((row) => row.match_status !== 'unmatched').map((r) => r.id),
@@ -404,14 +362,30 @@ export default function SpseSyncPage() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        {importingSession && (
-                            <div className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm">
-                                <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                                Menyimpan session dari bookmarklet…
+                        {bookmarkletNotice && (
+                            <div
+                                role={bookmarkletNotice.kind === 'gagal' ? 'alert' : 'status'}
+                                aria-live="polite"
+                                className={cn(
+                                    'flex items-start gap-2 rounded-lg border px-3 py-2 text-sm',
+                                    bookmarkletNotice.kind === 'gagal' &&
+                                        'border-destructive/40 bg-destructive/5 text-destructive',
+                                    bookmarkletNotice.kind === 'diagnose' &&
+                                        'border-amber-500/40 bg-amber-500/10',
+                                    bookmarkletNotice.kind === 'tersimpan' &&
+                                        'border-emerald-500/40 bg-emerald-500/10',
+                                    bookmarkletNotice.kind === 'menyimpan' &&
+                                        'border-primary/20 bg-primary/5',
+                                )}
+                            >
+                                {importingSession && (
+                                    <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-primary" />
+                                )}
+                                <span>{bookmarkletNotice.message}</span>
                             </div>
                         )}
 
-                        {!connected && !importingSession && (
+                        {!connected && (
                             <div className="space-y-4">
                                 <ol className="list-decimal list-inside space-y-1.5 text-sm text-muted-foreground">
                                     <li>
@@ -460,8 +434,10 @@ export default function SpseSyncPage() {
                                     </Button>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
-                                    Bookmarklet hanya berjalan di domain SPSE. Pastikan Arumanis dibuka di browser yang
-                                    sama (sudah login).
+                                    Bookmarklet hanya berjalan di domain SPSE dan kembali ke halaman ini
+                                    (/procurement-sync). Bookmark lama dari halaman arumanis+ kembali ke
+                                    /plus/spse — seret ulang dari halaman yang Anda pakai bila tujuannya
+                                    tidak sesuai. Pastikan Arumanis dibuka di browser yang sama (sudah login).
                                 </p>
 
                                 <Collapsible open={manualOpen} onOpenChange={setManualOpen}>
