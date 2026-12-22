@@ -11,6 +11,7 @@ import {
     Loader2,
     RefreshCw,
     Unplug,
+    X,
 } from 'lucide-react';
 import { useAppSettingsValues } from '@/hooks/use-app-settings';
 import PageContainer from '@/components/layout/page-container';
@@ -209,8 +210,15 @@ export default function SpseSyncPage() {
 
     // Hasil balik bookmarklet (?spse_session= / ?spse_cookie= / ?spse_diagnose=)
     // selalu ditangani terlihat: notice inline di kartu Session, bukan diam.
-    const { notice: bookmarkletNotice, importing: importingSession } = useSpseBookmarkletReturn({
+    const {
+        notice: bookmarkletNotice,
+        importing: importingSession,
+        manualRequested,
+        dismissNotice,
+        clearPersistedNotice,
+    } = useSpseBookmarkletReturn({
         enabled: true,
+        connected: Boolean(connected),
         routerSearch: urlSearch,
         saveSession: (input) => persistSession(input, 'Session SPSE dari bookmarklet tersimpan'),
         clearQuery: clearSessionQuery,
@@ -221,6 +229,12 @@ export default function SpseSyncPage() {
         formatError: (e) =>
             e instanceof Error ? e.message : 'Gagal simpan session dari bookmarklet',
     });
+
+    // Notice diagnose/gagal yang dipulihkan sesudah remount (query sudah
+    // bersih) tetap membuka panduan manual.
+    useEffect(() => {
+        if (manualRequested) setManualOpen(true);
+    }, [manualRequested]);
 
     const matchedIds = useMemo(
         () => staging.filter((row) => row.match_status !== 'unmatched').map((r) => r.id),
@@ -381,7 +395,15 @@ export default function SpseSyncPage() {
                                 {importingSession && (
                                     <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-primary" />
                                 )}
-                                <span>{bookmarkletNotice.message}</span>
+                                <span className="flex-1">{bookmarkletNotice.message}</span>
+                                <button
+                                    type="button"
+                                    aria-label="Tutup pemberitahuan bookmarklet"
+                                    className="shrink-0 rounded p-0.5 opacity-70 hover:opacity-100"
+                                    onClick={dismissNotice}
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
                             </div>
                         )}
 
@@ -440,7 +462,13 @@ export default function SpseSyncPage() {
                                     tidak sesuai. Pastikan Arumanis dibuka di browser yang sama (sudah login).
                                 </p>
 
-                                <Collapsible open={manualOpen} onOpenChange={setManualOpen}>
+                                <Collapsible
+                                    open={manualOpen}
+                                    onOpenChange={(open) => {
+                                        setManualOpen(open);
+                                        if (!open) clearPersistedNotice();
+                                    }}
+                                >
                                     <CollapsibleTrigger asChild>
                                         <Button variant="ghost" size="sm" className="px-0 text-muted-foreground">
                                             {manualOpen ? 'Sembunyikan' : 'Cadangan:'} tempel value manual (DevTools)
