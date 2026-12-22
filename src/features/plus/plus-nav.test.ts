@@ -12,6 +12,7 @@ describe('navigasi arumanis+ seluler', () => {
         const kunciAdmin = seksiNavTerlihat(true).flatMap((s) => s.items.map((i) => i.key))
         expect(kunciAdmin).toContain('tiket')
         expect(kunciAdmin).toContain('spse')
+        expect(kunciAdmin).toContain('penunjang')
         expect(kunciAdmin).toContain('pengaturan-bidang')
         expect(kunciAdmin).toContain('buku-kontrak')
         expect(new Set(kunciAdmin).size).toBe(kunciAdmin.length)
@@ -20,6 +21,7 @@ describe('navigasi arumanis+ seluler', () => {
     it('non-admin tidak melihat menu khusus admin di sheet', () => {
         const kunci = seksiNavTerlihat(false).flatMap((s) => s.items.map((i) => i.key))
         expect(kunci).toContain('spse')
+        expect(kunci).toContain('penunjang')
         expect(kunci).not.toContain('pengaturan-bidang')
         expect(kunci).not.toContain('buku-kontrak')
         expect(kunci).toContain('tiket')

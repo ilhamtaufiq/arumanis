@@ -56,3 +56,32 @@ export interface SipdServiceStatus {
     logged_in: boolean
     user: Record<string, unknown> | null
 }
+/** Satu entri realisasi belanja Penunjang yang diinput user (apiamis). */
+export interface SipdPenunjangRealisasi {
+    id: number
+    id_sub_bl: number
+    id_rinci_sub_bl: number
+    /** YYYY-MM-DD */
+    tanggal: string
+    /** Rupiah bilangan bulat. */
+    nominal: number
+    keterangan: string
+    nomor_bukti: string | null
+    snapshot_kode_akun: string | null
+    snapshot_nama_akun: string | null
+    snapshot_uraian: string | null
+    snapshot_pagu: number | null
+    created_by: number | null
+    created_by_nama: string | null
+    created_at: string | null
+    updated_at: string | null
+}
+
+/** Agregat realisasi per baris rincian lintas sub kegiatan (menu Penunjang). */
+export interface SipdPenunjangRingkasan {
+    id_sub_bl: number
+    id_rinci_sub_bl: number
+    total_nominal: number
+    jumlah_entri: number
+    tanggal_terakhir: string | null
+}

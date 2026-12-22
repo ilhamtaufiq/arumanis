@@ -3580,3 +3580,17 @@ html[data-plus-mode='gelap'] .plus-root .pd-assign-teks .pd-assign-peringatan { 
         border-radius: 0 !important;
     }
 }
+
+/* Komponen Penunjang memakai utilitas Tailwind tema klasik di dalam plus.
+   Mode gelap plus memakai atribut data-plus-mode (bukan kelas .dark), jadi
+   variabel tema klasik dipetakan ke variabel plus agar tombol outline,
+   input, border, dan teks muted tetap terbaca. */
+html[data-plus-mode='gelap'] .plus-root .penunjang-tailwind {
+    --background: var(--p-surface2);
+    --foreground: var(--p-ink);
+    --accent: var(--p-surface2);
+    --accent-foreground: var(--p-ink);
+    --border: var(--p-line);
+    --input: var(--p-line);
+    --muted-foreground: var(--p-muted);
+}

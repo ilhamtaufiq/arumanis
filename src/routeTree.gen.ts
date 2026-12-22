@@ -39,6 +39,7 @@ import { Route as PlusTiketRouteImport } from './routes/plus_.tiket'
 import { Route as PlusSpseRouteImport } from './routes/plus_.spse'
 import { Route as PlusSipdRouteImport } from './routes/plus_.sipd'
 import { Route as PlusProgresRouteImport } from './routes/plus_.progres'
+import { Route as PlusPenunjangRouteImport } from './routes/plus_.penunjang'
 import { Route as PlusPenilaianPenyediaRouteImport } from './routes/plus_.penilaian-penyedia'
 import { Route as PlusPengaturanBidangRouteImport } from './routes/plus_.pengaturan-bidang'
 import { Route as PlusLaporanRouteImport } from './routes/plus_.laporan'
@@ -55,6 +56,7 @@ import { Route as MLoungeRouteImport } from './routes/m/lounge'
 import { Route as MLapanganRouteImport } from './routes/m/lapangan'
 import { Route as MCariRouteImport } from './routes/m/cari'
 import { Route as AuthenticatedTemplateDokumenRouteImport } from './routes/_authenticated/template-dokumen'
+import { Route as AuthenticatedPenunjangRouteImport } from './routes/_authenticated/penunjang'
 import { Route as AuthenticatedPenomoranRouteImport } from './routes/_authenticated/penomoran'
 import { Route as AuthenticatedPengawasRouteImport } from './routes/_authenticated/pengawas'
 import { Route as AuthenticatedPengaturanSkRouteImport } from './routes/_authenticated/pengaturan-sk'
@@ -339,6 +341,11 @@ const PlusProgresRoute = PlusProgresRouteImport.update({
   path: '/plus/progres',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlusPenunjangRoute = PlusPenunjangRouteImport.update({
+  id: '/plus_/penunjang',
+  path: '/plus/penunjang',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlusPenilaianPenyediaRoute = PlusPenilaianPenyediaRouteImport.update({
   id: '/plus_/penilaian-penyedia',
   path: '/plus/penilaian-penyedia',
@@ -420,6 +427,11 @@ const AuthenticatedTemplateDokumenRoute =
     path: '/template-dokumen',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedPenunjangRoute = AuthenticatedPenunjangRouteImport.update({
+  id: '/penunjang',
+  path: '/penunjang',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedPenomoranRoute = AuthenticatedPenomoranRouteImport.update({
   id: '/penomoran',
   path: '/penomoran',
@@ -1229,6 +1241,7 @@ export interface FileRoutesByFullPath {
   '/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
   '/pengawas': typeof AuthenticatedPengawasRoute
   '/penomoran': typeof AuthenticatedPenomoranRoute
+  '/penunjang': typeof AuthenticatedPenunjangRoute
   '/template-dokumen': typeof AuthenticatedTemplateDokumenRoute
   '/m/cari': typeof MCariRoute
   '/m/lapangan': typeof MLapanganRoute
@@ -1245,6 +1258,7 @@ export interface FileRoutesByFullPath {
   '/plus/laporan': typeof PlusLaporanRoute
   '/plus/pengaturan-bidang': typeof PlusPengaturanBidangRoute
   '/plus/penilaian-penyedia': typeof PlusPenilaianPenyediaRoute
+  '/plus/penunjang': typeof PlusPenunjangRoute
   '/plus/progres': typeof PlusProgresRoute
   '/plus/sipd': typeof PlusSipdRoute
   '/plus/spse': typeof PlusSpseRoute
@@ -1407,6 +1421,7 @@ export interface FileRoutesByTo {
   '/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
   '/pengawas': typeof AuthenticatedPengawasRoute
   '/penomoran': typeof AuthenticatedPenomoranRoute
+  '/penunjang': typeof AuthenticatedPenunjangRoute
   '/template-dokumen': typeof AuthenticatedTemplateDokumenRoute
   '/m/cari': typeof MCariRoute
   '/m/lapangan': typeof MLapanganRoute
@@ -1423,6 +1438,7 @@ export interface FileRoutesByTo {
   '/plus/laporan': typeof PlusLaporanRoute
   '/plus/pengaturan-bidang': typeof PlusPengaturanBidangRoute
   '/plus/penilaian-penyedia': typeof PlusPenilaianPenyediaRoute
+  '/plus/penunjang': typeof PlusPenunjangRoute
   '/plus/progres': typeof PlusProgresRoute
   '/plus/sipd': typeof PlusSipdRoute
   '/plus/spse': typeof PlusSpseRoute
@@ -1590,6 +1606,7 @@ export interface FileRoutesById {
   '/_authenticated/pengaturan-sk': typeof AuthenticatedPengaturanSkRoute
   '/_authenticated/pengawas': typeof AuthenticatedPengawasRoute
   '/_authenticated/penomoran': typeof AuthenticatedPenomoranRoute
+  '/_authenticated/penunjang': typeof AuthenticatedPenunjangRoute
   '/_authenticated/template-dokumen': typeof AuthenticatedTemplateDokumenRoute
   '/m/cari': typeof MCariRoute
   '/m/lapangan': typeof MLapanganRoute
@@ -1606,6 +1623,7 @@ export interface FileRoutesById {
   '/plus_/laporan': typeof PlusLaporanRoute
   '/plus_/pengaturan-bidang': typeof PlusPengaturanBidangRoute
   '/plus_/penilaian-penyedia': typeof PlusPenilaianPenyediaRoute
+  '/plus_/penunjang': typeof PlusPenunjangRoute
   '/plus_/progres': typeof PlusProgresRoute
   '/plus_/sipd': typeof PlusSipdRoute
   '/plus_/spse': typeof PlusSpseRoute
@@ -1773,6 +1791,7 @@ export interface FileRouteTypes {
     | '/pengaturan-sk'
     | '/pengawas'
     | '/penomoran'
+    | '/penunjang'
     | '/template-dokumen'
     | '/m/cari'
     | '/m/lapangan'
@@ -1789,6 +1808,7 @@ export interface FileRouteTypes {
     | '/plus/laporan'
     | '/plus/pengaturan-bidang'
     | '/plus/penilaian-penyedia'
+    | '/plus/penunjang'
     | '/plus/progres'
     | '/plus/sipd'
     | '/plus/spse'
@@ -1951,6 +1971,7 @@ export interface FileRouteTypes {
     | '/pengaturan-sk'
     | '/pengawas'
     | '/penomoran'
+    | '/penunjang'
     | '/template-dokumen'
     | '/m/cari'
     | '/m/lapangan'
@@ -1967,6 +1988,7 @@ export interface FileRouteTypes {
     | '/plus/laporan'
     | '/plus/pengaturan-bidang'
     | '/plus/penilaian-penyedia'
+    | '/plus/penunjang'
     | '/plus/progres'
     | '/plus/sipd'
     | '/plus/spse'
@@ -2133,6 +2155,7 @@ export interface FileRouteTypes {
     | '/_authenticated/pengaturan-sk'
     | '/_authenticated/pengawas'
     | '/_authenticated/penomoran'
+    | '/_authenticated/penunjang'
     | '/_authenticated/template-dokumen'
     | '/m/cari'
     | '/m/lapangan'
@@ -2149,6 +2172,7 @@ export interface FileRouteTypes {
     | '/plus_/laporan'
     | '/plus_/pengaturan-bidang'
     | '/plus_/penilaian-penyedia'
+    | '/plus_/penunjang'
     | '/plus_/progres'
     | '/plus_/sipd'
     | '/plus_/spse'
@@ -2308,6 +2332,7 @@ export interface RootRouteChildren {
   PlusLaporanRoute: typeof PlusLaporanRoute
   PlusPengaturanBidangRoute: typeof PlusPengaturanBidangRoute
   PlusPenilaianPenyediaRoute: typeof PlusPenilaianPenyediaRoute
+  PlusPenunjangRoute: typeof PlusPenunjangRoute
   PlusProgresRoute: typeof PlusProgresRoute
   PlusSipdRoute: typeof PlusSipdRoute
   PlusSpseRoute: typeof PlusSpseRoute
@@ -2534,6 +2559,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlusProgresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/plus_/penunjang': {
+      id: '/plus_/penunjang'
+      path: '/plus/penunjang'
+      fullPath: '/plus/penunjang'
+      preLoaderRoute: typeof PlusPenunjangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plus_/penilaian-penyedia': {
       id: '/plus_/penilaian-penyedia'
       path: '/plus/penilaian-penyedia'
@@ -2644,6 +2676,13 @@ declare module '@tanstack/react-router' {
       path: '/template-dokumen'
       fullPath: '/template-dokumen'
       preLoaderRoute: typeof AuthenticatedTemplateDokumenRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/penunjang': {
+      id: '/_authenticated/penunjang'
+      path: '/penunjang'
+      fullPath: '/penunjang'
+      preLoaderRoute: typeof AuthenticatedPenunjangRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/penomoran': {
@@ -3684,6 +3723,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPengaturanSkRoute: typeof AuthenticatedPengaturanSkRoute
   AuthenticatedPengawasRoute: typeof AuthenticatedPengawasRoute
   AuthenticatedPenomoranRoute: typeof AuthenticatedPenomoranRoute
+  AuthenticatedPenunjangRoute: typeof AuthenticatedPenunjangRoute
   AuthenticatedTemplateDokumenRoute: typeof AuthenticatedTemplateDokumenRoute
   AuthenticatedBerkasMediaRoute: typeof AuthenticatedBerkasMediaRoute
   AuthenticatedBerkasNewRoute: typeof AuthenticatedBerkasNewRoute
@@ -3808,6 +3848,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPengaturanSkRoute: AuthenticatedPengaturanSkRoute,
   AuthenticatedPengawasRoute: AuthenticatedPengawasRoute,
   AuthenticatedPenomoranRoute: AuthenticatedPenomoranRoute,
+  AuthenticatedPenunjangRoute: AuthenticatedPenunjangRoute,
   AuthenticatedTemplateDokumenRoute: AuthenticatedTemplateDokumenRoute,
   AuthenticatedBerkasMediaRoute: AuthenticatedBerkasMediaRoute,
   AuthenticatedBerkasNewRoute: AuthenticatedBerkasNewRoute,
@@ -3978,6 +4019,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlusLaporanRoute: PlusLaporanRoute,
   PlusPengaturanBidangRoute: PlusPengaturanBidangRoute,
   PlusPenilaianPenyediaRoute: PlusPenilaianPenyediaRoute,
+  PlusPenunjangRoute: PlusPenunjangRoute,
   PlusProgresRoute: PlusProgresRoute,
   PlusSipdRoute: PlusSipdRoute,
   PlusSpseRoute: PlusSpseRoute,
