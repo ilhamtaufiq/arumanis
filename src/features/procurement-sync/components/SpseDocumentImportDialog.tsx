@@ -26,6 +26,7 @@ import {
     fetchSpsePackageDocuments,
     importSpsePackageDocuments,
 } from '@/features/procurement-sync/api';
+import { jenisDokumenDariSourcePage } from '@/features/procurement-sync/lib/spse-jenis-dokumen';
 import type { ProcurementStagingPaket, SpsePackageDocument } from '@/features/procurement-sync/types';
 
 type DocRow = SpsePackageDocument & { jenis_dokumen: string };
@@ -50,9 +51,12 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
         setLoading(true);
         try {
             const res = await fetchSpsePackageDocuments(row.kode_paket, row.jenis_paket ?? undefined);
+            // Jenis dokumen dari halaman sumber: /nontender|/tender -> SPSE,
+            // selain itu Penawaran. Label tetap nama file (kolom Label SPSE
+            // dan payload `label`), bukan jenis dokumen.
             const rows = res.data.map((doc) => ({
                 ...doc,
-                jenis_dokumen: doc.label.replace(/\.(pdf|zip|docx?)$/i, '').trim() || doc.label,
+                jenis_dokumen: jenisDokumenDariSourcePage(doc.source_page),
             }));
             setDocuments(rows);
             // Only auto-select real file sources. Skip html_page (rincian shell) and
