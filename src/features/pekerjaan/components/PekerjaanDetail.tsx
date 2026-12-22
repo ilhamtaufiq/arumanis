@@ -185,14 +185,6 @@ export default function PekerjaanDetail() {
                             Informasi lengkap tentang pekerjaan dan data terkait
                         </p>
                     </div>
-                    {isAdmin && pekerjaan ? (
-                        <Button variant="outline" asChild className="w-full md:w-auto">
-                            <Link to="/pekerjaan/$id/nphd" params={{ id: id! }}>
-                                <FileText className="h-4 w-4 mr-2" />
-                                Buat NPHD
-                            </Link>
-                        </Button>
-                    ) : null}
                     {isAdmin && (
                         <Button asChild className="w-full md:w-auto">
                             <Link to="/pekerjaan/$id/edit" params={{ id: id! }}>
