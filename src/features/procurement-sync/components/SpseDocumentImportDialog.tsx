@@ -27,6 +27,10 @@ import {
     importSpsePackageDocuments,
 } from '@/features/procurement-sync/api';
 import { jenisDokumenDariSourcePage } from '@/features/procurement-sync/lib/spse-jenis-dokumen';
+import {
+    isSpseDocAutoSelected,
+    isSpseDocZipDownloadable,
+} from '@/features/procurement-sync/lib/spse-document-kinds';
 import type { ProcurementStagingPaket, SpsePackageDocument } from '@/features/procurement-sync/types';
 
 type DocRow = SpsePackageDocument & { jenis_dokumen: string };
@@ -59,14 +63,11 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
                 jenis_dokumen: jenisDokumenDariSourcePage(doc.source_page),
             }));
             setDocuments(rows);
-            // Only auto-select real file sources. Skip html_page (rincian shell) and
-            // legacy endpoint kind (/nontender/{id}/section) which 404 on SPSE inaproc.
+            // Berkas asli dan halaman HTML rincian (Administrasi dan Teknis,
+            // Harga — dikonversi backend menjadi PDF) terpilih otomatis.
+            // Endpoint lama (/nontender/{id}/section) sering 404, tidak ikut.
             setSelected(
-                new Set(
-                    rows
-                        .filter((d) => d.kind === 'download' || d.kind === 'generated')
-                        .map((d) => d.id),
-                ),
+                new Set(rows.filter((d) => isSpseDocAutoSelected(d.kind)).map((d) => d.id)),
             );
         } catch (e) {
             toast.error(e instanceof Error ? e.message : 'Gagal memuat dokumen SPSE');
@@ -121,11 +122,9 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
             return;
         }
 
-        const downloadable = selectedDocs.filter(
-            (doc) => doc.kind === 'download' || doc.kind === 'generated' || doc.kind === 'endpoint',
-        );
+        const downloadable = selectedDocs.filter((doc) => isSpseDocZipDownloadable(doc.kind));
         if (downloadable.length === 0) {
-            toast.error('Tidak ada file unduhan. Halaman HTML / section SPSE tidak disertakan dalam ZIP.');
+            toast.error('Tidak ada dokumen yang bisa diunduh ke ZIP.');
             return;
         }
 
@@ -274,7 +273,7 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
                                             </Badge>
                                             {doc.kind === 'html_page' && (
                                                 <Badge variant="secondary" className="text-xs">
-                                                    halaman HTML
+                                                    halaman HTML → PDF
                                                 </Badge>
                                             )}
                                             {doc.kind === 'endpoint' && (
@@ -318,7 +317,7 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
                         >
                             {downloadingZip && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                             <Archive className="h-4 w-4 mr-2" />
-                            Unduh ZIP ({selectedDocs.filter((d) => d.kind !== 'html_page').length})
+                            Unduh ZIP ({selectedDocs.filter((d) => isSpseDocZipDownloadable(d.kind)).length})
                         </Button>
                         <Button
                             onClick={() => void handleImport()}
