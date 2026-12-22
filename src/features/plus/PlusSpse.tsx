@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { BookmarkPlus, Copy, FileDown, Link2, RefreshCw, Unplug } from 'lucide-react'
+import { BookmarkPlus, Copy, FileDown, Link2, RefreshCw, Unplug, X } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { bidangEfektif, bolehAksesBidang } from '@/lib/user-bidang'
@@ -207,8 +207,15 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
 
     // Hasil balik bookmarklet (?spse_session= / ?spse_cookie= / ?spse_diagnose=)
     // selalu ditangani terlihat: notice inline di kartu Session, bukan diam.
-    const { notice: bookmarkletNotice, importing: importingSession } = useSpseBookmarkletReturn({
+    const {
+        notice: bookmarkletNotice,
+        importing: importingSession,
+        manualRequested,
+        dismissNotice,
+        clearPersistedNotice,
+    } = useSpseBookmarkletReturn({
         enabled: bolehSync,
+        connected,
         routerSearch: search,
         saveSession: (input) => persistSession(input, 'Session SPSE dari bookmarklet tersimpan'),
         clearQuery: clearSessionQuery,
@@ -218,6 +225,12 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
         },
         formatError: (e) => getApiErrorMessage(e, 'Gagal simpan session dari bookmarklet'),
     })
+
+    // Notice diagnose/gagal yang dipulihkan sesudah remount (query sudah
+    // bersih) tetap membuka panduan manual.
+    useEffect(() => {
+        if (manualRequested) setManualOpen(true)
+    }, [manualRequested])
 
     const matchedIds = useMemo(
         () => staging.filter((row) => row.match_status !== 'unmatched').map((r) => r.id),
@@ -394,7 +407,15 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                         aria-live='polite'
                     >
                         {importingSession ? 'Menyimpan session dari bookmarklet… ' : null}
-                        {bookmarkletNotice.kind === 'menyimpan' ? null : bookmarkletNotice.message}
+                        {bookmarkletNotice.kind === 'menyimpan' ? null : bookmarkletNotice.message}{' '}
+                        <button
+                            type='button'
+                            aria-label='Tutup pemberitahuan bookmarklet'
+                            onClick={dismissNotice}
+                            style={{ verticalAlign: 'middle', opacity: 0.7 }}
+                        >
+                            <X size={14} aria-hidden='true' />
+                        </button>
                     </p>
                 ) : null}
 
@@ -448,7 +469,10 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                             type='button'
                             className='plus-btn plus-btn-kecil'
                             aria-expanded={manualOpen}
-                            onClick={() => setManualOpen((v) => !v)}
+                            onClick={() => {
+                                if (manualOpen) clearPersistedNotice()
+                                setManualOpen((v) => !v)
+                            }}
                         >
                             {manualOpen ? 'Sembunyikan' : 'Cadangan:'} tempel value manual (DevTools)
                         </button>
