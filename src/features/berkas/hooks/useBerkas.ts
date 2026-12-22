@@ -35,3 +35,12 @@ export function useBulkDeleteBerkas() {
         onError: () => toast.error('Gagal menghapus berkas'),
     })
 }
+
+/**
+ * Berkas satu kontrak (mirror satu sumber): berkas yang tersimpan di
+ * kontrak + berkas pekerjaan anggota/konsolidasi, tanpa duplikat.
+ * GET /berkas?kontrak_id={id}&per_page=100
+ */
+export function useKontrakBerkasList(kontrakId: number, enabled = true) {
+    return useBerkasList({ kontrak_id: kontrakId, per_page: 100 }, enabled && kontrakId > 0)
+}

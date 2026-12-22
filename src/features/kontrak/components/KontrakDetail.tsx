@@ -31,6 +31,7 @@ import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { formatCurrency } from '@/lib/format';
 import { KontrakAddendumPanel } from './KontrakAddendumPanel';
+import { KontrakBerkasCard } from './KontrakBerkasCard';
 import { BmdSuratPernyataanModal } from './BmdSuratPernyataanModal';
 import { SuketDesaModal } from './SuketDesaModal';
 import {
@@ -459,6 +460,8 @@ export default function KontrakDetail() {
                         </Card>
 
                         <KontrakAddendumPanel kontrak={kontrak} />
+
+                        <KontrakBerkasCard kontrakId={kontrak.id} />
                     </div>
 
                     {/* Sidebar */}

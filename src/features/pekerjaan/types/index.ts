@@ -90,7 +90,16 @@ export interface Pekerjaan {
     progress_estimasi_keuangan_nilai?: number | null;
     deviasi_estimasi_fisik?: number | null;
     deviasi_estimasi_keuangan?: number | null;
-    berkas?: { id: number; jenis_dokumen: string }[];
+    /** Relasi berkas; menyertakan mirror dari kontrak terkait (aditif). */
+    berkas?: {
+        id: number;
+        jenis_dokumen: string;
+        pekerjaan_id?: number | null;
+        kontrak_id?: number | null;
+        dari_kontrak?: boolean;
+        mirror?: boolean;
+        sumber?: 'kontrak' | 'pekerjaan';
+    }[];
     output?: {
         id: number;
         komponen: string;

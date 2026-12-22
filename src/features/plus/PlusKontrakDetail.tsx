@@ -23,6 +23,11 @@ import {
     useJudulPlus,
 } from '@/features/plus/format'
 import { getKontrakById } from '@/features/kontrak/api/kontrak'
+import { useKontrakBerkasList } from '@/features/berkas/hooks/useBerkas'
+import { labelAsalBerkas, LABEL_BERKAS_DARI_KONTRAK } from '@/features/berkas/lib/berkas-mirror'
+import { namaUnduhBerkas } from '@/features/documents/lib/resolve-berkas-file-name'
+import { normalizeStorageUrl } from '@/features/foto/lib/foto-url'
+import { safeDownloadFilename } from '@/lib/download-file'
 import { deltaNilaiAddendum, formatDeltaNilai, LABEL_JENIS_ADDENDUM, LABEL_STATUS_ADDENDUM } from '@/features/kontrak/lib/addendum-utils'
 import { formatPekerjaanLokasi } from '@/lib/wilayah-fields'
 import '@/features/plus/plus.css'
@@ -73,6 +78,14 @@ export function PlusKontrakDetail({
         enabled: !belumDitugaskan && !luarIzinDariSearch,
     })
     const k = query.data?.data
+
+    // Berkas mirror satu sumber: berkas kontrak + berkas pekerjaan
+    // anggota/konsolidasi tanpa duplikat (GET /berkas?kontrak_id=).
+    const berkasQuery = useKontrakBerkasList(
+        Number(id),
+        !belumDitugaskan && !luarIzinDariSearch,
+    )
+    const berkasKontrak = berkasQuery.data?.data ?? []
 
     const keDaftar = () =>
         navigate({ to: '/plus/kontrak', search: { ...search, bidang: aktif ?? undefined } })
@@ -299,6 +312,88 @@ export function PlusKontrakDetail({
                                                 <span className={`plus-chip${p.status === 'canceled' ? ' warn' : ' ok'}`}>
                                                     {p.status === 'canceled' ? 'Batal' : 'Aktif'}
                                                 </span>
+                                            </td>
+                                        </tr>
+                                    )
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </section>
+
+            {/* ---------- Berkas (mirror satu sumber) ---------- */}
+            <section className='plus-card'>
+                <h2>Berkas</h2>
+                <p className='plus-hint'>
+                    Berkas tersimpan sekali di kontrak dan tampil juga di semua pekerjaan
+                    terkait/konsolidasi
+                </p>
+                {berkasQuery.isLoading ? (
+                    <div className='plus-empty'>Memuat berkas…</div>
+                ) : berkasQuery.isError ? (
+                    <div className='plus-empty'>
+                        Berkas kontrak tidak bisa dimuat.{' '}
+                        <button
+                            type='button'
+                            className='plus-btn'
+                            onClick={() => void berkasQuery.refetch()}
+                        >
+                            Coba lagi
+                        </button>
+                    </div>
+                ) : berkasKontrak.length === 0 ? (
+                    <div className='plus-empty'>Belum ada berkas untuk kontrak ini.</div>
+                ) : (
+                    <div className='plus-table-wrap'>
+                        <table className='plus-table'>
+                            <thead>
+                                <tr>
+                                    <th>Jenis dokumen</th>
+                                    <th>Asal</th>
+                                    <th>Tanggal</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {berkasKontrak.map((b) => {
+                                    const asal = labelAsalBerkas(b)
+                                    const url = normalizeStorageUrl(b.berkas_url)
+                                    return (
+                                        <tr key={b.id}>
+                                            <td>
+                                                <b>{b.jenis_dokumen}</b>
+                                                <span className='pd-sel-kecil pd-mono-wrap'>
+                                                    {namaUnduhBerkas(b)}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {asal === LABEL_BERKAS_DARI_KONTRAK ? (
+                                                    <span className='plus-chip'>{asal}</span>
+                                                ) : (
+                                                    asal
+                                                )}
+                                            </td>
+                                            <td className='pd-nowrap'>{tanggalPanjang(b.created_at)}</td>
+                                            <td className='pd-nowrap'>
+                                                <a
+                                                    className='plus-btn'
+                                                    href={url}
+                                                    target='_blank'
+                                                    rel='noreferrer'
+                                                >
+                                                    Buka
+                                                </a>{' '}
+                                                <a
+                                                    className='plus-btn'
+                                                    href={url}
+                                                    download={safeDownloadFilename(
+                                                        namaUnduhBerkas(b),
+                                                        `berkas_${b.id}`,
+                                                    )}
+                                                >
+                                                    Unduh
+                                                </a>
                                             </td>
                                         </tr>
                                     )
