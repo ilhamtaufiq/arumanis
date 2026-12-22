@@ -223,6 +223,15 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
                     </p>
                 )}
 
+                {row?.matched_kontrak_id ? (
+                    <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+                        Paket ini terhubung ke kontrak. Berkas hasil import tersimpan
+                        sekali di kontrak dan tampil di halaman kontrak serta semua
+                        pekerjaan terkait/konsolidasi — tidak perlu import berulang
+                        untuk tiap pekerjaan.
+                    </p>
+                ) : null}
+
                 <Table>
                     <TableHeader>
                         <TableRow>

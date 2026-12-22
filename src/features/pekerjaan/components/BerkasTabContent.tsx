@@ -35,6 +35,13 @@ import EmbeddedBerkasForm from './EmbeddedBerkasForm';
 import { DocumentPreviewModal } from '@/components/shared/DocumentPreviewModal';
 import { namaUnduhBerkas, resolveBerkasFileName } from '@/features/documents/lib/resolve-berkas-file-name';
 import { useBerkasList, useDeleteBerkas } from '@/features/berkas/hooks/useBerkas';
+import {
+    bolehKelolaBerkas,
+    isBerkasMirror,
+    KETERANGAN_BERKAS_MIRROR,
+    LABEL_BERKAS_DARI_KONTRAK,
+} from '@/features/berkas/lib/berkas-mirror';
+import { Link } from '@tanstack/react-router';
 import { ListPagination } from '@/components/shared/ListPagination';
 import { downloadBffApiFile, safeDownloadFilename } from '@/lib/download-file';
 import { normalizeStorageUrl } from '@/features/foto/lib/foto-url';
@@ -287,7 +294,13 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            berkasList.map((berkas) => (
+                            berkasList.map((berkas) => {
+                                // Mirror satu sumber: berkas kontrak tampil di semua
+                                // pekerjaan terkait; edit/hapus hanya dari halaman
+                                // kontrak bila pekerjaan sumbernya bukan pekerjaan ini.
+                                const mirror = isBerkasMirror(berkas, pekerjaanId);
+                                const bolehKelola = bolehKelolaBerkas(berkas, pekerjaanId);
+                                return (
                                 <TableRow key={berkas.id}>
                                     <TableCell className="font-medium">
                                         <div className="flex items-center gap-2">
@@ -299,10 +312,30 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
                                                         {berkas.original_name}
                                                     </span>
                                                 ) : null}
+                                                {mirror && !bolehKelola ? (
+                                                    berkas.kontrak_id ? (
+                                                        <Link
+                                                            to="/kontrak/$id"
+                                                            params={{ id: String(berkas.kontrak_id) }}
+                                                            className="text-xs font-normal text-muted-foreground underline-offset-2 hover:underline"
+                                                        >
+                                                            {KETERANGAN_BERKAS_MIRROR}
+                                                        </Link>
+                                                    ) : (
+                                                        <span className="text-xs font-normal text-muted-foreground">
+                                                            {KETERANGAN_BERKAS_MIRROR}
+                                                        </span>
+                                                    )
+                                                ) : null}
                                             </div>
                                             {matchesPengawasSharedBerkasJudul(berkas.jenis_dokumen, sharedJuduls) ? (
                                                 <Badge variant="secondary" className="text-[10px] font-semibold uppercase tracking-wide">
                                                     Bersama
+                                                </Badge>
+                                            ) : null}
+                                            {mirror ? (
+                                                <Badge variant="outline" className="text-[10px] font-semibold uppercase tracking-wide">
+                                                    {LABEL_BERKAS_DARI_KONTRAK}
                                                 </Badge>
                                             ) : null}
                                         </div>
@@ -350,6 +383,8 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
                                             >
                                                 <Download className="h-4 w-4" />
                                             </Button>
+                                            {bolehKelola ? (
+                                                <>
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
@@ -381,10 +416,13 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
                                                     </AlertDialogFooter>
                                                 </AlertDialogContent>
                                             </AlertDialog>
+                                                </>
+                                            ) : null}
                                         </div>
                                     </TableCell>
                                 </TableRow>
-                            ))
+                                );
+                            })
                         )}
                     </TableBody>
                 </Table>

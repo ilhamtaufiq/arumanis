@@ -12,6 +12,18 @@ export interface Berkas {
     original_name?: string | null;
     /** Tipe MIME file di penyimpanan, misalnya `application/pdf`. */
     mime_type?: string | null;
+    size?: number | null;
+    uploader?: { id: number; name?: string | null } | null;
+    /**
+     * Mirror satu sumber berkas kontrak/konsolidasi (aditif; opsional agar
+     * respons lama tetap valid). `mirror` kontekstual: true saat berkas
+     * kontrak tampil di halaman pekerjaan terkait, false di halaman
+     * kontrak. Lihat `features/berkas/lib/berkas-mirror.ts`.
+     */
+    kontrak_id?: number | null;
+    dari_kontrak?: boolean;
+    mirror?: boolean;
+    sumber?: 'kontrak' | 'pekerjaan';
     pekerjaan?: Pekerjaan;
     created_at: string;
     updated_at: string;
@@ -25,8 +37,11 @@ export interface BerkasFormData {
 
 export interface BerkasParams {
     page?: number;
+    per_page?: number;
     search?: string;
     pekerjaan_id?: number;
+    /** Daftar berkas satu kontrak: berkas kontrak + pekerjaan anggota. */
+    kontrak_id?: number;
     tahun?: string;
 }
 
