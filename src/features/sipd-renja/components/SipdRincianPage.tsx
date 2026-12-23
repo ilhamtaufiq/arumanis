@@ -55,6 +55,15 @@ import {
 } from '@/features/sipd-renja/lib/lokasi-wilayah'
 import { getMasterDesaUntukSipd } from '@/features/sipd-renja/api/wilayah'
 import { SipdRincianTableRow } from '@/features/sipd-renja/components/SipdRincianTableRow'
+import { SipdKategoriRingkasan } from '@/features/sipd-renja/components/SipdKategoriRingkasan'
+import { PenunjangRealisasiDialog } from '@/features/sipd-renja/components/PenunjangRealisasiDialog'
+import { useRealisasiPenunjang } from '@/features/sipd-renja/hooks/use-penunjang-realisasi'
+import {
+    agregasiEntriRealisasi,
+    kunciRealisasi,
+    ringkasPenunjangSubKegiatan,
+} from '@/features/sipd-renja/lib/penunjang-realisasi'
+import { getApiErrorMessage } from '@/lib/api-error-message'
 import type { SipdRincianRow } from '@/features/sipd-renja/types'
 
 const RINCIAN_COL_COUNT = 14
@@ -74,6 +83,7 @@ export function SipdRincianPage() {
     const [search, setSearch] = useState('')
     const [filterKategori, setFilterKategori] = useState<FilterKategori>('semua')
     const [urutRincian, setUrutRincian] = useState<UrutRincian>('urutan')
+    const [barisRealisasi, setBarisRealisasi] = useState<SipdRincianRow | null>(null)
     const queryClient = useQueryClient()
     const isMobile = useIsMobile()
 
@@ -105,6 +115,12 @@ export function SipdRincianPage() {
         queryFn: () => getSipdPekerjaanLinks(id),
         enabled: Number.isFinite(id) && id > 0,
     })
+
+    const realisasiQuery = useRealisasiPenunjang(id)
+    const agregatRealisasi = useMemo(
+        () => agregasiEntriRealisasi(realisasiQuery.data ?? []),
+        [realisasiQuery.data],
+    )
 
     const pekerjaanList = useMemo(
         () => (pekerjaanQuery.data?.data || []) as SipdPekerjaanLookup[],
@@ -216,6 +232,7 @@ export function SipdRincianPage() {
     )
 
     const totalSesudah = rows.reduce((sum, row) => sum + Number(row.total_harga || 0), 0)
+    const ringkasanPenunjang = ringkasPenunjangSubKegiatan(id, rows, agregatRealisasi)
     const totalSebelum = rows.reduce((sum, row) => sum + Number(row.total_harga_murni || 0), 0)
     const loadError = rincianQuery.error instanceof Error ? rincianQuery.error.message : null
 
@@ -302,6 +319,16 @@ export function SipdRincianPage() {
                         </CardContent>
                     </Card>
                 </div>
+
+                <SipdKategoriRingkasan
+                    rows={rows}
+                    penunjang={ringkasanPenunjang}
+                    galatRealisasi={
+                        realisasiQuery.isError
+                            ? getApiErrorMessage(realisasiQuery.error, 'Realisasi penunjang gagal dimuat.')
+                            : null
+                    }
+                />
 
                 <Card>
                     <CardHeader className="pb-3">
@@ -406,6 +433,7 @@ export function SipdRincianPage() {
                                 <SelectContent>
                                     <SelectItem value="semua">Semua kategori</SelectItem>
                                     <SelectItem value="fisik">Kegiatan Fisik</SelectItem>
+                                    <SelectItem value="konsultan">Kegiatan Konsultan</SelectItem>
                                     <SelectItem value="penunjang">Penunjang</SelectItem>
                                 </SelectContent>
                             </Select>
@@ -428,11 +456,18 @@ export function SipdRincianPage() {
                                 disabled={rows.length === 0}
                                 onClick={() => {
                                     try {
-                                        unduhRincianXlsx(tampilRows, lokasiByRinci, statLokasi, {
-                                            subKegiatan: namaSubGiat || 'Sub Kegiatan',
-                                            kodeSubGiat: kode || null,
-                                            tahun: (parent?.tahun as number | string | undefined) ?? null,
-                                        })
+                                        unduhRincianXlsx(
+                                            tampilRows,
+                                            lokasiByRinci,
+                                            statLokasi,
+                                            {
+                                                subKegiatan: namaSubGiat || 'Sub Kegiatan',
+                                                kodeSubGiat: kode || null,
+                                                tahun: (parent?.tahun as number | string | undefined) ?? null,
+                                                idSubBl: id,
+                                            },
+                                            agregatRealisasi,
+                                        )
                                     } catch {
                                         toast.error('Gagal membuat file XLSX.')
                                     }
@@ -547,6 +582,12 @@ export function SipdRincianPage() {
                                                 onSetLink={handleSetLink}
                                                 sipdParent={sipdParent}
                                                 kodeSubGiat={kode}
+                                                realisasiPenunjang={
+                                                    agregatRealisasi.get(
+                                                        kunciRealisasi(id, Number(row.id_rinci_sub_bl)),
+                                                    ) ?? null
+                                                }
+                                                onRealisasiPenunjang={setBarisRealisasi}
                                             />
                                         ))
                                     )}
@@ -556,6 +597,16 @@ export function SipdRincianPage() {
                     </CardContent>
                 </Card>
             </div>
+            {barisRealisasi ? (
+                <PenunjangRealisasiDialog
+                    open
+                    onOpenChange={(open) => {
+                        if (!open) setBarisRealisasi(null)
+                    }}
+                    idSubBl={id}
+                    row={barisRealisasi}
+                />
+            ) : null}
         </PageContainer>
     )
 }

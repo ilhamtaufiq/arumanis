@@ -14,6 +14,15 @@ import {
 } from '@/features/sipd-renja/api/links'
 import { getMasterDesaUntukSipd } from '@/features/sipd-renja/api/wilayah'
 import { SipdRincianTableRow } from '@/features/sipd-renja/components/SipdRincianTableRow'
+import { SipdKategoriRingkasan } from '@/features/sipd-renja/components/SipdKategoriRingkasan'
+import { PenunjangRealisasiDialog } from '@/features/sipd-renja/components/PenunjangRealisasiDialog'
+import { useRealisasiPenunjang } from '@/features/sipd-renja/hooks/use-penunjang-realisasi'
+import {
+    agregasiEntriRealisasi,
+    kunciRealisasi,
+    ringkasPenunjangSubKegiatan,
+} from '@/features/sipd-renja/lib/penunjang-realisasi'
+import { getApiErrorMessage } from '@/lib/api-error-message'
 import { unduhRincianXlsx } from '@/features/sipd-renja/lib/export-rincian-xlsx'
 import { formatSipdSyncTime } from '@/features/sipd-renja/lib/format'
 import {
@@ -61,6 +70,7 @@ export function PlusSipdRincian({
     const [cari, setCari] = useState('')
     const [filterKategori, setFilterKategori] = useState<FilterKategori>('semua')
     const [urutRincian, setUrutRincian] = useState<UrutRincian>('urutan')
+    const [barisRealisasi, setBarisRealisasi] = useState<SipdRincianRow | null>(null)
     const queryClient = useQueryClient()
 
     // Tentukan bidang sub kegiatan dari daftar cache dulu: rincian baris di
@@ -101,6 +111,12 @@ export function PlusSipdRincian({
         queryFn: () => getSipdPekerjaanLinks(id),
         enabled: idValid && diizinkan,
     })
+
+    const realisasiQuery = useRealisasiPenunjang(id, diizinkan)
+    const agregatRealisasi = useMemo(
+        () => agregasiEntriRealisasi(realisasiQuery.data ?? []),
+        [realisasiQuery.data],
+    )
 
     const pekerjaanList = useMemo(
         () => (pekerjaanQuery.data?.data || []) as SipdPekerjaanLookup[],
@@ -197,6 +213,7 @@ export function PlusSipdRincian({
     }, [rincianQuery.data, cari, lokasiByRinci, filterKategori, urutRincian])
 
     const totalSesudah = rows.reduce((sum, row) => sum + Number(row.total_harga || 0), 0)
+    const ringkasanPenunjang = ringkasPenunjangSubKegiatan(id, rows, agregatRealisasi)
     const totalSebelum = rows.reduce((sum, row) => sum + Number(row.total_harga_murni || 0), 0)
     const sipdParent = { idSubBl: id, kodeSubGiat: kode, namaSubGiat: nama }
 
@@ -360,6 +377,19 @@ export function PlusSipdRincian({
                 ))}
             </section>
 
+            <section className='plus-card' aria-label='Ringkasan kategori dan realisasi penunjang'>
+                <h2>Kategori belanja &amp; realisasi penunjang</h2>
+                <SipdKategoriRingkasan
+                    rows={rows}
+                    penunjang={ringkasanPenunjang}
+                    galatRealisasi={
+                        realisasiQuery.isError
+                            ? getApiErrorMessage(realisasiQuery.error, 'Realisasi penunjang gagal dimuat.')
+                            : null
+                    }
+                />
+            </section>
+
             <section className='plus-card' aria-label='Statistik lokasi kegiatan fisik'>
                 <h2>Statistik lokasi · Kegiatan Fisik</h2>
                 <p className='plus-hint'>
@@ -417,6 +447,7 @@ export function PlusSipdRincian({
                     >
                         <option value='semua'>Semua kategori</option>
                         <option value='fisik'>Kegiatan Fisik</option>
+                        <option value='konsultan'>Kegiatan Konsultan</option>
                         <option value='penunjang'>Penunjang</option>
                     </select>
                     <select
@@ -438,14 +469,21 @@ export function PlusSipdRincian({
                         disabled={rows.length === 0}
                         onClick={() => {
                             try {
-                                unduhRincianXlsx(tampilRows, lokasiByRinci, statLokasi, {
-                                    subKegiatan: namaSubGiat || 'Sub Kegiatan',
-                                    kodeSubGiat: kode || null,
-                                    tahun:
-                                        (parent?.tahun as number | string | undefined) ??
-                                        itemInduk.tahun ??
-                                        null,
-                                })
+                                unduhRincianXlsx(
+                                    tampilRows,
+                                    lokasiByRinci,
+                                    statLokasi,
+                                    {
+                                        subKegiatan: namaSubGiat || 'Sub Kegiatan',
+                                        kodeSubGiat: kode || null,
+                                        tahun:
+                                            (parent?.tahun as number | string | undefined) ??
+                                            itemInduk.tahun ??
+                                            null,
+                                        idSubBl: id,
+                                    },
+                                    agregatRealisasi,
+                                )
                             } catch {
                                 toast.error('Gagal membuat file XLSX.')
                             }
@@ -521,6 +559,12 @@ export function PlusSipdRincian({
                                         hrefPekerjaan={(pekerjaanId) =>
                                             `/plus/pekerjaan/${pekerjaanId}${kodeBidang ? `?bidang=${kodeBidang}` : ''}`
                                         }
+                                        realisasiPenunjang={
+                                            agregatRealisasi.get(
+                                                kunciRealisasi(id, Number(row.id_rinci_sub_bl)),
+                                            ) ?? null
+                                        }
+                                        onRealisasiPenunjang={setBarisRealisasi}
                                     />
                                 ))}
                             </tbody>
@@ -535,6 +579,16 @@ export function PlusSipdRincian({
                 ) : null}
             </section>
 
+            {barisRealisasi ? (
+                <PenunjangRealisasiDialog
+                    open
+                    onOpenChange={(open) => {
+                        if (!open) setBarisRealisasi(null)
+                    }}
+                    idSubBl={id}
+                    row={barisRealisasi}
+                />
+            ) : null}
             <p className='plus-foot'>arumanis+ · rincian SIPD · {nama}</p>
         </>,
     )

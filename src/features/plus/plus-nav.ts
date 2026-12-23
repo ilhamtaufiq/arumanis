@@ -10,6 +10,7 @@ import {
     ListChecks,
     Medal,
     MessageSquare,
+    ReceiptText,
     RefreshCw,
     Send,
     TrendingUp,
@@ -148,6 +149,13 @@ export const SEKSI_NAV_PLUS: SeksiNavPlus[] = [
             },
             { key: 'sipd', href: '/plus/sipd', label: 'Sync SIPD', labelPendek: 'SIPD', icon: RefreshCw },
             {
+                key: 'penunjang',
+                href: '/plus/penunjang',
+                label: 'Penunjang',
+                labelPendek: 'Penunjang',
+                icon: ReceiptText,
+            },
+            {
                 // Sync SPSE per user: session/run/staging milik user sendiri,
                 // apply hanya ke pekerjaan bidangnya (ditegakkan server).
                 key: 'spse',
@@ -196,6 +204,7 @@ export type SideNav =
     | 'checklist'
     | 'keuangan'
     | 'sipd'
+    | 'penunjang'
     | 'spse'
     | 'pengaturan-bidang'
     | 'buku-kontrak'

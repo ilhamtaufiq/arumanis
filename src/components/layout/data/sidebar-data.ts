@@ -29,6 +29,7 @@ import {
     NotebookPen,
     Package,
     Recycle,
+    ReceiptText,
     RefreshCw,
     Shield,
     UserCheck,
@@ -174,6 +175,16 @@ export const sidebarData: SidebarData = {
                     icon: Database,
                     menuKey: 'pekerjaan',
                     mvpTier: 'p2',
+                },
+                {
+                    title: 'Penunjang',
+                    url: '/penunjang',
+                    icon: ReceiptText,
+                    // MenuKey sama dengan Penganggaran SIPD/pekerjaan: user yang
+                    // sudah berhak atas menu itu langsung melihat Penunjang,
+                    // tanpa grant menuKey baru.
+                    menuKey: 'pekerjaan',
+                    keywords: ['penunjang', 'realisasi penunjang', 'belanja penunjang', 'sipd'],
                 },
                 {
                     title: 'Tiket & Laporan',

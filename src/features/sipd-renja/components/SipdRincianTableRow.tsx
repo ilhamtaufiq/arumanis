@@ -15,7 +15,17 @@ import {
 } from '@/features/sipd-renja/lib/values-changed'
 import type { SipdRincianRow } from '@/features/sipd-renja/types'
 import type { HasilLokasi } from '@/features/sipd-renja/lib/lokasi-wilayah'
-import { formatKodeRekening, kategoriRincian } from '@/features/sipd-renja/lib/rincian-view'
+import {
+    formatKodeRekening,
+    kategoriRincian,
+    KATEGORI_BADGE_CLASS,
+    KATEGORI_PENUNJANG,
+} from '@/features/sipd-renja/lib/rincian-view'
+import {
+    formatPersen,
+    persenRealisasi,
+    type AgregatRealisasi,
+} from '@/features/sipd-renja/lib/penunjang-realisasi'
 import {
     buildBuatPaketSearch,
     type SipdParentContext,
@@ -47,6 +57,8 @@ export function SipdRincianTableRow({
     lokasi,
     kodeSubGiat,
     hrefPekerjaan,
+    realisasiPenunjang,
+    onRealisasiPenunjang,
 }: {
     row: SipdRincianRow
     pekerjaanList: SipdPekerjaanLookup[]
@@ -65,6 +77,10 @@ export function SipdRincianTableRow({
      * `/plus/pekerjaan/:id`). Tanpa prop ini perilaku klasik tidak berubah.
      */
     hrefPekerjaan?: (pekerjaanId: number) => string
+    /** Agregat realisasi baris ini; hanya dipakai untuk baris Penunjang. */
+    realisasiPenunjang?: AgregatRealisasi | null
+    /** Buka dialog realisasi baris Penunjang ini. */
+    onRealisasiPenunjang?: (row: SipdRincianRow) => void
 }) {
     const koefClass = sipdRincianCellClass(row.koefisien_murni, row.koefisien)
     const hargaClass = sipdRincianCellClass(row.harga_satuan_murni, row.harga_satuan)
@@ -72,6 +88,11 @@ export function SipdRincianTableRow({
     const koefStatus = sipdKoefisienStatus(row.koefisien_murni, row.koefisien)
     const arumanisStatus = linkedPekerjaan ? getArumanisStatus(linkedPekerjaan) : null
     const idRinci = Number(row.id_rinci_sub_bl)
+    const kategori = kategoriRincian(row)
+    const paguBaris = Number(row.total_harga || 0) || 0
+    const totalRealisasi = realisasiPenunjang?.total ?? 0
+    const persenBaris = persenRealisasi(paguBaris, totalRealisasi)
+    const lewatPagu = persenBaris !== null && persenBaris > 100
 
     const pickerOptions = pekerjaanList.map((p) => {
         // Tautan baris ini sendiri boleh tetap dipilih; yang ditautkan baris lain di-disable.
@@ -181,9 +202,33 @@ export function SipdRincianTableRow({
             <TableCell className="align-top text-xs">
                 <div className="font-mono text-xs">{formatKodeRekening(kodeSubGiat, row.kode_akun) || '-'}</div>
                 <div className="text-muted-foreground">{row.nama_akun || ''}</div>
-                <Badge variant="outline" className="mt-1 text-[10px]">
-                    {kategoriRincian(row)}
+                <Badge variant="outline" className={cn('mt-1 text-[10px]', KATEGORI_BADGE_CLASS[kategori])}>
+                    {kategori}
                 </Badge>
+                {kategori === KATEGORI_PENUNJANG ? (
+                    <div className="mt-2 space-y-1">
+                        <p className={cn('text-[11px] tabular-nums', lewatPagu && 'font-semibold text-destructive')}>
+                            Realisasi {formatCurrency(totalRealisasi)} ({formatPersen(persenBaris)})
+                        </p>
+                        <p className={cn('text-[11px] tabular-nums text-muted-foreground', paguBaris - totalRealisasi < 0 && 'text-destructive')}>
+                            Sisa {formatCurrency(paguBaris - totalRealisasi)}
+                            {realisasiPenunjang?.jumlahEntri
+                                ? ` · ${realisasiPenunjang.jumlahEntri} entri`
+                                : ''}
+                        </p>
+                        {onRealisasiPenunjang ? (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="penunjang-tailwind h-7 px-2 text-xs"
+                                onClick={() => onRealisasiPenunjang(row)}
+                            >
+                                Realisasi
+                            </Button>
+                        ) : null}
+                    </div>
+                ) : null}
             </TableCell>
             <TableCell className="max-w-[180px] whitespace-normal align-top text-xs">
                 <div>{row.nama_standar_harga || '-'}</div>
