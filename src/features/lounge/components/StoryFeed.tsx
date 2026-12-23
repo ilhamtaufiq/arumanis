@@ -23,6 +23,7 @@ import {
     type CommentSort,
     type MentionCandidate,
 } from '@/components/ui/comment-thread'
+import { normalizeStorageUrl } from '@/lib/storage-url'
 import { useAuthStore } from '@/stores/auth-stores'
 import {
     appendMentionUserIds,
@@ -980,7 +981,7 @@ function PratinjauMediaDialog({
                     />
                 ) : pdf ? (
                     <iframe
-                        src={media.url}
+                        src={normalizeStorageUrl(media.url)}
                         title={`Pratinjau ${media.nama}`}
                         className="h-full w-full max-w-4xl rounded-lg bg-white"
                     />
