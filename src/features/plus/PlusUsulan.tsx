@@ -18,6 +18,7 @@ import { toast } from 'sonner'
 
 import { bidangEfektif, bolehAksesBidang } from '@/lib/user-bidang'
 import { getApiErrorMessage } from '@/lib/api-error-message'
+import { normalizeStorageUrl } from '@/lib/storage-url'
 import { useAuthStore } from '@/stores/auth-stores'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import {
@@ -361,7 +362,7 @@ export function PlusUsulan({ search }: { search: PlusUsulanSearch }) {
                                                             {item.dokumen_url ? (
                                                                 <a
                                                                     className='plus-ikon-btn'
-                                                                    href={item.dokumen_url}
+                                                                    href={normalizeStorageUrl(item.dokumen_url)}
                                                                     target='_blank'
                                                                     rel='noreferrer'
                                                                     title='Lihat dokumen'
@@ -463,7 +464,7 @@ export function PlusUsulan({ search }: { search: PlusUsulanSearch }) {
                                         <p style={{ marginTop: 12 }}>
                                             <a
                                                 className='plus-btn plus-btn-kecil'
-                                                href={detail.dokumen_url}
+                                                href={normalizeStorageUrl(detail.dokumen_url)}
                                                 target='_blank'
                                                 rel='noreferrer'
                                             >

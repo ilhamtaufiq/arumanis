@@ -166,7 +166,7 @@ export default function BukuKontrakPage() {
             for (const b of pilih) {
                 const nama = b.original_name || b.file_name || `berkas_${b.id}`
                 try {
-                    const res = await fetch(normalizeStorageUrl(b.berkas_url))
+                    const res = await fetch(normalizeStorageUrl(b.berkas_url), { credentials: 'include' })
                     if (!res.ok) throw new Error(`status ${res.status}`)
                     files.push(await siapkanFileKonversi(await res.blob(), nama, b.mime_type, b.file_name))
                 } catch {

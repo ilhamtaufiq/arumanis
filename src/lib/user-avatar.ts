@@ -1,3 +1,5 @@
+import { normalizeStorageUrl } from './storage-url'
+
 export type UserGender = 'male' | 'female' | 'other'
 export type AvatarPresetGender = 'male' | 'female'
 
@@ -136,14 +138,16 @@ export function resolveUserAvatarSeed({
 }
 
 export function resolveUserAvatarUrl(source: UserAvatarSource = {}): string {
+    // Avatar unggahan di /storage bersifat privat; jadikan relatif agar
+    // lewat BFF yang meneruskan kredensial sesi. Preset/URL eksternal utuh.
     const uploaded = source.avatarUrl?.trim()
     if (uploaded) {
-        return uploaded
+        return normalizeStorageUrl(uploaded)
     }
 
     const stored = source.avatar?.trim()
     if (stored && !isLegacyDicebearAvatarUrl(stored)) {
-        return stored
+        return normalizeStorageUrl(stored)
     }
 
     return getDefaultAvatarPreset(resolveUserAvatarSeed(source), source.gender).url

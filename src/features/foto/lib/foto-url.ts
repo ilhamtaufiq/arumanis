@@ -1,10 +1,7 @@
 import type { Foto } from '../types'
+import { normalizeStorageUrl } from '@/lib/storage-url'
 
-/** Konversi URL backend (http://apiamis.test/storage/...) menjadi relatif (/storage/...) agar lewat proxy BFF/Vite. */
-export function normalizeStorageUrl(url: string | null | undefined): string {
-    if (!url) return ''
-    return url.replace(/^https?:\/\/[^/]+\/storage\//, '/storage/')
-}
+export { normalizeStorageUrl }
 
 /** URL ringkas untuk grid/list (thumb bila ada). */
 export function getFotoThumbUrl(foto: Pick<Foto, 'foto_url' | 'foto_thumb_url'> | null | undefined): string {
