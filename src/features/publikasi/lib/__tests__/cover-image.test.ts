@@ -6,6 +6,15 @@ describe('getCoverImage', () => {
         expect(getCoverImage('/storage/cover.jpg', 'judul-post')).toBe('/storage/cover.jpg')
     })
 
+    it('cover absolut apiamis dijadikan relatif agar lewat BFF', () => {
+        expect(
+            getCoverImage('https://apiamis.cianjur.space/storage/9/cover.jpg', 'judul-post'),
+        ).toBe('/storage/9/cover.jpg')
+        expect(getCoverImage('https://cdn.example.com/cover.jpg', 'judul-post')).toBe(
+            'https://cdn.example.com/cover.jpg',
+        )
+    })
+
     it('membuat gambar dari judul di server bila post tanpa cover', () => {
         expect(getCoverImage(null, 'judul-post')).toBe('/og/publikasi/judul-post.jpg')
     })

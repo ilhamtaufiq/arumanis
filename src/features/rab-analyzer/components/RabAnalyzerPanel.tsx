@@ -114,7 +114,7 @@ export function RabAnalyzerPanel({ initialPekerjaanId }: RabAnalyzerPanelProps) 
             return
         }
         try {
-            const res = await fetch(normalizeStorageUrl(berkas.berkas_url))
+            const res = await fetch(normalizeStorageUrl(berkas.berkas_url), { credentials: 'include' })
             if (!res.ok) throw new Error(`Berkas tidak bisa diunduh (status ${res.status}).`)
             await analisaBerkas(await res.blob(), nama)
         } catch (error) {

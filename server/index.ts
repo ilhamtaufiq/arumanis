@@ -17,6 +17,7 @@ import {
   buildPuspenHtml,
   DEFAULT_IMAGE_PATH,
   fetchBlogPost,
+  isPublicBlogPost,
 } from './seo-meta.ts'
 import { renderOgImage } from './og-image.ts'
 import { buildSitemapXml } from './sitemap.ts'
@@ -24,6 +25,7 @@ import { proxySipdRequest } from './sipd-proxy.ts'
 import { proxyPodcastFeed } from './podcast-feed-proxy.ts'
 import { proxyPodcastMedia } from './podcast-media-proxy.ts'
 import { withSecurityHeaders } from './security-headers.ts'
+import { proxyStorage } from './storage-proxy.ts'
 import {
   bffUpstreamTimeoutMs,
   isLargeFileTransferPath,
@@ -74,30 +76,12 @@ app.get('/health', async (c) => {
   return c.json(response, statusCode as any)
 })
 
-app.get('/storage/*', async (c) => {
-  const url = new URL(c.req.url)
-  const apiHostBase = API_BASE.replace(/\/api\/?$/, '')
-  const target = `${apiHostBase}${url.pathname}`
-  try {
-    const upstreamRes = await fetch(target, {
-      headers: {
-        ...(c.req.header('range') ? { range: c.req.header('range') } : {}),
-        ...(c.req.header('accept') ? { accept: c.req.header('accept') } : {}),
-      },
-    })
-    const responseHeaders = new Headers(upstreamRes.headers)
-    responseHeaders.delete('content-encoding')
-    responseHeaders.delete('content-length')
-    responseHeaders.delete('transfer-encoding')
-
-    return new Response(upstreamRes.body, {
-      status: upstreamRes.status,
-      headers: responseHeaders,
-    })
-  } catch (err) {
-    return c.text('Berkas storage tidak dapat diakses dari backend', 502)
-  }
-})
+// Guard storage tahap 2: kredensial/query/Range diteruskan ke apiamis dan
+// respons upstream (termasuk 401/403) diteruskan apa adanya. Klasifikasi
+// publik/privat diputuskan apiamis; lihat server/storage-proxy.ts.
+app.on(['GET', 'HEAD'], '/storage/*', (c) =>
+  proxyStorage(c, { apiBase: API_BASE, sessionCookieName: SESSION_COOKIE }),
+)
 
 app.post('/bff/auth/login', async (c) => handleLogin(c))
 
@@ -481,12 +465,15 @@ app.get('/sitemap.xml', async (c) => {
 })
 
 // Gambar pratinjau publikasi tanpa cover: judul artikel digambar di atas ilustrasi program.
+// Hanya artikel terbit non-internal; draft/internal jatuh ke gambar default
+// agar judulnya tidak bocor lewat pratinjau tautan.
 app.get('/og/publikasi/:file', async (c) => {
   const slug = c.req.param('file').replace(/\.jpe?g$/i, '')
 
   try {
     const post = await fetchBlogPost(slug)
-    const image = post?.title ? await renderOgImage(post.title) : null
+    const image =
+      isPublicBlogPost(post) && post?.title ? await renderOgImage(post.title) : null
     if (image) {
       return new Response(image, {
         headers: {
@@ -499,6 +486,7 @@ app.get('/og/publikasi/:file', async (c) => {
     console.error('Gagal membuat OG image publikasi:', error)
   }
 
+  c.header('Cache-Control', 'private, no-store')
   return c.redirect(DEFAULT_IMAGE_PATH, 302)
 })
 

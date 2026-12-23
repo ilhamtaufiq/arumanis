@@ -31,6 +31,17 @@ describe('user-avatar', () => {
         expect(url).toBe('https://cdn.example.com/me.jpg')
     })
 
+    it('avatar unggahan absolut apiamis dijadikan relatif agar lewat BFF', () => {
+        expect(
+            resolveUserAvatarUrl({
+                avatarUrl: 'https://apiamis.cianjur.space/storage/4/avatar.jpg',
+            }),
+        ).toBe('/storage/4/avatar.jpg')
+        expect(
+            resolveUserAvatarUrl({ avatar: 'https://apiamis.cianjur.space/storage/4/a.jpg' }),
+        ).toBe('/storage/4/a.jpg')
+    })
+
     it('uses stored avatar (preset or external url)', () => {
         expect(resolveUserAvatarUrl({ avatar: '/avatars/3d/female-02.svg' })).toBe('/avatars/3d/female-02.svg')
         expect(resolveUserAvatarUrl({ avatar: 'https://lh3.googleusercontent.com/a/x' })).toBe(

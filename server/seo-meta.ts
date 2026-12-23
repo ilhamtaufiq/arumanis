@@ -11,6 +11,18 @@ export type BlogPost = {
   title?: string | null
   content?: string | null
   cover_image?: string | null
+  is_published?: boolean | null
+  is_internal?: boolean | null
+}
+
+/**
+ * Artikel yang boleh tampil di jalur publik (OG image, meta SEO, sitemap):
+ * terbit dan tidak internal. Draft/internal tidak boleh membocorkan judul,
+ * ringkasan, atau cover lewat pratinjau tautan, jadi status yang tidak
+ * jelas diperlakukan sebagai tidak publik.
+ */
+export function isPublicBlogPost(post: BlogPost | null | undefined): boolean {
+  return Boolean(post?.is_published) && !post?.is_internal
 }
 
 export type BlogResponse = {
@@ -149,6 +161,14 @@ export async function buildPublikasiHtml(slug: string, pathname: string, indexHt
 
   try {
     const post = await fetchBlogPost(slug)
+    if (!isPublicBlogPost(post)) {
+      // Draft/internal: meta generik saja, tanpa judul/ringkasan/cover.
+      return injectMetaIntoHtml(indexHtml, {
+        ...defaults,
+        url: canonicalUrl,
+        robots: 'noindex, nofollow',
+      })
+    }
     const title = post?.title?.trim() || defaults.title
     const description = stripHtml(post?.content || '').slice(0, 160) || defaults.description
     const image = post?.cover_image

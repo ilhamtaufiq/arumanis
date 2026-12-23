@@ -43,6 +43,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { ListPagination } from '@/components/shared/ListPagination';
+import { normalizeStorageUrl } from '@/lib/storage-url';
 
 interface UsulanKegiatanListProps {
     isAdmin?: boolean;
@@ -184,7 +185,7 @@ export default function UsulanKegiatanList({ isAdmin, onEdit, refreshTrigger }: 
                                                 size="icon"
                                                 className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                                                 title="Lihat Dokumen"
-                                                onClick={() => window.open(item.dokumen_url!, '_blank')}
+                                                onClick={() => window.open(normalizeStorageUrl(item.dokumen_url), '_blank')}
                                             >
                                                 <FileText className="h-4 w-4" />
                                             </Button>
@@ -299,7 +300,7 @@ export default function UsulanKegiatanList({ isAdmin, onEdit, refreshTrigger }: 
                                 {selectedUsulan.dokumen_url && (
                                     <div className="pt-4 border-t">
                                         <span className="text-muted-foreground block text-xs uppercase mb-1">Dokumen Lampiran</span>
-                                        <Button variant="outline" size="sm" onClick={() => window.open(selectedUsulan.dokumen_url!, '_blank')}>
+                                        <Button variant="outline" size="sm" onClick={() => window.open(normalizeStorageUrl(selectedUsulan.dokumen_url), '_blank')}>
                                             <FileText className="w-4 h-4 mr-2" /> Lihat Dokumen
                                         </Button>
                                     </div>

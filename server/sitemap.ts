@@ -1,4 +1,4 @@
-import { getApiBaseUrl, getSiteUrl } from './seo-meta.ts'
+import { getApiBaseUrl, getSiteUrl, isPublicBlogPost } from './seo-meta.ts'
 
 type BlogListItem = {
   slug?: string | null
@@ -66,7 +66,7 @@ async function fetchPublishedBlogSlugs(apiBaseUrl: string) {
     lastPage = payload.meta?.last_page ?? page
 
     for (const post of posts) {
-      if (!post.slug || !post.is_published || post.is_internal) continue
+      if (!post.slug || !isPublicBlogPost(post)) continue
       slugs.push({
         slug: post.slug,
         lastmod: toIsoDate(post.updated_at || post.published_at),

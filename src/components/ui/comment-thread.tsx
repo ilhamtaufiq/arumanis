@@ -248,6 +248,11 @@ function Avatar({
   src?: string | null;
   size?: string;
 }) {
+  // Avatar bersifat privat; bila gambarnya ditolak (401) jatuh ke inisial,
+  // bukan gambar pecah.
+  const [gagal, setGagal] = React.useState(false);
+  React.useEffect(() => setGagal(false), [src]);
+
   return (
     <span
       className={cn(
@@ -257,8 +262,13 @@ function Avatar({
       )}
       aria-hidden="true"
     >
-      {src ? (
-        <img src={src} alt="" className="size-full object-cover" />
+      {src && !gagal ? (
+        <img
+          src={src}
+          alt=""
+          className="size-full object-cover"
+          onError={() => setGagal(true)}
+        />
       ) : (
         <span className="text-[10px]">{initials(name)}</span>
       )}

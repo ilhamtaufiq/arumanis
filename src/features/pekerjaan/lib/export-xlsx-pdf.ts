@@ -316,7 +316,7 @@ export function workbookKePdf(wb: XLSX.WorkBook, judul: string): jsPDF {
 
 /** Unduh berkas xlsx dari penyimpanan lalu simpan sebagai PDF A4 berisi semua sheet. */
 export async function unduhXlsxSebagaiPdf(berkas: Berkas): Promise<void> {
-    const res = await fetch(normalizeStorageUrl(berkas.berkas_url))
+    const res = await fetch(normalizeStorageUrl(berkas.berkas_url), { credentials: 'include' })
     if (!res.ok) throw new Error(`Berkas tidak bisa diunduh (status ${res.status}).`)
     // cellStyles wajib agar lebar kolom (<cols>) ikut terbaca.
     const wb = XLSX.read(await res.arrayBuffer(), { type: 'array', cellStyles: true })

@@ -22,7 +22,7 @@ import {
 } from '../lib/format'
 import { usePageSeo } from '@/hooks/use-page-seo'
 import { buildArticleJsonLd, resolvePublicAssetUrl } from '@/lib/seo'
-import { resolveUserAvatarUrl } from '@/lib/user-avatar'
+import { UserAvatar } from '@/components/shared/UserAvatar'
 import { PublikasiContent } from './PublikasiContent'
 import { PublikasiCommentSection } from './comments/PublikasiCommentSection'
 
@@ -42,7 +42,9 @@ export function PublikasiDetail({ slug }: PublikasiDetailProps) {
     const post = data as PublikasiPost | undefined
 
     const pageSeo = useMemo(() => {
-        if (!post) return null
+        // Draft/internal tidak masuk meta pratinjau: judul dan cover hanya
+        // untuk artikel terbit non-internal (sama dengan jalur OG/SEO BFF).
+        if (!post || !post.is_published || post.is_internal) return null
 
         const pageUrl = `${window.location.origin}/publikasi/${slug}`
         const description = getExcerpt(post.content, 160)
@@ -218,18 +220,18 @@ export function PublikasiDetail({ slug }: PublikasiDetailProps) {
                                 Penulis
                             </p>
                             <div className="mt-4 flex items-center gap-3">
-                                <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
-                                    <img
-                                        src={resolveUserAvatarUrl({
-                                            avatar: post.user.avatar,
-                                            gender: post.user.gender,
-                                            name: post.user.name,
-                                            id: post.user.id,
-                                        })}
-                                        alt={post.user.name}
-                                        className="h-full w-full object-cover"
-                                    />
-                                </div>
+                                {/* Avatar bersifat privat: untuk pengunjung anonim
+                                    gambarnya membalas 401 setelah guard storage
+                                    ditegakkan, jadi jatuh ke inisial, bukan
+                                    gambar pecah. */}
+                                <UserAvatar
+                                    avatar={post.user.avatar}
+                                    gender={post.user.gender}
+                                    name={post.user.name}
+                                    id={post.user.id}
+                                    alt={post.user.name}
+                                    className="h-12 w-12 border border-border bg-muted"
+                                />
                                 <div className="min-w-0">
                                     <p className="truncate font-semibold text-foreground">{post.user.name}</p>
                                     <p className="truncate text-xs text-muted-foreground">

@@ -9,6 +9,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { UserDriveItem } from '../../api/user-drive'
+import { normalizeStorageUrl } from '@/lib/storage-url'
 
 type DriveFileActionsProps = {
     item: UserDriveItem
@@ -32,7 +33,7 @@ export function DriveFileActions({ item, onRename, onShare, onDelete }: DriveFil
                 <DropdownMenuGroup>
                     {canDownload ? (
                         <DropdownMenuItem asChild>
-                            <a href={item.file_url ?? ''} target='_blank' rel='noopener noreferrer'>
+                            <a href={normalizeStorageUrl(item.file_url)} target='_blank' rel='noopener noreferrer'>
                                 <Download />
                                 Unduh
                             </a>

@@ -1,3 +1,5 @@
+import { normalizeStorageUrl } from '@/lib/storage-url'
+
 export const PUBLIKASI_CATEGORIES = [
     'Berita',
     'Galeri',
@@ -39,7 +41,9 @@ export const DEFAULT_COVER_IMAGE = '/images/default-publikasi.jpg'
  * (`/og/publikasi/:slug.jpg`). Tanpa slug, pakai gambar default statis.
  */
 export function getCoverImage(coverImage: string | null | undefined, slug?: string | null): string {
-    if (coverImage) return coverImage
+    // Cover di /storage lewat BFF agar kredensial diteruskan (cover artikel
+    // internal privat; cover artikel publik tetap terbaca anonim).
+    if (coverImage) return normalizeStorageUrl(coverImage)
     if (slug) return `/og/publikasi/${encodeURIComponent(slug)}.jpg`
     return DEFAULT_COVER_IMAGE
 }
