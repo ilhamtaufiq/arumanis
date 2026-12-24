@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { BookOpenCheck, Loader2, RefreshCw } from 'lucide-react'
+import { BookOpenCheck, Eye, Loader2, PencilLine, RefreshCw } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { getBerkasList } from '@/features/berkas/api'
@@ -14,6 +14,15 @@ type Props = {
     memuatPreview: boolean
     /** Berkas tercentang, sudah urut kategori Cover sampai Uji Kualitas. */
     onMuat: (berkas: Berkas[]) => void
+    /** Preview hasil gabungan server-side dari berkas tercentang. */
+    onPreviewServer?: (berkas: Berkas[]) => void
+    /** Sedang membuat preview gabungan di server. */
+    membuatPreviewServer?: boolean
+    /**
+     * Alasan jalur server tidak bisa dipakai saat ini (mis. ada berkas
+     * manual di editor yang tidak ikut susunan server). Null berarti bisa.
+     */
+    serverNonaktifAlasan?: string | null
     /** Label kategori yang tidak ada berkasnya, untuk keterangan saat simpan. */
     onTidakAda?: (tidakAda: string[]) => void
     className?: string
@@ -33,7 +42,16 @@ function akanDiubahKePdf(berkas: Berkas): boolean {
  * satu PDF. Pasang dengan `key={pekerjaanId}` agar pilihan reset saat
  * pekerjaan berganti.
  */
-export function PreviewSusunOtomatis({ pekerjaanId, memuatPreview, onMuat, onTidakAda, className }: Props) {
+export function PreviewSusunOtomatis({
+    pekerjaanId,
+    memuatPreview,
+    onMuat,
+    onPreviewServer,
+    membuatPreviewServer,
+    serverNonaktifAlasan,
+    onTidakAda,
+    className,
+}: Props) {
     const [terpilih, setTerpilih] = useState<Set<number> | null>(null)
 
     const { data: berkasList, isLoading, isError, refetch, isFetching } = useQuery({
@@ -171,18 +189,49 @@ export function PreviewSusunOtomatis({ pekerjaanId, memuatPreview, onMuat, onTid
                     </ol>
 
                     <div className="mt-4 flex flex-wrap items-center gap-3">
+                        {onPreviewServer ? (
+                            <Button
+                                onClick={() => onPreviewServer(berkasTerpilih)}
+                                disabled={
+                                    membuatPreviewServer ||
+                                    berkasTerpilih.length === 0 ||
+                                    Boolean(serverNonaktifAlasan)
+                                }
+                                title={serverNonaktifAlasan ?? undefined}
+                                className="gap-2"
+                            >
+                                {membuatPreviewServer ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                    <Eye className="h-4 w-4" />
+                                )}
+                                Preview hasil gabungan di server ({berkasTerpilih.length} berkas)
+                            </Button>
+                        ) : null}
                         <Button
+                            variant="outline"
                             onClick={() => onMuat(berkasTerpilih)}
                             disabled={memuatPreview || berkasTerpilih.length === 0}
                             className="gap-2"
                         >
-                            {memuatPreview ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                            Muat ke preview ({berkasTerpilih.length} berkas)
+                            {memuatPreview ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                                <PencilLine className="h-4 w-4" />
+                            )}
+                            Muat ke editor halaman (browser)
                         </Button>
                         <span className="text-sm text-muted-foreground">
-                            Sesudah dimuat, halaman bisa diatur urutannya, dikeluarkan, lalu di-preview hasil
-                            gabungannya atau langsung disimpan ke berkas.
+                            Preview server menggabungkan berkas tercentang apa adanya di server,
+                            lalu bisa langsung disimpan dari dialog preview. Editor halaman
+                            mengunduh berkas ke browser untuk mengatur urutan dan mengeluarkan
+                            halaman tertentu.
                         </span>
+                        {serverNonaktifAlasan ? (
+                            <span className="w-full text-sm text-amber-700 dark:text-amber-300">
+                                {serverNonaktifAlasan}
+                            </span>
+                        ) : null}
                     </div>
                 </>
             ) : null}

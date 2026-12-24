@@ -24,6 +24,12 @@ import { renderThumbnail } from '../lib/pdf-thumbnail'
 import { didukung, EKSTENSI_DIDUKUNG, siapkanFileKonversi, ubahKePdf } from '../lib/convert-to-pdf'
 import { unduhBerkasJadiSumber } from '../lib/muat-sumber'
 import { simpanBukuKontrak } from '../lib/simpan'
+import {
+    ambilPdfPreviewServer,
+    buatPreviewServer as buatPreviewServerApi,
+    simpanPreviewServer,
+    type PeringatanBerkas,
+} from '../lib/server-preview'
 import { BerkasPdfPicker } from './BerkasPdfPicker'
 import { PekerjaanPicker, type PekerjaanTerpilih } from './PekerjaanPicker'
 import { PreviewGabunganDialog } from './PreviewGabunganDialog'
@@ -48,7 +54,14 @@ export default function BukuKontrakPage() {
     const [menyimpan, setMenyimpan] = useState(false)
     const [pickerOpen, setPickerOpen] = useState(false)
     const [kategoriTidakAda, setKategoriTidakAda] = useState<string[]>([])
-    const [previewGabungan, setPreviewGabungan] = useState<{ url: string; halaman: number } | null>(null)
+    const [previewGabungan, setPreviewGabungan] = useState<{
+        url: string
+        halaman: number
+        ukuran?: number
+        warnings?: PeringatanBerkas[]
+        token?: string
+    } | null>(null)
+    const [membuatPreviewServer, setMembuatPreviewServer] = useState(false)
     const [membuatPreview, setMembuatPreview] = useState(false)
     // Id sumber hasil susunan otomatis, agar muat ulang hanya mengganti yang
     // otomatis dan upload/pilihan manual tidak ikut terhapus.
@@ -295,6 +308,79 @@ export default function BukuKontrakPage() {
         setPreviewGabungan(null)
     }
 
+    // Berkas di editor yang bukan hasil susunan otomatis (upload manual /
+    // pilihan picker) tidak ikut susunan server; jalur server dimatikan
+    // selama masih ada, supaya tidak diam-diam hilang dari hasil gabungan.
+    const adaSumberManual = sumber.some((x) => !sumberOtomatisIds.current.has(x.id))
+    const serverNonaktifAlasan = adaSumberManual
+        ? 'Preview server nonaktif: ada berkas manual di editor halaman yang tidak ikut susunan otomatis. Hapus berkas manual itu, atau gabungkan lewat editor halaman (browser).'
+        : null
+
+    /** Gabungkan berkas tercentang di server dan tampilkan preview-nya. */
+    const buatPreviewServer = async (pilih: Berkas[]) => {
+        if (!pekerjaan || pilih.length === 0) return
+        if (adaSumberManual) {
+            toast.error(serverNonaktifAlasan ?? 'Preview server tidak bisa dipakai.')
+            return
+        }
+        setMembuatPreviewServer(true)
+        try {
+            const preview = await buatPreviewServerApi(
+                pekerjaan.id,
+                pilih.map((b) => b.id),
+            )
+            const blob = await ambilPdfPreviewServer(preview.token)
+            if (previewGabunganUrl.current) URL.revokeObjectURL(previewGabunganUrl.current)
+            const url = URL.createObjectURL(blob)
+            previewGabunganUrl.current = url
+            setPreviewGabungan({
+                url,
+                halaman: preview.halaman,
+                ukuran: preview.ukuran,
+                warnings: preview.warnings,
+                token: preview.token,
+            })
+        } catch (error) {
+            toast.error(
+                getApiErrorMessage(error, 'Gagal membuat preview buku kontrak di server'),
+            )
+        } finally {
+            setMembuatPreviewServer(false)
+        }
+    }
+
+    /** Simpan preview server apa adanya jadi berkas pekerjaan. */
+    const simpanDariPreviewServer = async () => {
+        if (!pekerjaan || !previewGabungan?.token) return
+        const { token, halaman, warnings } = previewGabungan
+        setMenyimpan(true)
+        try {
+            await simpanPreviewServer(token, `Buku Kontrak - ${pekerjaan.nama}.pdf`)
+            await queryClient.invalidateQueries({ queryKey: ['berkas'] })
+            await queryClient.invalidateQueries({
+                queryKey: ['buku-kontrak', 'susun-otomatis', pekerjaan.id],
+            })
+            tutupPreviewGabungan()
+            const catatan = [
+                kategoriTidakAda.length > 0
+                    ? `Belum ada: ${kategoriTidakAda.join(', ')}.`
+                    : '',
+                warnings && warnings.length > 0
+                    ? `${warnings.length} berkas tidak ikut tergabung.`
+                    : '',
+            ]
+                .filter(Boolean)
+                .join(' ')
+            toast.success(
+                `Buku kontrak (${halaman} halaman) disimpan di berkas pekerjaan.${catatan ? ` ${catatan}` : ''}`,
+            )
+        } catch (error) {
+            toast.error(getApiErrorMessage(error, 'Gagal menyimpan buku kontrak'))
+        } finally {
+            setMenyimpan(false)
+        }
+    }
+
     const handleSimpan = async () => {
         if (!pekerjaan) {
             toast.error('Pilih pekerjaan tujuan dulu.')
@@ -356,6 +442,9 @@ export default function BukuKontrakPage() {
                         pekerjaanId={pekerjaan.id}
                         memuatPreview={membaca}
                         onMuat={(pilih) => void muatOtomatis(pilih)}
+                        onPreviewServer={(pilih) => void buatPreviewServer(pilih)}
+                        membuatPreviewServer={membuatPreviewServer}
+                        serverNonaktifAlasan={serverNonaktifAlasan}
                         onTidakAda={setKategoriTidakAda}
                         className="rounded-lg border p-4"
                     />
@@ -536,6 +625,14 @@ export default function BukuKontrakPage() {
             <PreviewGabunganDialog
                 url={previewGabungan?.url ?? null}
                 jumlahHalaman={previewGabungan?.halaman ?? 0}
+                ukuran={previewGabungan?.ukuran}
+                warnings={previewGabungan?.warnings}
+                onSimpan={
+                    previewGabungan?.token
+                        ? () => void simpanDariPreviewServer()
+                        : undefined
+                }
+                menyimpan={menyimpan}
                 onTutup={tutupPreviewGabungan}
             />
         </PageContainer>
