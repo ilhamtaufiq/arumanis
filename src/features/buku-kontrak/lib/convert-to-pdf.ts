@@ -8,7 +8,11 @@ import { sumberDariPdfBytes, type SumberPdf } from './pdf-utils'
 const GAMBAR_LANGSUNG = ['jpg', 'jpeg', 'png']
 /** Gambar lain: diubah ke PNG di browser lebih dulu. */
 const GAMBAR_LAIN = ['webp', 'gif', 'bmp']
-/** Spreadsheet: dibuat PDF di browser, memakai generator Excel yang sudah ada. */
+/**
+ * Spreadsheet: dikonversi di server lewat ONLYOFFICE, sama seperti dokumen, agar print area,
+ * page setup, font, warna, dan gambar mengikuti file Excel. Bila konversi server gagal,
+ * digambar ulang di browser memakai generator Excel yang sudah ada.
+ */
 const SHEET = ['xlsx', 'xls', 'csv']
 /** Dokumen: dikonversi di server lewat ONLYOFFICE. */
 const DOKUMEN_SERVER = ['docx', 'doc', 'odt', 'rtf', 'txt', 'pptx', 'ppt', 'odp', 'ods']
@@ -100,6 +104,7 @@ async function gambarKePng(bytes: ArrayBuffer): Promise<ArrayBuffer> {
     return blob.arrayBuffer()
 }
 
+/** Cadangan spreadsheet: tabel digambar ulang di browser. Isi terbaca, tetapi page setup dan format Excel tidak ikut. */
 async function sheetKePdf(file: File): Promise<ArrayBuffer> {
     // cellStyles wajib agar lebar kolom (<cols>) ikut terbaca.
     const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellStyles: true })
@@ -115,8 +120,22 @@ async function dokumenKeServer(file: File): Promise<ArrayBuffer> {
 }
 
 /**
+ * Spreadsheet lewat server dulu agar hasilnya mengikuti Excel. Konversi server yang gagal
+ * (ONLYOFFICE tidak aktif, jaringan, format ditolak) jatuh ke gambar ulang browser, supaya
+ * buku kontrak tetap bisa dibuat.
+ */
+async function sheetKePdfServer(file: File): Promise<ArrayBuffer> {
+    try {
+        return await dokumenKeServer(file)
+    } catch {
+        return sheetKePdf(file)
+    }
+}
+
+/**
  * Ubah satu berkas apa pun (PDF, gambar, spreadsheet, atau dokumen) menjadi sumber PDF.
- * PDF dipakai apa adanya. Format lain diubah dulu, lalu siap digabung.
+ * PDF dipakai apa adanya. Spreadsheet dan dokumen dikonversi di server lewat ONLYOFFICE,
+ * gambar diubah di browser, lalu siap digabung.
  */
 export async function ubahKePdf(file: File): Promise<SumberPdf> {
     const ext = ekstensiNama(file.name)
@@ -134,7 +153,7 @@ export async function ubahKePdf(file: File): Promise<SumberPdf> {
     } else if (GAMBAR_LAIN.includes(ext)) {
         bytes = await gambarKePdf(await gambarKePng(await file.arrayBuffer()), 'png')
     } else if (SHEET.includes(ext)) {
-        bytes = await sheetKePdf(file)
+        bytes = await sheetKePdfServer(file)
     } else {
         bytes = await dokumenKeServer(file)
     }

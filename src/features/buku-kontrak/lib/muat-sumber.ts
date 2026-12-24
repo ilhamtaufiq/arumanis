@@ -6,8 +6,8 @@ import { namaBerkas } from './susun-otomatis'
 
 /**
  * Unduh berkas pekerjaan berurutan dan ubah jadi sumber PDF. File yang bukan
- * PDF diubah dulu memakai konversi yang sudah ada (`ubahKePdf`): gambar dan
- * spreadsheet di browser, dokumen lewat server. Berkas yang gagal diunduh,
+ * PDF diubah dulu memakai konversi yang sudah ada (`ubahKePdf`): gambar di
+ * browser, spreadsheet dan dokumen lewat server. Berkas yang gagal diunduh,
  * formatnya tidak didukung, atau gagal diubah dilaporkan lewat `onGagal`
  * dan dilewati; berkas lain tetap lanjut. Urutan hasil sama dengan urutan
  * masukan.
