@@ -29,3 +29,30 @@ export interface DesaProfileData {
 export interface DesaProfileResponse {
   data: DesaProfileData
 }
+
+/** Foto berkoordinat dari `GET /desa/{id}/peta`, hanya field pin/popup. */
+export interface DesaPetaFoto {
+    id: number
+    pekerjaan_id: number
+    koordinat: string
+    keterangan: string
+    created_at: string | null
+}
+
+/** Output pekerjaan desa dari `GET /desa/{id}/peta`, untuk popup pin. */
+export interface DesaPetaOutput {
+    id: number
+    pekerjaan_id: number
+    komponen: string
+    volume: number
+    satuan: string
+    penerima_is_optional: boolean
+}
+
+export interface DesaPetaResponse {
+    data: {
+        desa_id: number
+        foto: DesaPetaFoto[]
+        output: DesaPetaOutput[]
+    }
+}
