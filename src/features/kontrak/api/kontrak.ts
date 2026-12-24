@@ -1,5 +1,6 @@
 import api from '@/lib/api-client';
 import { sortAddendumUntukServer } from '../lib/addendum-utils';
+import { parseCoverSimpanHeaders, type CoverSimpanStatus } from '../lib/cover-kontrak';
 import type {
     Kontrak,
     KontrakAddendum,
@@ -271,11 +272,27 @@ export const previewKontrakRingkasan = async (id: number, params: KontrakRingkas
     return response.data;
 };
 
+export type KontrakCoverResult = CoverSimpanStatus & { blob: Blob };
+
+/**
+ * Buat cover kontrak dan simpan sebagai berkas `Cover Kontrak` di setiap
+ * pekerjaan kontrak (menimpa cover sebelumnya). Status simpan dibaca dari
+ * header respons; `tersimpan` null bila backend belum mengirim header itu.
+ */
+export const generateKontrakCover = async (id: number): Promise<KontrakCoverResult> => {
+    let status: CoverSimpanStatus = { tersimpan: null, gagal: false };
+    const blob = await api.post<Blob>(`/kontrak/${id}/cover`, undefined, {
+        responseType: 'blob',
+        onResponse: (response) => {
+            status = parseCoverSimpanHeaders(response.headers);
+        },
+    });
+    return { blob, ...status };
+};
+
 /** Buat cover kontrak dan simpan sebagai berkas `Cover Kontrak` di setiap pekerjaan kontrak. */
 export const exportKontrakCover = async (id: number) => {
-    const blob = await api.post<Blob>(`/kontrak/${id}/cover`, undefined, {
-        responseType: 'blob'
-    });
+    const { blob } = await generateKontrakCover(id);
     return blob;
 };
 

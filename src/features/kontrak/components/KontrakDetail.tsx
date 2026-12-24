@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, Link, useNavigate } from '@tanstack/react-router';
-import { getKontrakById, exportKontrakDoc, exportKontrakRingkasan, previewKontrakRingkasan } from '../api/kontrak';
+import { getKontrakById, exportKontrakDoc, exportKontrakRingkasan, generateKontrakCover, previewKontrakRingkasan } from '../api/kontrak';
 import { fetchSpseStatus, pushSpseKontrak } from '@/features/procurement-sync/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -42,6 +42,13 @@ import {
 } from './RingkasanExportModal';
 import { useAuthStore } from '@/stores/auth-stores';
 import { pilihanNphd } from '../lib/nphd-pilihan';
+import { pesanCoverKontrak } from '../lib/cover-kontrak';
+import {
+    downloadKontrakBlob,
+    getKontrakApiErrorMessage,
+    sanitizeKontrakFileName,
+} from '../lib/kontrak-list-utils';
+import { berkasKeys } from '@/features/berkas/hooks/useBerkas';
 import type { Kegiatan } from '@/features/kegiatan/types';
 import type { Pekerjaan } from '@/features/pekerjaan/types';
 import type { Kontrak } from '../types';
@@ -81,6 +88,7 @@ export default function KontrakDetail() {
     const [isRingkasanBusy, setIsRingkasanBusy] = useState(false);
     const [isBmdModalOpen, setIsBmdModalOpen] = useState(false);
     const [isSuketModalOpen, setIsSuketModalOpen] = useState(false);
+    const [isCoverBusy, setIsCoverBusy] = useState(false);
     
     const { data: response, isLoading, error } = useQuery({
         queryKey: ['kontrak', id],
@@ -143,6 +151,32 @@ export default function KontrakDetail() {
             toast.success(`${type.toUpperCase()} berhasil digenerate`, { id: toastId });
         } catch (err) {
             toast.error(`Gagal generate ${type.toUpperCase()}`, { id: toastId });
+        }
+    };
+
+    const handleGenerateCover = async () => {
+        if (!kontrak || isCoverBusy) return;
+
+        setIsCoverBusy(true);
+        const toastId = toast.loading('Membuat cover kontrak...');
+        try {
+            const hasil = await generateKontrakCover(kontrak.id);
+            downloadKontrakBlob(
+                hasil.blob,
+                `Cover_Kontrak_${sanitizeKontrakFileName(kontrak.pekerjaans?.[0]?.nama_paket)}.docx`,
+            );
+            // Cover terbaru (menimpa yang lama) langsung tampil di kartu Berkas halaman ini.
+            await queryClient.invalidateQueries({ queryKey: berkasKeys.all });
+            const toastCover = pesanCoverKontrak(hasil, kontrak.pekerjaans?.length ?? 0);
+            if (toastCover.jenis === 'peringatan') {
+                toast.warning(toastCover.pesan, { id: toastId });
+            } else {
+                toast.success(toastCover.pesan, { id: toastId });
+            }
+        } catch (err) {
+            toast.error(getKontrakApiErrorMessage(err, 'Gagal membuat cover kontrak'), { id: toastId });
+        } finally {
+            setIsCoverBusy(false);
         }
     };
 
@@ -566,6 +600,29 @@ export default function KontrakDetail() {
                                             Surat Keterangan Desa (Word)
                                         </div>
                                     </Button>
+                                )}
+                                {(kontrak.pekerjaans?.length ?? 0) > 0 && (
+                                    <>
+                                        <Button
+                                            variant="outline"
+                                            className="w-full justify-between h-11 text-sm font-medium"
+                                            onClick={() => void handleGenerateCover()}
+                                            disabled={isCoverBusy}
+                                        >
+                                            <div className="flex items-center">
+                                                {isCoverBusy ? (
+                                                    <Loader2 className="w-4 h-4 mr-2 animate-spin text-amber-600" />
+                                                ) : (
+                                                    <FileText className="w-4 h-4 mr-2 text-amber-600" />
+                                                )}
+                                                Generate Cover Kontrak
+                                            </div>
+                                            <Download className="w-4 h-4 opacity-50" />
+                                        </Button>
+                                        <p className="px-1 text-xs text-muted-foreground">
+                                            Cover tersimpan di berkas tiap pekerjaan kontrak dan menimpa cover sebelumnya.
+                                        </p>
+                                    </>
                                 )}
                                 {nphdPilihan.map((pilihan) => (
                                     <Button
