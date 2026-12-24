@@ -68,3 +68,17 @@ export const exportChecklistPdf = async (params?: PekerjaanChecklistParams) => {
         responseType: 'blob',
     });
 };
+
+export const exportChecklistGabunganExcel = async (params?: PekerjaanChecklistParams) => {
+    return api.get<Blob>('/pekerjaan-checklist/export/gabungan/excel', {
+        params: params as Record<string, string | number | undefined>,
+        responseType: 'blob',
+    });
+};
+
+export const exportChecklistGabunganPdf = async (params?: PekerjaanChecklistParams) => {
+    return api.get<Blob>('/pekerjaan-checklist/export/gabungan/pdf', {
+        params: params as Record<string, string | number | undefined>,
+        responseType: 'blob',
+    });
+};
