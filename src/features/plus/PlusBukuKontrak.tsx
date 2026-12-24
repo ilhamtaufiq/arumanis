@@ -18,7 +18,6 @@ import { toast } from 'sonner'
 
 import { bidangEfektif, bolehAksesBidang } from '@/lib/user-bidang'
 import { getApiErrorMessage } from '@/lib/api-error-message'
-import { createBerkas } from '@/features/berkas/api'
 import type { Berkas } from '@/features/berkas/types'
 import { normalizeStorageUrl } from '@/features/foto/lib/foto-url'
 import { gabungkanPdf, type PilihanHalaman, type SumberPdf } from '@/features/buku-kontrak/lib/pdf-utils'
@@ -30,6 +29,7 @@ import {
     ubahKePdf,
 } from '@/features/buku-kontrak/lib/convert-to-pdf'
 import { unduhBerkasJadiSumber } from '@/features/buku-kontrak/lib/muat-sumber'
+import { simpanBukuKontrak } from '@/features/buku-kontrak/lib/simpan'
 import { BerkasPdfPicker } from '@/features/buku-kontrak/components/BerkasPdfPicker'
 import { PreviewGabunganDialog } from '@/features/buku-kontrak/components/PreviewGabunganDialog'
 import { PreviewSusunOtomatis } from '@/features/buku-kontrak/components/PreviewSusunOtomatis'
@@ -47,11 +47,6 @@ export type PlusBukuKontrakSearch = {
     bidang?: string
 }
 
-/** Batas ukuran upload berkas di backend (50 MB), sama dengan klasik. */
-const BATAS_UPLOAD_BYTES = 51_200 * 1024
-
-/** Jenis dokumen berkas hasil buku kontrak (sama dengan `JENIS_BUKU_KONTRAK` klasik). */
-const JENIS_BUKU_KONTRAK = 'Buku Kontrak'
 
 const kunciHalaman = (sumberId: string, halaman: number) => `${sumberId}:${halaman}`
 
@@ -382,23 +377,13 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
         setMenyimpan(true)
         try {
             const bytes = await gabungkanPdf(sumber, pilihan)
-            if (bytes.byteLength > BATAS_UPLOAD_BYTES) {
-                const mb = (bytes.byteLength / (1024 * 1024)).toFixed(1)
-                toast.error(
-                    `Hasil gabungan ${mb} MB melebihi batas upload 50 MB. Kurangi halaman atau berkas.`,
-                )
-                return
-            }
             const file = new File(
                 [new Blob([bytes], { type: 'application/pdf' })],
                 `Buku Kontrak - ${pekerjaan.nama}.pdf`,
                 { type: 'application/pdf' },
             )
-            const fd = new FormData()
-            fd.append('pekerjaan_id', String(pekerjaan.id))
-            fd.append('jenis_dokumen', JENIS_BUKU_KONTRAK)
-            fd.append('file', file)
-            await createBerkas(fd)
+            // Endpoint khusus buku kontrak: tanpa batas ukuran upload.
+            await simpanBukuKontrak(pekerjaan.id, file)
             await queryClient.invalidateQueries({ queryKey: ['berkas'] })
             toast.success(
                 kategoriTidakAda.length > 0
