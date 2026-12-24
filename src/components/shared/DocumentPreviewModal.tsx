@@ -136,7 +136,7 @@ export function DocumentPreviewModal({
                         </div>
                     </DialogHeader>
                     <iframe
-                        src={url}
+                        src={safeUrl}
                         title={resolvedFileName}
                         className="min-h-0 flex-1 border-0 bg-white"
                     />
