@@ -181,7 +181,7 @@ function dataCell(text, width, shaded = false) {
 /** @type {{ term: string, plain: string, tech: string }[]} */
 const GLOSSARY = [
     {
-        term: 'Aplikasi Arumanis',
+        term: 'Aplikasi arumanis',
         plain: 'Nama inovasi yang dipakai di proposal utama',
         tech: 'Antarmuka utama di https://arumanis.cianjur.space — ringkasan pekerjaan, data SPAM/sanitasi, peta capaian',
     },
@@ -203,7 +203,7 @@ const GLOSSARY = [
     {
         term: 'SSO (Single Sign-On)',
         plain: 'Satu akun untuk dinas dan pengawas',
-        tech: 'Pengawas dan operator memakai akun yang sama untuk Arumanis dan Panel Pengawasan tanpa login ulang',
+        tech: 'Pengawas dan operator memakai akun yang sama untuk arumanis dan Panel Pengawasan tanpa login ulang',
     },
     {
         term: 'Real-time',
@@ -218,7 +218,7 @@ const GLOSSARY = [
     {
         term: 'Platform',
         plain: 'Aplikasi / sistem terpadu',
-        tech: 'Ekosistem Arumanis yang menghubungkan data proyek, SPAM, dan sanitasi',
+        tech: 'Ekosistem arumanis yang menghubungkan data proyek, SPAM, dan sanitasi',
     },
     {
         term: 'Backend',
@@ -375,7 +375,7 @@ const doc = new Document({
                         new Paragraph({
                             alignment: AlignmentType.CENTER,
                             children: [
-                                new TextRun({ text: 'Glosarium Arumanis — Lampiran LIDA — Hal. ', size: 18 }),
+                                new TextRun({ text: 'Glosarium arumanis — Lampiran LIDA — Hal. ', size: 18 }),
                                 new TextRun({ children: [PageNumber.CURRENT], size: 18 }),
                             ],
                         }),
@@ -385,7 +385,7 @@ const doc = new Document({
             children: [
                 titleLine('GLOSARIUM ISTILAH'),
                 titleLine('PROPOSAL LOMBA INOVASI DAERAH', 32),
-                titleLine('ARUMANIS — KABUPATEN CIANJUR 2026', 28),
+                titleLine('arumanis — KABUPATEN CIANJUR 2026', 28),
                 new Paragraph({ spacing: { after: 240 }, children: [] }),
 
                 sectionTitle('Tujuan dokumen'),

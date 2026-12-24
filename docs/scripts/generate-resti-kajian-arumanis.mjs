@@ -1,6 +1,6 @@
 /**
  * Naskah format Jurnal RESTI (Rekayasa Sistem dan Teknologi Informasi)
- * Kajian/analisis inovasi Arumanis — bukan rancang bangun
+ * Kajian/analisis inovasi arumanis — bukan rancang bangun
  * Untuk pendukung lomba inovasi daerah / laporan kajian mahasiswa-PKL
  *
  * Kaidah template RESTI 2025 (IAII):
@@ -176,7 +176,7 @@ function refItem(num, text) {
 // ========== CONTENT ==========
 // Title max 12 words, TNR 15, not bold, title case first letters
 const TITLE =
-  'Kajian Manfaat Inovasi Arumanis bagi Layanan Air Minum Cianjur'
+  'Kajian Manfaat Inovasi arumanis bagi Layanan Air Minum Cianjur'
 
 const childrenFront = [
   center('Available online at website: https://jurnal.iaii.or.id/index.php/RESTI', {
@@ -208,14 +208,14 @@ const childrenFront = [
   // Abstract EN (RESTI template primary abstract in English style; also ID version as many ID papers)
   p([{ text: 'Abstract', bold: true, size: 20 }], { align: AlignmentType.LEFT, after: 80 }),
   p(
-    'This study examines Arumanis (One-Data Application for Drinking Water and Sanitation) as a regional public-service innovation of the Housing and Settlement Area Office (DPKP) of Cianjur Regency. The research is an analytical study based on document review, observation of operational modules, and before-after comparison of administrative and monitoring processes, suitable as internship-based evidence for regional innovation competitions. Arumanis integrates SPAM asset data, Minimum Service Standard (SPM) achievements, work-package monitoring, GPS-tagged field documentation, and public maps. Operational snapshot data as of 26 June 2026 show 364 SPAM units, 365 villages on the achievement map, 426 monitored packages, and 3,866 progress photos. Compared with pre-system practices, SPM consolidation across villages shortens from an estimated 5-10 working days to under one day, while field progress updates shift from multi-week cycles to weekly structured reporting. The findings indicate improved data consolidation, accountability of field supervision, and public transparency, while remaining dependent on input quality and continuous user capacity building.',
+    'This study examines arumanis (One-Data Application for Drinking Water and Sanitation) as a regional public-service innovation of the Housing and Settlement Area Office (DPKP) of Cianjur Regency. The research is an analytical study based on document review, observation of operational modules, and before-after comparison of administrative and monitoring processes, suitable as internship-based evidence for regional innovation competitions. arumanis integrates SPAM asset data, Minimum Service Standard (SPM) achievements, work-package monitoring, GPS-tagged field documentation, and public maps. Operational snapshot data as of 26 June 2026 show 364 SPAM units, 365 villages on the achievement map, 426 monitored packages, and 3,866 progress photos. Compared with pre-system practices, SPM consolidation across villages shortens from an estimated 5-10 working days to under one day, while field progress updates shift from multi-week cycles to weekly structured reporting. The findings indicate improved data consolidation, accountability of field supervision, and public transparency, while remaining dependent on input quality and continuous user capacity building.',
     { size: 18, italics: true, after: 100, align: AlignmentType.JUSTIFIED },
   ),
   p(
     [
       { text: 'Keywords: ', bold: true, size: 18 },
       {
-        text: 'Arumanis; regional innovation; drinking water and sanitation; SPM; digital public service; Cianjur',
+        text: 'arumanis; regional innovation; drinking water and sanitation; SPM; digital public service; Cianjur',
         size: 18,
       },
     ],
@@ -224,14 +224,14 @@ const childrenFront = [
 
   p([{ text: 'Abstrak', bold: true, size: 20 }], { after: 80 }),
   p(
-    'Penelitian ini mengkaji Arumanis (Aplikasi Satu Data Air Minum dan Sanitasi) sebagai inovasi pelayanan publik daerah pada Dinas Perumahan dan Kawasan Permukiman (DPKP) Kabupaten Cianjur. Kajian bersifat analitis melalui studi dokumen, observasi modul operasional, dan perbandingan proses administrasi serta pengawasan sebelum-sesudah sistem, sehingga relevan sebagai bukti kajian mahasiswa atau peserta PKL untuk persyaratan lomba inovasi daerah. Arumanis mengintegrasikan data aset SPAM, capaian Standar Pelayanan Minimum (SPM), monitoring paket pekerjaan, dokumentasi lapangan ber-GPS, dan peta publik. Snapshot operasional 26 Juni 2026 mencatat 364 unit SPAM, 365 desa pada peta capaian, 426 paket terpantau, dan 3.866 foto progres. Dibanding praktik pra-sistem, rekapitulasi SPM lintas desa memendek dari estimasi 5-10 hari kerja menjadi kurang dari satu hari, sementara pembaruan progres lapangan bergeser dari siklus multi-minggu menjadi pelaporan mingguan terstruktur. Temuan menunjukkan penguatan konsolidasi data, akuntabilitas pengawasan, dan transparansi publik, dengan ketergantungan pada kualitas input dan penguatan kapasitas pengguna secara berkelanjutan.',
+    'Penelitian ini mengkaji arumanis (Aplikasi Satu Data Air Minum dan Sanitasi) sebagai inovasi pelayanan publik daerah pada Dinas Perumahan dan Kawasan Permukiman (DPKP) Kabupaten Cianjur. Kajian bersifat analitis melalui studi dokumen, observasi modul operasional, dan perbandingan proses administrasi serta pengawasan sebelum-sesudah sistem, sehingga relevan sebagai bukti kajian mahasiswa atau peserta PKL untuk persyaratan lomba inovasi daerah. arumanis mengintegrasikan data aset SPAM, capaian Standar Pelayanan Minimum (SPM), monitoring paket pekerjaan, dokumentasi lapangan ber-GPS, dan peta publik. Snapshot operasional 26 Juni 2026 mencatat 364 unit SPAM, 365 desa pada peta capaian, 426 paket terpantau, dan 3.866 foto progres. Dibanding praktik pra-sistem, rekapitulasi SPM lintas desa memendek dari estimasi 5-10 hari kerja menjadi kurang dari satu hari, sementara pembaruan progres lapangan bergeser dari siklus multi-minggu menjadi pelaporan mingguan terstruktur. Temuan menunjukkan penguatan konsolidasi data, akuntabilitas pengawasan, dan transparansi publik, dengan ketergantungan pada kualitas input dan penguatan kapasitas pengguna secara berkelanjutan.',
     { size: 18, italics: true, after: 100 },
   ),
   p(
     [
       { text: 'Kata kunci: ', bold: true, size: 18 },
       {
-        text: 'Arumanis; inovasi daerah; air minum dan sanitasi; SPM; pelayanan publik digital; Cianjur',
+        text: 'arumanis; inovasi daerah; air minum dan sanitasi; SPM; pelayanan publik digital; Cianjur',
         size: 18,
       },
     ],
@@ -271,26 +271,26 @@ const childrenBody = [
     'Akses air minum layak dan sanitasi yang memadai menjadi target pembangunan yang tertuang dalam agenda global SDGs 6 dan dalam perencanaan daerah melalui RPJMD serta instrumen perencanaan SPAM [1], [2]. Kabupaten Cianjur mengelola wilayah layanan yang luas, meliputi 33 kecamatan dan 365 desa/kelurahan. Pada kondisi tersebut, data unit Sistem Penyediaan Air Minum (SPAM), capaian Standar Pelayanan Minimum (SPM), dan monitoring pekerjaan infrastruktur sering tersebar di lembar kerja, berkas fisik, serta saluran komunikasi informal. Fragmentasi ini memperlambat rekapitulasi, melemahkan deteksi dini deviasi proyek, dan membatasi transparansi capaian bagi masyarakat.',
   ),
   body(
-    'Inovasi pelayanan publik berbasis teknologi informasi di daerah sejalan dengan arah Sistem Pemerintahan Berbasis Elektronik (SPBE) dan reformasi birokrasi [3], [4]. Keberhasilan inovasi tidak hanya diukur dari ketersediaan aplikasi, tetapi dari perubahan proses kerja, kualitas data, dan kemanfaatan bagi pemangku kepentingan [5], [6]. Arumanis (Aplikasi Satu Data Air Minum dan Sanitasi) yang dioperasikan DPKP Kabupaten Cianjur menempati posisi sebagai inovasi daerah yang menggabungkan data aset dan capaian SPM dengan monitoring pekerjaan serta dokumentasi lapangan [7].',
+    'Inovasi pelayanan publik berbasis teknologi informasi di daerah sejalan dengan arah Sistem Pemerintahan Berbasis Elektronik (SPBE) dan reformasi birokrasi [3], [4]. Keberhasilan inovasi tidak hanya diukur dari ketersediaan aplikasi, tetapi dari perubahan proses kerja, kualitas data, dan kemanfaatan bagi pemangku kepentingan [5], [6]. arumanis (Aplikasi Satu Data Air Minum dan Sanitasi) yang dioperasikan DPKP Kabupaten Cianjur menempati posisi sebagai inovasi daerah yang menggabungkan data aset dan capaian SPM dengan monitoring pekerjaan serta dokumentasi lapangan [7].',
   ),
   body(
-    'Kajian ini tidak bertujuan membangun ulang sistem, melainkan meneliti dan menganalisis kemanfaatan Arumanis sebagai inovasi yang telah beroperasi. Pendekatan ini selaras kebutuhan lomba inovasi daerah yang menuntut bukti permasalahan, kebaruan, manfaat, dan hasil terukur, sekaligus dapat disusun sebagai laporan hasil magang atau PKL mahasiswa Teknik Informatika. Pertanyaan penelitian yang diajukan adalah bagaimana Arumanis menjawab fragmentasi data air minum-sanitasi di DPKP Cianjur, serta apa indikasi manfaat operasional yang dapat diamati dari data sistem dan perbandingan proses sebelum-sesudah.',
+    'Kajian ini tidak bertujuan membangun ulang sistem, melainkan meneliti dan menganalisis kemanfaatan arumanis sebagai inovasi yang telah beroperasi. Pendekatan ini selaras kebutuhan lomba inovasi daerah yang menuntut bukti permasalahan, kebaruan, manfaat, dan hasil terukur, sekaligus dapat disusun sebagai laporan hasil magang atau PKL mahasiswa Teknik Informatika. Pertanyaan penelitian yang diajukan adalah bagaimana arumanis menjawab fragmentasi data air minum-sanitasi di DPKP Cianjur, serta apa indikasi manfaat operasional yang dapat diamati dari data sistem dan perbandingan proses sebelum-sesudah.',
   ),
   body(
-    'Tujuan kajian meliputi pendeskripsian konteks permasalahan layanan data, pemetaan fungsi inovasi Arumanis terhadap alur kerja kantor dan lapangan, analisis manfaat berbasis indikator operasional, serta perumusan catatan keterbatasan dan rekomendasi penguatan. Kontribusi naskah terletak pada sintesis bukti empiris operasional untuk evaluasi inovasi daerah, dengan sudut pandang mahasiswa yang melakukan observasi dan studi dokumen pada objek nyata di Cianjur.',
+    'Tujuan kajian meliputi pendeskripsian konteks permasalahan layanan data, pemetaan fungsi inovasi arumanis terhadap alur kerja kantor dan lapangan, analisis manfaat berbasis indikator operasional, serta perumusan catatan keterbatasan dan rekomendasi penguatan. Kontribusi naskah terletak pada sintesis bukti empiris operasional untuk evaluasi inovasi daerah, dengan sudut pandang mahasiswa yang melakukan observasi dan studi dokumen pada objek nyata di Cianjur.',
   ),
 
   sec('2. Methods'),
   body(
-    'Penelitian menggunakan pendekatan kualitatif deskriptif dengan desain studi kasus tunggal pada inovasi Arumanis di DPKP Kabupaten Cianjur. Desain studi kasus dipilih karena fokus kajian adalah pemahaman mendalam atas satu inovasi dalam konteks organisasinya, bukan generalisasi statistik populasi luas [8], [9].',
+    'Penelitian menggunakan pendekatan kualitatif deskriptif dengan desain studi kasus tunggal pada inovasi arumanis di DPKP Kabupaten Cianjur. Desain studi kasus dipilih karena fokus kajian adalah pemahaman mendalam atas satu inovasi dalam konteks organisasinya, bukan generalisasi statistik populasi luas [8], [9].',
   ),
   sub('2.1 Prosedur Pengumpulan Data'),
   body(
-    'Data dikumpulkan melalui tiga jalur yang saling melengkapi. Pertama, studi dokumen terhadap bahan rancang bangun inovasi, uraian tujuan-manfaat-hasil, peta integrasi platform, dan dokumentasi operasional terkait Arumanis. Kedua, observasi terstruktur terhadap modul yang dapat diamati pada portal dan alur pemanfaatan (dashboard, pekerjaan, SPAM unit, pengawasan, publikasi capaian). Ketiga, analisis data agregat operasional yang dipublikasikan dalam dokumentasi instansi, dengan snapshot acuan 26 Juni 2026. Kombinasi ini meniru pola kajian magang atau PKL yang mengandalkan akses observasi dan dokumen resmi tanpa eksperimen laboratorium.',
+    'Data dikumpulkan melalui tiga jalur yang saling melengkapi. Pertama, studi dokumen terhadap bahan rancang bangun inovasi, uraian tujuan-manfaat-hasil, peta integrasi platform, dan dokumentasi operasional terkait arumanis. Kedua, observasi terstruktur terhadap modul yang dapat diamati pada portal dan alur pemanfaatan (dashboard, pekerjaan, SPAM unit, pengawasan, publikasi capaian). Ketiga, analisis data agregat operasional yang dipublikasikan dalam dokumentasi instansi, dengan snapshot acuan 26 Juni 2026. Kombinasi ini meniru pola kajian magang atau PKL yang mengandalkan akses observasi dan dokumen resmi tanpa eksperimen laboratorium.',
   ),
   sub('2.2 Teknik Analisis'),
   body(
-    'Analisis dilakukan secara tematik dan komparatif. Analisis tematik merangkum permasalahan pra-inovasi, unsur kebaruan, serta manfaat bagi pemerintah daerah, pelaksana teknis, dan masyarakat. Analisis komparatif membandingkan indikator proses administrasi dan pengawasan pada kondisi sebelum digitalisasi terpusat dengan kondisi setelah Arumanis beroperasi, mengacu kerangka evaluasi inovasi pelayanan publik dan pemanfaatan TIK di sektor publik [5], [10]. Validitas diperkuat dengan triangulasi sumber dokumen dan konsistensi angka antar dokumen operasional.',
+    'Analisis dilakukan secara tematik dan komparatif. Analisis tematik merangkum permasalahan pra-inovasi, unsur kebaruan, serta manfaat bagi pemerintah daerah, pelaksana teknis, dan masyarakat. Analisis komparatif membandingkan indikator proses administrasi dan pengawasan pada kondisi sebelum digitalisasi terpusat dengan kondisi setelah arumanis beroperasi, mengacu kerangka evaluasi inovasi pelayanan publik dan pemanfaatan TIK di sektor publik [5], [10]. Validitas diperkuat dengan triangulasi sumber dokumen dan konsistensi angka antar dokumen operasional.',
   ),
   body(
     'Batasan metode mencakup ketiadaan survei kepuasan pengguna berskala besar dan ketiadaan uji eksperimental terkontrol. Angka “sebelum” pada beberapa indikator proses bersifat estimasi operasional yang tercatat dalam dokumen inovasi, sementara angka “sesudah” bersumber snapshot sistem. Interpretasi dibatasi pada indikasi manfaat, bukan klaim kausal absolut.',
@@ -302,7 +302,7 @@ const childrenBody = [
     'Sebelum integrasi digital terpusat, data SPAM dan proyek tersebar pada empat hingga enam format penanganan, sehingga rekapitulasi capaian SPM lintas 365 desa diperkirakan memakan 5 hingga 10 hari kerja per periode evaluasi. Interval pelaporan progres lapangan ke pusat umumnya 2 hingga 4 minggu, sementara dokumentasi foto tersebar di perangkat pengawas tanpa indeks terpusat. Kondisi ini menyulitkan penyusunan bahan rapat berbasis data terkini dan melemahkan jejak audit koordinasi.',
   ),
   body(
-    'Arumanis menempatkan diri sebagai platform satu data yang menghubungkan operator kantor, pengawas lapangan, dan publik. Portal web mendukung pengelolaan program dan pelaporan, panel pengawasan mendukung dokumentasi GPS serta laporan mingguan, sementara halaman publik menyajikan peta capaian SPM per desa. Posisi tersebut membedakan inovasi dari praktik spreadsheet terpisah maupun aplikasi tunggal yang hanya berfokus pada satu fungsi [7], [11].',
+    'arumanis menempatkan diri sebagai platform satu data yang menghubungkan operator kantor, pengawas lapangan, dan publik. Portal web mendukung pengelolaan program dan pelaporan, panel pengawasan mendukung dokumentasi GPS serta laporan mingguan, sementara halaman publik menyajikan peta capaian SPM per desa. Posisi tersebut membedakan inovasi dari praktik spreadsheet terpisah maupun aplikasi tunggal yang hanya berfokus pada satu fungsi [7], [11].',
   ),
 
   sub('3.2 Cakupan Data Operasional sebagai Bukti Hasil'),
@@ -323,7 +323,7 @@ const childrenBody = [
       ['Paket pekerjaan terpantau', '426 paket'],
       ['Dokumentasi foto progres', '3.866 berkas'],
     ],
-    'Tabel 1. Ringkasan indikator data operasional Arumanis',
+    'Tabel 1. Ringkasan indikator data operasional arumanis',
   ),
   body(
     'Temuan pada Tabel 1 mendukung argumen bahwa inovasi telah melewati tahap rintisan formal semata. Keberadaan ratusan unit SPAM dan ratusan paket pekerjaan dalam satu basis data memberi fondasi bagi monitoring dan pelaporan yang sebelumnya sulit disatukan. Dari sisi lomba inovasi daerah, angka-angka tersebut berfungsi sebagai bukti hasil (output) yang dapat diverifikasi pada sistem operasional.',
@@ -344,7 +344,7 @@ const childrenBody = [
       ['Impor data SPAM massal', '3-5 hari manual', 'Kurang dari 2 jam'],
       ['Akses publik capaian desa', 'Terbatas', 'Peta interaktif 24/7'],
     ],
-    'Tabel 2. Perbandingan indikator proses sebelum dan sesudah Arumanis',
+    'Tabel 2. Perbandingan indikator proses sebelum dan sesudah arumanis',
   ),
   body(
     'Secara teoretis, temuan ini sejalan dengan literatur e-government yang menekankan integrasi proses dan transparansi sebagai penentu nilai publik dari digitalisasi [3], [5], [12]. Secara praktis, manfaat dirasakan berbeda antar aktor. Bagi DPKP, dashboard dan peta mempercepat bahan keputusan. Bagi pengawas, alur foto slot dan laporan mingguan menertibkan pelaporan. Bagi masyarakat, capaian desa dapat dilihat tanpa harus meminta berkas manual. Pembagian manfaat ini penting agar penilaian inovasi tidak hanya berpusat pada kecanggihan teknis.',
@@ -352,10 +352,10 @@ const childrenBody = [
 
   sub('3.4 Kebaruan Relatif dan Integrasi Layanan'),
   body(
-    'Kebaruan Arumanis bersifat integratif. Sistem menggabungkan data aset SPAM dan capaian SPM, monitoring paket pekerjaan, dokumentasi lapangan ber-GPS, serta publikasi peta dalam satu ekosistem layanan. Integrasi dengan kanal lapangan melalui panel pengawasan menutup celah klasik sistem kantor yang miskin data primer. Di sisi tata kelola akses, pemisahan peran dan pembatasan wilayah kerja mengurangi risiko pengelolaan data di luar kewenangan. Kebaruan semacam ini relevan bagi penilaian inovasi daerah yang menekankan pembaruan tata kelola, bukan sekadar pengadaan perangkat lunak generik [6], [13].',
+    'Kebaruan arumanis bersifat integratif. Sistem menggabungkan data aset SPAM dan capaian SPM, monitoring paket pekerjaan, dokumentasi lapangan ber-GPS, serta publikasi peta dalam satu ekosistem layanan. Integrasi dengan kanal lapangan melalui panel pengawasan menutup celah klasik sistem kantor yang miskin data primer. Di sisi tata kelola akses, pemisahan peran dan pembatasan wilayah kerja mengurangi risiko pengelolaan data di luar kewenangan. Kebaruan semacam ini relevan bagi penilaian inovasi daerah yang menekankan pembaruan tata kelola, bukan sekadar pengadaan perangkat lunak generik [6], [13].',
   ),
   body(
-    'Dari sudut pandang mahasiswa Teknik Informatika yang mengkaji objek magang atau PKL, Arumanis juga memperlihatkan pola arsitektur layanan modern pada instansi daerah: portal untuk operator, API domain sebagai pusat aturan bisnis, dan kanal lapangan untuk data realisasi. Observasi ini memperkaya pemahaman penerapan sistem informasi di pemerintahan lokal tanpa menggeser fokus naskah menjadi laporan rekayasa kode.',
+    'Dari sudut pandang mahasiswa Teknik Informatika yang mengkaji objek magang atau PKL, arumanis juga memperlihatkan pola arsitektur layanan modern pada instansi daerah: portal untuk operator, API domain sebagai pusat aturan bisnis, dan kanal lapangan untuk data realisasi. Observasi ini memperkaya pemahaman penerapan sistem informasi di pemerintahan lokal tanpa menggeser fokus naskah menjadi laporan rekayasa kode.',
   ),
 
   sub('3.5 Keterbatasan dan Arah Penguatan'),
@@ -368,12 +368,12 @@ const childrenBody = [
 
   sec('4. Conclusions'),
   body(
-    'Kajian ini meneliti Arumanis sebagai inovasi daerah pada layanan air minum dan sanitasi DPKP Kabupaten Cianjur dengan pendekatan studi kasus analitis, bukan rancang bangun sistem baru. Hasil analisis menunjukkan bahwa Arumanis menjawab fragmentasi data melalui konsolidasi unit SPAM, capaian SPM, monitoring paket, dan dokumentasi lapangan dalam satu platform yang juga membuka akses publik terhadap peta capaian. Bukti operasional per 26 Juni 2026 meliputi 364 unit SPAM, 365 desa terpetakan, 426 paket pekerjaan, dan 3.866 foto progres, disertai indikasi percepatan rekapitulasi SPM serta pelaporan lapangan yang lebih teratur dibanding praktik pra-sistem. Manfaat tersebar pada pengambilan keputusan dinas, penertiban kerja pengawas, dan transparansi bagi masyarakat, sejalan agenda SPBE dan target akses air minum layak. Keterbatasan kajian terutama pada baseline pra-sistem yang bersifat estimatif dan belum adanya survei usability skala besar. Secara keseluruhan, Arumanis layak diposisikan sebagai inovasi pelayanan publik berbasis data yang telah menghasilkan keluaran terukur dan dapat diverifikasi, serta relevan didukung kajian mahasiswa atau laporan PKL sebagai bagian persyaratan lomba inovasi daerah. Penelitian lanjutan disarankan memperdalam evaluasi penerimaan pengguna, kualitas data tingkat desa, dan dampak keputusan program terhadap penajaman intervensi SPM per wilayah.',
+    'Kajian ini meneliti arumanis sebagai inovasi daerah pada layanan air minum dan sanitasi DPKP Kabupaten Cianjur dengan pendekatan studi kasus analitis, bukan rancang bangun sistem baru. Hasil analisis menunjukkan bahwa arumanis menjawab fragmentasi data melalui konsolidasi unit SPAM, capaian SPM, monitoring paket, dan dokumentasi lapangan dalam satu platform yang juga membuka akses publik terhadap peta capaian. Bukti operasional per 26 Juni 2026 meliputi 364 unit SPAM, 365 desa terpetakan, 426 paket pekerjaan, dan 3.866 foto progres, disertai indikasi percepatan rekapitulasi SPM serta pelaporan lapangan yang lebih teratur dibanding praktik pra-sistem. Manfaat tersebar pada pengambilan keputusan dinas, penertiban kerja pengawas, dan transparansi bagi masyarakat, sejalan agenda SPBE dan target akses air minum layak. Keterbatasan kajian terutama pada baseline pra-sistem yang bersifat estimatif dan belum adanya survei usability skala besar. Secara keseluruhan, arumanis layak diposisikan sebagai inovasi pelayanan publik berbasis data yang telah menghasilkan keluaran terukur dan dapat diverifikasi, serta relevan didukung kajian mahasiswa atau laporan PKL sebagai bagian persyaratan lomba inovasi daerah. Penelitian lanjutan disarankan memperdalam evaluasi penerimaan pengguna, kualitas data tingkat desa, dan dampak keputusan program terhadap penajaman intervensi SPM per wilayah.',
   ),
 
   sec('Acknowledgements'),
   body(
-    'Penulis menyatakan tidak ada konflik kepentingan. Kajian ini disusun sebagai analisis terhadap inovasi Arumanis milik DPKP Kabupaten Cianjur dalam rangka pembelajaran dan pendokumentasian bukti inovasi daerah. Ucapan terima kasih disampaikan kepada Program Studi Teknik Informatika Universitas Surya Kencana serta pihak DPKP Kabupaten Cianjur atas kesempatan observasi dan akses dokumen yang digunakan dalam kajian.',
+    'Penulis menyatakan tidak ada konflik kepentingan. Kajian ini disusun sebagai analisis terhadap inovasi arumanis milik DPKP Kabupaten Cianjur dalam rangka pembelajaran dan pendokumentasian bukti inovasi daerah. Ucapan terima kasih disampaikan kepada Program Studi Teknik Informatika Universitas Surya Kencana serta pihak DPKP Kabupaten Cianjur atas kesempatan observasi dan akses dokumen yang digunakan dalam kajian.',
   ),
 
   sec('References'),
@@ -403,7 +403,7 @@ const childrenBody = [
   ),
   refItem(
     7,
-    'Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur, Dokumentasi operasional dan rancang bangun inovasi Arumanis. Cianjur, Indonesia: DPKP, 2026.',
+    'Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur, Dokumentasi operasional dan rancang bangun inovasi arumanis. Cianjur, Indonesia: DPKP, 2026.',
   ),
   refItem(
     8,
@@ -496,7 +496,7 @@ const childrenBody = [
     { after: 80 },
   ),
   p(
-    'Identitas penulis: Moch Irsan Firmansyah, NIM 5520124132, Teknik Informatika, Universitas Surya Kencana Cianjur. Objek kajian: inovasi Arumanis (DPKP Kabupaten Cianjur) untuk pendukung lomba inovasi daerah / laporan kajian PKL.',
+    'Identitas penulis: Moch Irsan Firmansyah, NIM 5520124132, Teknik Informatika, Universitas Surya Kencana Cianjur. Objek kajian: inovasi arumanis (DPKP Kabupaten Cianjur) untuk pendukung lomba inovasi daerah / laporan kajian PKL.',
     { size: 16, italics: true, after: 40 },
   ),
 ]

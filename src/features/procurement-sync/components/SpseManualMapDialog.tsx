@@ -85,7 +85,7 @@ export function SpseManualMapDialog({ row, open, onOpenChange, onMapped }: SpseM
 
                 <div className="flex gap-2">
                     <Input
-                        placeholder="Cari nama pekerjaan Arumanis"
+                        placeholder="Cari nama pekerjaan arumanis"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         onKeyDown={(e) => {

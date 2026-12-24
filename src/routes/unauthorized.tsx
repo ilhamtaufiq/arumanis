@@ -125,7 +125,7 @@ function UnauthorizedPage() {
         
         <div className="mt-12 pt-8 border-t border-slate-900">
           <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-slate-600">
-            Sistem Keamanan Arumanis
+            Sistem Keamanan arumanis
           </p>
         </div>
       </div>

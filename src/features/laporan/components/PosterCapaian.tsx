@@ -143,7 +143,7 @@ export const PosterCapaian = forwardRef<HTMLDivElement, PosterCapaianProps>(func
                     color: '#4b4b4b',
                 }}
             >
-                Sumber: Arumanis · Diperbarui {tanggalIndonesia(tanggal)}
+                Sumber: arumanis · Diperbarui {tanggalIndonesia(tanggal)}
             </div>
         </div>
     )

@@ -3,7 +3,7 @@
 /**
  * PrequelUI Animate — MIT — https://prequeluianimate.terravidhal.me
  *
- * Adaptasi untuk Arumanis Lounge: label Bahasa Indonesia, tanggal relatif
+ * Adaptasi untuk arumanis Lounge: label Bahasa Indonesia, tanggal relatif
  * id-ID, identitas pemilik berdasarkan id pengguna (bukan nama), tanpa
  * indikator kehadiran (presence) palsu, dan data terkendali dari server
  * (sort/like/reaksi/resolved adalah sumber kebenaran di induk,

@@ -1,5 +1,5 @@
 /**
- * Naskah jurnal ilmiah — Arumanis
+ * Naskah jurnal ilmiah — arumanis
  * Penulis: Moch Irsan Firmansyah (5520124132)
  * Teknik Informatika, Universitas Surya Kencana Cianjur
  * Format: kaidah jurnal IMRaD (Indonesia + abstrak EN)
@@ -278,10 +278,10 @@ const doc = new Document({
       children: [
         // ========== TITLE BLOCK ==========
         center(
-          'RANCANG BANGUN SISTEM INFORMASI ARUMANIS UNTUK INTEGRASI DATA AIR MINUM DAN SANITASI KABUPATEN CIANJUR',
+          'RANCANG BANGUN SISTEM INFORMASI arumanis UNTUK INTEGRASI DATA AIR MINUM DAN SANITASI KABUPATEN CIANJUR',
           { bold: true, size: 26, after: 200, line: 300 },
         ),
-        center('Design and Development of the Arumanis Information System for Integrating Drinking Water and Sanitation Data in Cianjur Regency', {
+        center('Design and Development of the arumanis Information System for Integrating Drinking Water and Sanitation Data in Cianjur Regency', {
           italics: true,
           size: 20,
           after: 280,
@@ -301,14 +301,14 @@ const doc = new Document({
         // ========== ABSTRAK ID ==========
         p('ABSTRAK', { bold: true, align: AlignmentType.CENTER, after: 120, firstLine: 0 }),
         p(
-          'Fragmentasi data unit SPAM, capaian Standar Pelayanan Minimum (SPM), dan monitoring pekerjaan infrastruktur air minum-sanitasi di Kabupaten Cianjur menghambat rekapitulasi, pengawasan lapangan, dan transparansi publik. Penelitian ini merancang dan membangun Arumanis (Aplikasi Satu Data Air Minum dan Sanitasi) sebagai sistem informasi terintegrasi pada Dinas Perumahan dan Kawasan Permukiman (DPKP) Kabupaten Cianjur. Metode yang digunakan adalah Research and Development dengan tahapan analisis kebutuhan, perancangan arsitektur berlapis, implementasi, serta evaluasi kesesuaian fungsional dan dampak operasional sebelum-sesudah. Arsitektur sistem memisahkan portal web (React dengan BFF Bun), API domain (Laravel/APIAMIS), panel pengawasan web/mobile, dan integrasi pendukung (SPSE, SIPD, notifikasi). Hasil implementasi menunjukkan data operasional yang terpusat: 364 unit SPAM, 365 desa pada peta capaian, 426 paket pekerjaan, serta 3.866 dokumentasi foto progres ber-GPS (snapshot 26 Juni 2026). Perbandingan pra-sistem dan pasca-sistem mengindikasikan percepatan rekapitulasi SPM lintas desa (dari estimasi 5-10 hari kerja menjadi kurang dari 1 hari) dan pemantauan progres mingguan. Sistem ini mendukung pengambilan keputusan berbasis data, pengawasan lapangan yang terstruktur, dan publikasi capaian SPM kepada masyarakat.',
+          'Fragmentasi data unit SPAM, capaian Standar Pelayanan Minimum (SPM), dan monitoring pekerjaan infrastruktur air minum-sanitasi di Kabupaten Cianjur menghambat rekapitulasi, pengawasan lapangan, dan transparansi publik. Penelitian ini merancang dan membangun arumanis (Aplikasi Satu Data Air Minum dan Sanitasi) sebagai sistem informasi terintegrasi pada Dinas Perumahan dan Kawasan Permukiman (DPKP) Kabupaten Cianjur. Metode yang digunakan adalah Research and Development dengan tahapan analisis kebutuhan, perancangan arsitektur berlapis, implementasi, serta evaluasi kesesuaian fungsional dan dampak operasional sebelum-sesudah. Arsitektur sistem memisahkan portal web (React dengan BFF Bun), API domain (Laravel/APIAMIS), panel pengawasan web/mobile, dan integrasi pendukung (SPSE, SIPD, notifikasi). Hasil implementasi menunjukkan data operasional yang terpusat: 364 unit SPAM, 365 desa pada peta capaian, 426 paket pekerjaan, serta 3.866 dokumentasi foto progres ber-GPS (snapshot 26 Juni 2026). Perbandingan pra-sistem dan pasca-sistem mengindikasikan percepatan rekapitulasi SPM lintas desa (dari estimasi 5-10 hari kerja menjadi kurang dari 1 hari) dan pemantauan progres mingguan. Sistem ini mendukung pengambilan keputusan berbasis data, pengawasan lapangan yang terstruktur, dan publikasi capaian SPM kepada masyarakat.',
           { firstLine: 0, after: 120 },
         ),
         p(
           [
             { text: 'Kata kunci: ', bold: true },
             {
-              text: 'sistem informasi; Arumanis; air minum dan sanitasi; SPM; monitoring pekerjaan; Kabupaten Cianjur',
+              text: 'sistem informasi; arumanis; air minum dan sanitasi; SPM; monitoring pekerjaan; Kabupaten Cianjur',
             },
           ],
           { firstLine: 0, after: 280 },
@@ -317,14 +317,14 @@ const doc = new Document({
         // ========== ABSTRACT EN ==========
         p('ABSTRACT', { bold: true, align: AlignmentType.CENTER, after: 120, firstLine: 0 }),
         p(
-          'Fragmented SPAM unit data, Minimum Service Standards (SPM) achievements, and infrastructure work monitoring for drinking water and sanitation in Cianjur Regency hindered consolidation, field supervision, and public transparency. This study designs and develops Arumanis (One-Data Application for Drinking Water and Sanitation) as an integrated information system at the Housing and Settlement Area Office (DPKP) of Cianjur Regency. The research applies a Research and Development approach covering requirements analysis, layered architecture design, implementation, and evaluation of functional fit and before-after operational impact. The architecture separates a web portal (React with a Bun BFF), a domain API (Laravel/APIAMIS), web/mobile supervision panels, and supporting integrations (SPSE, SIPD, notifications). Implementation results show centralized operational data: 364 SPAM units, 365 villages on the achievement map, 426 work packages, and 3,866 GPS-tagged progress photos (snapshot 26 June 2026). Pre-post comparison indicates faster cross-village SPM consolidation (from an estimated 5-10 working days to under one day) and weekly progress monitoring. The system supports data-driven decision making, structured field supervision, and public SPM achievement disclosure.',
+          'Fragmented SPAM unit data, Minimum Service Standards (SPM) achievements, and infrastructure work monitoring for drinking water and sanitation in Cianjur Regency hindered consolidation, field supervision, and public transparency. This study designs and develops arumanis (One-Data Application for Drinking Water and Sanitation) as an integrated information system at the Housing and Settlement Area Office (DPKP) of Cianjur Regency. The research applies a Research and Development approach covering requirements analysis, layered architecture design, implementation, and evaluation of functional fit and before-after operational impact. The architecture separates a web portal (React with a Bun BFF), a domain API (Laravel/APIAMIS), web/mobile supervision panels, and supporting integrations (SPSE, SIPD, notifications). Implementation results show centralized operational data: 364 SPAM units, 365 villages on the achievement map, 426 work packages, and 3,866 GPS-tagged progress photos (snapshot 26 June 2026). Pre-post comparison indicates faster cross-village SPM consolidation (from an estimated 5-10 working days to under one day) and weekly progress monitoring. The system supports data-driven decision making, structured field supervision, and public SPM achievement disclosure.',
           { firstLine: 0, after: 120 },
         ),
         p(
           [
             { text: 'Keywords: ', bold: true },
             {
-              text: 'information system; Arumanis; drinking water and sanitation; SPM; work monitoring; Cianjur Regency',
+              text: 'information system; arumanis; drinking water and sanitation; SPM; work monitoring; Cianjur Regency',
             },
           ],
           { firstLine: 0, after: 200 },
@@ -337,7 +337,7 @@ const doc = new Document({
           { firstLine: 720 },
         ),
         p(
-          'Digitalisasi layanan pemerintahan daerah melalui SPBE menuntut sistem yang bukan hanya menampilkan data, tetapi juga menjaga satu sumber kebenaran (single source of truth), memisahkan antarmuka dari logika bisnis, serta mendukung peran pengguna yang berbeda (operator kantor, pengawas lapangan, pejabat, dan publik). Kebutuhan tersebut mendorong perancangan Arumanis sebagai platform satu data air minum dan sanitasi di lingkungan DPKP Kabupaten Cianjur.',
+          'Digitalisasi layanan pemerintahan daerah melalui SPBE menuntut sistem yang bukan hanya menampilkan data, tetapi juga menjaga satu sumber kebenaran (single source of truth), memisahkan antarmuka dari logika bisnis, serta mendukung peran pengguna yang berbeda (operator kantor, pengawas lapangan, pejabat, dan publik). Kebutuhan tersebut mendorong perancangan arumanis sebagai platform satu data air minum dan sanitasi di lingkungan DPKP Kabupaten Cianjur.',
           { firstLine: 720 },
         ),
         p(
@@ -345,7 +345,7 @@ const doc = new Document({
           { firstLine: 720 },
         ),
         p(
-          'Kontribusi naskah ini ada pada dua ranah. Secara praktis, naskah mendokumentasikan rancang bangun dan hasil penerapan Arumanis di instansi daerah. Secara keilmuan Teknik Informatika, naskah menempatkan penerapan pola BFF, API domain, RBAC, dan sinkronisasi pengawasan lapangan pada kasus infrastruktur air minum-sanitasi yang terukur.',
+          'Kontribusi naskah ini ada pada dua ranah. Secara praktis, naskah mendokumentasikan rancang bangun dan hasil penerapan arumanis di instansi daerah. Secara keilmuan Teknik Informatika, naskah menempatkan penerapan pola BFF, API domain, RBAC, dan sinkronisasi pengawasan lapangan pada kasus infrastruktur air minum-sanitasi yang terukur.',
           { firstLine: 720 },
         ),
 
@@ -420,14 +420,14 @@ const doc = new Document({
         h1('4. Hasil dan Pembahasan'),
         h2('4.1 Arsitektur Sistem'),
         p(
-          'Arumanis dirancang sebagai ekosistem, bukan monolit tunggal. Peramban operator tidak memanggil API domain secara langsung. Permintaan terautentikasi melalui cookie sesi httpOnly ke BFF, lalu diteruskan ke APIAMIS dengan Bearer token. Panel pengawasan memperoleh akses lewat handoff SSO sekali pakai, sedangkan aplikasi mobile dapat memakai token API sesuai kebijakan otentikasi lapangan.',
+          'arumanis dirancang sebagai ekosistem, bukan monolit tunggal. Peramban operator tidak memanggil API domain secara langsung. Permintaan terautentikasi melalui cookie sesi httpOnly ke BFF, lalu diteruskan ke APIAMIS dengan Bearer token. Panel pengawasan memperoleh akses lewat handoff SSO sekali pakai, sedangkan aplikasi mobile dapat memakai token API sesuai kebijakan otentikasi lapangan.',
           { firstLine: 720 },
         ),
-        caption('Tabel 1. Komponen arsitektur Arumanis'),
+        caption('Tabel 1. Komponen arsitektur arumanis'),
         tbl(
           ['Komponen', 'Teknologi', 'Fungsi utama'],
           [
-            ['Portal Arumanis', 'React SPA + BFF Bun (Hono)', 'UI operator, proxy API, SSO handoff'],
+            ['Portal arumanis', 'React SPA + BFF Bun (Hono)', 'UI operator, proxy API, SSO handoff'],
             ['APIAMIS', 'Laravel, MySQL, Redis, Reverb', 'Domain bisnis, RBAC, antrian, realtime'],
             ['Panel Pengawasan', 'Web + mobile (Expo)', 'Foto GPS, progres, tiket lapangan'],
             ['SIPD Lite', 'Proxy BFF → FastAPI', 'Cache Renja dan rincian anggaran'],
@@ -455,7 +455,7 @@ const doc = new Document({
           'Snapshot basis data operasional per 26 Juni 2026 menunjukkan cakupan yang sudah terisi pada skala kabupaten. Tabel 2 merangkum indikator utama yang relevan dengan tujuan integrasi data.',
           { firstLine: 720 },
         ),
-        caption('Tabel 2. Indikator data operasional Arumanis (26 Juni 2026)'),
+        caption('Tabel 2. Indikator data operasional arumanis (26 Juni 2026)'),
         tbl(
           ['Indikator', 'Nilai'],
           [
@@ -478,10 +478,10 @@ const doc = new Document({
 
         h2('4.4 Evaluasi Sebelum dan Sesudah Sistem'),
         p(
-          'Tabel 3 membandingkan kondisi pra-digitalisasi (estimasi operasional) dengan kondisi sesudah Arumanis beroperasi. Perbandingan menekankan proses administrasi dan pengawasan, bukan klaim kausal statistik eksperimen terkontrol.',
+          'Tabel 3 membandingkan kondisi pra-digitalisasi (estimasi operasional) dengan kondisi sesudah arumanis beroperasi. Perbandingan menekankan proses administrasi dan pengawasan, bukan klaim kausal statistik eksperimen terkontrol.',
           { firstLine: 720 },
         ),
-        caption('Tabel 3. Perbandingan indikator proses sebelum dan sesudah Arumanis'),
+        caption('Tabel 3. Perbandingan indikator proses sebelum dan sesudah arumanis'),
         tbl(
           ['Indikator proses', 'Sebelum (estimasi)', 'Sesudah (operasional)'],
           [
@@ -501,7 +501,7 @@ const doc = new Document({
 
         h2('4.5 Pembahasan'),
         p(
-          'Arumanis menunjukkan bahwa integrasi data sektoral di daerah dapat ditempuh dengan arsitektur modular: portal untuk operator, API untuk kebenaran bisnis, dan kanal lapangan untuk data primer. Pendekatan BFF mengurangi risiko penanganan token di klien dan menyederhanakan kebijakan CORS/sesi. Sementara itu, panel pengawasan menutup celah klasik sistem kantor yang “buta lapangan”.',
+          'arumanis menunjukkan bahwa integrasi data sektoral di daerah dapat ditempuh dengan arsitektur modular: portal untuk operator, API untuk kebenaran bisnis, dan kanal lapangan untuk data primer. Pendekatan BFF mengurangi risiko penanganan token di klien dan menyederhanakan kebijakan CORS/sesi. Sementara itu, panel pengawasan menutup celah klasik sistem kantor yang “buta lapangan”.',
           { firstLine: 720 },
         ),
         p(
@@ -512,13 +512,13 @@ const doc = new Document({
         // ========== 5 KESIMPULAN ==========
         h1('5. Kesimpulan'),
         p(
-          'Penelitian ini merancang dan membangun Arumanis sebagai sistem informasi terintegrasi untuk data air minum dan sanitasi di DPKP Kabupaten Cianjur. Arsitektur berlapis (portal React + BFF, APIAMIS Laravel, panel pengawasan, integrasi pendukung) mampu menyatukan data SPAM/SPM dengan monitoring pekerjaan lapangan. Data operasional (364 unit SPAM, 365 desa terpetakan, 426 paket, 3.866 foto progres) dan perbandingan proses sebelum-sesudah menunjukkan percepatan rekapitulasi serta pengawasan yang lebih terstruktur. Disarankan penelitian lanjutan pada evaluasi usability kuantitatif, pengujian nonfungsional (kinerja dan keamanan), serta penguatan kualitas data di tingkat desa/POKMAS.',
+          'Penelitian ini merancang dan membangun arumanis sebagai sistem informasi terintegrasi untuk data air minum dan sanitasi di DPKP Kabupaten Cianjur. Arsitektur berlapis (portal React + BFF, APIAMIS Laravel, panel pengawasan, integrasi pendukung) mampu menyatukan data SPAM/SPM dengan monitoring pekerjaan lapangan. Data operasional (364 unit SPAM, 365 desa terpetakan, 426 paket, 3.866 foto progres) dan perbandingan proses sebelum-sesudah menunjukkan percepatan rekapitulasi serta pengawasan yang lebih terstruktur. Disarankan penelitian lanjutan pada evaluasi usability kuantitatif, pengujian nonfungsional (kinerja dan keamanan), serta penguatan kualitas data di tingkat desa/POKMAS.',
           { firstLine: 720 },
         ),
 
         h1('Ucapan Terima Kasih'),
         p(
-          'Penulis mengucapkan terima kasih kepada Program Studi Teknik Informatika Universitas Surya Kencana Cianjur serta Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur atas kesempatan mempelajari dan mendokumentasikan penerapan Arumanis sebagai objek penelitian terapan.',
+          'Penulis mengucapkan terima kasih kepada Program Studi Teknik Informatika Universitas Surya Kencana Cianjur serta Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur atas kesempatan mempelajari dan mendokumentasikan penerapan arumanis sebagai objek penelitian terapan.',
           { firstLine: 720 },
         ),
 
@@ -552,7 +552,7 @@ const doc = new Document({
           '[9] J. Brooke, “SUS: A quick and dirty usability scale,” dalam Usability Evaluation in Industry, P. W. Jordan dkk., Eds. London: Taylor & Francis, 1996, pp. 189–194.',
         ),
         ref(
-          '[10] Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur, Dokumentasi operasional dan rancang bangun inovasi Arumanis (Aplikasi Satu Data Air Minum dan Sanitasi). Cianjur: DPKP, 2026.',
+          '[10] Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur, Dokumentasi operasional dan rancang bangun inovasi arumanis (Aplikasi Satu Data Air Minum dan Sanitasi). Cianjur: DPKP, 2026.',
         ),
         ref(
           '[11] Pemerintah Kabupaten Cianjur, Rencana Pembangunan Jangka Menengah Daerah (RPJMD) Kabupaten Cianjur Tahun 2025–2029. Cianjur: Pemerintah Kabupaten Cianjur.',
@@ -572,7 +572,7 @@ const doc = new Document({
           { firstLine: 0, size: 20, after: 80 },
         ),
         p(
-          'Catatan editorial: Naskah ini disusun mengikuti struktur IMRaD jurnal ilmiah (abstrak dwibahasa, pendahuluan, tinjauan pustaka, metode, hasil dan pembahasan, kesimpulan, daftar pustaka IEEE-like). Sitasi instansi dan angka operasional merujuk dokumentasi Arumanis/DPKP; penulis perlu menyesuaikan email korespondensi, menambahkan DOI/URL sumber primer, serta menguji plagiasi sebelum submit ke jurnal tujuan.',
+          'Catatan editorial: Naskah ini disusun mengikuti struktur IMRaD jurnal ilmiah (abstrak dwibahasa, pendahuluan, tinjauan pustaka, metode, hasil dan pembahasan, kesimpulan, daftar pustaka IEEE-like). Sitasi instansi dan angka operasional merujuk dokumentasi arumanis/DPKP; penulis perlu menyesuaikan email korespondensi, menambahkan DOI/URL sumber primer, serta menguji plagiasi sebelum submit ke jurnal tujuan.',
           { firstLine: 0, size: 18, italics: true, after: 40 },
         ),
       ],

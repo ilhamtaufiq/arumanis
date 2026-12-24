@@ -8,8 +8,8 @@ export const Route = createFileRoute('/terms')({
 
 function TermsRoute() {
   usePageSeo({
-    title: 'Syarat & Ketentuan — Arumanis Cianjur',
-    description: 'Syarat dan ketentuan penggunaan portal informasi Arumanis Kabupaten Cianjur.',
+    title: 'Syarat & Ketentuan — arumanis Cianjur',
+    description: 'Syarat dan ketentuan penggunaan portal informasi arumanis Kabupaten Cianjur.',
     url: typeof window !== 'undefined' ? `${window.location.origin}/terms` : undefined,
   })
 

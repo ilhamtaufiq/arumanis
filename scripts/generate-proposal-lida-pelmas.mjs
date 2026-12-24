@@ -53,7 +53,7 @@ const earliestYear = scope.earliestAchievementYear ?? achYears[0]?.tahun ?? '201
 const syncStart = scope.syncStartYear ?? 2017
 const SPM = 'Standar Pelayanan Minimum (SPM)'
 /** Narasi untuk juri — hindari istilah teknis di badan proposal */
-const APLIKASI = 'aplikasi Arumanis'
+const APLIKASI = 'aplikasi arumanis'
 const FITUR_PENGAWASAN = 'fitur pengawasan lapangan terpadu'
 const RINGKASAN_DATA = 'tampilan ringkasan data program'
 const anggaranAirMinum = Number(spam.capaian_nilai_kontrak) || 0
@@ -79,7 +79,7 @@ const pekerjaanNarrative = pekerjaanAktif
     .join('; ')
 
 const disclaimerSinkronisasi =
-    'Catatan metodologi data: angka dalam proposal ini bersumber dari data operasional Arumanis per tanggal pengambilan data, telah diverifikasi operator data, dan masih dalam proses harmonisasi arsip multi-sumber sejak 2017. Capaian kuantitatif bersifat progresif seiring penyempurnaan data.'
+    'Catatan metodologi data: angka dalam proposal ini bersumber dari data operasional arumanis per tanggal pengambilan data, telah diverifikasi operator data, dan masih dalam proses harmonisasi arsip multi-sumber sejak 2017. Capaian kuantitatif bersifat progresif seiring penyempurnaan data.'
 
 /** Istilah asing / bukan KBBI — ditampilkan miring di dokumen */
 const FOREIGN_TERMS = [
@@ -272,13 +272,13 @@ function identityTable() {
         width: { size: TABLE_WIDTH, type: WidthType.DXA },
         columnWidths: [COL_LABEL, COL_VALUE],
         rows: [
-            identityRow('Nama Inovasi', 'Arumanis – Air Minum dan Sanitasi', true),
+            identityRow('Nama Inovasi', 'arumanis – Air Minum dan Sanitasi', true),
             identityRow('Tahapan Inovasi', ['( ) Inisiatif', '( ) Uji Coba', '(x) Diterapkan']),
             identityRow('Inisiator Inovasi', ['(x) Masyarakat Umum', '( ) Pelajar'], true),
             identityRow('Nama Inisiator', 'Ilham Taufiq'),
             identityRow(
                 'Profil Inisiator',
-                'Warga Kabupaten Cianjur; pengembang utama Arumanis. DPKP Kab. Cianjur berperan sebagai mitra adopsi dan pengguna operasional.',
+                'Warga Kabupaten Cianjur; pengembang utama arumanis. DPKP Kab. Cianjur berperan sebagai mitra adopsi dan pengguna operasional.',
                 true,
             ),
             identityRow('Jenis Inovasi', ['(x) Digital', '( ) Non-Digital']),
@@ -461,7 +461,7 @@ function studiKasusBlocks() {
 
     blocks.push(
         body(
-            'Studi kasus berikut bersumber dari data operasional Arumanis terbaru (bukan ilustrasi). Dua paket dipilih sebagai contoh pemantauan konstruksi air minum dan sanitasi dengan dokumentasi lapangan terbanyak.',
+            'Studi kasus berikut bersumber dari data operasional arumanis terbaru (bukan ilustrasi). Dua paket dipilih sebagai contoh pemantauan konstruksi air minum dan sanitasi dengan dokumentasi lapangan terbanyak.',
         ),
     )
 
@@ -475,7 +475,7 @@ function studiKasusBlocks() {
         )
         blocks.push(
             body(
-                `Sebelum Arumanis: laporan progres dan foto kerja dikirim terpisah (Excel/WhatsApp) tanpa arsip terpusat. Sesudah Arumanis: tercatat ${fmtNum(air.foto_count)} foto dokumentasi terarsip${air.pengawas ? `, pengawas ${air.pengawas} melaporkan melalui ${FITUR_PENGAWASAN}` : ''}. Operator dinas memantau paket ini di ${APLIKASI} bersama ${fmtNum(dash.totalPekerjaan)} pekerjaan lainnya.`,
+                `Sebelum arumanis: laporan progres dan foto kerja dikirim terpisah (Excel/WhatsApp) tanpa arsip terpusat. Sesudah arumanis: tercatat ${fmtNum(air.foto_count)} foto dokumentasi terarsip${air.pengawas ? `, pengawas ${air.pengawas} melaporkan melalui ${FITUR_PENGAWASAN}` : ''}. Operator dinas memantau paket ini di ${APLIKASI} bersama ${fmtNum(dash.totalPekerjaan)} pekerjaan lainnya.`,
                 { indent: 360 },
             ),
         )
@@ -491,7 +491,7 @@ function studiKasusBlocks() {
         )
         blocks.push(
             body(
-                `Sebelum Arumanis: dokumentasi ratusan titik pembangunan sulit dilacak per desa. Sesudah Arumanis: ${fmtNum(kasusSanitasi.foto_count)} foto dokumentasi terpetakan pada satu paket pekerjaan, ${fmtNum(kasusSanitasi.penerima_count)} penerima manfaat tercatat, dan progres dapat ditelusuri per sub-kegiatan sanitasi—menunjukkan skala adopsi sistem untuk program berbasis masyarakat.`,
+                `Sebelum arumanis: dokumentasi ratusan titik pembangunan sulit dilacak per desa. Sesudah arumanis: ${fmtNum(kasusSanitasi.foto_count)} foto dokumentasi terpetakan pada satu paket pekerjaan, ${fmtNum(kasusSanitasi.penerima_count)} penerima manfaat tercatat, dan progres dapat ditelusuri per sub-kegiatan sanitasi—menunjukkan skala adopsi sistem untuk program berbasis masyarakat.`,
                 { indent: 360 },
             ),
         )
@@ -503,7 +503,7 @@ function studiKasusBlocks() {
 function teknologiTable() {
     const cols = [2200, 2400, 4780]
     const rows = [
-        ['Lapisan', 'Teknologi', 'Fungsi dalam Arumanis'],
+        ['Lapisan', 'Teknologi', 'Fungsi dalam arumanis'],
         [
             'Antarmuka pengguna',
             'React (SPA)',
@@ -523,7 +523,7 @@ function teknologiTable() {
         [
             'Autentikasi',
             'SSO (Single Sign-On)',
-            'Satu akun untuk operator dinas dan pengawas lapangan di Arumanis dan Panel Pengawasan',
+            'Satu akun untuk operator dinas dan pengawas lapangan di arumanis dan Panel Pengawasan',
         ],
     ]
     return new Table({
@@ -549,7 +549,7 @@ function sumberDayaPendukungBlocks() {
     const blocks = []
     blocks.push(
         body(
-            'Ketersediaan sumber daya pendukung implementasi inovasi Arumanis diuraikan sesuai ketujuh komponen berikut. Data anggaran program mengacu pada snapshot operasional per ' +
+            'Ketersediaan sumber daya pendukung implementasi inovasi arumanis diuraikan sesuai ketujuh komponen berikut. Data anggaran program mengacu pada snapshot operasional per ' +
                 fetched +
                 '.',
         ),
@@ -558,7 +558,7 @@ function sumberDayaPendukungBlocks() {
     blocks.push(bagian3('(1) Anggaran'))
     blocks.push(
         body(
-            'Sumber anggaran program yang terpetakan dalam Arumanis bersumber dari APBD Kabupaten Cianjur dan transfer pemerintah pusat, dengan rincian kegiatan: ' +
+            'Sumber anggaran program yang terpetakan dalam arumanis bersumber dari APBD Kabupaten Cianjur dan transfer pemerintah pusat, dengan rincian kegiatan: ' +
                 sumberDanaNarrative() +
                 '. Nilai program terintegrasi: air minum ' +
                 fmtMilyar(anggaranAirMinum) +
@@ -580,7 +580,7 @@ function sumberDayaPendukungBlocks() {
     )
     blocks.push(
         body(
-            'Pengembangan dan pengoperasian aplikasi Arumanis didukung kombinasi: (a) kontribusi inisiator dan tim pengembang pada tahap perancangan–uji coba (2023–2024); (b) adopsi operasional oleh DPKP Kabupaten Cianjur sejak 2025 melalui anggaran program air minum dan sanitasi; (c) infrastruktur server dan jasa pendukung aplikasi. Tidak memerlukan hibah terpisah untuk kelangsungan operasional harian karena terintegrasi dengan program dinas.',
+            'Pengembangan dan pengoperasian aplikasi arumanis didukung kombinasi: (a) kontribusi inisiator dan tim pengembang pada tahap perancangan–uji coba (2023–2024); (b) adopsi operasional oleh DPKP Kabupaten Cianjur sejak 2025 melalui anggaran program air minum dan sanitasi; (c) infrastruktur server dan jasa pendukung aplikasi. Tidak memerlukan hibah terpisah untuk kelangsungan operasional harian karena terintegrasi dengan program dinas.',
             { indent: 360 },
         ),
     )
@@ -602,7 +602,7 @@ function sumberDayaPendukungBlocks() {
     blocks.push(bagian3('(3) Sarana dan Prasarana'))
     blocks.push(
         body(
-            'Perangkat keras: komputer dan jaringan internet di kantor DPKP untuk operator; telepon genggam pengawas lapangan untuk dokumentasi pekerjaan; infrastruktur server produksi untuk menyimpan data program. Perangkat lunak: aplikasi Arumanis diakses melalui peramban pada perangkat yang tersedia—tanpa instalasi khusus di setiap laptop. Infrastruktur pendukung: koneksi internet di kantor dinas dan lokasi lapangan, serta penyimpanan data terpusat agar seluruh unit kerja memakai sumber data yang sama.',
+            'Perangkat keras: komputer dan jaringan internet di kantor DPKP untuk operator; telepon genggam pengawas lapangan untuk dokumentasi pekerjaan; infrastruktur server produksi untuk menyimpan data program. Perangkat lunak: aplikasi arumanis diakses melalui peramban pada perangkat yang tersedia—tanpa instalasi khusus di setiap laptop. Infrastruktur pendukung: koneksi internet di kantor dinas dan lokasi lapangan, serta penyimpanan data terpusat agar seluruh unit kerja memakai sumber data yang sama.',
             { indent: 360 },
         ),
     )
@@ -610,7 +610,7 @@ function sumberDayaPendukungBlocks() {
     blocks.push(bagian3('(4) Teknologi yang Digunakan'))
     blocks.push(
         body(
-            'Arumanis dibangun sebagai inovasi digital berbasis web dengan arsitektur tiga lapisan: (a) antarmuka pengguna (frontend) untuk operator dinas, pengawas lapangan, dan masyarakat; (b) layanan data (backend/API) untuk validasi, penyimpanan, dan integrasi modul; (c) basis data terpusat untuk menjamin satu sumber kebenaran data program air minum dan sanitasi.',
+            'arumanis dibangun sebagai inovasi digital berbasis web dengan arsitektur tiga lapisan: (a) antarmuka pengguna (frontend) untuk operator dinas, pengawas lapangan, dan masyarakat; (b) layanan data (backend/API) untuk validasi, penyimpanan, dan integrasi modul; (c) basis data terpusat untuk menjamin satu sumber kebenaran data program air minum dan sanitasi.',
             { indent: 360 },
         ),
     )
@@ -664,7 +664,7 @@ function sumberDayaPendukungBlocks() {
     blocks.push(bagian3('(7) Kemudahan Akses Informasi Inovasi'))
     blocks.push(
         body(
-            'Masyarakat dapat mengakses informasi capaian SPM air minum dan sanitasi per desa melalui halaman peta publik tanpa pendaftaran dan tanpa harus datang ke kantor dinas. Penyelenggara program mengakses ringkasan data melalui aplikasi Arumanis dengan hak akses sesuai peran. Alamat aplikasi dan QR demo tercantum pada Lampiran 3; glosarium pada Lampiran 4. Bukti visual implementasi dilampirkan pada Lampiran Bukti Visual.',
+            'Masyarakat dapat mengakses informasi capaian SPM air minum dan sanitasi per desa melalui halaman peta publik tanpa pendaftaran dan tanpa harus datang ke kantor dinas. Penyelenggara program mengakses ringkasan data melalui aplikasi arumanis dengan hak akses sesuai peran. Alamat aplikasi dan QR demo tercantum pada Lampiran 3; glosarium pada Lampiran 4. Bukti visual implementasi dilampirkan pada Lampiran Bukti Visual.',
             { indent: 360 },
         ),
     )
@@ -676,7 +676,7 @@ function statistikBlocks() {
     const blocks = [bagian2('Statistik dan Visualisasi Data')]
     blocks.push(
         body(
-            'Visualisasi berikut disusun dari data operasional Arumanis untuk memperjelas tren pelaksanaan dan dampak sistem. Diagram batang disajikan dalam format tabel agar tetap terbaca pada dokumen cetak.',
+            'Visualisasi berikut disusun dari data operasional arumanis untuk memperjelas tren pelaksanaan dan dampak sistem. Diagram batang disajikan dalam format tabel agar tetap terbaca pada dokumen cetak.',
         ),
     )
 
@@ -712,7 +712,7 @@ function statistikBlocks() {
 
     const dampak = chartData.dampakSistem ?? []
     if (dampak.length > 0) {
-        blocks.push(...beforeAfterChart('Grafik 4. Perbandingan dampak sistem (sebelum vs sesudah Arumanis)', dampak))
+        blocks.push(...beforeAfterChart('Grafik 4. Perbandingan dampak sistem (sebelum vs sesudah arumanis)', dampak))
     }
 
     blocks.push(
@@ -728,7 +728,7 @@ function timelineTable() {
     const cols = [2200, 1600, 2200, 3380]
     const rows = [
         ['Tahapan', 'Durasi', 'Penanggung Jawab', 'Output'],
-        ['Persiapan & perancangan sistem', '2023', 'Tim pengembang Arumanis', 'Rancangan aplikasi, fitur inti, uji konsep awal'],
+        ['Persiapan & perancangan sistem', '2023', 'Tim pengembang arumanis', 'Rancangan aplikasi, fitur inti, uji konsep awal'],
         ['Uji coba internal & pilot lapangan', '2024', 'Tim pengembang + operator data', 'Uji coba fitur pengawasan lapangan, pengisian data awal'],
         ['Implementasi penuh produksi', '2025 – sekarang', 'DPKP + pengawas + operator', `${fmtNum(dash.totalPekerjaan)} pekerjaan terpantau, ${fmtNum(pengawas.total_pengawas)} pengawas aktif`],
         ['Harmonisasi data historis', `${syncStart} – 2025`, 'Operator data + tim pendukung', `${fmtNum(scope.totalAchievementRecords ?? spam.achievement_records)} catatan capaian SPAM terhimpun`],
@@ -755,7 +755,7 @@ function indicatorTable() {
             'Paket konstruksi SPAM/sanitasi terpantau',
             '0 (manual/terpisah)',
             `${fmtNum(dash.totalPekerjaan)} paket`,
-            'Aplikasi Arumanis',
+            'Aplikasi arumanis',
             'Mingguan',
         ],
         [
@@ -790,7 +790,7 @@ function indicatorTable() {
             'Akses publik capaian per desa',
             'Hanya jam kerja kantor',
             '365 desa via peta publik tanpa pendaftaran',
-            'Aplikasi Arumanis',
+            'Aplikasi arumanis',
             'Langsung (otomatis)',
         ],
     ]
@@ -891,7 +891,7 @@ const doc = new Document({
                         new Paragraph({
                             alignment: AlignmentType.CENTER,
                             children: [
-                                new TextRun({ text: 'Proposal Lomba Inovasi Daerah — Arumanis — Hal. ', size: 18 }),
+                                new TextRun({ text: 'Proposal Lomba Inovasi Daerah — arumanis — Hal. ', size: 18 }),
                                 new TextRun({ children: [PageNumber.CURRENT], size: 18 }),
                             ],
                         }),
@@ -916,7 +916,7 @@ const doc = new Document({
 
                 bagian1('RINGKASAN EKSEKUTIF'),
                 body(
-                    'Arumanis (Air Minum dan Sanitasi) adalah inovasi digital inisiatif masyarakat yang dikembangkan Ilham Taufiq dan diadopsi Dinas Perumahan dan Kawasan Permukiman (DPKP) Kabupaten Cianjur untuk memantau konstruksi SPAM perdesaan serta sanitasi—khususnya pengelolaan air limbah—di 33 kecamatan dan 365 desa.',
+                    'arumanis (Air Minum dan Sanitasi) adalah inovasi digital inisiatif masyarakat yang dikembangkan Ilham Taufiq dan diadopsi Dinas Perumahan dan Kawasan Permukiman (DPKP) Kabupaten Cianjur untuk memantau konstruksi SPAM perdesaan serta sanitasi—khususnya pengelolaan air limbah—di 33 kecamatan dan 365 desa.',
                 ),
                 body(
                     `Permasalahan: data progres fisik, keuangan, dan dokumentasi lapangan tersebar (Excel, PDF, WhatsApp, berkas fisik) sehingga deviasi proyek terdeteksi terlambat dan rekapitulasi ${SPM} memakan 5–10 hari kerja.`,
@@ -925,7 +925,7 @@ const doc = new Document({
                     `Solusi: satu aplikasi terintegrasi dengan fitur pengawasan lapangan, peta capaian per desa, dan pembaruan data secara langsung. Bukti adopsi per ${fetched}: ${fmtNum(dash.totalPekerjaan)} pekerjaan, ${fmtNum(pengawas.total_pengawas)} pengawas aktif, ${fmtNum(spam.total_foto_dokumentasi)} foto dokumentasi, ${fmtNum(spam.total_units)} unit SPAM terdata digital.`,
                 ),
                 body(
-                    `Dampak sistem (bukan capaian infrastruktur fisik): rekapitulasi ${SPM} kurang dari 1 hari (dari 5–10 hari), laporan pengawas mingguan terstruktur, masyarakat dapat cek capaian desa kapan saja. Capaian layanan fisik ${SPM} air minum ${fmtPct(spam.coverage_percentage)} dan sanitasi ${fmtPct(san.coverage_kk_percentage)} mencerminkan kondisi wilayah—Arumanis memetakan kekurangan layanan agar intervensi prioritas dapat ditargetkan.`,
+                    `Dampak sistem (bukan capaian infrastruktur fisik): rekapitulasi ${SPM} kurang dari 1 hari (dari 5–10 hari), laporan pengawas mingguan terstruktur, masyarakat dapat cek capaian desa kapan saja. Capaian layanan fisik ${SPM} air minum ${fmtPct(spam.coverage_percentage)} dan sanitasi ${fmtPct(san.coverage_kk_percentage)} mencerminkan kondisi wilayah—arumanis memetakan kekurangan layanan agar intervensi prioritas dapat ditargetkan.`,
                 ),
                 body('Alamat aplikasi dan QR demo tercantum pada Lampiran Administratif.', { center: true }),
                 new Paragraph({ spacing: { after: 280 }, children: [] }),
@@ -941,7 +941,7 @@ const doc = new Document({
 
                 bagian2('Dasar Hukum'),
                 body(
-                    'Inovasi Arumanis berlandaskan Undang-Undang Nomor 17 Tahun 2019 tentang Sumber Daya Air; Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah; Undang-Undang Nomor 11 Tahun 2008 tentang Informasi dan Transaksi Elektronik; Undang-Undang Nomor 14 Tahun 2008 tentang Keterbukaan Informasi Publik; serta Undang-Undang Nomor 18 Tahun 2008 tentang Pengelolaan Sampah (kaitan sanitasi lingkungan).',
+                    'Inovasi arumanis berlandaskan Undang-Undang Nomor 17 Tahun 2019 tentang Sumber Daya Air; Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah; Undang-Undang Nomor 11 Tahun 2008 tentang Informasi dan Transaksi Elektronik; Undang-Undang Nomor 14 Tahun 2008 tentang Keterbukaan Informasi Publik; serta Undang-Undang Nomor 18 Tahun 2008 tentang Pengelolaan Sampah (kaitan sanitasi lingkungan).',
                 ),
                 body(
                     'Bidang air minum: Peraturan Pemerintah Nomor 16 Tahun 2005 tentang Pengembangan Sistem Penyediaan Air Minum; Permen PUPR Nomor 18/PRT/M/2007 tentang Pedoman Pengembangan SPAM; Permen PU Nomor 20 Tahun 2006 tentang Persyaratan Teknis Pengembangan SPAM. Bidang sanitasi: Permen PUPR Nomor 14/PRT/M/2014 tentang Penyediaan Air Minum dan Sanitasi Berbasis Masyarakat (PAMSIMAS); Permenkes Nomor 2 Tahun 2023 tentang Standar Pelayanan Minimum Bidang Kesehatan; Permen PUPR Nomor 27/PRT/M/2018 tentang Persyaratan Teknis Pengolahan Air Limbah Domestik.',
@@ -952,24 +952,24 @@ const doc = new Document({
 
                 bagian2('Konteks dan Latar Belakang'),
                 body(
-                    'Inti inovasi Arumanis adalah aplikasi pemantauan pelaksanaan pekerjaan konstruksi infrastruktur SPAM perdesaan serta pekerjaan sanitasi, khususnya pada bidang pengelolaan air limbah (SPALD-T, SPALD-S, IPLT, dan infrastruktur terkait). Pekerjaan tersebar di 33 kecamatan dan 365 desa/kelurahan Kabupaten Cianjur, dengan pelaksana yang melibatkan dinas, pengawas lapangan, konsultan, kontraktor, dan pengelola desa.',
+                    'Inti inovasi arumanis adalah aplikasi pemantauan pelaksanaan pekerjaan konstruksi infrastruktur SPAM perdesaan serta pekerjaan sanitasi, khususnya pada bidang pengelolaan air limbah (SPALD-T, SPALD-S, IPLT, dan infrastruktur terkait). Pekerjaan tersebar di 33 kecamatan dan 365 desa/kelurahan Kabupaten Cianjur, dengan pelaksana yang melibatkan dinas, pengawas lapangan, konsultan, kontraktor, dan pengelola desa.',
                 ),
                 body(
-                    'Sebelum Arumanis, pemantauan progres fisik, keuangan, dan dokumentasi lapangan banyak dilakukan secara manual. Laporan konstruksi SPAM dan sanitasi kerap dikirim melalui berkas Excel, dokumen cetak, atau pesan instan tanpa arsip terpusat. Penyimpangan pekerjaan—misalnya keterlambatan progres fisik, ketidaksesuaian hasil, atau kekurangan dokumentasi—baru terdeteksi setelah periode pelaporan berakhir.',
+                    'Sebelum arumanis, pemantauan progres fisik, keuangan, dan dokumentasi lapangan banyak dilakukan secara manual. Laporan konstruksi SPAM dan sanitasi kerap dikirim melalui berkas Excel, dokumen cetak, atau pesan instan tanpa arsip terpusat. Penyimpangan pekerjaan—misalnya keterlambatan progres fisik, ketidaksesuaian hasil, atau kekurangan dokumentasi—baru terdeteksi setelah periode pelaporan berakhir.',
                 ),
                 body(
-                    `Di luar fungsi pemantauan konstruksi, Arumanis menyajikan rekapitulasi capaian ${SPM}, peta per desa, laporan siap unduh, statistik pengawas, dan informasi terbuka bagi masyarakat—diperbarui langsung tanpa menunggu rekap manual. Data terhimpun dari berbagai sumber sejak ${syncStart}; jejak capaian SPAM tertua tahun ${earliestYear} dari arsip historis.`,
+                    `Di luar fungsi pemantauan konstruksi, arumanis menyajikan rekapitulasi capaian ${SPM}, peta per desa, laporan siap unduh, statistik pengawas, dan informasi terbuka bagi masyarakat—diperbarui langsung tanpa menunggu rekap manual. Data terhimpun dari berbagai sumber sejak ${syncStart}; jejak capaian SPAM tertua tahun ${earliestYear} dari arsip historis.`,
                 ),
 
                 bagian2('Dampak Sistem versus Capaian Layanan Fisik'),
                 body(
-                    'Penting dibedakan: (A) capaian layanan fisik air minum dan sanitasi di wilayah—bergantung pada pembangunan infrastruktur dan anggaran jangka panjang; serta (B) capaian sistem Arumanis—kemampuan memantau, merekapitulasi, dan mempublikasikan data secara terukur. Penilaian inovasi LIDA mengacu pada (B), sementara angka (A) menjadi dasar perencanaan intervensi.',
+                    'Penting dibedakan: (A) capaian layanan fisik air minum dan sanitasi di wilayah—bergantung pada pembangunan infrastruktur dan anggaran jangka panjang; serta (B) capaian sistem arumanis—kemampuan memantau, merekapitulasi, dan mempublikasikan data secara terukur. Penilaian inovasi LIDA mengacu pada (B), sementara angka (A) menjadi dasar perencanaan intervensi.',
                 ),
                 body(
                     `Capaian layanan fisik ${SPM} per ${fetched}: air minum ${fmtNum(spam.capaian_kk)} KK / ${fmtNum(spam.capaian_jiwa)} jiwa (${fmtPct(spam.coverage_percentage)} dari target ${fmtNum(spam.total_target)} KK); sanitasi ${fmtNum(san.total_pemanfaat_kk)} KK / ${fmtNum(san.total_pemanfaat_jiwa)} jiwa (${fmtPct(san.coverage_kk_percentage)} dari target ${fmtNum(san.target_kk)} KK).`,
                 ),
                 body(
-                    `Capaian sistem Arumanis per ${fetched}: ${fmtNum(dash.totalPekerjaan)} paket pekerjaan terpantau, rekapitulasi ${SPM} kurang dari 1 hari (sebelumnya 5–10 hari), ${fmtNum(pengawas.total_pengawas)} pengawas aktif dengan laporan mingguan terstruktur, ${fmtNum(spam.total_foto_dokumentasi)} foto dokumentasi terarsip, ${fmtNum(spam.total_units)} unit SPAM terdata digital, peta capaian 365 desa dapat diakses masyarakat tanpa pendaftaran.`,
+                    `Capaian sistem arumanis per ${fetched}: ${fmtNum(dash.totalPekerjaan)} paket pekerjaan terpantau, rekapitulasi ${SPM} kurang dari 1 hari (sebelumnya 5–10 hari), ${fmtNum(pengawas.total_pengawas)} pengawas aktif dengan laporan mingguan terstruktur, ${fmtNum(spam.total_foto_dokumentasi)} foto dokumentasi terarsip, ${fmtNum(spam.total_units)} unit SPAM terdata digital, peta capaian 365 desa dapat diakses masyarakat tanpa pendaftaran.`,
                 ),
                 body(
                     `Inventaris terintegrasi: ${fmtNum(dash.totalPekerjaan)} pekerjaan, ${fmtNum(spam.total_units)} unit SPAM, ${fmtNum(san.total_count)} infrastruktur sanitasi. Urgensi gap layanan fisik: ${fmtNum(gapAirMinumKk)} KK belum terlayani air minum; ${fmtNum(gapSanitasiKk)} KK belum memanfaatkan sanitasi layak; ${fmtNum(san.desa_without_infrastruktur)} desa belum berinfrastruktur terpetakan.`,
@@ -980,7 +980,7 @@ const doc = new Document({
 
                 bagian2('Rekapitulasi Data Terhimpun'),
                 body(
-                    `Arumanis telah menghimpun data operasional dari berbagai sumber. Proses sinkronisasi resmi dimulai sejak ${syncStart}, namun impor capaian unit SPAM memuat jejak historis hingga tahun ${earliestYear}.`,
+                    `arumanis telah menghimpun data operasional dari berbagai sumber. Proses sinkronisasi resmi dimulai sejak ${syncStart}, namun impor capaian unit SPAM memuat jejak historis hingga tahun ${earliestYear}.`,
                 ),
                 body(
                     achYears.length > 0
@@ -1021,16 +1021,16 @@ const doc = new Document({
 
                 bagian2('Isu Strategis'),
                 body(
-                    'Arumanis mendukung SDGs 6 (air bersih dan sanitasi layak), Asta Cita terkait penurunan stunting, serta reformasi birokrasi melalui digitalisasi SPBE. Di tingkat nasional, inovasi selaras RPJMN dan program PAMSIMAS. Di tingkat daerah, inovasi mendukung RPJMD 2025–2029, RISPAM Kabupaten Cianjur, RAD PAMSIMAS, serta prioritas peningkatan cakupan layanan air minum dan sanitasi di 365 desa.',
+                    'arumanis mendukung SDGs 6 (air bersih dan sanitasi layak), Asta Cita terkait penurunan stunting, serta reformasi birokrasi melalui digitalisasi SPBE. Di tingkat nasional, inovasi selaras RPJMN dan program PAMSIMAS. Di tingkat daerah, inovasi mendukung RPJMD 2025–2029, RISPAM Kabupaten Cianjur, RAD PAMSIMAS, serta prioritas peningkatan cakupan layanan air minum dan sanitasi di 365 desa.',
                 ),
 
                 bagian2('Metode Pembaharuan'),
                 body(
-                    'Metode pembaharuan inovasi dilakukan dengan membandingkan kondisi sebelum dan sesudah penerapan Arumanis. Kondisi sesudah inovasi mengacu pada data operasional Arumanis yang diperbarui secara berkala, dengan catatan bahwa proses sinkronisasi data historis sejak 2017 masih berlangsung sehingga capaian kuantitatif bersifat progresif.',
+                    'Metode pembaharuan inovasi dilakukan dengan membandingkan kondisi sebelum dan sesudah penerapan arumanis. Kondisi sesudah inovasi mengacu pada data operasional arumanis yang diperbarui secara berkala, dengan catatan bahwa proses sinkronisasi data historis sejak 2017 masih berlangsung sehingga capaian kuantitatif bersifat progresif.',
                 ),
                 bagian3('Perbandingan Sebelum dan Sesudah'),
                 body(
-                    'Integrasi data: sebelumnya 4–6 format terpisah (Excel, PDF, WhatsApp, berkas fisik); sesudahnya satu aplikasi Arumanis. Rekapitulasi capaian ' +
+                    'Integrasi data: sebelumnya 4–6 format terpisah (Excel, PDF, WhatsApp, berkas fisik); sesudahnya satu aplikasi arumanis. Rekapitulasi capaian ' +
                         SPM +
                         ' lintas 365 desa: dari 5–10 hari kerja menjadi kurang dari 1 hari. Unit SPAM terdigitalisasi: ' +
                         fmtNum(spam.total_units) +
@@ -1069,7 +1069,7 @@ const doc = new Document({
 
                 bagian2('Keunggulan dan Kebaharuan'),
                 body(
-                    'Keunggulan utama Arumanis dibanding sistem sejenis terletak pada fokus pemantauan pekerjaan konstruksi SPAM perdesaan dan sanitasi (khususnya air limbah) dalam satu aplikasi, bukan hanya pencatatan aset statis. Sistem konvensional kerap memisahkan data proyek, data SPAM, dan data sanitasi; Arumanis menghubungkan ketiganya.',
+                    'Keunggulan utama arumanis dibanding sistem sejenis terletak pada fokus pemantauan pekerjaan konstruksi SPAM perdesaan dan sanitasi (khususnya air limbah) dalam satu aplikasi, bukan hanya pencatatan aset statis. Sistem konvensional kerap memisahkan data proyek, data SPAM, dan data sanitasi; arumanis menghubungkan ketiganya.',
                 ),
                 body(
                     'Kebaharuan meliputi penyajian capaian SPM terbuka per desa, penandaan tingkat kelengkapan data, keterkaitan data unit SPAM nasional SIMSPAM (' +
@@ -1091,7 +1091,7 @@ const doc = new Document({
 
                 bagian2('Tahapan Inovasi'),
                 body(
-                    '(1) Operator/koordinator dinas membuka aplikasi Arumanis untuk mengelola kegiatan, kontrak, dan data SPAM/sanitasi. (2) Pengawas lapangan menggunakan akun yang sama untuk mengisi progres mingguan, mengunggah foto lokasi, dan laporan anggaran fisik. (3) Masyarakat membuka halaman peta capaian SPM per desa tanpa harus mendaftar. (4) Data langsung tersimpan dan tampilan ringkasan diperbarui untuk evaluasi program.',
+                    '(1) Operator/koordinator dinas membuka aplikasi arumanis untuk mengelola kegiatan, kontrak, dan data SPAM/sanitasi. (2) Pengawas lapangan menggunakan akun yang sama untuk mengisi progres mingguan, mengunggah foto lokasi, dan laporan anggaran fisik. (3) Masyarakat membuka halaman peta capaian SPM per desa tanpa harus mendaftar. (4) Data langsung tersimpan dan tampilan ringkasan diperbarui untuk evaluasi program.',
                 ),
 
                 bagian2('Tujuan dan Manfaat'),
@@ -1182,16 +1182,16 @@ const doc = new Document({
                 bagian1('BAGIAN V :  PENUTUP'),
                 bagian2('Hasil Inovasi'),
                 body(
-                    `Hasil penyelenggaraan inovasi Arumanis per ${fetched} berupa aplikasi digital yang mendukung pemantauan konstruksi dan penyajian data program secara langsung.`,
+                    `Hasil penyelenggaraan inovasi arumanis per ${fetched} berupa aplikasi digital yang mendukung pemantauan konstruksi dan penyajian data program secara langsung.`,
                 ),
                 body(
-                    `Aplikasi Arumanis meliputi tampilan ringkasan pekerjaan, pencatatan kegiatan dan kontrak, data unit SPAM, penandaan kelengkapan data, pemberitahuan program, dan ${FITUR_PENGAWASAN} bagi pengawas untuk memantau progres konstruksi, mengunggah dokumentasi, serta menyusun laporan mingguan dengan satu akun yang sama.`,
+                    `Aplikasi arumanis meliputi tampilan ringkasan pekerjaan, pencatatan kegiatan dan kontrak, data unit SPAM, penandaan kelengkapan data, pemberitahuan program, dan ${FITUR_PENGAWASAN} bagi pengawas untuk memantau progres konstruksi, mengunggah dokumentasi, serta menyusun laporan mingguan dengan satu akun yang sama.`,
                 ),
                 body(
                     `Halaman informasi terbuka menampilkan peta capaian SPM dan sanitasi per desa. Data terintegrasi memuat ${fmtNum(dash.totalPekerjaan)} pekerjaan, ${fmtNum(spam.total_units)} unit SPAM, ${fmtNum(san.total_count)} infrastruktur sanitasi, ${fmtNum(spam.total_foto_dokumentasi)} foto dokumentasi, dan ${fmtNum(scope.totalAchievementRecords ?? spam.achievement_records)} catatan capaian (${earliestYear}–${scope.latestAchievementYear ?? '2026'}).`,
                 ),
                 body(
-                    'Arumanis (Air Minum dan Sanitasi) adalah inovasi digital untuk memantau konstruksi SPAM perdesaan dan sanitasi—khususnya pengelolaan air limbah—serta menyajikan data program secara langsung di Kabupaten Cianjur. Per ' +
+                    'arumanis (Air Minum dan Sanitasi) adalah inovasi digital untuk memantau konstruksi SPAM perdesaan dan sanitasi—khususnya pengelolaan air limbah—serta menyajikan data program secara langsung di Kabupaten Cianjur. Per ' +
                         fetched +
                         ', capaian ' +
                         SPM +
@@ -1218,18 +1218,18 @@ const doc = new Document({
                         fmtNum(pengawas.total_pengawas) +
                         ' pengawas aktif, surat dukungan DPKP (lampiran), dan dokumentasi ' +
                         fmtNum(spam.total_foto_dokumentasi) +
-                        ' foto progres. Arumanis layak untuk diterapkan secara berkelanjutan dan menjadi rujukan monitoring program air minum serta sanitasi di Kabupaten Cianjur.',
+                        ' foto progres. arumanis layak untuk diterapkan secara berkelanjutan dan menjadi rujukan monitoring program air minum serta sanitasi di Kabupaten Cianjur.',
                 ),
 
                 bagian2('Lampiran Administratif'),
                 body(
-                    'Lampiran 1: Surat Pernyataan Dukungan Kepala Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur atas inovasi Arumanis [lampirkan PDF/scan bermaterai].',
+                    'Lampiran 1: Surat Pernyataan Dukungan Kepala Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur atas inovasi arumanis [lampirkan PDF/scan bermaterai].',
                 ),
                 body(
                     'Lampiran 2: Daftar fitur utama aplikasi (ringkasan pekerjaan, data unit SPAM, pengawasan lapangan, peta capaian publik, penandaan kelengkapan data).',
                 ),
                 body(
-                    'Lampiran 3: Alamat aplikasi Arumanis (https://arumanis.cianjur.space) beserta QR code demo—aktif per Juni 2026.',
+                    'Lampiran 3: Alamat aplikasi arumanis (https://arumanis.cianjur.space) beserta QR code demo—aktif per Juni 2026.',
                 ),
                 body(
                     'Lampiran 4: Glosarium istilah teknis terpisah (docs/Glosarium_Arumanis_LIDA.docx)—berisi padanan istilah yang disederhanakan di proposal utama beserta penjelasan operasional.',
@@ -1237,7 +1237,7 @@ const doc = new Document({
 
                 bagian2('Lampiran Bukti Visual'),
                 body(
-                    'Cuplikan layar aplikasi Arumanis per Juni 2026 sebagai bukti visual implementasi inovasi.',
+                    'Cuplikan layar aplikasi arumanis per Juni 2026 sebagai bukti visual implementasi inovasi.',
                 ),
                 ...screenshotBlocks(),
 

@@ -12,9 +12,9 @@
 
 ### Session (disarankan: bookmarklet)
 
-1. Di Arumanis `/procurement-sync`: **sekali saja** seret bookmarklet **Kirim Session → Arumanis** ke bookmark bar
+1. Di arumanis `/procurement-sync`: **sekali saja** seret bookmarklet **Kirim Session → arumanis** ke bookmark bar
 2. Buka SPSE LPSE di tab browser yang sama, login + CAPTCHA
-3. Klik bookmark → redirect ke Arumanis dengan `?spse_session=...` → session tersimpan otomatis (query dibersihkan)
+3. Klik bookmark → redirect ke arumanis dengan `?spse_session=...` → session tersimpan otomatis (query dibersihkan)
 4. **Sync paket** → staging terisi
 
 Cadangan manual: DevTools → Cookies → salin **Value** `SPSE_SESSION` → tempel di UI (template `SPSE_SESSION=`).
@@ -54,9 +54,9 @@ SPSE_PPK_NIP=...
 
 | Gejala | Cek |
 |---|---|
-| Bookmarklet “bukan SPSE” | Klik bookmark **di tab** `spse.inaproc.id`, bukan di Arumanis |
-| SPSE_SESSION tidak ditemukan / tak terbaca padahal sudah login | Cookie SPSE kemungkinan **HttpOnly** (wajar untuk session; JS memang tidak bisa baca). Bookmarklet versi baru otomatis redirect ke Arumanis + membuka panduan tempel manual — ikuti langkah DevTools di bawah |
-| Redirect tapi gagal simpan | Pastikan sudah login Arumanis; coba cadangan paste manual |
+| Bookmarklet “bukan SPSE” | Klik bookmark **di tab** `spse.inaproc.id`, bukan di arumanis |
+| SPSE_SESSION tidak ditemukan / tak terbaca padahal sudah login | Cookie SPSE kemungkinan **HttpOnly** (wajar untuk session; JS memang tidak bisa baca). Bookmarklet versi baru otomatis redirect ke arumanis + membuka panduan tempel manual — ikuti langkah DevTools di bawah |
+| Redirect tapi gagal simpan | Pastikan sudah login arumanis; coba cadangan paste manual |
 | 401 session | Cookie kedaluwarsa; login ulang SPSE + bookmark lagi |
 | Staging kosong | Sync gagal / filter tahun anggaran |
 | Unmatched banyak | Nama paket beda; map manual atau promote draft |

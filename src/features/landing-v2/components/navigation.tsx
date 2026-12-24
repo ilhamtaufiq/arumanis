@@ -68,7 +68,7 @@ export function Navigation() {
         >
           {/* Logo */}
           <AnchorLink href="#" aria-label={copy.home} className="flex items-center gap-2 group">
-            <span className={`font-display tracking-tight transition-all duration-500 ${isScrolled ? "text-xl" : "text-2xl"}`}>Arumanis</span>
+            <span className={`font-display tracking-tight transition-all duration-500 ${isScrolled ? "text-xl" : "text-2xl"}`}>arumanis</span>
             <img
               src="/images/logo-arumanis-96.webp"
               alt=""

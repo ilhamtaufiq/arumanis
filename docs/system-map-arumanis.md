@@ -1,4 +1,4 @@
-# Peta Sistem Arumanis
+# Peta Sistem arumanis
 
 **Satu data air minum & sanitasi Kabupaten Cianjur** — peta arsitektur dari portal, API, panel lapangan, hingga integrasi eksternal.
 
@@ -16,13 +16,13 @@ flowchart TB
   end
 
   subgraph Clients["Klien aplikasi"]
-    PORTAL["Portal Arumanis<br/>React + BFF Bun<br/>arumanis.cianjur.space"]
+    PORTAL["Portal arumanis<br/>React + BFF Bun<br/>arumanis.cianjur.space"]
     PANEL["Panel Pengawasan Web<br/>/pengawasan<br/>React + BFF Bun"]
     MOBILE["Mobile Pengawasan<br/>Expo / React Native"]
   end
 
   subgraph Core["Inti platform"]
-    BFF["BFF Arumanis<br/>Hono · cookie session"]
+    BFF["BFF arumanis<br/>Hono · cookie session"]
     API["APIAMIS Laravel<br/>apiamis.cianjur.space"]
     DB[(MySQL)]
     REDIS[(Redis · Queue · Cache)]
@@ -74,7 +74,7 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-  subgraph FE["Portal Arumanis — www/bun"]
+  subgraph FE["Portal arumanis — www/bun"]
     R[TanStack Router<br/>src/routes]
     F[Feature UI<br/>src/features/*]
     A[Feature API]
@@ -128,10 +128,10 @@ flowchart TB
 
 | Klien | Path / host | Sesi | Ke APIAMIS |
 |-------|-------------|------|------------|
-| Portal Arumanis | `/` | `arumanis_session` (BFF) | Bearer via BFF |
+| Portal arumanis | `/` | `arumanis_session` (BFF) | Bearer via BFF |
 | Panel pengawasan | `/pengawasan` | cookie BFF pengawasan | Bearer via BFF |
 | Mobile pengawas | APK Expo | SecureStore | Bearer langsung |
-| SIPD (baca) | proxy BFF | sesi Arumanis + `SIPD_SERVICE_TOKEN` | tidak (ke SIPD Python) |
+| SIPD (baca) | proxy BFF | sesi arumanis + `SIPD_SERVICE_TOKEN` | tidak (ke SIPD Python) |
 | SPSE | server-side | cookie `SPSE_SESSION` di APIAMIS | via service procurement |
 
 ---
@@ -152,16 +152,16 @@ sequenceDiagram
   W-->>S: Isi cache Renja / rincian
   U->>P: Buka Penganggaran SIPD
   P->>B: GET renja / rincian
-  B->>B: Cek sesi Arumanis
+  B->>B: Cek sesi arumanis
   B->>S: Service token + cache API
   S-->>P: Data Renja (read-only)
-  Note over P: Match/link ke kegiatan & pekerjaan di Arumanis<br/>Tidak menulis balik ke SIPD
+  Note over P: Match/link ke kegiatan & pekerjaan di arumanis<br/>Tidak menulis balik ke SIPD
 ```
 
 | Arah | Isi |
 |------|-----|
-| SIPD → Arumanis | Cache Renja, rincian belanja (baca) |
-| Arumanis → SIPD | Tidak (sync sumber di UI SIPD) |
+| SIPD → arumanis | Cache Renja, rincian belanja (baca) |
+| arumanis → SIPD | Tidak (sync sumber di UI SIPD) |
 
 ---
 
@@ -192,8 +192,8 @@ sequenceDiagram
 
 | Arah | Isi |
 |------|-----|
-| SPSE → Arumanis | Paket, dokumen, match staging |
-| Arumanis → SPSE | Push data kontrak (opsional) |
+| SPSE → arumanis | Paket, dokumen, match staging |
+| arumanis → SPSE | Push data kontrak (opsional) |
 
 ---
 
@@ -201,7 +201,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-  META[Meta Graph API / Webhooks] <-->|token + webhook| BFF[BFF Arumanis<br/>server/instagram]
+  META[Meta Graph API / Webhooks] <-->|token + webhook| BFF[BFF arumanis<br/>server/instagram]
   BFF --> CACHE[(data/instagram cache)]
   BFF --> ADMIN[Admin UI /instagram]
   BFF --> LAND[Landing #instagram gallery]
@@ -297,7 +297,7 @@ flowchart TB
 
 ```text
 https://arumanis.cianjur.space/
-├── /                    → Portal Arumanis (SPA + BFF)
+├── /                    → Portal arumanis (SPA + BFF)
 ├── /pengawasan/*        → Panel pengawas (SPA terpisah, exclude SW)
 ├── /bff/*               → BFF portal (api, sipd, instagram, auth)
 └── (static / PWA)
@@ -313,7 +313,7 @@ https://spse.inaproc.id/cianjurkab  → SPSE LPSE
 
 | Repo lokal | Peran |
 |------------|--------|
-| `C:\laragon\www\bun` | Portal Arumanis + BFF |
+| `C:\laragon\www\bun` | Portal arumanis + BFF |
 | `C:\laragon\www\apiamis` | Backend APIAMIS |
 | `C:\laragon\www\pengawas` | Panel web + `apps/mobile` |
 
@@ -321,7 +321,7 @@ https://spse.inaproc.id/cianjurkab  → SPSE LPSE
 
 ## 7. Ringkasan arah integrasi
 
-| Sistem | Baca ke Arumanis | Tulis dari Arumanis | Titik sentuh UI |
+| Sistem | Baca ke arumanis | Tulis dari arumanis | Titik sentuh UI |
 |--------|:----------------:|:-------------------:|-----------------|
 | **SIPD** | ✓ Renja cache | ✗ | `/sipd-renja` |
 | **SPSE** | ✓ paket, dokumen | ✓ push kontrak | `/procurement-sync`, detail kontrak |

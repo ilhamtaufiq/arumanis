@@ -39,7 +39,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
                 </div>
                 <div className='relative z-10 text-center'>
                     <p className='font-display text-4xl font-bold tracking-tight text-foreground'>
-                        {appName || 'Arumanis'}
+                        {appName || 'arumanis'}
                     </p>
                     <p className='mt-2 text-sm text-muted-foreground'>
                         Air Minum & Sanitasi Kabupaten Cianjur

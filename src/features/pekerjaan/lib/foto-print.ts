@@ -248,7 +248,7 @@ function sharedStyles(orientation: 'portrait' | 'landscape'): string {
 function headerHtml(meta: FotoPrintMeta, extraLine?: string): string {
     return `
       <div class="doc-header">
-        <p class="brand">${escapeHtml(meta.watermark || 'Arumanis · Kabupaten Cianjur')}</p>
+        <p class="brand">${escapeHtml(meta.watermark || 'arumanis · Kabupaten Cianjur')}</p>
         <h1>Dokumentasi Foto Progress</h1>
         <div class="meta">
           <span><strong>Paket:</strong> ${escapeHtml(meta.paketName)}</span>
@@ -271,7 +271,7 @@ function runningHeadHtml(meta: FotoPrintMeta): string {
 function footerFixedHtml(meta: FotoPrintMeta): string {
     return `
       <div class="watermark">
-        <span>${escapeHtml(meta.watermark || 'Arumanis · Kabupaten Cianjur')} · Dokumentasi resmi progress lapangan</span>
+        <span>${escapeHtml(meta.watermark || 'arumanis · Kabupaten Cianjur')} · Dokumentasi resmi progress lapangan</span>
         <span>Halaman <span class="page-num"></span></span>
       </div>
     `
@@ -675,7 +675,7 @@ export async function downloadFotoPdf(
         doc.setFont('helvetica', 'normal')
         doc.setFontSize(8)
         doc.setTextColor(100)
-        doc.text(meta.watermark || 'Arumanis · Kabupaten Cianjur', margin, margin - 2)
+        doc.text(meta.watermark || 'arumanis · Kabupaten Cianjur', margin, margin - 2)
         doc.setTextColor(15)
         doc.setFont('helvetica', 'bold')
         doc.setFontSize(13)
@@ -705,7 +705,7 @@ export async function downloadFotoPdf(
         doc.setFontSize(7.5)
         doc.setTextColor(140)
         doc.text(
-            `${meta.watermark || 'Arumanis · Kabupaten Cianjur'} · Dokumentasi resmi progress lapangan`,
+            `${meta.watermark || 'arumanis · Kabupaten Cianjur'} · Dokumentasi resmi progress lapangan`,
             margin,
             pageH - 6,
         )

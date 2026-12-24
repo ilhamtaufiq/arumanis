@@ -103,7 +103,7 @@ function main() {
   }
 
   const header = [
-    '# Changelog Arumanis Platform',
+    '# Changelog arumanis Platform',
     '',
     `Platform version **${platformVersion}** — ${today}`,
     '',

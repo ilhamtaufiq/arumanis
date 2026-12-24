@@ -1,5 +1,5 @@
 /**
- * Ukur metrik efisiensi Arumanis dari data live (API + audit log).
+ * Ukur metrik efisiensi arumanis dari data live (API + audit log).
  *
  * Metodologi:
  * 1) SESUDAH (terukur sistem)
@@ -186,7 +186,7 @@ async function main() {
             ? 'rekonstruksi_proses_plus_artefak_repo_legacy'
             : 'rekonstruksi_proses_bidang_ams_pra_penerapan',
         catatan: legacy
-            ? 'Baseline diperkuat bukti kode publik: Database Sanitasi (sandb, 2022) dan AMS Pro (amspro, 2024–2025) — fragmentasi multi-aplikasi sebelum unifikasi Arumanis. Bukan stopwatch 2023; dihitung dari langkah lintas sistem + praktik Bidang AMS.'
+            ? 'Baseline diperkuat bukti kode publik: Database Sanitasi (sandb, 2022) dan AMS Pro (amspro, 2024–2025) — fragmentasi multi-aplikasi sebelum unifikasi arumanis. Bukan stopwatch 2023; dihitung dari langkah lintas sistem + praktik Bidang AMS.'
             : 'Bukan dari audit log (log baru aktif akhir Des 2025). Titik tengah rentang praktik manual.',
         rekap_spm_hari_kerja: {
             min: rekapLeg?.total_hari_kerja_min ?? 5,

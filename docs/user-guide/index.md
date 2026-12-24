@@ -1,4 +1,4 @@
-**ARUMANIS** (Air Minum & Sanitasi Cianjur) adalah sistem informasi untuk merencanakan, melaksanakan, mendokumentasikan, dan memantau program air minum & sanitasi.
+**arumanis** (Air Minum & Sanitasi Cianjur) adalah sistem informasi untuk merencanakan, melaksanakan, mendokumentasikan, dan memantau program air minum & sanitasi.
 
 Dokumentasi ini memakai **Fumadocs** di path `/docs` (bukan Docsify lama).
 
@@ -6,11 +6,11 @@ Dokumentasi ini memakai **Fumadocs** di path `/docs` (bukan Docsify lama).
 
 | Aplikasi | URL | Siapa |
 |----------|-----|--------|
-| **Arumanis Utama** | `/` (setelah login â†’ dashboard) | Admin, operator, PPTK, viewer |
+| **arumanis Utama** | `/` (setelah login â†’ dashboard) | Admin, operator, PPTK, viewer |
 | **Panel Pengawasan** | `/pengawasan/` | Pengawas / konsultan pengawas (SSO) |
 | **Puspen** | `/puspen` | Pusat pengendalian (KPI, progress, media) |
 
-Semua memakai akun **APIAMIS** yang sama. Panel pengawas **tidak punya form login sendiri** â€” masuk lewat Arumanis.
+Semua memakai akun **APIAMIS** yang sama. Panel pengawas **tidak punya form login sendiri** â€” masuk lewat arumanis.
 
 
 

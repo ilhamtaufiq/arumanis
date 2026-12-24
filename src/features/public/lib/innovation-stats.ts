@@ -141,7 +141,7 @@ export function formatGeneratedAtLabel(date: Date | null) {
 
 export function buildIntegrasiSesudahRows(m: InnovationMetrics): [string, string, string][] {
     return [
-        ['Sumber data SPAM & proyek', '4–6 format (Excel, PDF, WA, berkas fisik)', '1 platform — Arumanis + api amis'],
+        ['Sumber data SPAM & proyek', '4–6 format (Excel, PDF, WA, berkas fisik)', '1 platform — arumanis + api amis'],
         ['Unit SPAM terdigitalisasi', 'Tersebar per kecamatan', `${formatCount(m.units)} unit dalam satu basis data`],
         [
             `Rekapitulasi SPM air minum ${formatCount(m.desaWilayah)} desa`,
@@ -243,7 +243,7 @@ export function buildTujuanRows(m: InnovationMetrics): [string, string, string, 
 
 export function buildHasilUtamaRows(m: InnovationMetrics): [string, string, string, string][] {
     return [
-        ['H1', 'Platform Arumanis Utama', 'Dashboard, pekerjaan, SPAM, users, notifikasi, Ami AI', 'arumanis.cianjur.space'],
+        ['H1', 'Platform arumanis Utama', 'Dashboard, pekerjaan, SPAM, users, notifikasi, Ami AI', 'arumanis.cianjur.space'],
         ['H2', 'Panel Pengawasan Terintegrasi', 'Progress, foto GPS, laporan mingguan, tiket; SSO', 'Route /pengawasan/ — satu akun'],
         ['H3', 'Backend API (api amis)', 'REST API Laravel: data, validasi, role/permission', 'apiamis.cianjur.space'],
         [
@@ -269,7 +269,7 @@ export function buildHasilUtamaRows(m: InnovationMetrics): [string, string, stri
 export function buildManfaatVsHasilRows(m: InnovationMetrics): [string, string, string][] {
     return [
         ['Sifat', 'Perubahan kondisi / dampak yang dirasakan', 'Produk, sistem, atau data yang dihasilkan'],
-        ['Contoh 1', 'Rekapitulasi SPM air minum lebih cepat (< 1 hari)', `Platform Arumanis + API + database ${formatCount(m.units)} unit`],
+        ['Contoh 1', 'Rekapitulasi SPM air minum lebih cepat (< 1 hari)', `Platform arumanis + API + database ${formatCount(m.units)} unit`],
         [
             'Contoh 2',
             'Masyarakat lebih mudah memantau capaian layanan per desa tanpa login',

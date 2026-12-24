@@ -106,7 +106,7 @@ function createFumadocsDevPlugin(): Plugin {
       res.statusCode = 503
       res.setHeader("Content-Type", "text/html; charset=utf-8")
       res.end(`<!doctype html><html lang="id"><body style="font-family:system-ui;padding:2rem">
-        <h1>Arumanis Docs belum di-build</h1>
+        <h1>arumanis Docs belum di-build</h1>
         <p>Jalankan di terminal:</p>
         <pre style="background:#f4f4f4;padding:1rem;border-radius:8px">bun run docs:build</pre>
         <p>Lalu refresh halaman ini. Atau dev terpisah: <code>bun run docs:dev</code> → buka port docs-site.</p>
@@ -324,7 +324,7 @@ export default defineConfig({
         changeOrigin: true,
         ws: true,
       },
-      // Arumanis GIS (www/arumanis-gis) — Vite :3100, BFF :3101 via its own proxy
+      // arumanis GIS (www/arumanis-gis) — Vite :3100, BFF :3101 via its own proxy
       '/gis': {
         target: 'http://127.0.0.1:3100',
         changeOrigin: true,

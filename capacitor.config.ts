@@ -9,7 +9,7 @@ const serverUrl = process.env.CAPACITOR_SERVER_URL ?? 'https://arumanis.cianjur.
 
 const config: CapacitorConfig = {
     appId: 'space.cianjur.arumanis',
-    appName: 'Arumanis',
+    appName: 'arumanis',
     webDir: 'dist',
     server: serverUrl
         ? { url: serverUrl, cleartext: serverUrl.startsWith('http://') }

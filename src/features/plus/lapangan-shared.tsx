@@ -20,7 +20,7 @@ export function PenolakanAdminPlus({
                     Ke ringkasan arumanis+
                 </a>
                 <a className='plus-btn' href='/dashboard'>
-                    Kembali ke Arumanis
+                    Kembali ke arumanis
                 </a>
             </div>
         </section>

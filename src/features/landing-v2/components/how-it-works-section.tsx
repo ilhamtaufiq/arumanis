@@ -44,7 +44,7 @@ export function HowItWorksSection() {
             ))}
           </div>
           <div className="lg:sticky lg:top-32 self-start border border-background/10 p-8 lg:p-10">
-            <div className="flex items-center justify-between mb-10"><span className="text-xs font-mono uppercase tracking-[0.2em] text-background/40">flowchart.ts</span><span className="text-xs font-mono text-background/40">Arumanis / {activeStep + 1}.0</span></div>
+            <div className="flex items-center justify-between mb-10"><span className="text-xs font-mono uppercase tracking-[0.2em] text-background/40">flowchart.ts</span><span className="text-xs font-mono text-background/40">arumanis / {activeStep + 1}.0</span></div>
             <div className="flex flex-col items-center text-center gap-3">
               <div className="rounded-full border border-background/30 px-6 py-3 text-sm">{active.flow}</div>
               <div className="h-8 w-px bg-background/30" />

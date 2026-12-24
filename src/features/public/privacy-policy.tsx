@@ -10,19 +10,19 @@ export function PrivacyPolicy() {
     return (
         <LegalPageLayout
             title='Kebijakan Privasi'
-            subtitle='Cara Arumanis mengumpulkan, menggunakan, dan melindungi data Anda'
+            subtitle='Cara arumanis mengumpulkan, menggunakan, dan melindungi data Anda'
             icon={Shield}
             badge='Perlindungan Data'
             active='privacy'
         >
             <LegalCallout variant='important'>
-                Kebijakan ini berlaku untuk Arumanis utama, Panel Pengawasan, dan
-                layanan terkait yang menggunakan akun terpadu Arumanis.
+                Kebijakan ini berlaku untuk arumanis utama, Panel Pengawasan, dan
+                layanan terkait yang menggunakan akun terpadu arumanis.
             </LegalCallout>
 
             <LegalSection id='pendahuluan' title='1. Pendahuluan'>
 <p>
-                    Arumanis adalah project kolektif dengan sumber terbuka untuk
+                    arumanis adalah project kolektif dengan sumber terbuka untuk
                     mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur,
                     dan bukan kanal resmi Pemerintah Kabupaten Cianjur. Data yang
                     ditampilkan mengacu pada instansi terkait dan hanya dapat
@@ -41,7 +41,7 @@ export function PrivacyPolicy() {
                     (opendata.cianjurkab.go.id).
                 </p>
                 <p>
-                    Arumanis menghormati privasi pengguna dan berkomitmen melindungi
+                    arumanis menghormati privasi pengguna dan berkomitmen melindungi
                     data pribadi serta data operasional yang diproses dalam sistem.
                     Dokumen ini menjelaskan jenis data yang dikumpulkan, tujuan
                     pemrosesan, dasar akses, serta hak subjek data sesuai peraturan
@@ -106,7 +106,7 @@ export function PrivacyPolicy() {
 
             <LegalSection id='penyimpanan' title='6. Penyimpanan & Retensi'>
                 <p>
-                    Data disimpan pada infrastruktur Arumanis dengan kontrol akses
+                    Data disimpan pada infrastruktur arumanis dengan kontrol akses
                     berbasis peran. Retensi dibedakan menurut kategori data: data
                     operasional dan data penerima manfaat disimpan mengikuti kewajiban
                     arsip instansi terkait; data akun disimpan selama akun aktif; log
@@ -157,7 +157,7 @@ export function PrivacyPolicy() {
                     ]}
                 />
                 <p>
-                    Permintaan diajukan kepada administrator sistem Arumanis, yang
+                    Permintaan diajukan kepada administrator sistem arumanis, yang
                     akan memverifikasi identitas pemohon dan menindaklanjutinya
                     bersama instansi terkait sesuai kewenangan atas data tersebut.
                 </p>
@@ -182,9 +182,9 @@ export function PrivacyPolicy() {
             <LegalSection id='kontak' title='11. Kontak'>
                 <p>
                     Untuk pertanyaan privasi atau permintaan terkait data pribadi,
-                    hubungi administrator sistem Arumanis. Bidang Air Minum dan
+                    hubungi administrator sistem arumanis. Bidang Air Minum dan
                     Sanitasi Kabupaten Cianjur adalah unit terkait, bukan pemilik
-                    kanal resmi Arumanis; permintaan informasi publik diajukan melalui
+                    kanal resmi arumanis; permintaan informasi publik diajukan melalui
                     PPID Kabupaten Cianjur.
                 </p>
                 <p>

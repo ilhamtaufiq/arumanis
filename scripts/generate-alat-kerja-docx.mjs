@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Dokumen Alat Kerja Arumanis — mockup poster & Android
+ * Dokumen Alat Kerja arumanis — mockup poster & Android
  * Run: node scripts/generate-alat-kerja-docx.mjs
  */
 import fs from 'node:fs'
@@ -39,7 +39,7 @@ const WEB_PAGES = [
   {
     src: 'halaman landing page.png',
     mock: 'poster-landing.png',
-    title: 'Portal Publik Arumanis',
+    title: 'Portal Publik arumanis',
     subtitle: 'Capaian SPM air minum & sanitasi · peta interaktif per desa',
     desc:
       'Halaman informasi terbuka untuk masyarakat dan pemangku kepentingan. Menampilkan peta capaian, ringkasan indikator, dan tautan publikasi tanpa perlu login.',
@@ -50,7 +50,7 @@ const WEB_PAGES = [
     title: 'Halaman Masuk',
     subtitle: 'Satu pintu akses operator, TFL, dan admin',
     desc:
-      'Autentikasi terpusat ke APIAMIS melalui BFF Arumanis. Mendukung email/password dan Google SSO. Sesi disimpan sebagai cookie httpOnly.',
+      'Autentikasi terpusat ke APIAMIS melalui BFF arumanis. Mendukung email/password dan Google SSO. Sesi disimpan sebagai cookie httpOnly.',
   },
   {
     src: 'halaman dashboard arumanis.png',
@@ -89,7 +89,7 @@ const WEB_PAGES = [
 const MOBILE_PAGE = {
   src: 'tampilan arumanis pengawasn versi mobile.jpeg',
   mock: 'android-pengawasan.png',
-  title: 'Arumanis Pengawasan',
+  title: 'arumanis Pengawasan',
   subtitle: 'Aplikasi mobile Android · input lapangan',
   desc:
     'APK Expo (space.cianjur.pengawas) untuk pengawas dan konsultan di lapangan: dashboard paket, upload foto + GPS, tiket, notifikasi, dan antrean offline.',
@@ -174,7 +174,7 @@ function pageSection(children) {
         children: [
           new Paragraph({
             alignment: AlignmentType.RIGHT,
-            children: [tr('Alat Kerja Arumanis', { size: SIZE_SMALL, color: '666666' })],
+            children: [tr('Alat Kerja arumanis', { size: SIZE_SMALL, color: '666666' })],
           }),
         ],
       }),
@@ -208,7 +208,7 @@ async function main() {
     new Paragraph({
       alignment: AlignmentType.CENTER,
       spacing: { after: 200, line: 360, lineRule: 'auto' },
-      children: [tr('Platform Arumanis', { size: 36, color: '2E75B6' })],
+      children: [tr('Platform arumanis', { size: 36, color: '2E75B6' })],
     }),
     new Paragraph({
       alignment: AlignmentType.CENTER,
@@ -229,16 +229,16 @@ async function main() {
   const intro = [
     h1('Pengantar'),
     p(
-      'Dokumen ini memperkenalkan alat kerja digital Arumanis dalam format visual mirip pamflet. Setiap tangkapan layar dibungkus mockup poster (versi web) atau mockup perangkat Android (aplikasi pengawasan).',
+      'Dokumen ini memperkenalkan alat kerja digital arumanis dalam format visual mirip pamflet. Setiap tangkapan layar dibungkus mockup poster (versi web) atau mockup perangkat Android (aplikasi pengawasan).',
     ),
     p(
-      'Arumanis terdiri dari portal operator (web), panel pengawasan (/pengawasan), dan aplikasi mobile pengawas. Ketiganya terhubung ke APIAMIS sebagai sumber data tunggal.',
+      'arumanis terdiri dari portal operator (web), panel pengawasan (/pengawasan), dan aplikasi mobile pengawas. Ketiganya terhubung ke APIAMIS sebagai sumber data tunggal.',
     ),
     new Paragraph({ children: [new PageBreak()] }),
   ]
 
   const webBlocks = []
-  webBlocks.push(h1('1. Portal Arumanis (Web)'))
+  webBlocks.push(h1('1. Portal arumanis (Web)'))
   for (const page of WEB_PAGES) {
     const mockPath = path.join(MOCK, page.mock)
     webBlocks.push(h2(page.title))
@@ -257,7 +257,7 @@ async function main() {
   const mobileImg = mockupImage(path.join(MOCK, MOBILE_PAGE.mock), 400)
   const mobileBlocks = [
     new Paragraph({ children: [new PageBreak()] }),
-    h1('2. Arumanis Pengawasan (Mobile Android)'),
+    h1('2. arumanis Pengawasan (Mobile Android)'),
     p(MOBILE_PAGE.desc),
     ...(mobileImg ? [mobileImg] : []),
     p(`Gambar: ${MOBILE_PAGE.title} — mockup Android`, {

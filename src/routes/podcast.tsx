@@ -9,7 +9,7 @@ export const Route = createFileRoute('/podcast')({
 
 function PodcastRoute() {
     usePageSeo({
-        title: 'Arumanis Podcast — Air Minum dan Sanitasi Cianjur',
+        title: 'arumanis Podcast — Air Minum dan Sanitasi Cianjur',
         description:
             'Podcast mingguan Bahasa Indonesia seputar air minum dan sanitasi Kabupaten Cianjur, bersama Sani dan Munir, terbit tiap Senin pagi.',
         url:

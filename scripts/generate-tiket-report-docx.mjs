@@ -159,7 +159,7 @@ function screenshotBlock() {
           transformation: { width: 520, height: 292 },
           altText: {
             title: 'tiket-live',
-            description: 'Halaman daftar tiket Arumanis live',
+            description: 'Halaman daftar tiket arumanis live',
             name: 'tiket-live-01',
           },
         }),
@@ -257,7 +257,7 @@ function buildDoc(snapshot) {
 
   const children = [
     p('LAPORAN AUDIT FITUR TIKET', { center: true, bold: true, size: 32 }),
-    p('Arumanis — Portal Air Minum & Sanitasi', { center: true, size: SIZE_BODY }),
+    p('arumanis — Portal Air Minum & Sanitasi', { center: true, size: SIZE_BODY }),
     p('Kabupaten Cianjur', { center: true, size: SIZE_BODY }),
     p('Lingkungan: Produksi (Live)', { center: true, italics: true, size: SIZE_SMALL }),
     p(`URL: https://arumanis.cianjur.space/tiket`, { center: true, size: SIZE_SMALL }),
@@ -365,7 +365,7 @@ function buildDoc(snapshot) {
               new Paragraph({
                 alignment: AlignmentType.RIGHT,
                 children: [
-                  tr('Laporan Tiket Live — Arumanis', { size: SIZE_SMALL, color: '666666' }),
+                  tr('Laporan Tiket Live — arumanis', { size: SIZE_SMALL, color: '666666' }),
                 ],
               }),
             ],

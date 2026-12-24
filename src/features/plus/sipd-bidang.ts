@@ -24,7 +24,7 @@ export function bidangDariKodeSipd(input: {
     if (kode.startsWith('1.03')) {
         const sub = normalizeSyncText(input.sub_bidang)
         if (sub === 'air minum' || sub === 'sanitasi') return 'AMS'
-        // Cache SIPD tidak mengirim sub_bidang Arumanis; sinyal yang ada
+        // Cache SIPD tidak mengirim sub_bidang arumanis; sinyal yang ada
         // adalah nama bidang urusan induknya (dipakai juga inferSubBidang
         // pada sync klasik untuk mengisi sub_bidang kegiatan baru).
         if (inferSubBidang(input.nama_bidang_urusan)) return 'AMS'

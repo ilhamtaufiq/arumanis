@@ -153,7 +153,7 @@ function PackageLink({ item, prefix = '' }: { item: RekapPekerjaanItem; prefix?:
                 <Badge variant="destructive" className="ml-1 text-[10px] h-5 px-1.5 align-middle">Dibatalkan</Badge>
             )}
             {(item.sipd_links_count ?? 0) > 0 && (
-                <Badge variant="outline" className="ml-1 border-sky-500/40 bg-sky-500/10 text-[10px] h-5 px-1.5 align-middle text-sky-700 dark:text-sky-300" title={`Ditautkan ke ${item.sipd_links_count} baris rincian SIPD`}>Arumanis</Badge>
+                <Badge variant="outline" className="ml-1 border-sky-500/40 bg-sky-500/10 text-[10px] h-5 px-1.5 align-middle text-sky-700 dark:text-sky-300" title={`Ditautkan ke ${item.sipd_links_count} baris rincian SIPD`}>arumanis</Badge>
             )}
         </Link>
     )

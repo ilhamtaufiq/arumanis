@@ -1,4 +1,4 @@
-# Materi Presentasi Inovasi — Arumanis
+# Materi Presentasi Inovasi — arumanis
 
 **Aplikasi Satu Data Air Minum dan Sanitasi (Air Limbah) Kabupaten Cianjur**
 
@@ -33,13 +33,13 @@ Data live: snapshot 8 Juli 2026 (API apiamis.cianjur.space)
 | T5 | Mendukung transformasi digital SPBE program air minum & sanitasi | Adopsi pengguna; modul SSO | ≥ 80% pengguna target |
 | T6 | Menguatkan evaluasi kinerja unit SPAM desa (POKMAS, kapasitas, anggaran) | Profil unit lengkap; record achievement | ≥ 95% unit + ≥ 1 record/tahun |
 
-**Narasi tujuan:** Arumanis menjadi **satu sumber data (single source of truth)** penyelenggaraan air minum **dan** sanitasi air limbah Cianjur — dari aset unit SPAM/infrastruktur sanitasi dan capaian SPM hingga pelaksanaan dan pengawasan proyek — sejalan **SDGs 6**, **RPJMD 2025–2029**, dan **RISPAM**.
+**Narasi tujuan:** arumanis menjadi **satu sumber data (single source of truth)** penyelenggaraan air minum **dan** sanitasi air limbah Cianjur — dari aset unit SPAM/infrastruktur sanitasi dan capaian SPM hingga pelaksanaan dan pengawasan proyek — sejalan **SDGs 6**, **RPJMD 2025–2029**, dan **RISPAM**.
 
 ---
 
 ## 2. Kondisi Sebelum dan Sesudah (didukung data)
 
-### 2.1 Sebelum Arumanis (Era Manual/Fragmentasi)
+### 2.1 Sebelum arumanis (Era Manual/Fragmentasi)
 
 | Proses | Kondisi | Waktu |
 |--------|---------|-------|
@@ -54,11 +54,11 @@ Data live: snapshot 8 Juli 2026 (API apiamis.cianjur.space)
 | Ekspor laporan PDF/Excel | Rekapitulasi manual | **1–2 hari per periode** |
 | Koordinasi pengawas–kantor | Telepon/WA tanpa jejak audit | Tidak terlacak |
 
-### 2.2 Sesudah Arumanis (Terintegrasi, Real-Time, Terukur)
+### 2.2 Sesudah arumanis (Terintegrasi, Real-Time, Terukur)
 
 | Proses | Kondisi | Waktu | Perubahan |
 |--------|---------|-------|-----------|
-| Sumber data SPAM & proyek | **1 platform terintegrasi** (Arumanis + apiamis) | — | 4→1 sumber |
+| Sumber data SPAM & proyek | **1 platform terintegrasi** (arumanis + apiamis) | — | 4→1 sumber |
 | Rekapitulasi capaian SPM 365 desa | Agregasi otomatis via API | **< 1 hari** (median **2,3 detik**) | **98,7% lebih cepat** |
 | Unit SPAM terdigitalisasi | **364 unit** satu basis data | — | < 50% → **99,7%** cakupan desa |
 | Infrastruktur sanitasi (SPALDT/SPALDS/IPLT) | **167 unit** terdata + pemanfaat | — | Tersebar → terpusat |
@@ -92,7 +92,7 @@ Efisiensi:                      42,9%
 
 ### 3.1 Perbandingan dengan Inovasi Sejenis
 
-| Aspek | Sistem Konvensional / Sejenis | **Arumanis** |
+| Aspek | Sistem Konvensional / Sejenis | **arumanis** |
 |-------|-------------------------------|--------------|
 | Cakupan fungsi | Fokus tunggal (hanya SPAM air minum, atau hanya sanitasi, atau hanya monitoring) | **Satu data**: air minum, sanitasi air limbah, aset, proyek, pengawasan |
 | Arsitektur | Monolith atau spreadsheet terpusat | **React SPA + Laravel API** — skalabel, terpisah |
@@ -120,8 +120,8 @@ Efisiensi:                      42,9%
 
 | # | Hasil | Data |
 |---|-------|------|
-| H1 | Platform Arumanis Utama | Produksi: `arumanis.cianjur.space` |
-| H2 | Panel Pengawasan Terintegrasi | Route `/pengawasan` — SSO dari Arumanis |
+| H1 | Platform arumanis Utama | Produksi: `arumanis.cianjur.space` |
+| H2 | Panel Pengawasan Terintegrasi | Route `/pengawasan` — SSO dari arumanis |
 | H3 | Backend API (apiamis) | Produksi: `apiamis.cianjur.space` |
 | H4 | Basis Data Terintegrasi SPAM–SPM & Sanitasi | **364 unit** · **167 infra sanitasi** · **512 achievement** · **365 desa** |
 | H5 | Halaman Publik Capaian SPM | Peta choropleth 365 desa, akses 24/7 tanpa login |

@@ -285,7 +285,7 @@ export function buildOverviewSvg() {
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="200" viewBox="0 0 720 200">
   <rect width="100%" height="100%" fill="#fff"/>
   <rect x="24" y="36" width="190" height="90" rx="8" fill="#5B9BD5" stroke="#000"/>
-  <text x="119" y="72" text-anchor="middle" fill="#fff" font-family="Arial" font-size="13" font-weight="bold">Arumanis (Kantor)</text>
+  <text x="119" y="72" text-anchor="middle" fill="#fff" font-family="Arial" font-size="13" font-weight="bold">arumanis (Kantor)</text>
   <text x="119" y="94" text-anchor="middle" fill="#fff" font-family="Arial" font-size="11">Kegiatan → Pekerjaan</text>
   <text x="119" y="112" text-anchor="middle" fill="#fff" font-family="Arial" font-size="11">Kontrak → Assign</text>
   <rect x="265" y="36" width="190" height="90" rx="8" fill="#70AD47" stroke="#000"/>

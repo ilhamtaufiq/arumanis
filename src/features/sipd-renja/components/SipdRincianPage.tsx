@@ -184,7 +184,7 @@ export function SipdRincianPage() {
     const rows = orEmpty(rincianQuery.data?.data as SipdRincianRow[] | undefined)
     const syncedAt = rincianQuery.data?.synced_at
 
-    // Master desa Arumanis untuk mencocokkan lokasi di teks SIPD menjadi kolom Desa dan Kecamatan.
+    // Master desa arumanis untuk mencocokkan lokasi di teks SIPD menjadi kolom Desa dan Kecamatan.
     const masterDesaQuery = useQuery({
         queryKey: ['sipd-renja', 'master-desa'],
         queryFn: getMasterDesaUntukSipd,
@@ -512,7 +512,7 @@ export function SipdRincianPage() {
                                             Kecamatan
                                         </TableHead>
                                         <TableHead rowSpan={2} className="min-w-[130px] align-bottom">
-                                            Status Arumanis
+                                            Status arumanis
                                         </TableHead>
                                         <TableHead rowSpan={2} className="min-w-[120px] align-bottom">
                                             Rekening

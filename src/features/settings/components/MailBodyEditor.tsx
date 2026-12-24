@@ -106,7 +106,7 @@ function EmailPreviewFrame({
                         className="text-2xl font-extrabold tracking-tight"
                         style={{ color: palette.primary }}
                     >
-                        {appName || 'Arumanis'}
+                        {appName || 'arumanis'}
                     </div>
                 )}
                 <p
@@ -140,14 +140,14 @@ function EmailPreviewFrame({
                 }}
             >
                 <p className="text-sm font-bold" style={{ color: palette.primaryDark }}>
-                    {appName || 'Arumanis'}
+                    {appName || 'arumanis'}
                 </p>
                 <p style={{ color: palette.onSurface }}>
                     Pesan ini dikirim secara otomatis oleh sistem{' '}
-                    <strong style={{ color: palette.primaryDark }}>{appName || 'Arumanis'}</strong>. Harap tidak
+                    <strong style={{ color: palette.primaryDark }}>{appName || 'arumanis'}</strong>. Harap tidak
                     membalas email ini.
                 </p>
-                <p>© {new Date().getFullYear()} {appName || 'Arumanis'}. Seluruh hak cipta dilindungi.</p>
+                <p>© {new Date().getFullYear()} {appName || 'arumanis'}. Seluruh hak cipta dilindungi.</p>
             </div>
         </div>
     );

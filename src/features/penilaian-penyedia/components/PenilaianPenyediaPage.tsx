@@ -28,7 +28,7 @@ function waktu(iso: string) {
     return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' })
 }
 
-/** Paket Arumanis yang belum (atau sudah) dinilai PPK, dicocokkan dengan dashboard INAPROC. */
+/** Paket arumanis yang belum (atau sudah) dinilai PPK, dicocokkan dengan dashboard INAPROC. */
 export function PenilaianPenyediaPage() {
     const qc = useQueryClient()
     const { tahunAnggaran } = useAppSettingsValues()
@@ -70,7 +70,7 @@ export function PenilaianPenyediaPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <Heading
                     title="Penilaian Penyedia"
-                    description={`TA ${tahunAnggaran} · Paket Arumanis dicocokkan dengan penilaian PPK di INAPROC.`}
+                    description={`TA ${tahunAnggaran} · Paket arumanis dicocokkan dengan penilaian PPK di INAPROC.`}
                 />
                 <Button variant="outline" size="sm" onClick={perbarui} disabled={menyegarkan || daftar.isFetching}>
                     <RefreshCw className={cn('mr-1.5 h-4 w-4', menyegarkan && 'animate-spin')} />

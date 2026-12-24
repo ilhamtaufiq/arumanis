@@ -54,14 +54,14 @@ export function pesanErrorSipd(error: unknown): { judul: string; saran: string }
     const code = data?.code
     if (data?.cloudflare_error) {
         return {
-            judul: 'Server Arumanis tidak merespons ke Cloudflare (502).',
-            saran: 'Periksa runtime env BFF Arumanis dan service SIPD (SIPD_SERVICE_TOKEN harus sama, SIPD_BASE_URL mengarah ke sipd-lite), lalu redeploy kedua service.',
+            judul: 'Server arumanis tidak merespons ke Cloudflare (502).',
+            saran: 'Periksa runtime env BFF arumanis dan service SIPD (SIPD_SERVICE_TOKEN harus sama, SIPD_BASE_URL mengarah ke sipd-lite), lalu redeploy kedua service.',
         }
     }
     if (code === 'SIPD_SERVICE_TOKEN_MISSING') {
         return {
-            judul: 'SIPD_SERVICE_TOKEN belum dikonfigurasi di server Arumanis.',
-            saran: 'Tambahkan SIPD_SERVICE_TOKEN yang sama di runtime env BFF Arumanis dan service SIPD, lalu redeploy.',
+            judul: 'SIPD_SERVICE_TOKEN belum dikonfigurasi di server arumanis.',
+            saran: 'Tambahkan SIPD_SERVICE_TOKEN yang sama di runtime env BFF arumanis dan service SIPD, lalu redeploy.',
         }
     }
     if (
@@ -80,7 +80,7 @@ export function pesanErrorSipd(error: unknown): { judul: string; saran: string }
     if (apiError && (apiError.status === 401 || apiError.status === 503)) {
         return {
             judul: 'Sesi tidak valid atau akses SIPD ditolak.',
-            saran: 'Coba masuk ulang dan pastikan sesi Arumanis masih aktif.',
+            saran: 'Coba masuk ulang dan pastikan sesi arumanis masih aktif.',
         }
     }
     return {

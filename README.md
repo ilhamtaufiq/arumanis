@@ -1,10 +1,10 @@
-<img src="public/arumanis.svg" alt="Arumanis" width="72" />
+<img src="public/arumanis.svg" alt="arumanis" width="72" />
 
-# Arumanis
+# arumanis
 
-Arumanis adalah project kolektif dengan sumber terbuka untuk mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur, dan bukan kanal resmi Pemerintah Kabupaten Cianjur. Data yang ditampilkan mengacu pada instansi terkait dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan instansi tersebut. Data yang belum diterbitkan untuk publik tidak diperkenankan disebarluaskan tanpa izin instansi terkait. Permintaan informasi publik diajukan melalui [PPID Kabupaten Cianjur](https://ppid.cianjurkab.go.id/), sedangkan dataset yang telah diterbitkan untuk publik tersedia melalui [Open Data Kabupaten Cianjur](https://opendata.cianjurkab.go.id/).
+arumanis adalah project kolektif dengan sumber terbuka untuk mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur, dan bukan kanal resmi Pemerintah Kabupaten Cianjur. Data yang ditampilkan mengacu pada instansi terkait dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan instansi tersebut. Data yang belum diterbitkan untuk publik tidak diperkenankan disebarluaskan tanpa izin instansi terkait. Permintaan informasi publik diajukan melalui [PPID Kabupaten Cianjur](https://ppid.cianjurkab.go.id/), sedangkan dataset yang telah diterbitkan untuk publik tersedia melalui [Open Data Kabupaten Cianjur](https://opendata.cianjurkab.go.id/).
 
-Repo ini berisi portal Arumanis (frontend React dan BFF Bun/Hono) untuk perencanaan, pelaksanaan, dan pemantauan program air minum, sanitasi, perumahan, serta bangunan gedung; data dan otorisasi dikelola backend [APIAMIS](https://github.com/ilhamtaufiq/apiamis).
+Repo ini berisi portal arumanis (frontend React dan BFF Bun/Hono) untuk perencanaan, pelaksanaan, dan pemantauan program air minum, sanitasi, perumahan, serta bangunan gedung; data dan otorisasi dikelola backend [APIAMIS](https://github.com/ilhamtaufiq/apiamis).
 
 Produksi: [arumanis.cianjur.space](https://arumanis.cianjur.space) · Panduan pengguna: [arumanis.cianjur.space/docs](https://arumanis.cianjur.space/docs) · Catatan perubahan: [CHANGELOG.md](CHANGELOG.md)
 
@@ -159,4 +159,4 @@ Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk alur branch, verifikasi lokal, dan
 
 ## Lisensi
 
-[MIT](LICENSE). Lisensi MIT mencakup kode, bukan data, kredensial, domain, atau nama dan logo Arumanis. Daftar dependensi pihak ketiga beserta lisensinya ada di [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). Lisensi MIT mencakup kode, bukan data, kredensial, domain, atau nama dan logo arumanis. Daftar dependensi pihak ketiga beserta lisensinya ada di [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

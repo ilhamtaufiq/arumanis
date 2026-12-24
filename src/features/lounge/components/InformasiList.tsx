@@ -172,7 +172,7 @@ export function InformasiList({
             ) : (
                 <section
                     className="space-y-4 rounded-3xl border border-primary/25 bg-primary/[0.04] p-4 shadow-sm sm:p-5"
-                    aria-label="Informasi Arumanis"
+                    aria-label="Informasi arumanis"
                 >
                     <div className="space-y-1.5">
                         <div className="flex items-center gap-2.5">
@@ -180,7 +180,7 @@ export function InformasiList({
                                 <Megaphone className="h-5 w-5" aria-hidden />
                             </span>
                             <h2 className="text-lg font-bold tracking-tight">
-                                Informasi Arumanis
+                                Informasi arumanis
                             </h2>
                         </div>
                         <p className="text-sm leading-relaxed text-muted-foreground">

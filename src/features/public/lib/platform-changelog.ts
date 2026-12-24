@@ -54,7 +54,7 @@ export const LINEAGE_ERAS: LineageEra[] = [
     },
     {
         id: 'platform',
-        name: 'Arumanis Platform — Operasional',
+        name: 'arumanis Platform — Operasional',
         repoUrl: 'https://github.com/ilhamtaufiq/arumanis',
         repoLabel: 'arumanis + apiamis + pengawas',
         period: '2025 — sekarang',
@@ -81,7 +81,7 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
                 { scope: 'penomoran', text: 'Penomoran satu pintu dengan reset per tahun anggaran', date: '2026-12-17' },
                 { scope: 'ekstrak', text: 'Ekstrak Dokumen terpadu dan import nego/RAB dari hasil pindai', date: '2026-12-15' },
                 { scope: 'plus', text: 'arumanis+ tiga bidang (AMS, PKP, Bangtah) dengan akses sesuai penugasan bidang', date: '2026-12-14' },
-                { scope: 'podcast', text: 'Halaman podcast Arumanis dengan feed episode', date: '2026-12-14' },
+                { scope: 'podcast', text: 'Halaman podcast arumanis dengan feed episode', date: '2026-12-14' },
             ],
             apiamis: [
                 { scope: 'keamanan', text: 'Pengerasan otorisasi fail-closed dan guard berkas privat', date: '2026-12-16' },
@@ -177,7 +177,7 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
                 { text: 'Dashboard stats dan pengaturan aplikasi', date: '2025-12' },
             ],
             pengawas: [
-                { text: 'Panel pengawasan dengan SSO dari Arumanis', date: '2025-12' },
+                { text: 'Panel pengawasan dengan SSO dari arumanis', date: '2025-12' },
                 { text: 'Detail pekerjaan, matrix penerima, dan ekstraksi GPS', date: '2025-12' },
             ],
         },
@@ -185,7 +185,7 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
 ]
 
 export const REPO_LINKS = [
-    { id: 'arumanis', label: 'Arumanis (frontend)', url: 'https://github.com/ilhamtaufiq/arumanis' },
+    { id: 'arumanis', label: 'arumanis (frontend)', url: 'https://github.com/ilhamtaufiq/arumanis' },
     { id: 'apiamis', label: 'APIAMIS (backend)', url: 'https://github.com/ilhamtaufiq/apiamis' },
     { id: 'pengawas', label: 'Pengawas (lapangan)', url: 'https://github.com/ilhamtaufiq/arumanis-pengawasan' },
 ] as const

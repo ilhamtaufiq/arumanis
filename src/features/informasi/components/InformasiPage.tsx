@@ -57,7 +57,7 @@ export default function InformasiPage() {
                         <Megaphone className="h-5 w-5" aria-hidden />
                     </span>
                     <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Informasi Arumanis</h1>
+                        <h1 className="text-2xl font-semibold tracking-tight">Informasi arumanis</h1>
                         <p className="mt-1 max-w-xl text-sm text-muted-foreground">
                             Pengumuman, fitur baru, dan jadwal pemeliharaan sistem.
                             {isAdmin && ' Informasi bertanda Publik juga muncul sebagai modal untuk pengunjung halaman depan.'}

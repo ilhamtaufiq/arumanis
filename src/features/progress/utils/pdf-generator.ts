@@ -72,7 +72,7 @@ interface GeneratePdfProps {
     fileName?: string
     /** Logo AMS di kop (default: false) */
     showLogoAms?: boolean
-    /** Logo Arumanis di kop (default: false) */
+    /** Logo arumanis di kop (default: false) */
     showLogoArumanis?: boolean
 }
 
@@ -661,7 +661,7 @@ function drawLaporanMingguanCover(
     doc.setFontSize(7)
     doc.setTextColor(...COLORS.muted)
     doc.text(
-        'Dokumen ini dihasilkan dari aplikasi Arumanis · Bidang Air Minum dan Sanitasi · Disperkim Cianjur',
+        'Dokumen ini dihasilkan dari aplikasi arumanis · Bidang Air Minum dan Sanitasi · Disperkim Cianjur',
         centerX,
         pageH - 6,
         { align: 'center' },

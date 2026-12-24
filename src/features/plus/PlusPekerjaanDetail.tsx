@@ -424,7 +424,7 @@ export function PlusPekerjaanDetail({ id }: { id: string }) {
                 <span className='pd-actions'>
                     <a className='plus-btn' href={`/plus/progres/${d.id}`}>Input progres lapangan</a>
                     <a className='plus-btn' href={`/pekerjaan/${d.id}`}>
-                        Buka di Arumanis klasik <ExternalLink size={14} aria-hidden='true' />
+                        Buka di arumanis klasik <ExternalLink size={14} aria-hidden='true' />
                     </a>
                 </span>
             </nav>
