@@ -38,6 +38,7 @@ import {
     Gauge,
     StickyNote,
     ScanText,
+    Sparkles,
 } from 'lucide-react'
 import { type SidebarData } from '../type'
 
@@ -461,6 +462,12 @@ export const sidebarData: SidebarData = {
         {
             title: 'Pengaturan',
             items: [
+                {
+                    title: 'Asisten AI',
+                    url: '/asisten',
+                    icon: Sparkles,
+                    menuKey: 'asisten_ai',
+                },
                 {
                     title: 'Audit Trail',
                     url: '/audit-logs',

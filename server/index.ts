@@ -39,6 +39,8 @@ const API_BASE = (
 ).replace(/\/$/, '')
 const ONLYOFFICE_BASE = (Bun.env.ONLYOFFICE_DOCUMENT_SERVER_URL || 'https://office.cianjur.space').replace(/\/$/, '')
 const PORT = Number(Bun.env.PORT || '8787')
+const HERMES_A2A_URL = (Bun.env.HERMES_A2A_URL || '').replace(/\/$/, '')
+const HERMES_A2A_TOKEN = Bun.env.HERMES_A2A_TOKEN || ''
 
 if (isLikelyMisconfiguredApiBase(API_BASE)) {
   console.error(
@@ -235,6 +237,92 @@ app.post('/bff/auth/handoff', async (c) => {
   }
 
   return c.json(payload)
+})
+
+app.post('/bff/chat', async (c) => {
+  const token = getCookie(c, SESSION_COOKIE)
+  if (!token) {
+    return c.json({ message: 'Unauthenticated' }, 401)
+  }
+  const verified = await verifyToken(token)
+  if (!verified.ok || !verified.user) {
+    return c.json({ message: 'Sesi tidak valid' }, 401)
+  }
+  const roles = (verified.user as { roles?: unknown }).roles
+  const isAdmin = Array.isArray(roles) && roles.some((r) =>
+    (typeof r === 'string' ? r : (r as { name?: string })?.name) === 'admin')
+  if (!isAdmin) {
+    return c.json({ message: 'Fitur asisten khusus admin.' }, 403)
+  }
+  if (!HERMES_A2A_URL || !HERMES_A2A_TOKEN) {
+    return c.json({ message: 'Asisten belum dikonfigurasi di server.' }, 503)
+  }
+
+  const body = await safeJsonBody(c)
+  const message = typeof body?.message === 'string' ? body.message.trim() : ''
+  if (!message) {
+    return c.json({ message: 'Pesan wajib diisi.' }, 400)
+  }
+  if (message.length > 4000) {
+    return c.json({ message: 'Pesan maksimal 4000 karakter.' }, 400)
+  }
+  const contextId = typeof body?.contextId === 'string' && body.contextId.trim()
+    ? body.contextId.trim()
+    : null
+
+  const rpc = {
+    jsonrpc: '2.0',
+    id: crypto.randomUUID(),
+    method: 'message/send',
+    params: {
+      message: {
+        role: 'user',
+        parts: [{ kind: 'text', text: message }],
+        messageId: crypto.randomUUID(),
+      },
+      ...(contextId ? { contextId } : {}),
+    },
+  }
+
+  try {
+    const response = await fetch(`${HERMES_A2A_URL}/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${HERMES_A2A_TOKEN}`,
+      },
+      body: JSON.stringify(rpc),
+      signal: AbortSignal.timeout(180_000),
+    })
+    const payload = await safeParseResponse(response) as {
+      error?: { message?: string }
+      result?: {
+        contextId?: string
+        status?: { state?: string; message?: { parts?: Array<{ text?: string }> } }
+        artifacts?: Array<{ parts?: Array<{ text?: string }> }>
+      }
+    }
+    if (!response.ok) {
+      console.error('[BFF] Hermes chat HTTP error:', response.status)
+      return c.json({ message: `Asisten mengembalikan HTTP ${response.status}.` }, 502)
+    }
+    if (payload?.error) {
+      return c.json({ message: payload.error.message || 'Asisten menolak permintaan.' }, 502)
+    }
+    const result = payload?.result ?? {}
+    const parts = result.status?.message?.parts
+      ?? result.artifacts?.flatMap((a) => a.parts ?? [])
+      ?? []
+    const reply = parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('\n').trim()
+    return c.json({
+      reply,
+      contextId: result.contextId ?? contextId,
+      state: result.status?.state ?? null,
+    })
+  } catch (error) {
+    console.error('[BFF] Hermes chat failed:', error)
+    return c.json({ message: 'Asisten tidak dapat dihubungi.' }, 502)
+  }
 })
 
 app.post('/bff/ai/test-connection', async (c) => {
