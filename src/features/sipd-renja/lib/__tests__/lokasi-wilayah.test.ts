@@ -55,6 +55,8 @@ describe('adalahAkunLokasi', () => {
     })
 
     it('rekening lain dan nilai kosong ditolak', () => {
+        // Varian Pihak Ketiga terklasifikasi Fisik, tetapi tidak diisi desa/kecamatan.
+        expect(adalahAkunLokasi('Belanja Barang untuk Dijual/Diserahkan kepada Pihak Ketiga/Pihak Lain')).toBe(false)
         expect(adalahAkunLokasi('Belanja Barang Operasional')).toBe(false)
         expect(adalahAkunLokasi('Belanja Modal Peralatan')).toBe(false)
         expect(adalahAkunLokasi(null)).toBe(false)

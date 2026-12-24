@@ -134,6 +134,28 @@ describe('daftar penunjang lintas sub kegiatan', () => {
         expect(perjalanan).toMatchObject({ status: 'belum', realisasi: 0 })
     })
 
+    it('barang diserahkan pihak ketiga tidak masuk daftar penunjang', () => {
+        const denganFisik = buatDaftarPenunjang(
+            [
+                {
+                    item: itemA,
+                    rows: [
+                        ...rowsA,
+                        {
+                            id_rinci_sub_bl: 4,
+                            subs_bl_teks: 'Pipa diserahkan ke KPSPAM',
+                            kode_akun: '5.1.02.01.001.00040',
+                            nama_akun: 'Belanja Barang untuk Dijual/Diserahkan kepada Pihak Ketiga/Pihak Lain',
+                            total_harga: 8000,
+                        },
+                    ],
+                },
+            ],
+            agregat,
+        )
+        expect(denganFisik.map((d) => d.idRinciSubBl)).toEqual([1, 3])
+    })
+
     it('ringkasan daftar', () => {
         const ringkasan = ringkasDaftarPenunjang(daftar)
         expect(ringkasan).toMatchObject({ pagu: 3500, realisasi: 1100, sisa: 2400, jumlahItem: 3 })
