@@ -1,0 +1,130 @@
+/* ---- Aru, maskot arumanis (landing melayang + halaman masuk) ----
+   Gerak idle per pose murni CSS; klik mengganti pose (pop + sparkle).
+   Tanpa label terlihat: isyarat klik hanya kursor dan hover/fokus. */
+.aru-button {
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .aru-button:hover {
+    scale: 1.06;
+  }
+}
+.aru-button:active {
+  scale: 0.96;
+}
+
+.aru-shadow {
+  animation: aru-shadow 2.4s ease-in-out infinite;
+}
+@keyframes aru-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.9; }
+  50% { transform: scaleX(0.82); opacity: 0.6; }
+}
+
+/* Pop singkat setiap pose berganti */
+.aru-pop {
+  animation: aru-pop 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+@keyframes aru-pop {
+  0% { transform: scale(0.82) rotate(-4deg); }
+  60% { transform: scale(1.08) rotate(2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Semburan sparkle kecil saat klik */
+.aru-burst-sparkle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  background: #ffde59;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: aru-burst 0.6s ease-out forwards;
+}
+@keyframes aru-burst {
+  0% {
+    transform: rotate(var(--aru-angle)) translateY(0) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--aru-angle)) translateY(-72px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* Gerak idle khas tiap pose */
+.aru-motion {
+  transform-origin: 50% 92%;
+  will-change: transform;
+}
+.aru-motion-float { animation: aru-float 2.4s ease-in-out infinite; }
+.aru-motion-jump { animation: aru-jump 1.1s ease-in-out infinite; }
+.aru-motion-sway { animation: aru-sway 2.8s ease-in-out infinite; }
+.aru-motion-tremble { animation: aru-tremble 0.45s linear infinite; }
+.aru-motion-nod { animation: aru-nod 3.2s ease-in-out infinite; }
+.aru-motion-shake { animation: aru-shake 0.9s ease-in-out infinite; }
+.aru-motion-pulse { animation: aru-pulse 1.6s ease-in-out infinite; }
+.aru-motion-droop { animation: aru-droop 3.4s ease-in-out infinite; }
+.aru-motion-rock { animation: aru-rock 1.8s ease-in-out infinite; }
+.aru-motion-waddle { animation: aru-waddle 1.2s ease-in-out infinite; }
+
+@keyframes aru-float {
+  0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  50% { transform: translateY(-10px) scale(0.99, 1.02) rotate(1.5deg); }
+}
+@keyframes aru-jump {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.94); }
+  35% { transform: translateY(-22px) scale(0.97, 1.05) rotate(-2deg); }
+  65% { transform: translateY(-18px) scale(0.98, 1.04) rotate(2deg); }
+}
+@keyframes aru-sway {
+  0%, 100% { transform: translateX(-4px) rotate(-2.5deg); }
+  50% { transform: translateX(4px) translateY(-5px) rotate(2.5deg); }
+}
+@keyframes aru-tremble {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-2px) rotate(-1deg); }
+  75% { transform: translateX(2px) rotate(1deg); }
+}
+@keyframes aru-nod {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(6px) rotate(3.5deg) scale(1, 0.99); }
+}
+@keyframes aru-shake {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(2.5deg) scale(1.02, 0.98); }
+}
+@keyframes aru-pulse {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.05) translateY(-4px); }
+  55% { transform: scale(1.01); }
+}
+@keyframes aru-droop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(7px) rotate(2deg) scale(1, 0.985); }
+}
+@keyframes aru-rock {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(3deg) translateY(-5px); }
+}
+@keyframes aru-waddle {
+  0%, 100% { transform: translateX(-7px) translateY(0) rotate(-4deg); }
+  50% { transform: translateX(7px) translateY(-8px) rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aru-button,
+  .aru-shadow,
+  .aru-pop,
+  .aru-motion,
+  .aru-burst-sparkle {
+    animation: none;
+    transition: none;
+  }
+  .aru-burst-sparkle {
+    display: none;
+  }
+}
