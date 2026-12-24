@@ -75,15 +75,24 @@ export interface SpsePackageDocument {
     doc_type: string;
 }
 
+export interface SpseBerkasImport {
+    id: number;
+    jenis_dokumen: string;
+    pekerjaan_id: number;
+    /** Kontrak pemilik berkas (shared konsolidasi); null bila tidak terikat kontrak. */
+    kontrak_id?: number | null;
+    berkas_url: string;
+}
+
 export interface SpseDocumentImportResult {
     index: number;
     status: 'imported' | 'failed';
     url: string;
     reason?: string;
-    berkas?: {
-        id: number;
-        jenis_dokumen: string;
-        pekerjaan_id: number;
-        berkas_url: string;
-    };
+    /** true = dilewati dedupe backend karena berkas yang sama sudah ada. */
+    dilewati?: boolean;
+    alasan_dilewati?: string | null;
+    /** Berkas hasil import; bila dilewati, berkas existing yang sudah ada. */
+    data?: SpseBerkasImport;
+    berkas?: SpseBerkasImport;
 }

@@ -22,6 +22,10 @@ import {
     summarizeSpseBulkImport,
     type SpseBulkImportStatus,
 } from '@/features/procurement-sync/lib/spse-bulk-import';
+import {
+    PESAN_TIDAK_SHARED,
+    ringkasHasilImportSpse,
+} from '@/features/procurement-sync/lib/spse-import-hasil';
 import { getApiErrorMessage } from '@/lib/api-error-message';
 import type { ProcurementStagingPaket } from '@/features/procurement-sync/types';
 
@@ -34,7 +38,13 @@ interface BulkEntry {
     status: SpseBulkImportStatus;
     imported: number;
     failed: number;
+    /** Berkas dilewati dedupe backend karena sudah ada. */
+    skippedFiles: number;
+    /** Berkas hasil import yang tidak terikat kontrak (tidak shared). */
+    tidakShared: number;
     message: string | null;
+    /** Peringatan tidak shared / alasan dilewati, tampil walau berhasil. */
+    warning: string | null;
 }
 
 interface SpseBulkDocumentImportDialogProps {
@@ -58,6 +68,7 @@ function statusBadge(entry: BulkEntry, phase: Phase) {
             <Badge>
                 <CheckCircle2 className="mr-1 h-3 w-3" />
                 Berhasil ({entry.imported} berkas
+                {entry.skippedFiles > 0 ? `, ${entry.skippedFiles} dilewati` : ''}
                 {entry.failed > 0 ? `, ${entry.failed} gagal` : ''})
             </Badge>
         );
@@ -74,7 +85,7 @@ function statusBadge(entry: BulkEntry, phase: Phase) {
         return (
             <Badge variant="outline">
                 <CircleSlash className="mr-1 h-3 w-3" />
-                Dilewati
+                Dilewati{entry.skippedFiles > 0 ? ` (${entry.skippedFiles} berkas sudah ada)` : ''}
             </Badge>
         );
     }
@@ -87,9 +98,10 @@ function statusBadge(entry: BulkEntry, phase: Phase) {
  * Dijalankan sekuensial satu pekerjaan demi satu memakai endpoint import
  * per pekerjaan yang sama dengan dialog import single (backend mengunduh
  * berkas dari SPSE, jadi tidak paralel). Dokumen yang ikut sama seperti
- * pilihan otomatis dialog single. Backend tidak dedupe: import ulang
- * membuat berkas baru, sama seperti import single sekarang — dedupe di
- * sini hanya dalam satu batch (lihat planSpseBulkImport).
+ * pilihan otomatis dialog single. Paket yang sama hanya diimport sekali
+ * dalam satu batch (lihat planSpseBulkImport); import ulang berkas yang
+ * sudah ada dilewati dedupe backend dan dilaporkan per baris, dan berkas
+ * yang tidak terikat kontrak diberi peringatan tidak shared.
  */
 export function SpseBulkDocumentImportDialog({
     rows,
@@ -117,7 +129,10 @@ export function SpseBulkDocumentImportDialog({
                 status: entry.queued ? 'menunggu' : 'dilewati',
                 imported: 0,
                 failed: 0,
+                skippedFiles: 0,
+                tidakShared: 0,
                 message: entry.skipReason,
+                warning: null,
             })),
         );
         // rows adalah snapshot dari pemanggil saat tombol diklik.
@@ -153,7 +168,8 @@ export function SpseBulkDocumentImportDialog({
             }
             entry.status = 'memproses';
             entry.message = null;
-            patchEntry(i, { status: 'memproses', message: null });
+            entry.warning = null;
+            patchEntry(i, { status: 'memproses', message: null, warning: null });
             try {
                 const res = await fetchSpsePackageDocuments(
                     entry.row.kode_paket,
@@ -169,14 +185,38 @@ export function SpseBulkDocumentImportDialog({
                         kode_paket: entry.row.kode_paket,
                         documents,
                     });
-                    entry.imported = imported.imported;
-                    entry.failed = imported.failed;
-                    if (imported.imported === 0 && imported.failed > 0) {
+                    const hasil = ringkasHasilImportSpse(
+                        imported.results,
+                        entry.row.matched_kontrak_id,
+                    );
+                    // Tanpa rincian per berkas, pakai hitungan ringkas backend.
+                    const adaRincian = (imported.results?.length ?? 0) > 0;
+                    entry.imported = adaRincian ? hasil.terimport : imported.imported;
+                    entry.failed = adaRincian ? hasil.gagal : imported.failed;
+                    entry.skippedFiles = adaRincian ? hasil.dilewati : (imported.dilewati ?? 0);
+                    entry.tidakShared = hasil.tidakShared;
+                    const peringatan: string[] = [];
+                    if (hasil.tidakShared > 0) {
+                        peringatan.push(
+                            `${hasil.tidakShared} berkas tidak shared: ${PESAN_TIDAK_SHARED}`,
+                        );
+                    }
+                    if (hasil.dilewati > 0 && hasil.alasanDilewati.length > 0) {
+                        peringatan.push(
+                            `${hasil.dilewati} berkas dilewati — ${hasil.alasanDilewati.join('; ')}`,
+                        );
+                    }
+                    entry.warning = peringatan.length > 0 ? peringatan.join(' ') : null;
+                    if (entry.imported === 0 && entry.failed > 0) {
                         entry.status = 'gagal';
-                        const alasan = imported.results.find((r) => r.reason)?.reason;
                         entry.message =
-                            `Tidak ada berkas terimport (${imported.failed} gagal)` +
-                            (alasan ? `: ${alasan}` : '');
+                            `Tidak ada berkas terimport (${entry.failed} gagal)` +
+                            (hasil.alasanGagalPertama ? `: ${hasil.alasanGagalPertama}` : '');
+                    } else if (entry.imported === 0 && entry.skippedFiles > 0) {
+                        entry.status = 'dilewati';
+                        entry.message =
+                            hasil.alasanDilewati.join('; ') ||
+                            'Semua berkas sudah ada, tidak ada yang diimport ulang';
                     } else {
                         entry.status = 'berhasil';
                         entry.message = imported.message;
@@ -191,14 +231,17 @@ export function SpseBulkDocumentImportDialog({
                 status: entry.status,
                 imported: entry.imported,
                 failed: entry.failed,
+                skippedFiles: entry.skippedFiles,
+                tidakShared: entry.tidakShared,
                 message: entry.message,
+                warning: entry.warning,
             });
         }
 
         runningRef.current = false;
         setPhase('selesai');
         const ringkasan = formatSpseBulkImportSummary(summarizeSpseBulkImport(results));
-        if (results.some((e) => e.status === 'gagal')) {
+        if (results.some((e) => e.status === 'gagal' || e.tidakShared > 0)) {
             toast.warning(`Import berkas massal selesai: ${ringkasan}`);
         } else {
             toast.success(`Import berkas massal selesai: ${ringkasan}`);
@@ -245,10 +288,10 @@ export function SpseBulkDocumentImportDialog({
                             menjadi PDF. Endpoint lama tidak ikut. Jenis dokumen mengikuti halaman
                             sumber (SPSE/Penawaran) dan label tetap nama file.
                         </p>
-                        <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-foreground">
-                            Import ulang membuat berkas baru — berkas yang sudah pernah diimport
-                            tidak dilewati otomatis, sama seperti import per pekerjaan sekarang.
-                            Paket yang sama hanya diimport sekali dalam batch ini.
+                        <p className="rounded-md border border-border bg-muted/40 px-3 py-2">
+                            Berkas yang sudah pernah diimport dilewati otomatis oleh server
+                            (tidak membuat salinan baru) dan dilaporkan sebagai dilewati.
+                            Paket yang sama juga hanya diimport sekali dalam batch ini.
                         </p>
                         {skippedCount > 0 && (
                             <p>
@@ -275,6 +318,11 @@ export function SpseBulkDocumentImportDialog({
                                 </div>
                                 {statusBadge(entry, phase)}
                             </div>
+                            {entry.warning && (
+                                <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs text-foreground">
+                                    {entry.warning}
+                                </p>
+                            )}
                             {entry.message && entry.status !== 'berhasil' && (
                                 <p
                                     className={
