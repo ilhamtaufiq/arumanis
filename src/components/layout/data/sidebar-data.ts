@@ -376,12 +376,6 @@ export const sidebarData: SidebarData = {
                     menuKey: 'map',
                 },
                 {
-                    title: 'Lab GIS',
-                    url: '/gis-lab',
-                    icon: Map,
-                    menuKey: 'map',
-                },
-                {
                     title: 'Peta Perpipaan',
                     url: '/peripaan',
                     icon: Droplets,

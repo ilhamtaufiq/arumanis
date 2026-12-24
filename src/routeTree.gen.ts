@@ -66,7 +66,6 @@ import { Route as AuthenticatedNphdRouteImport } from './routes/_authenticated/n
 import { Route as AuthenticatedManajemenPublikasiRouteImport } from './routes/_authenticated/manajemen-publikasi'
 import { Route as AuthenticatedLoungeRouteImport } from './routes/_authenticated/lounge'
 import { Route as AuthenticatedJurnalKegiatanRouteImport } from './routes/_authenticated/jurnal-kegiatan'
-import { Route as AuthenticatedGisLabRouteImport } from './routes/_authenticated/gis-lab'
 import { Route as AuthenticatedErrorLogsRouteImport } from './routes/_authenticated/error-logs'
 import { Route as AuthenticatedDraftPekerjaanRouteImport } from './routes/_authenticated/draft-pekerjaan'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -482,11 +481,6 @@ const AuthenticatedJurnalKegiatanRoute =
     path: '/jurnal-kegiatan',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedGisLabRoute = AuthenticatedGisLabRouteImport.update({
-  id: '/gis-lab',
-  path: '/gis-lab',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const AuthenticatedErrorLogsRoute = AuthenticatedErrorLogsRouteImport.update({
   id: '/error-logs',
   path: '/error-logs',
@@ -1238,7 +1232,6 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/draft-pekerjaan': typeof AuthenticatedDraftPekerjaanRoute
   '/error-logs': typeof AuthenticatedErrorLogsRoute
-  '/gis-lab': typeof AuthenticatedGisLabRoute
   '/jurnal-kegiatan': typeof AuthenticatedJurnalKegiatanRoute
   '/lounge': typeof AuthenticatedLoungeRoute
   '/manajemen-publikasi': typeof AuthenticatedManajemenPublikasiRouteWithChildren
@@ -1420,7 +1413,6 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/draft-pekerjaan': typeof AuthenticatedDraftPekerjaanRoute
   '/error-logs': typeof AuthenticatedErrorLogsRoute
-  '/gis-lab': typeof AuthenticatedGisLabRoute
   '/jurnal-kegiatan': typeof AuthenticatedJurnalKegiatanRoute
   '/lounge': typeof AuthenticatedLoungeRoute
   '/nphd': typeof AuthenticatedNphdRoute
@@ -1605,7 +1597,6 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/_authenticated/draft-pekerjaan': typeof AuthenticatedDraftPekerjaanRoute
   '/_authenticated/error-logs': typeof AuthenticatedErrorLogsRoute
-  '/_authenticated/gis-lab': typeof AuthenticatedGisLabRoute
   '/_authenticated/jurnal-kegiatan': typeof AuthenticatedJurnalKegiatanRoute
   '/_authenticated/lounge': typeof AuthenticatedLoungeRoute
   '/_authenticated/manajemen-publikasi': typeof AuthenticatedManajemenPublikasiRouteWithChildren
@@ -1791,7 +1782,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/draft-pekerjaan'
     | '/error-logs'
-    | '/gis-lab'
     | '/jurnal-kegiatan'
     | '/lounge'
     | '/manajemen-publikasi'
@@ -1973,7 +1963,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/draft-pekerjaan'
     | '/error-logs'
-    | '/gis-lab'
     | '/jurnal-kegiatan'
     | '/lounge'
     | '/nphd'
@@ -2157,7 +2146,6 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/draft-pekerjaan'
     | '/_authenticated/error-logs'
-    | '/_authenticated/gis-lab'
     | '/_authenticated/jurnal-kegiatan'
     | '/_authenticated/lounge'
     | '/_authenticated/manajemen-publikasi'
@@ -2758,13 +2746,6 @@ declare module '@tanstack/react-router' {
       path: '/jurnal-kegiatan'
       fullPath: '/jurnal-kegiatan'
       preLoaderRoute: typeof AuthenticatedJurnalKegiatanRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/gis-lab': {
-      id: '/_authenticated/gis-lab'
-      path: '/gis-lab'
-      fullPath: '/gis-lab'
-      preLoaderRoute: typeof AuthenticatedGisLabRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/error-logs': {
@@ -3733,7 +3714,6 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
   AuthenticatedDraftPekerjaanRoute: typeof AuthenticatedDraftPekerjaanRoute
   AuthenticatedErrorLogsRoute: typeof AuthenticatedErrorLogsRoute
-  AuthenticatedGisLabRoute: typeof AuthenticatedGisLabRoute
   AuthenticatedJurnalKegiatanRoute: typeof AuthenticatedJurnalKegiatanRoute
   AuthenticatedLoungeRoute: typeof AuthenticatedLoungeRoute
   AuthenticatedManajemenPublikasiRoute: typeof AuthenticatedManajemenPublikasiRouteWithChildren
@@ -3857,7 +3837,6 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
   AuthenticatedDraftPekerjaanRoute: AuthenticatedDraftPekerjaanRoute,
   AuthenticatedErrorLogsRoute: AuthenticatedErrorLogsRoute,
-  AuthenticatedGisLabRoute: AuthenticatedGisLabRoute,
   AuthenticatedJurnalKegiatanRoute: AuthenticatedJurnalKegiatanRoute,
   AuthenticatedLoungeRoute: AuthenticatedLoungeRoute,
   AuthenticatedManajemenPublikasiRoute:

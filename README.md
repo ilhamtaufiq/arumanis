@@ -92,7 +92,7 @@ Client (diawali `VITE_`, tertanam di bundle saat build — jangan isi rahasia):
 | `VITE_API_BASE_URL` | Base URL APIAMIS yang dipanggil browser |
 | `VITE_API_PROXY_TARGET` | Target proxy `/api` saat pengembangan lokal |
 | `VITE_PENGAWAS_APP_BASE_URL` | Alamat panel pengawas lapangan |
-| `VITE_GIS_APP_BASE_URL`, `VITE_ESURVEY_URL`, `VITE_SIPD_WEB_URL` | Tautan aplikasi terkait |
+| `VITE_ESURVEY_URL`, `VITE_SIPD_WEB_URL` | Tautan aplikasi terkait |
 | `VITE_REVERB_APP_KEY`, `VITE_REVERB_HOST`, `VITE_REVERB_PORT`, `VITE_REVERB_SCHEME` | Realtime |
 | `VITE_UMAMI_SCRIPT_URL`, `VITE_UMAMI_WEBSITE_ID`, `VITE_UMAMI_DOMAINS` | Analitik Umami |
 | `VITE_GIPHY_API_KEY` | Pemilih GIF |

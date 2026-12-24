@@ -35,9 +35,7 @@ import {
     Camera,
     X,
     ChevronRight,
-    ExternalLink,
 } from 'lucide-react'
-import { redirectToGisWithHandoff } from '@/lib/auth-handoff'
 import { SearchableSelect } from '@/components/ui/searchable-select'
 import { useAppSettingsStore } from '@/stores/app-settings-store'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
@@ -289,20 +287,6 @@ export default function MapPage() {
                             <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
                                 Monitor sebaran dokumentasi dan kepadatan pekerjaan per desa
                             </p>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="mt-2 gap-1.5"
-                                onClick={() => {
-                                    void redirectToGisWithHandoff().catch(() => {
-                                        window.location.assign('/gis/')
-                                    })
-                                }}
-                            >
-                                <ExternalLink className="h-3.5 w-3.5" />
-                                Buka Lab GIS
-                            </Button>
                         </div>
 
                         <div className="flex flex-row flex-wrap items-center gap-2">

@@ -1,5 +1,4 @@
 import { buildExternalAppCallbackUrl } from '@/lib/post-login-redirect'
-import { getGisAppBaseUrl } from '@/lib/gis-app'
 import { getPengawasAppBaseUrl } from '@/lib/pengawas-app'
 import { API_BASE } from '@/lib/api-base'
 
@@ -29,19 +28,9 @@ export function buildPengawasHandoffUrl(code: string, targetPath?: string): stri
   return targetPath ? `${url}&redirect=${encodeURIComponent(targetPath)}` : url
 }
 
-export function buildGisHandoffUrl(code: string): string {
-  const baseUrl = getGisAppBaseUrl()
-  return `${baseUrl}/login?code=${encodeURIComponent(code)}`
-}
-
 export async function redirectToPengawasWithHandoff(targetPath?: string): Promise<void> {
   const code = await createHandoffCode()
   window.location.replace(buildPengawasHandoffUrl(code, targetPath))
-}
-
-export async function redirectToGisWithHandoff(): Promise<void> {
-  const code = await createHandoffCode()
-  window.location.replace(buildGisHandoffUrl(code))
 }
 
 export async function redirectToExternalAppWithHandoff(redirectUrl: string): Promise<void> {
