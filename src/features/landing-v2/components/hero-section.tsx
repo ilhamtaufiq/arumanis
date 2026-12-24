@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { usePublicLocale } from "@/features/public/i18n/use-public-locale";
 import { AnchorLink } from "./anchor-link";
+import { HeroAru } from "./hero-aru";
 
 
 const heroStats = [
@@ -114,7 +115,10 @@ export function HeroSection() {
         </div>
         
       </div>
-      
+
+      {/* Aru, maskot Arumanis: bergerak di sisi visual hero, klik untuk ganti pose */}
+      <HeroAru />
+
       {/* Stats marquee - full width outside container */}
       <div 
         className="absolute bottom-8 sm:bottom-24 left-0 right-0 motion-reduce:static motion-reduce:mt-12 motion-reduce:px-6 motion-reduce:lg:px-12"

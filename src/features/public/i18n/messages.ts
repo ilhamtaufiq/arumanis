@@ -27,6 +27,13 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     ctaPublications: 'Lihat publikasi',
                     unofficialNote:
                         'Arumanis adalah project kolektif dengan sumber terbuka untuk air minum dan sanitasi Kabupaten Cianjur — bukan kanal resmi pemerintah daerah.',
+                    aruLabel: 'Aru, maskot Arumanis. Aktifkan untuk mengganti pose.',
+                    aruPoses: [
+                        'Senang', 'Semangat', 'Berpikir', 'Bingung', 'Khawatir', 'Ngantuk',
+                        'Tertawa', 'Kaget', 'Malu', 'Bangga', 'Sedih', 'Sayang',
+                        'Periksa pipa', 'Foto progress', 'Cuci tangan', 'Bawa air',
+                        'Tanam pohon', 'Sosialisasi',
+                    ],
                 },
                 collab: {
                     label: 'Untuk kolaborator',
@@ -455,6 +462,13 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     ctaPublications: 'View publications',
                     unofficialNote:
                         'Arumanis is a collective open-source project for drinking water and sanitation in Cianjur Regency — not an official channel of the regional government.',
+                    aruLabel: 'Aru, the Arumanis mascot. Activate to change pose.',
+                    aruPoses: [
+                        'Happy', 'Excited', 'Thinking', 'Confused', 'Worried', 'Sleepy',
+                        'Laughing', 'Surprised', 'Shy', 'Proud', 'Sad', 'Loving',
+                        'Checking a pipe', 'Progress photo', 'Washing hands', 'Carrying water',
+                        'Planting a tree', 'Outreach',
+                    ],
                 },
                 collab: {
                     label: 'For collaborators',
