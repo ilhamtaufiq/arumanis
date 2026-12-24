@@ -1,5 +1,44 @@
 # Changelog Arumanis Platform
 
+## [Belum dirilis] - per 2026-12-24
+
+Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan menunggu rilis versi berikutnya. Deploy dilakukan manual per layanan, sehingga ketersediaan di produksi dapat berbeda dari status merge.
+
+### Arumanis (frontend)
+
+- **legal**: framing project kolektif dengan sumber terbuka diselaraskan di syarat, privasi, README, header, dan halaman publik (#431, 2026-12-24)
+- **kontrak**: buku kontrak disusun otomatis dari berkas pekerjaan (#430, 2026-12-24) dan generate cover kontrak (#424, 2026-12-24)
+- **laporan**: checklist gabungan (#428, 2026-12-24); Lab GIS dihapus (#427, 2026-12-24); detail desa diperbarui (#426, 2026-12-24)
+- **spse**: import berkas massal untuk pekerjaan terpilih dengan pagination (#423, 2026-12-24); jenis dokumen SPSE/Penawaran, HTML rincian ke PDF, dan mirror berkas kontrak (2026-12-23)
+- **sipd**: klasifikasi Fisik/Konsultan/Penunjang, menu Penunjang, dan realisasi (#419, 2026-12-23); koreksi klasifikasi barang diserahkan kepada pihak ketiga (#422, 2026-12-24)
+- **keamanan**: header keamanan (#409, 2026-12-20), guard berkas privat (2026-12-23), dan perbaikan pratinjau PDF (#421, 2026-12-24)
+- **sso**: origin arsgis terpercaya untuk SSO dari portal (#410, 2026-12-21)
+- **layout**: pembersihan layout bertahap dan Threads responsif (2026-12-19)
+- **addendum**: addendum kontrak beserta ekspor dan linimasa (2026-12-18)
+- **penomoran**: penomoran satu pintu tahap 2-4, reset per tahun anggaran (2026-12-17)
+- **ekstrak**: Ekstrak Dokumen terpadu (#377, 2026-12-15) dan import nego/RAB dari hasil pindai (#372, 2026-12-14)
+- **plus**: arumanis+ tiga bidang (AMS, PKP, Bangtah), sinkronisasi per pengguna, dan akses sesuai penugasan bidang (2026-12-13/14)
+- **podcast**: halaman podcast dan feed episode (2026-12-14/15)
+- **lisensi**: MIT untuk kode dan panduan kontribusi (#405, 2026-12-20)
+
+### APIAMIS (backend)
+
+- **keamanan**: pengerasan otorisasi fail-closed dan guard berkas privat (2026-12-15/16, live 2026-12-23)
+- **penomoran**: ledger penomoran satu pintu per tahun anggaran (2026-12-17)
+- **ekstrak**: OCR dan ekstraksi dokumen nego/RAB/SPK (2026-12-14/15)
+- **sipd**: klasifikasi Penunjang dan realisasi (2026-12-23)
+
+### Pengawas (frontend)
+
+- **keamanan**: header keamanan (#14, 2026-12-20) dan foto lapangan dengan URL bertanda tangan
+- **lisensi**: MIT untuk kode dan panduan kontribusi (2026-12-20)
+
+### arsgis
+
+- **kpspam**: MVP pemetaan jaringan, pelanggan, keuangan, dan profil KPSPAM ter-merge 2026-12-21 dan live 2026-12-22
+- **sso**: login SSO dari portal Arumanis dengan pemetaan peran terbatas (2026-12-21)
+- **nama**: arsgis adalah Arumanis Geographic Information System (2026-12-21)
+
 ## [0.8.0] - 2026-07-18
 
 ### Ringkasan Platform
@@ -151,8 +190,6 @@
 
 - **pekerjaan**: note per_page=-1 cap is not for full export (`dfcbd08`, 2026-07-18)
 - refresh README with brand layout and ecosystem map (`a519444`, 2026-07-18)
-
-# Changelog Arumanis Platform
 
 ## [0.6.0] - 2026-07-13
 
