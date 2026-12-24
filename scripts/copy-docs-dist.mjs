@@ -1,5 +1,5 @@
 /**
- * Deploy Fumadocs client build under Arumanis `dist/docs`.
+ * Deploy Fumadocs client build under arumanis `dist/docs`.
  *
  * Prerender layout (no vite base):
  *   build/client/docs/**     → HTML pages for /docs/*

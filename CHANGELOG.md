@@ -1,10 +1,10 @@
-# Changelog Arumanis Platform
+# Changelog arumanis Platform
 
 ## [Belum dirilis] - per 2026-12-24
 
 Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan menunggu rilis versi berikutnya. Deploy dilakukan manual per layanan, sehingga ketersediaan di produksi dapat berbeda dari status merge.
 
-### Arumanis (frontend)
+### arumanis (frontend)
 
 - **legal**: framing project kolektif dengan sumber terbuka diselaraskan di syarat, privasi, README, header, dan halaman publik (#431, 2026-12-24)
 - **kontrak**: buku kontrak disusun otomatis dari berkas pekerjaan (#430, 2026-12-24) dan generate cover kontrak (#424, 2026-12-24)
@@ -36,18 +36,18 @@ Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan me
 ### arsgis
 
 - **kpspam**: MVP pemetaan jaringan, pelanggan, keuangan, dan profil KPSPAM ter-merge 2026-12-21 dan live 2026-12-22
-- **sso**: login SSO dari portal Arumanis dengan pemetaan peran terbatas (2026-12-21)
-- **nama**: arsgis adalah Arumanis Geographic Information System (2026-12-21)
+- **sso**: login SSO dari portal arumanis dengan pemetaan peran terbatas (2026-12-21)
+- **nama**: arsgis adalah arumanis Geographic Information System (2026-12-21)
 
 ## [0.8.0] - 2026-07-18
 
 ### Ringkasan Platform
 
-- **Arumanis (frontend)**: 59 commit sejak `v0.6.0`
+- **arumanis (frontend)**: 59 commit sejak `v0.6.0`
 - **Pengawas (frontend)**: 14 commit sejak `v0.7.0`
 - **APIAMIS (backend)**: 23 commit sejak `v0.7.0`
 
-### Arumanis (frontend)
+### arumanis (frontend)
 
 #### Features
 
@@ -195,11 +195,11 @@ Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan me
 
 ### Ringkasan Platform
 
-- **Arumanis (frontend)**: 63 commit sejak `v0.5.0`
+- **arumanis (frontend)**: 63 commit sejak `v0.5.0`
 - **Pengawas (frontend)**: 28 commit sejak `v0.5.0`
 - **APIAMIS (backend)**: 36 commit sejak `v0.5.0`
 
-### Arumanis (frontend)
+### arumanis (frontend)
 
 #### Features
 
@@ -219,13 +219,13 @@ Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan me
 - **kegiatan**: form dan daftar PPTK per sub kegiatan, fallback di settings kontrak (`91c0cbb`, 2026-07-08)
 - **kontrak**: pengaturan PPK/PPTK, SKPD/DPA, dan cara pembayaran untuk ekspor ringkasan (`f71e91b`, 2026-07-08)
 - **sipd**: integrasi Renja SIPD cache via BFF proxy (`e92678a`, 2026-07-07)
-- halaman peta lokasi pengawas aktif di portal Arumanis (`6aecbb8`, 2026-07-06)
+- halaman peta lokasi pengawas aktif di portal arumanis (`6aecbb8`, 2026-07-06)
 - tambah placeholder nomor_bastp dari register dokumen (`1fe16a1`, 2026-07-06)
 - **penyedia**: tambah field NPWP di form dan daftar penyedia (`941a7d6`, 2026-07-04)
 - **output**: tambah opsi komponen Kran Umum dan Hidran Umum (`d17b164`, 2026-07-04)
 - **kontrak**: BAP export, addendum gaps, and calendar date picker (`be16851`, 2026-07-04)
 - **realtime**: Laravel Echo + Reverb, hapus polling live chat (`7ceb29c`, 2026-07-04)
-- **kontrak**: tampilkan nama paket SPSE jika berbeda dari Arumanis (`ef3066a`, 2026-07-03)
+- **kontrak**: tampilkan nama paket SPSE jika berbeda dari arumanis (`ef3066a`, 2026-07-03)
 - **procurement-sync**: UI sync SPSE, staging detail, dan push kontrak (`f8256ae`, 2026-07-03)
 - **landing**: refine SPM map layout and fix public stats proxy (`f7817d7`, 2026-07-03)
 - **dashboard**: redesign layout with sidebar nav and bento sections (`41336d4`, 2026-07-03)
@@ -256,18 +256,18 @@ Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan me
 
 #### Documentation
 
-- panduan Arumanis DOCX lengkap dengan screenshot produksi (`23afc82`, 2026-07-08)
+- panduan arumanis DOCX lengkap dengan screenshot produksi (`23afc82`, 2026-07-08)
 - skala flowchart pas dengan kolom Pelaksana di Word dan Excel (`c2b3e83`, 2026-07-02)
 - perbaiki tabel SOP Word dan regenerasi Excel 65 lembar dengan flowchart PNG (`c454fc3`, 2026-07-02)
 - regenerate SOP Word dengan 65 lembar modul dan flowchart SVG (`a3aed84`, 2026-07-02)
-- SOP lengkap 65 modul Arumanis, Puspen, dan Panel Pengawasan (`7ac5577`, 2026-07-02)
+- SOP lengkap 65 modul arumanis, Puspen, dan Panel Pengawasan (`7ac5577`, 2026-07-02)
 - SOP markdown dengan garis penghubung SVG di kolom Pelaksana (`e416768`, 2026-07-02)
 - SOP markdown format pemerintah — shape di kolom Pelaksana (`e25f558`, 2026-07-02)
 - SOP markdown dengan halaman pengesahan, tabel, dan flowchart garis (`cfe4554`, 2026-07-02)
 - **sop**: flowchart shape PNG + halaman pengesahan di Excel (`6162730`, 2026-07-02)
-- SOP Excel flowchart format pemerintah (Arumanis & Pengawasan) (`6ffce9e`, 2026-07-02)
-- SOP Word Arumanis & Panel Pengawasan (tabel & flow) (`8f5811c`, 2026-07-02)
-- SOP penggunaan Arumanis dan Panel Pengawasan (tabel & flow) (`12d9f17`, 2026-07-02)
+- SOP Excel flowchart format pemerintah (arumanis & Pengawasan) (`6ffce9e`, 2026-07-02)
+- SOP Word arumanis & Panel Pengawasan (tabel & flow) (`8f5811c`, 2026-07-02)
+- SOP penggunaan arumanis dan Panel Pengawasan (tabel & flow) (`12d9f17`, 2026-07-02)
 
 #### Chores
 
@@ -339,7 +339,7 @@ Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan me
 - **penyedia**: tambah kolom dan API field NPWP (`17e5be5`, 2026-07-04)
 - **kontrak**: BAP context, addendum register gaps, and pengawas notify (`b5f04a7`, 2026-07-04)
 - **realtime**: Laravel Reverb broadcast untuk live chat (`a9438c3`, 2026-07-04)
-- **kontrak**: tampilkan nama paket SPSE jika berbeda dari Arumanis (`00640a0`, 2026-07-03)
+- **kontrak**: tampilkan nama paket SPSE jika berbeda dari arumanis (`00640a0`, 2026-07-03)
 - **procurement**: integrasi SPSE sync, staging, dokumen, dan push kontrak PL (`6cd98e1`, 2026-07-03)
 - **puspen**: add PHO checklist field to progress fisik (`b7b8194`, 2026-07-03)
 - **live-chat**: add user-admin messaging API (`c292ed3`, 2026-07-03)
@@ -375,11 +375,11 @@ Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan me
 
 ### Ringkasan Platform
 
-- **Arumanis (frontend)**: 271 commit sejak `v0.4.0`
+- **arumanis (frontend)**: 271 commit sejak `v0.4.0`
 - **Pengawas (frontend)**: 31 commit sejak 2025-12-28
 - **APIAMIS (backend)**: 191 commit sejak 2025-12-28
 
-### Arumanis (frontend)
+### arumanis (frontend)
 
 #### Features
 
@@ -469,7 +469,7 @@ Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan me
 - add @tiptap/extension-character-count@^3.23.4 (`4088af4`, 2026-05-15)
 - tambah publikasi (`1932897`, 2026-05-15)
 - add sign-in page with redirect handling and implement progress summary feature with Excel export capability (`3ddc28d`, 2026-05-13)
-- create comprehensive user documentation and sidebar navigation for ARUMANIS project platform (`9e30bad`, 2026-05-13)
+- create comprehensive user documentation and sidebar navigation for arumanis project platform (`9e30bad`, 2026-05-13)
 - implement progress tracking module with visualization charts and PDF report generation (`19e56f2`, 2026-05-13)
 - improve sign-in page for google verification (`49650df`, 2026-05-12)
 - add terms and update links in sign-in page (`96d5568`, 2026-05-12)
@@ -628,7 +628,7 @@ Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan me
 #### Documentation
 
 - **readme**: maintainer, changelog, lineage, dan panduan kontribusi (`5011aa9`, 2026-07-01)
-- **proposal**: align LIDA PELMAS structure with base Arumanis content (`dc6c4e5`, 2026-06-29)
+- **proposal**: align LIDA PELMAS structure with base arumanis content (`dc6c4e5`, 2026-06-29)
 - update README and align env example with BFF architecture (`c892296`, 2026-06-28)
 - klarifikasi SPM sanitasi dalam pengembangan (`a41914c`, 2026-06-26)
 - link arumanis-pengawasan in related repositories section (`db05d62`, 2026-06-24)
@@ -688,7 +688,7 @@ Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan me
 - **analytics**: wire pengawas Umami custom events (`88f23ef`, 2026-06-29)
 - **analytics**: integrate Umami tracking for /pengawasan routes (`93f87db`, 2026-06-29)
 - notifikasi broadcast popup dan lonceng di sidebar (`082338c`, 2026-06-28)
-- **sso**: enforce Arumanis SSO and expand pengawasan panel (`312a76c`, 2026-06-25)
+- **sso**: enforce arumanis SSO and expand pengawasan panel (`312a76c`, 2026-06-25)
 - auto-reload build baru dan halaman error (`cf8ba0d`, 2026-06-23)
 - tampilkan validasi koordinat desa saat upload foto (`986daf2`, 2026-06-23)
 - **progress**: tambah form input item pekerjaan di tab Progress (`c91c312`, 2026-06-23)
@@ -734,7 +734,7 @@ Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan me
 - **user-drive**: endpoint drive pribadi dan perbaikan sort pekerjaan (`d644bde`, 2026-07-01)
 - **kontrak**: export ringkasan kontrak sebagai Excel dengan preview ONLYOFFICE (`14831bb`, 2026-07-01)
 - user presence API and route permission sync endpoint (`ce7d3dc`, 2026-06-30)
-- **email**: Sweet News layout dengan brand ungu Arumanis (`cc0a603`, 2026-06-30)
+- **email**: Sweet News layout dengan brand ungu arumanis (`cc0a603`, 2026-06-30)
 - email templates, contact form, and completeness reminder fixes (`eef3912`, 2026-06-30)
 - **spm**: exclude reserved NULL wilayah from stats and integration (`f207783`, 2026-06-30)
 - integrasi ONLYOFFICE Document Server (API + Docker Compose) (`3527e15`, 2026-06-28)
@@ -950,12 +950,12 @@ Perubahan berikut sudah ter-merge ke `main` setelah `v0.8.0` (2026-07-18) dan me
 Platform version **0.5.0** — 2026-07-01
 
 Repositori:
-- Arumanis (frontend): 269 commit sejak `v0.4.0` (v0.4.0)
+- arumanis (frontend): 269 commit sejak `v0.4.0` (v0.4.0)
 - Pengawas (frontend): 31 commit sejak 2025-12-28 (v1.0.0)
 - APIAMIS (backend): 190 commit sejak 2025-12-28 (v0.4.0)
 
 ---
-### Arumanis (frontend)
+### arumanis (frontend)
 
 _269 commit sejak ref terakhir._
 
@@ -1046,7 +1046,7 @@ _269 commit sejak ref terakhir._
 - add @tiptap/extension-character-count@^3.23.4 (`e8c213d`, 2026-05-15)
 - tambah publikasi (`6fa12c6`, 2026-05-15)
 - add sign-in page with redirect handling and implement progress summary feature with Excel export capability (`1f5521d`, 2026-05-13)
-- create comprehensive user documentation and sidebar navigation for ARUMANIS project platform (`f18278c`, 2026-05-13)
+- create comprehensive user documentation and sidebar navigation for arumanis project platform (`f18278c`, 2026-05-13)
 - implement progress tracking module with visualization charts and PDF report generation (`13ebba2`, 2026-05-13)
 - improve sign-in page for google verification (`b944629`, 2026-05-12)
 - add terms and update links in sign-in page (`9efe4b9`, 2026-05-12)
@@ -1204,7 +1204,7 @@ _269 commit sejak ref terakhir._
 
 #### Documentation
 
-- **proposal**: align LIDA PELMAS structure with base Arumanis content (`47d473d`, 2026-06-29)
+- **proposal**: align LIDA PELMAS structure with base arumanis content (`47d473d`, 2026-06-29)
 - update README and align env example with BFF architecture (`6642b3c`, 2026-06-28)
 - klarifikasi SPM sanitasi dalam pengembangan (`9814399`, 2026-06-26)
 - link arumanis-pengawasan in related repositories section (`67c0db8`, 2026-06-24)
@@ -1266,7 +1266,7 @@ _31 commit sejak ref terakhir._
 - **analytics**: wire pengawas Umami custom events (`d356f82`, 2026-06-29)
 - **analytics**: integrate Umami tracking for /pengawasan routes (`a883260`, 2026-06-29)
 - notifikasi broadcast popup dan lonceng di sidebar (`1b34f17`, 2026-06-28)
-- **sso**: enforce Arumanis SSO and expand pengawasan panel (`9a7d8be`, 2026-06-25)
+- **sso**: enforce arumanis SSO and expand pengawasan panel (`9a7d8be`, 2026-06-25)
 - auto-reload build baru dan halaman error (`ac37e29`, 2026-06-23)
 - tampilkan validasi koordinat desa saat upload foto (`50a1482`, 2026-06-23)
 - **progress**: tambah form input item pekerjaan di tab Progress (`6048b5a`, 2026-06-23)
@@ -1314,7 +1314,7 @@ _190 commit sejak ref terakhir._
 - **user-drive**: endpoint drive pribadi dan perbaikan sort pekerjaan (`135201c`, 2026-07-01)
 - **kontrak**: export ringkasan kontrak sebagai Excel dengan preview ONLYOFFICE (`c1c9d99`, 2026-07-01)
 - user presence API and route permission sync endpoint (`af90bac`, 2026-06-30)
-- **email**: Sweet News layout dengan brand ungu Arumanis (`2dc0fe3`, 2026-06-30)
+- **email**: Sweet News layout dengan brand ungu arumanis (`2dc0fe3`, 2026-06-30)
 - email templates, contact form, and completeness reminder fixes (`d0fa3eb`, 2026-06-30)
 - **spm**: exclude reserved NULL wilayah from stats and integration (`75b00e1`, 2026-06-30)
 - integrasi ONLYOFFICE Document Server (API + Docker Compose) (`aea0038`, 2026-06-28)

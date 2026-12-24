@@ -1,6 +1,6 @@
 /**
  * Tema arumanis+ — opsional dan khusus plus, terpisah dari tema aplikasi
- * klasik. Bawaannya tetap identitas pink-ungu Arumanis (`arumanis`, terang);
+ * klasik. Bawaannya tetap identitas pink-ungu arumanis (`arumanis`, terang);
  * preset lain meniru nama preset klasik (Classic/Brutalist/Soft Pop/
  * Tangerine) dan mode Terang/Gelap/Sistem. Pilihan tersimpan di
  * localStorage per peramban, diterapkan sebagai atribut data pada <html>
@@ -24,7 +24,7 @@ export const MODE_TEMA_PLUS: { nilai: ModeTemaPlus; label: string }[] = [
 ]
 
 export const PRESET_TEMA_PLUS: { nilai: PresetTemaPlus; label: string }[] = [
-    { nilai: 'arumanis', label: 'Arumanis' },
+    { nilai: 'arumanis', label: 'arumanis' },
     { nilai: 'classic', label: 'Classic' },
     { nilai: 'brutalist', label: 'Brutalist' },
     { nilai: 'soft-pop', label: 'Soft Pop' },

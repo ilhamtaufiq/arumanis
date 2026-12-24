@@ -1,6 +1,6 @@
-# Rancang Bangun Inovasi — Arumanis
+# Rancang Bangun Inovasi — arumanis
 
-**Nama Inovasi:** Arumanis (Aplikasi Satu Data Air Minum dan Sanitasi)  
+**Nama Inovasi:** arumanis (Aplikasi Satu Data Air Minum dan Sanitasi)  
 **Instansi:** Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur  
 **Wilayah Kerja:** 33 kecamatan, 365 desa/kelurahan (Kode Wilayah BPS: 32.03)  
 **Bidang:** Infrastruktur air minum, sanitasi, dan pemantauan proyek pembangunan  
@@ -11,7 +11,7 @@
 
 ## A. Dasar Hukum
 
-Inovasi Arumanis disusun dan dioperasikan berlandaskan regulasi yang sah, sebagai berikut:
+Inovasi arumanis disusun dan dioperasikan berlandaskan regulasi yang sah, sebagai berikut:
 
 ### Undang-Undang
 
@@ -80,13 +80,13 @@ Inovasi Arumanis disusun dan dioperasikan berlandaskan regulasi yang sah, sebaga
 
 ## C. Isu Strategis
 
-Inovasi Arumanis dikaitkan dengan isu strategis berikut:
+Inovasi arumanis dikaitkan dengan isu strategis berikut:
 
 ### Isu Global — SDGs
 
-| SDGs | Keterkaitan Arumanis |
+| SDGs | Keterkaitan arumanis |
 |------|----------------------|
-| **SDGs 6: Air Bersih dan Sanitasi Layak** | Arumanis memonitor capaian sambungan rumah (SR), rumah tangga (KK), dan jiwa terlayani (SPM) per desa, mendukung Target 6.1 (akses air minum aman) dan 6.2 (sanitasi layak). |
+| **SDGs 6: Air Bersih dan Sanitasi Layak** | arumanis memonitor capaian sambungan rumah (SR), rumah tangga (KK), dan jiwa terlayani (SPM) per desa, mendukung Target 6.1 (akses air minum aman) dan 6.2 (sanitasi layak). |
 | **SDGs 9: Industri, Inovasi, dan Infrastruktur** | Platform digital memperkuat infrastruktur data pembangunan dan inovasi tata kelola proyek. |
 | **SDGs 16: Kelembagaan yang Kuat** | Transparansi capaian melalui halaman publik dan audit trail data mendukung akuntabilitas pemerintahan. |
 
@@ -95,7 +95,7 @@ Inovasi Arumanis dikaitkan dengan isu strategis berikut:
 | Isu | Keterkaitan |
 |-----|-------------|
 | **Asta Cita: Pembangunan dari Sabang sampai Merauke yang Merata** | Pemetaan capaian SPM per desa memungkinkan intervensi yang merata di seluruh wilayah Kabupaten Cianjur. |
-| **Reformasi Birokrasi** | Integrasi Arumanis Utama dan Panel Pengawasan dengan SSO, role-based access, dan alur kerja digital mengurangi duplikasi dan mempercepat koordinasi. |
+| **Reformasi Birokrasi** | Integrasi arumanis Utama dan Panel Pengawasan dengan SSO, role-based access, dan alur kerja digital mengurangi duplikasi dan mempercepat koordinasi. |
 | **Penurunan Stunting** | Akses air minum layak merupakan prasyarat sanitasi rumah tangga yang berkontribusi pada penurunan stunting. |
 | **Inflasi & efisiensi anggaran** | Monitoring progres fisik dan keuangan real-time membantu deteksi dini deviasi anggaran proyek. |
 
@@ -106,13 +106,13 @@ Inovasi Arumanis dikaitkan dengan isu strategis berikut:
 | **Peningkatan akses air minum layak** | Modul SPAM Unit dan peta capaian SPM menjadi instrumen perencanaan dan evaluasi program pembangunan SPAM, selaras RISPAM Kabupaten Cianjur. |
 | **Optimalisasi pengawasan proyek pembangunan** | **426 paket pekerjaan** terpantau melalui Panel Pengawasan dengan **3.866** dokumentasi foto ber-GPS dan laporan mingguan terstruktur. |
 | **Digitalisasi layanan pemerintahan daerah** | Implementasi SPBE melalui platform web terintegrasi Dinas Perumahan dan Kawasan Permukiman. |
-| **RAD PAMSIMAS 2019–2023** | Perbup Nomor 23 Tahun 2020 menjadi landasan operasional peningkatan layanan air minum perdesaan yang dicatat dalam Arumanis. |
+| **RAD PAMSIMAS 2019–2023** | Perbup Nomor 23 Tahun 2020 menjadi landasan operasional peningkatan layanan air minum perdesaan yang dicatat dalam arumanis. |
 
 ### Isu Strategis Utama yang Paling Berkaitan
 
-**SDGs 6 — Air Bersih dan Sanitasi Layak**, diperkuat dengan program peningkatan capaian **Standar Pelayanan Minimum (SPM)** air minum di Kabupaten Cianjur sebagaimana tertuang dalam **RPJMD 2025–2029** dan **RISPAM**. Arumanis secara langsung mengukur, memvisualisasikan, dan mempublikasikan indikator SR/KK/jiwa terlayani sebagai dasar pengambilan kebijakan intervensi per desa.
+**SDGs 6 — Air Bersih dan Sanitasi Layak**, diperkuat dengan program peningkatan capaian **Standar Pelayanan Minimum (SPM)** air minum di Kabupaten Cianjur sebagaimana tertuang dalam **RPJMD 2025–2029** dan **RISPAM**. arumanis secara langsung mengukur, memvisualisasikan, dan mempublikasikan indikator SR/KK/jiwa terlayani sebagai dasar pengambilan kebijakan intervensi per desa.
 
-### Ringkasan Data Capaian Terkini (Sistem Arumanis, per 26 Juni 2026)
+### Ringkasan Data Capaian Terkini (Sistem arumanis, per 26 Juni 2026)
 
 | Indikator | Nilai |
 |-----------|-------|
@@ -132,13 +132,13 @@ Inovasi Arumanis dikaitkan dengan isu strategis berikut:
 
 ## D. Metode Pembaharuan
 
-Inovasi Arumanis menghadirkan perubahan nyata dengan membandingkan kondisi **sebelum** (praktik manual/pra-sistem) dan **sesudah** (data operasional Arumanis per **26 Juni 2026**), sebagai berikut:
+Inovasi arumanis menghadirkan perubahan nyata dengan membandingkan kondisi **sebelum** (praktik manual/pra-sistem) dan **sesudah** (data operasional arumanis per **26 Juni 2026**), sebagai berikut:
 
 ### 1. Integrasi Data Satu Platform
 
 | Indikator | Sebelum Inovasi | Sesudah Inovasi |
 |-----------|-----------------|-----------------|
-| Jumlah sumber data terpisah untuk SPAM & proyek | 4–6 format (Excel, PDF, WA, berkas fisik) | **1 platform terintegrasi** — Arumanis (frontend) + api amis (backend) |
+| Jumlah sumber data terpisah untuk SPAM & proyek | 4–6 format (Excel, PDF, WA, berkas fisik) | **1 platform terintegrasi** — arumanis (frontend) + api amis (backend) |
 | Unit SPAM terdigitalisasi | Tersebar di berkas/Excel per kecamatan | **364 unit** dalam satu basis data terstruktur |
 | Waktu rekapitulasi capaian SPM lintas 365 desa | 5–10 hari kerja / triwulan | **< 1 hari** — agregasi otomatis (52.911 SR/KK, 264.557 jiwa, coverage **13,2%**) |
 | Risiko duplikasi/inkonsistensi data | Tinggi (input manual berulang) | **Rendah** — validasi server, relasi desa–unit–achievement |
@@ -187,11 +187,11 @@ Inovasi Arumanis menghadirkan perubahan nyata dengan membandingkan kondisi **seb
 
 ### Keunggulan Dibandingkan Inovasi/Sistem Sejenis
 
-| Aspek | Sistem Konvensional / Sejenis | Arumanis |
+| Aspek | Sistem Konvensional / Sejenis | arumanis |
 |-------|-------------------------------|----------|
 | **Cakupan fungsi** | Fokus tunggal (hanya SPAM atau hanya monitoring proyek) | **Satu data** air minum, sanitasi, aset SPAM, proyek, dan pengawasan lapangan |
 | **Arsitektur aplikasi** | Monolith atau spreadsheet terpusat | **Frontend modern (React)** + **API terpisah (Laravel)** — skalabel dan mudah dikembangkan |
-| **Pengawasan lapangan** | Aplikasi terpisah tanpa SSO | **Panel Pengawasan terintegrasi** dengan SSO token handoff dari Arumanis utama |
+| **Pengawasan lapangan** | Aplikasi terpisah tanpa SSO | **Panel Pengawasan terintegrasi** dengan SSO token handoff dari arumanis utama |
 | **Visualisasi publik** | Laporan statis | **Peta capaian SPM interaktif** di halaman landing untuk transparansi masyarakat |
 | **Dokumentasi progres** | Upload foto tanpa metadata | **Slot foto 0%–100%** dengan **koordinat GPS** dan sinkronisasi dua arah ke modul pusat |
 | **Manajemen kendala** | Komunikasi informal | **Sistem tiket** berstatus dengan notifikasi broadcast |
@@ -200,13 +200,13 @@ Inovasi Arumanis menghadirkan perubahan nyata dengan membandingkan kondisi **seb
 
 ### Unsur Pembaruan (Update/Upgrade)
 
-Arumanis merupakan **pengembangan dan integrasi** dari praktik pelaporan manual yang telah berjalan, dengan pembaruan berikut:
+arumanis merupakan **pengembangan dan integrasi** dari praktik pelaporan manual yang telah berjalan, dengan pembaruan berikut:
 
 1. **Modul SPAM Unit terdigitalisasi** — CRUD unit SPAM, capaian SPM per tahun, data POKMAS, dan rencana anggaran dengan validasi server-side.
 2. **Impor data massal** — Migrasi data historis dari Excel/CSV ke database terstruktur.
 3. **API publik capaian SPM** — Endpoint `/api/public/spam-units/stats` dan `/api/public/spam-units/map-stats` untuk halaman landing tanpa autentikasi.
 4. **Peta choropleth Leaflet** — Visualisasi persentase capaian SR per desa di Kabupaten Cianjur dengan animasi dan popup informatif.
-5. **Sinkronisasi progres estimasi** — Data Panel Pengawasan dan modul Puspen Arumanis tersinkron dua arah (`PekerjaanProgressEstimasiSyncService`).
+5. **Sinkronisasi progres estimasi** — Data Panel Pengawasan dan modul Puspen arumanis tersinkron dua arah (`PekerjaanProgressEstimasiSyncService`).
 6. **SSO Panel Pengawasan** — Satu akun api amis untuk dua aplikasi; pengawas tidak perlu login ganda.
 7. **Pelaporan error terkontrol** — Halaman publik tidak membebani sistem pelaporan error internal (graceful degradation).
 8. **Role-based wilayah** — Operator hanya dapat mengelola data di wilayah kerjanya.
@@ -220,13 +220,13 @@ Arumanis merupakan **pengembangan dan integrasi** dari praktik pelaporan manual 
 | Tahap | Kegiatan |
 |-------|----------|
 | **Analisis kebutuhan** | Identifikasi permasalahan data SPAM, proyek, dan pengawasan lapangan bersama unit teknis dan bidang terkait. |
-| **Perancangan sistem** | Desain arsitektur frontend (Arumanis) + backend API (apiamis), skema database, dan alur SSO Panel Pengawasan. |
+| **Perancangan sistem** | Desain arsitektur frontend (arumanis) + backend API (apiamis), skema database, dan alur SSO Panel Pengawasan. |
 | **Pengembangan modul** | Iterasi fitur: pekerjaan, SPAM unit, dashboard, panel pengawasan, notifikasi, peta, landing publik. |
 | **Migrasi data** | Impor data unit SPAM dan capaian historis melalui template CSV/Excel. |
 | **Uji coba terbatas** | Pilot dengan operator kantor dan pengawas terpilih; perbaikan berdasarkan umpan balik. |
 | **Go-live** | Deploy ke `arumanis.cianjur.space` dan `apiamis.cianjur.space`; sosialisasi pengguna. |
 
-### 2. Tahap Pemanfaatan — Arumanis Utama (Admin/Operator/Kantor)
+### 2. Tahap Pemanfaatan — arumanis Utama (Admin/Operator/Kantor)
 
 ```
 Login (/sign-in)
@@ -254,7 +254,7 @@ Ekspor laporan PDF/Excel sesuai kebutuhan
 ### 3. Tahap Pemanfaatan — Panel Pengawasan (Pengawas Lapangan)
 
 ```
-Login via Arumanis (/sign-in) — SSO otomatis
+Login via arumanis (/sign-in) — SSO otomatis
     ↓
 Redirect ke Panel Pengawasan (/pengawasan/)
     ↓
@@ -271,12 +271,12 @@ Buat Laporan Mingguan — RAB rencana & realisasi
 Notifikasi — pantau update status via lonceng
 ```
 
-> Pengawas **tidak memiliki form login terpisah**. Jika sesi habis (401), gunakan **Masuk ulang** yang mengarahkan kembali ke Arumanis.
+> Pengawas **tidak memiliki form login terpisah**. Jika sesi habis (401), gunakan **Masuk ulang** yang mengarahkan kembali ke arumanis.
 
 ### 4. Tahap Pemanfaatan — Masyarakat/Publik
 
 ```
-Akses halaman landing Arumanis (tanpa login)
+Akses halaman landing arumanis (tanpa login)
     ↓
 Scroll ke bagian Capaian SPM
     ↓

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generate Dokumen Integrasi Platform Arumanis (.docx)
+ * Generate Dokumen Integrasi Platform arumanis (.docx)
  * Run: bun scripts/generate-integrasi-docx.mjs
  */
 import fs from 'node:fs';
@@ -131,7 +131,7 @@ const doc = new Document({
             new Paragraph({
               alignment: AlignmentType.RIGHT,
               spacing: { after: 0 },
-              children: [tr('Dokumen Integrasi Platform Arumanis', { size: SIZE_SMALL, color: '666666' })],
+              children: [tr('Dokumen Integrasi Platform arumanis', { size: SIZE_SMALL, color: '666666' })],
             }),
           ],
         }),
@@ -158,7 +158,7 @@ const doc = new Document({
         new Paragraph({
           alignment: AlignmentType.CENTER,
           spacing: { after: 400, line: 360, lineRule: 'auto' },
-          children: [tr('Arumanis — SPSE, SIPD, Panel Pengawasan, Mobile', { size: 28, color: '2E75B6' })],
+          children: [tr('arumanis — SPSE, SIPD, Panel Pengawasan, Mobile', { size: 28, color: '2E75B6' })],
         }),
         p('Versi: 1.0 (8 Juli 2026)', { center: true }),
         p('Lingkup: Portal operasional www/bun, layanan SIPD, SPSE, panel pengawasan web, dan aplikasi mobile pengawas.', {
@@ -171,7 +171,7 @@ const doc = new Document({
 
         h1('1. Apa yang sudah terhubung'),
         p(
-          'Arumanis di C:\\laragon\\www\\bun bukan aplikasi tunggal. Portal ini jadi pintu masuk operator Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur, lalu data mengalir ke beberapa sistem lain.',
+          'arumanis di C:\\laragon\\www\\bun bukan aplikasi tunggal. Portal ini jadi pintu masuk operator Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur, lalu data mengalir ke beberapa sistem lain.',
         ),
         tableFromRows(
           ['Sistem', 'Peran', 'Cara sambung'],
@@ -185,13 +185,13 @@ const doc = new Document({
           [2200, 3200, CONTENT_W - 5400],
         ),
         p(
-          'Backend tetap di C:\\laragon\\www\\apiamis. Frontend Arumanis dan panel pengawasan hanya menampilkan dan memproksi; aturan bisnis tidak diduplikasi di sisi UI.',
+          'Backend tetap di C:\\laragon\\www\\apiamis. Frontend arumanis dan panel pengawasan hanya menampilkan dan memproksi; aturan bisnis tidak diduplikasi di sisi UI.',
           { spacing: bodyPara({ after: 280 }).spacing },
         ),
 
         h1('2. Gambaran alur data'),
         ...monoBlock([
-          'Arumanis (www/bun) — React SPA + BFF Bun (Hono)',
+          'arumanis (www/bun) — React SPA + BFF Bun (Hono)',
           '    │ /bff/api/*          │ /bff/sipd/*',
           '    ▼                     ▼',
           ' APIAMIS (Laravel)    SIPD Lite (FastAPI)',
@@ -201,10 +201,10 @@ const doc = new Document({
           '    └── REST API ──────────► apps/mobile (Bearer token)',
         ]),
         p(
-          'Operator kantor biasanya hanya membuka domain Arumanis. Pengawas bisa masuk lewat portal yang sama (lalu dialihkan), lewat /pengawasan langsung, atau lewat APK mobile.',
+          'Operator kantor biasanya hanya membuka domain arumanis. Pengawas bisa masuk lewat portal yang sama (lalu dialihkan), lewat /pengawasan langsung, atau lewat APK mobile.',
         ),
 
-        h1('3. Arumanis utama (www/bun)'),
+        h1('3. arumanis utama (www/bun)'),
         h2('3.1 BFF sebagai satu pintu API'),
         p(
           'Browser tidak memanggil APIAMIS secara langsung. Semua request terautentikasi lewat cookie arumanis_session (httpOnly) ke BFF, lalu diteruskan dengan header Authorization: Bearer <token>.',
@@ -220,10 +220,10 @@ const doc = new Document({
         p(
           'Portal memakai Laravel Reverb untuk notifikasi dan presence. Mobile dan panel pengawasan berlangganan channel yang sama lewat apiamis.cianjur.space (konfigurasi VITE_REVERB_* / EXPO_PUBLIC_REVERB_*).',
         ),
-        p('Di dashboard Arumanis, panel Pengguna Online membedakan app portal dan pengawasan, termasuk koordinat terakhir dari mobile.'),
+        p('Di dashboard arumanis, panel Pengguna Online membedakan app portal dan pengawasan, termasuk koordinat terakhir dari mobile.'),
 
         h1('4. Integrasi SPSE'),
-        p('SPSE dipakai untuk menarik data paket LPSE dan, pada paket tertentu, mengirim balik data kontrak dari Arumanis ke formulir SPSE.'),
+        p('SPSE dipakai untuk menarik data paket LPSE dan, pada paket tertentu, mengirim balik data kontrak dari arumanis ke formulir SPSE.'),
         h2('4.1 Lokasi di UI'),
         bullet('Menu Sync SPSE → route /procurement-sync'),
         bullet('Tombol Push ke SPSE di detail kontrak, aktif bila session SPSE terhubung'),
@@ -240,29 +240,29 @@ const doc = new Document({
             ['POST /staging/apply', 'Terapkan staging ke master pekerjaan'],
             ['POST /staging/map', 'Petakan manual staging ke pekerjaan'],
             ['GET /packages/{kode}/documents', 'Daftar dokumen paket SPSE'],
-            ['POST /packages/import-documents', 'Import dokumen ke pekerjaan Arumanis'],
-            ['POST /kontrak/push', 'Push kontrak Arumanis ke form SPSE'],
+            ['POST /packages/import-documents', 'Import dokumen ke pekerjaan arumanis'],
+            ['POST /kontrak/push', 'Push kontrak arumanis ke form SPSE'],
           ],
           [3600, CONTENT_W - 3600],
         ),
         p('LPSE target: https://spse.inaproc.id/cianjurkab'),
         h2('4.3 Cara kerja session SPSE'),
         p(
-          'SPSE tidak punya OAuth terbuka untuk integrasi pihak ketiga. Operator login manual di SPSE (termasuk CAPTCHA), lalu menyalin document.cookie dari DevTools ke form Sync SPSE di Arumanis. Cookie disimpan di server APIAMIS dan dipakai ulang untuk sync serta push.',
+          'SPSE tidak punya OAuth terbuka untuk integrasi pihak ketiga. Operator login manual di SPSE (termasuk CAPTCHA), lalu menyalin document.cookie dari DevTools ke form Sync SPSE di arumanis. Cookie disimpan di server APIAMIS dan dipakai ulang untuk sync serta push.',
         ),
         p(
           'Field kontrak yang sudah dilacak: kode_paket, sppbj, tgl_sppbj, spk, nilai_kontrak, penyedia, tgl_selesai. Setelah push berhasil, kontrak menyimpan spse_pushed_at, spse_sppbj_id, spse_spk_id, dan nama paket SPSE.',
         ),
         h2('4.4 Alur operator'),
         numbered('Buka SPSE, login, salin cookie.'),
-        numbered('Di Arumanis: Sync SPSE → tempel cookie → Sync sekarang.'),
+        numbered('Di arumanis: Sync SPSE → tempel cookie → Sync sekarang.'),
         numbered('Review staging, apply atau map ke pekerjaan yang sudah ada.'),
-        numbered('Lengkapi kontrak di Arumanis, lalu Push ke SPSE dari halaman detail kontrak.'),
+        numbered('Lengkapi kontrak di arumanis, lalu Push ke SPSE dari halaman detail kontrak.'),
         p('Skrip bantu rekaman jaringan SPSE: scripts/spse-network-recorder.mjs'),
 
         h1('5. Integrasi SIPD'),
         p(
-          'SIPD dipakai untuk membaca Renja dan rincian belanja yang sudah di-cache di layanan Python terpisah. Arumanis tidak menulis balik ke SIPD; sinkronisasi sumber dilakukan manual di UI SIPD Web.',
+          'SIPD dipakai untuk membaca Renja dan rincian belanja yang sudah di-cache di layanan Python terpisah. arumanis tidak menulis balik ke SIPD; sinkronisasi sumber dilakukan manual di UI SIPD Web.',
         ),
         h2('5.1 Lokasi di UI'),
         bullet('Penganggaran SIPD → /sipd-renja (is_anggaran=1)'),
@@ -279,7 +279,7 @@ const doc = new Document({
           [4200, CONTENT_W - 4200],
         ),
         p(
-          'Sebelum proxy, BFF memverifikasi sesi Arumanis. Ke upstream SIPD, BFF mengirim SIPD_SERVICE_TOKEN (production wajib sama di kedua service).',
+          'Sebelum proxy, BFF memverifikasi sesi arumanis. Ke upstream SIPD, BFF mengirim SIPD_SERVICE_TOKEN (production wajib sama di kedua service).',
         ),
         h2('5.3 Variabel lingkungan'),
         tableFromRows(
@@ -295,35 +295,35 @@ const doc = new Document({
 
         h1('6. Panel Pengawasan web (www/pengawas)'),
         p(
-          'Repositori terpisah di C:\\laragon\\www\\pengawas. Di produksi di-mount sebagai subpath /pengawasan pada domain yang sama dengan Arumanis (arumanis.cianjur.space/pengawasan).',
+          'Repositori terpisah di C:\\laragon\\www\\pengawas. Di produksi di-mount sebagai subpath /pengawasan pada domain yang sama dengan arumanis (arumanis.cianjur.space/pengawasan).',
         ),
         h2('6.1 Arsitektur'),
         p(
-          'Sama seperti Arumanis: React + Vite di browser, BFF Bun (Hono) di server/index.ts, upstream APIAMIS_BASE_URL. Token user disimpan httpOnly.',
+          'Sama seperti arumanis: React + Vite di browser, BFF Bun (Hono) di server/index.ts, upstream APIAMIS_BASE_URL. Token user disimpan httpOnly.',
         ),
-        h2('6.2 SSO dari Arumanis'),
+        h2('6.2 SSO dari arumanis'),
         ...monoBlock([
-          '1. User sudah login di Arumanis (cookie sesi aktif)',
-          '2. Frontend Arumanis: POST /bff/auth/handoff',
+          '1. User sudah login di arumanis (cookie sesi aktif)',
+          '2. Frontend arumanis: POST /bff/auth/handoff',
           '3. APIAMIS mengeluarkan kode sekali pakai',
           '4. Browser redirect ke {VITE_PENGAWAS_APP_BASE_URL}/login?code=...',
           '5. BFF pengawasan menukar kode menjadi sesi cookie panel pengawasan',
         ]),
         p('Implementasi: src/lib/auth-handoff.ts, src/lib/pengawas-app.ts'),
         p(
-          'Role yang otomatis diarahkan ke panel setelah login (bila bukan admin/manager): pengawas, pengawasan, konsultan_pengawas. Admin bisa impersonate pengawas dari daftar user Arumanis.',
+          'Role yang otomatis diarahkan ke panel setelah login (bila bukan admin/manager): pengawas, pengawasan, konsultan_pengawas. Admin bisa impersonate pengawas dari daftar user arumanis.',
         ),
         h2('6.3 Fitur yang bergantung pada APIAMIS'),
         bullet('Daftar pekerjaan sesuai assignment user-pekerjaan'),
         bullet('Upload foto, progress fisik/keuangan, tiket'),
         bullet('Statistik KPI pengawas'),
         bullet('Echo/Reverb untuk notifikasi realtime'),
-        p('Service worker Arumanis sengaja tidak mengintercept path /pengawasan.'),
+        p('Service worker arumanis sengaja tidak mengintercept path /pengawasan.'),
         h2('6.4 Konfigurasi produksi'),
         tableFromRows(
           ['Variabel', 'Contoh produksi'],
           [
-            ['VITE_PENGAWAS_APP_BASE_URL (Arumanis)', 'https://arumanis.cianjur.space/pengawasan'],
+            ['VITE_PENGAWAS_APP_BASE_URL (arumanis)', 'https://arumanis.cianjur.space/pengawasan'],
             ['APIAMIS_BASE_URL (pengawasan)', 'https://apiamis.cianjur.space/api'],
             ['PUBLIC_BASE (pengawasan)', '/pengawasan'],
           ],
@@ -332,7 +332,7 @@ const doc = new Document({
 
         h1('7. Aplikasi mobile (www/pengawas/apps/mobile)'),
         p(
-          'Aplikasi Arumanis Pengawasan (Expo/React Native, package space.cianjur.pengawas) ditujukan untuk pengawas di lapangan. Mobile langsung ke APIAMIS, tanpa BFF www/pengawas.',
+          'Aplikasi arumanis Pengawasan (Expo/React Native, package space.cianjur.pengawas) ditujukan untuk pengawas di lapangan. Mobile langsung ke APIAMIS, tanpa BFF www/pengawas.',
         ),
         h2('7.1 Koneksi API'),
         bullet('Dev: http://apiamis.test/api (HP fisik: ganti hostname dengan IP LAN)'),
@@ -345,7 +345,7 @@ const doc = new Document({
         bullet('Callback native: pengawas://oauth-callback'),
         h2('7.3 Fitur lapangan terhubung ke portal'),
         tableFromRows(
-          ['Fitur mobile', 'Mekanisme', 'Tampil di Arumanis'],
+          ['Fitur mobile', 'Mekanisme', 'Tampil di arumanis'],
           [
             ['Upload foto + GPS', 'API foto pekerjaan', 'Indeks foto, peta, executive dashboard'],
             ['Progress estimasi', 'API progress', 'Deviasi di dashboard'],
@@ -364,10 +364,10 @@ const doc = new Document({
         tableFromRows(
           ['Klien', 'Sesi', 'Menuju APIAMIS'],
           [
-            ['Arumanis web', 'Cookie via BFF Arumanis', 'Bearer dari cookie BFF'],
+            ['arumanis web', 'Cookie via BFF arumanis', 'Bearer dari cookie BFF'],
             ['Panel pengawasan web', 'Cookie via BFF pengawasan', 'Bearer dari cookie BFF'],
             ['Mobile pengawas', 'Token di SecureStore', 'Bearer langsung'],
-            ['SIPD proxy', 'Sesi Arumanis + service token', 'Ke SIPD Python'],
+            ['SIPD proxy', 'Sesi arumanis + service token', 'Ke SIPD Python'],
             ['SPSE sync', 'Session cookie SPSE di server', 'Via modul procurement APIAMIS'],
           ],
           [2800, 2800, CONTENT_W - 5600],
@@ -376,16 +376,16 @@ const doc = new Document({
 
         h1('9. Checklist deploy dan troubleshooting'),
         p('SPSE: Session kedaluwarsa setelah logout SPSE. Gejala: sync gagal atau push kontrak ditolak. Ulangi simpan cookie di Sync SPSE.', { bold: true }),
-        p('SIPD: Error SIPD_SERVICE_TOKEN_MISSING berarti token belum diset di Coolify BFF Arumanis. Pastikan nilai sama di container SIPD Python.', { bold: true }),
-        p('Pengawasan: Jika redirect SSO gagal, cek VITE_PENGAWAS_APP_BASE_URL saat build Arumanis dan PUBLIC_BASE di container pengawasan.', { bold: true }),
-        p('Mobile: Jika foto tidak naik, cek assignment pekerjaan di modul user-pekerjaan Arumanis.', { bold: true }),
-        p('CORS dan path: /pengawasan harus di-exclude dari rewrite SPA utama dan dari service worker PWA Arumanis.', { bold: true }),
+        p('SIPD: Error SIPD_SERVICE_TOKEN_MISSING berarti token belum diset di Coolify BFF arumanis. Pastikan nilai sama di container SIPD Python.', { bold: true }),
+        p('Pengawasan: Jika redirect SSO gagal, cek VITE_PENGAWAS_APP_BASE_URL saat build arumanis dan PUBLIC_BASE di container pengawasan.', { bold: true }),
+        p('Mobile: Jika foto tidak naik, cek assignment pekerjaan di modul user-pekerjaan arumanis.', { bold: true }),
+        p('CORS dan path: /pengawasan harus di-exclude dari rewrite SPA utama dan dari service worker PWA arumanis.', { bold: true }),
 
         h1('10. Referensi kode'),
         tableFromRows(
           ['Topik', 'Berkas utama'],
           [
-            ['BFF Arumanis', 'server/index.ts, server/sipd-proxy.ts'],
+            ['BFF arumanis', 'server/index.ts, server/sipd-proxy.ts'],
             ['Client SPSE', 'src/features/procurement-sync/'],
             ['Client SIPD', 'src/features/sipd-renja/, src/lib/sipd-client.ts'],
             ['SSO pengawasan', 'src/lib/auth-handoff.ts, src/lib/pengawas-app.ts'],

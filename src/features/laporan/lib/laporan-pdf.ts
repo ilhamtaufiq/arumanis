@@ -11,7 +11,7 @@ type BuildReportPdfOptions = {
     table: ReportPdfTable
 }
 
-/** PDF landscape A4 berkop (branding Arumanis) — dipakai ulang semua laporan. */
+/** PDF landscape A4 berkop (branding arumanis) — dipakai ulang semua laporan. */
 export async function buildReportPdf({ title, subtitle, filename, table }: BuildReportPdfOptions): Promise<void> {
     const jsPDF = (await import('jspdf')).default
     const autoTable = (await import('jspdf-autotable')).default

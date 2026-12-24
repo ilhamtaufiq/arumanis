@@ -47,7 +47,7 @@ export function SignIn() {
         <AuthLayout>
             <div className='mb-6 flex flex-col space-y-2 text-center'>
                 <h1 className='text-2xl font-semibold tracking-tight text-foreground'>
-                    Masuk ke Arumanis
+                    Masuk ke arumanis
                 </h1>
                 <p className='text-sm text-muted-foreground'>
                     Masukkan email dan kata sandi Anda
@@ -74,7 +74,7 @@ export function SignIn() {
                 </p>
             </div>
             <p className='mt-4 text-center text-xs leading-relaxed text-muted-foreground'>
-                Akses khusus pengguna terdaftar. Arumanis adalah project kolektif dengan sumber terbuka dan bukan kanal resmi instansi pemerintah.
+                Akses khusus pengguna terdaftar. arumanis adalah project kolektif dengan sumber terbuka dan bukan kanal resmi instansi pemerintah.
             </p>
             <div className='mt-6 border-t border-border pt-5'>
                 <div className='mt-4 flex justify-center'>

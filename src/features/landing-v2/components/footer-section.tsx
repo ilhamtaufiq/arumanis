@@ -49,7 +49,7 @@ export function FooterSection() {
             {/* Brand Column */}
             <div className="col-span-2">
               <AnchorLink href="#" className="inline-flex items-center gap-2 mb-6">
-                <span className="text-2xl font-display">Arumanis</span>
+                <span className="text-2xl font-display">arumanis</span>
                 <img
                   src="/images/logo-arumanis-96.webp"
                   alt={copy.footer.logoAlt}

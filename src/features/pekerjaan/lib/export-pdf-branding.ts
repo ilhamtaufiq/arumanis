@@ -18,7 +18,7 @@ export type ReportPdfLogos = {
 export type ReportPdfLogoVisibility = {
     /** Logo Bidang Air Minum dan Sanitasi (kanan). Default: false */
     showAms?: boolean
-    /** Logo Arumanis (kanan). Default: false */
+    /** Logo arumanis (kanan). Default: false */
     showArumanis?: boolean
     /** Lambang Cianjurkab (kiri). Default: true */
     showCianjur?: boolean
@@ -34,7 +34,7 @@ export type ReportPdfHeaderOptions = {
     subtitle?: string
     marginLeft: number
     marginRight: number
-    /** Logo opsional di kop — AMS & Arumanis default tidak tampil */
+    /** Logo opsional di kop — AMS & arumanis default tidak tampil */
     logoVisibility?: ReportPdfLogoVisibility
 }
 
@@ -98,10 +98,10 @@ function safeAddImage(
 
 /**
  * Kop laporan profesional:
- * logo Cianjur (opsional) | instansi | logo AMS / Arumanis (opsional)
+ * logo Cianjur (opsional) | instansi | logo AMS / arumanis (opsional)
  * + garis + judul dokumen
  *
- * Default: Cianjur tampil; AMS & Arumanis tidak tampil.
+ * Default: Cianjur tampil; AMS & arumanis tidak tampil.
  */
 export function drawReportPdfHeader(doc: jsPDF, options: ReportPdfHeaderOptions): number {
     const pageW = doc.internal.pageSize.getWidth()
@@ -116,7 +116,7 @@ export function drawReportPdfHeader(doc: jsPDF, options: ReportPdfHeaderOptions)
 
     /** Tinggi seragam untuk logo. */
     const logoH = 16
-    /** Arumanis square; AMS landscape (ikon + wordmark) — tinggi sama, lebar proporsional. */
+    /** arumanis square; AMS landscape (ikon + wordmark) — tinggi sama, lebar proporsional. */
     const arumanisW = logoH
     const amsW = logoH * 1.71
     const logoGap = 2.5
@@ -129,7 +129,7 @@ export function drawReportPdfHeader(doc: jsPDF, options: ReportPdfHeaderOptions)
         safeAddImage(doc, options.logos.cianjurDataUrl, 'PNG', left, topY, logoH, logoH)
     }
 
-    // Logo kanan — dari ujung kanan ke kiri: Arumanis, lalu AMS
+    // Logo kanan — dari ujung kanan ke kiri: arumanis, lalu AMS
     let cursorRight = right
     if (showArumanis) {
         const x = cursorRight - arumanisW
@@ -240,7 +240,7 @@ export function drawReportPdfFooter(
     doc.setFontSize(7)
     doc.setTextColor(71, 85, 105)
 
-    const leftLabel = options.leftLabel ?? 'Bidang Air Minum dan Sanitasi · Disperkim Cianjur · Arumanis'
+    const leftLabel = options.leftLabel ?? 'Bidang Air Minum dan Sanitasi · Disperkim Cianjur · arumanis'
     doc.text(leftLabel, left, yText)
 
     const pageLabel =

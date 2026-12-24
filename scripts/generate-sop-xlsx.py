@@ -15,7 +15,7 @@ PNG_DIR = ROOT / "docs" / "sop-flow-png"
 OUT = ROOT / "docs" / "SOP_PENGGUNAAN_ARUMANIS.xlsx"
 
 SUBTITLE = (
-    "Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS "
+    "Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis "
     "dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur"
 )
 ROW_H = 58.5  # points = 78px @ 96dpi, selaras baris tabel
@@ -63,7 +63,7 @@ def sheet_pengesahan(wb, data: dict):
     ws.merge_range("B4:F6", "SEKSI PERENCANAAN DAN PENGEMBANGAN SISTEM INFORMASI", center)
 
     meta = [
-        ("Nama SOP", "SOP Penggunaan Arumanis & Panel Pengawasan"),
+        ("Nama SOP", "SOP Penggunaan arumanis & Panel Pengawasan"),
         ("Tgl Pembuatan", "1 Juli 2026"),
         ("Tanggal Revisi", "—"),
         ("Tanggal Aktif", "1 Juli 2026"),
@@ -73,7 +73,7 @@ def sheet_pengesahan(wb, data: dict):
         ws.write(i, 7, k, label)
         ws.merge_range(i, 8, i, 11, v, val)
 
-    ws.merge_range("B8:F10", "SOP PENGGUNAAN APLIKASI ARUMANIS\nDAN PANEL PENGAWASAN", title)
+    ws.merge_range("B8:F10", "SOP PENGGUNAAN APLIKASI arumanis\nDAN PANEL PENGAWASAN", title)
     ws.merge_range("H8:K8", "Tanda Tangan dan Stempel", center)
     ws.merge_range("H9:K11", "", thin)
 
@@ -84,11 +84,11 @@ def sheet_pengesahan(wb, data: dict):
         "3. Peraturan Bupati Cianjur tentang Standar Pelayanan Minimum "
         "Air Minum dan Sanitasi.\n"
         "4. Keputusan Kepala Dinas terkait pembentukan SOP operasional "
-        "sistem informasi ARUMANIS."
+        "sistem informasi arumanis."
     )
     kualifikasi = (
         "1. Memahami tugas dan fungsi Bidang Air Minum dan Sanitasi.\n"
-        "2. Memahami alur kerja aplikasi ARUMANIS (www/bun) dan Panel "
+        "2. Memahami alur kerja aplikasi arumanis (www/bun) dan Panel "
         "Pengawasan (www/pengawas).\n"
         "3. Admin/Operator: mampu mengelola master data, kontrak, dokumentasi, dan akses.\n"
         "4. Pengawas: mampu mengisi foto ber-GPS, progress, laporan mingguan, dan tiket lapangan."
@@ -111,7 +111,7 @@ def sheet_pengesahan(wb, data: dict):
     )
     pencatatan = (
         "1. Database APIAMIS (backend Laravel).\n"
-        "2. Audit Trail di modul /audit-logs (Arumanis).\n"
+        "2. Audit Trail di modul /audit-logs (arumanis).\n"
         "3. Berkas digital di modul Berkas & Drive 3-zona.\n"
         "4. Dokumentasi foto slot 0%–100% di Panel Pengawasan.\n"
         "5. Tiket dan notifikasi sebagai jejak tindak lanjut."
@@ -143,10 +143,10 @@ def sheet_index(wb, data: dict):
     ws.set_column(3, 3, 22)
     ws.set_column(4, 4, 14)
 
-    ws.merge_range(0, 0, 0, 4, "DAFTAR ISI — SOP ARUMANIS & PANEL PENGAWASAN", fmt_t)
+    ws.merge_range(0, 0, 0, 4, "DAFTAR ISI — SOP arumanis & PANEL PENGAWASAN", fmt_t)
     meta = [
         ("Versi", data.get("version", "1.1")),
-        ("Platform", "Arumanis v0.5.0"),
+        ("Platform", "arumanis v0.5.0"),
         ("Tanggal", data.get("date", "1 Juli 2026")),
         ("Total SOP", f"{data.get('total', 0)} lembar"),
         ("Regenerasi", "bun run docs:sop:xlsx"),

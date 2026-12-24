@@ -33,7 +33,7 @@ export function estimateReadingTime(content: string): number {
     return Math.max(1, Math.ceil(words / 200))
 }
 
-/** Gambar default publikasi tanpa cover: ilustrasi program dengan logo dan teks Arumanis. */
+/** Gambar default publikasi tanpa cover: ilustrasi program dengan logo dan teks arumanis. */
 export const DEFAULT_COVER_IMAGE = '/images/default-publikasi.jpg'
 
 /**

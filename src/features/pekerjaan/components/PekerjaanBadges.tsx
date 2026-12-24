@@ -5,7 +5,7 @@ interface PekerjaanBadgesProps {
 }
 
 /**
- * Baris badge status satu pekerjaan (Arumanis, Konsultan, Dibatalkan, Belum berkontrak).
+ * Baris badge status satu pekerjaan (arumanis, Konsultan, Dibatalkan, Belum berkontrak).
  * Dirender sebagai fragment supaya bisa ditanam di flex container tabel maupun kartu mobile.
  */
 export function PekerjaanBadges({ item }: PekerjaanBadgesProps) {
@@ -19,7 +19,7 @@ export function PekerjaanBadges({ item }: PekerjaanBadgesProps) {
                     className="rounded border border-sky-500/40 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-300"
                     title={`Ditautkan ke ${item.sipd_links_count} baris rincian SIPD`}
                 >
-                    Arumanis
+                    arumanis
                 </span>
             ) : null}
             {item.is_konsultan ? (

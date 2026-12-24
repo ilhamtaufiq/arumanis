@@ -172,7 +172,7 @@ export function SpseStagingDetailDialog({
 
                         <section className="rounded-lg border bg-muted/30 p-4">
                             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground mb-3">
-                                Pencocokan Arumanis
+                                Pencocokan arumanis
                             </p>
                             <dl className="space-y-2.5">
                                 <DetailField

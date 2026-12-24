@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test.describe('public smoke', () => {
     test('landing page renders hero content', async ({ page }) => {
         await page.goto('/')
-        await expect(page).toHaveTitle(/Arumanis/i)
+        await expect(page).toHaveTitle(/arumanis/i)
         await expect(page.getByRole('link', { name: /masuk/i }).first()).toBeVisible()
     })
 

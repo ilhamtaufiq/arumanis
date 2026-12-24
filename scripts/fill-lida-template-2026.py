@@ -262,7 +262,7 @@ def build_content(data: dict, eff: dict | None = None) -> dict[str, str | list[s
     laporan_after = f"median {fmt_id_num(int_med, 0)} hari antar-update (audit Progress)"
 
     return {
-        "nama_inovasi": "Arumanis – Air Minum dan Sanitasi",
+        "nama_inovasi": "arumanis – Air Minum dan Sanitasi",
         "tahapan": [
             checkbox_para("Inisiatif", False),
             checkbox_para("Uji Coba", False),
@@ -326,7 +326,7 @@ def build_content(data: dict, eff: dict | None = None) -> dict[str, str | list[s
             f"dan rawan tumpang tindih."
         ),
         "isu_strategis": (
-            f"Arumanis menjawab isu strategis akses air minum dan sanitasi (SDGs 6) yang "
+            f"arumanis menjawab isu strategis akses air minum dan sanitasi (SDGs 6) yang "
             f"berkaitan dengan penurunan stunting (Asta Cita) melalui data cakupan layanan yang "
             f"terukur per desa. Secara nasional, inovasi mendukung arah RPJMN, program PAMSIMAS, "
             f"dan digitalisasi SPBE. Di Kabupaten Cianjur, inovasi menopang RPJMD 2025–2029, "
@@ -338,7 +338,7 @@ def build_content(data: dict, eff: dict | None = None) -> dict[str, str | list[s
             f"Pembaharuan diukur dengan metode hibrida sebelum–sesudah. "
             f"SEBELUM (rekonstruksi proses yang diperkuat artefak repositori publik legacy: "
             f"Database Sanitasi/sandb 2022 dan AMS Pro/amspro sejak Mei 2024—membuktikan "
-            f"fragmentasi multi-aplikasi tanpa unit SPAM/rekap {spm} terpadu; audit log Arumanis "
+            f"fragmentasi multi-aplikasi tanpa unit SPAM/rekap {spm} terpadu; audit log arumanis "
             f"baru aktif sejak {audit_sejak}): rekap {spm} lintas sistem "
             f"{rekap_before} (titik tengah {fmt_id_num(rekap_mid, 1)} HK); interval laporan "
             f"pengawas {laporan_before}; data di Excel/PDF/WhatsApp ditambah silo sandb & amspro. "
@@ -359,8 +359,8 @@ def build_content(data: dict, eff: dict | None = None) -> dict[str, str | list[s
             f"kualitas data historis & pelatihan (2027), pemeliharaan platform & backup (2028)."
         ),
         "keunggulan": (
-            f"Diferensiasi Arumanis terhadap sistem sejenis (misalnya pencatatan aset SPAM "
-            f"nasional/SIMSPAM atau spreadsheet dinas): Arumanis mengikat siklus utuh pekerjaan "
+            f"Diferensiasi arumanis terhadap sistem sejenis (misalnya pencatatan aset SPAM "
+            f"nasional/SIMSPAM atau spreadsheet dinas): arumanis mengikat siklus utuh pekerjaan "
             f"konstruksi air minum perdesaan dan sanitasi air limbah—bukan hanya inventaris "
             f"statis—dari kegiatan, kontrak, progres fisik/keuangan, foto ber-GPS, KPI pengawas, "
             f"hingga capaian {spm} per desa yang dipublikasikan. Kebaharuan: (1) satu platform "
@@ -411,7 +411,7 @@ def build_content(data: dict, eff: dict | None = None) -> dict[str, str | list[s
             f"keberlanjutan pelaporan multi-tahun."
         ),
         "hasil": (
-            f"Per {fetched}, Arumanis telah diterapkan sebagai platform operasional Bidang "
+            f"Per {fetched}, arumanis telah diterapkan sebagai platform operasional Bidang "
             f"Air Minum dan Sanitasi. Output: (1) aplikasi dengan modul kegiatan–kontrak–"
             f"pekerjaan, unit SPAM, sanitasi/SPM, pengawasan lapangan, PUSPEN/KPI, dan "
             f"publikasi peta capaian; (2) data terintegrasi "

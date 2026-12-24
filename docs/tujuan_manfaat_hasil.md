@@ -1,6 +1,6 @@
-# Tujuan, Manfaat, dan Hasil — Arumanis
+# Tujuan, Manfaat, dan Hasil — arumanis
 
-**Nama Inovasi:** Arumanis (Aplikasi Satu Data Air Minum dan Sanitasi)  
+**Nama Inovasi:** arumanis (Aplikasi Satu Data Air Minum dan Sanitasi)  
 **Instansi:** Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur  
 **Wilayah Kerja:** 33 kecamatan, 365 desa/kelurahan (Kode Wilayah BPS: 32.03)  
 **Tahun Penyusunan:** 2026  
@@ -26,13 +26,13 @@ Tujuan inovasi dirumuskan secara **spesifik, terukur, dan berjangka waktu**, den
 
 #### Narasi Tujuan Utama
 
-Pada **2026**, Arumanis bertujuan menjadi **satu sumber data (single source of truth)** penyelenggaraan air minum dan sanitasi Kabupaten Cianjur — mulai dari aset SPAM dan capaian SPM hingga pelaksanaan serta pengawasan proyek — sehingga perencanaan intervensi per desa, pengawasan lapangan, dan publikasi capaian kepada masyarakat dapat dilakukan secara **terukur, terintegrasi, dan berkelanjutan**, sejalan **SDGs 6**, **RPJMD 2025–2029**, dan **RISPAM** daerah.
+Pada **2026**, arumanis bertujuan menjadi **satu sumber data (single source of truth)** penyelenggaraan air minum dan sanitasi Kabupaten Cianjur — mulai dari aset SPAM dan capaian SPM hingga pelaksanaan serta pengawasan proyek — sehingga perencanaan intervensi per desa, pengawasan lapangan, dan publikasi capaian kepada masyarakat dapat dilakukan secara **terukur, terintegrasi, dan berkelanjutan**, sejalan **SDGs 6**, **RPJMD 2025–2029**, dan **RISPAM** daerah.
 
 ---
 
 ### 2. Manfaat
 
-**Manfaat** adalah perubahan atau dampak nyata (*outcome*) yang dirasakan pihak terkait setelah inovasi digunakan — **bukan** produk teknisnya. Manfaat di bawah ini dapat diukur melalui indikator operasional Arumanis (snapshot **26 Juni 2026**) dan evaluasi triwulanan.
+**Manfaat** adalah perubahan atau dampak nyata (*outcome*) yang dirasakan pihak terkait setelah inovasi digunakan — **bukan** produk teknisnya. Manfaat di bawah ini dapat diukur melalui indikator operasional arumanis (snapshot **26 Juni 2026**) dan evaluasi triwulanan.
 
 #### 2.1 Manfaat bagi Pemerintah Daerah (DPKP & unit terkait)
 
@@ -41,7 +41,7 @@ Pada **2026**, Arumanis bertujuan menjadi **satu sumber data (single source of t
 | **Pengambilan keputusan lebih cepat dan tepat** | Dashboard KPI dan peta choropleth memperlihatkan desa prioritas intervensi SPM secara langsung | Waktu penyusunan bahan rapat evaluasi SPM turun dari **5–10 hari** menjadi **< 1 hari**; **365 desa** terpetakan capaiannya |
 | **Efisiensi administrasi data** | Input, impor, dan ekspor terpusat mengurangi duplikasi pekerjaan operator | Impor massal data SPAM dari **3–5 hari** menjadi **< 2 jam**; **364 unit** tidak perlu direkapitulasi manual lintas berkas |
 | **Akuntabilitas penggunaan anggaran** | Nilai kontrak dan progres fisik–keuangan terlacak per paket | **Rp 90.479.525.404** nilai kontrak SPAM terkonsolidasi; **426 paket** pekerjaan terpantau deviasinya |
-| **Penguatan SPBE dan reformasi birokrasi** | Satu akun SSO untuk Arumanis utama dan Panel Pengawasan; role-based access | Pengurangan login ganda; koordinasi pengawas–pusat **terdokumentasi** (notifikasi, tiket, log) menggantikan komunikasi informal |
+| **Penguatan SPBE dan reformasi birokrasi** | Satu akun SSO untuk arumanis utama dan Panel Pengawasan; role-based access | Pengurangan login ganda; koordinasi pengawas–pusat **terdokumentasi** (notifikasi, tiket, log) menggantikan komunikasi informal |
 | **Perencanaan program selaras RPJMD & RISPAM** | Data capaian **13,2%** terhadap target **534.952 KK** menjadi dasar faktual penargetan tahun berikutnya | Gap SPM per kecamatan/desa dapat dihitung otomatis untuk Renja/RKPD |
 
 #### 2.2 Manfaat bagi Masyarakat dan Pemangku Kepentingan Lokal
@@ -80,8 +80,8 @@ Pada **2026**, Arumanis bertujuan menjadi **satu sumber data (single source of t
 
 | No. | Hasil (Output) | Deskripsi | Bukti / Status (Jun 2026) |
 |-----|----------------|-----------|---------------------------|
-| **H1** | **Platform Arumanis Utama** | Aplikasi web manajemen program air minum & sanitasi (dashboard, pekerjaan, SPAM, users, notifikasi, Ami AI) | Produksi: [arumanis.cianjur.space](https://arumanis.cianjur.space) |
-| **H2** | **Panel Pengawasan Terintegrasi** | Sub-aplikasi lapangan (progress, foto GPS, laporan mingguan, tiket) dengan SSO dari Arumanis | Route: `/pengawasan/` — satu akun api amis |
+| **H1** | **Platform arumanis Utama** | Aplikasi web manajemen program air minum & sanitasi (dashboard, pekerjaan, SPAM, users, notifikasi, Ami AI) | Produksi: [arumanis.cianjur.space](https://arumanis.cianjur.space) |
+| **H2** | **Panel Pengawasan Terintegrasi** | Sub-aplikasi lapangan (progress, foto GPS, laporan mingguan, tiket) dengan SSO dari arumanis | Route: `/pengawasan/` — satu akun api amis |
 | **H3** | **Backend API (api amis)** | REST API Laravel sebagai pusat data, validasi, role/permission, dan integrasi modul | Produksi: [apiamis.cianjur.space](https://apiamis.cianjur.space) |
 | **H4** | **Basis Data Terintegrasi SPAM–SPM** | Database terstruktur: desa, unit SPAM, achievement, anggaran, pekerjaan, foto, pengguna | **364** unit · **505** achievement · **365** desa · target **534.952 KK** |
 | **H5** | **Halaman Publik Capaian SPM** | Landing page dengan peta choropleth interaktif Kab. Cianjur | API publik: `/api/public/spam-units/stats`, `/api/public/spam-units/map-stats` |
@@ -106,7 +106,7 @@ Pada **2026**, Arumanis bertujuan menjadi **satu sumber data (single source of t
 | Aspek | Manfaat (Outcome) — Poin 2 | Hasil (Output) — Poin 3 |
 |-------|------------------------------|-------------------------|
 | **Sifat** | Perubahan kondisi / dampak yang dirasakan | Produk, sistem, atau data yang dihasilkan |
-| **Contoh** | Rekapitulasi SPM lebih cepat (**< 1 hari**) | Platform Arumanis + API + database **364 unit** |
+| **Contoh** | Rekapitulasi SPM lebih cepat (**< 1 hari**) | Platform arumanis + API + database **364 unit** |
 | **Contoh** | Masyarakat lebih mudah memantau capaian desa | Halaman landing + peta choropleth **365 desa** |
 | **Contoh** | Pengawasan lapangan lebih akuntabel | Panel Pengawasan + **3.866** foto GPS + laporan mingguan |
 | **Contoh** | Keputusan program berbasis data SPM **13,2%** | Dashboard KPI + modul SPAM Unit + export laporan |

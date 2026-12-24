@@ -275,7 +275,7 @@ function InternalGate() {
             </div>
             <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Konten Khusus Internal</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Artikel ini hanya dapat diakses oleh personil yang telah login ke sistem Arumanis.
+                Artikel ini hanya dapat diakses oleh personil yang telah login ke sistem arumanis.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link to="/sign-in">

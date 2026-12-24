@@ -39,7 +39,7 @@ describe('filter publikasi publik untuk OG/SEO', () => {
 
   it('meta artikel internal/draft tidak memuat judul, ringkasan, atau cover', async () => {
     const { buildPublikasiHtml } = await import('./seo-meta.ts')
-    const indexHtml = '<html><head><title>Arumanis</title></head><body></body></html>'
+    const indexHtml = '<html><head><title>arumanis</title></head><body></body></html>'
     const asli = globalThis.fetch
     try {
       for (const post of [

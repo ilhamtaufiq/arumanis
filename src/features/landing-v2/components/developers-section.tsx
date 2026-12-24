@@ -72,7 +72,7 @@ export function DevelopersSection() {
                 <span className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
                   decision-flow
                 </span>
-                <span className="text-xs font-mono text-muted-foreground">Arumanis / data</span>
+                <span className="text-xs font-mono text-muted-foreground">arumanis / data</span>
               </div>
 
               <div

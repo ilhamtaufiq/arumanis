@@ -9,7 +9,7 @@ import { AnchorLink } from "./anchor-link";
 const heroStats = [
   { value: "32", label: "kecamatan terpantau", company: "KAB. CIANJUR" },
   { value: "360", label: "desa & kelurahan", company: "WILAYAH LAYANAN" },
-  { value: "12+", label: "modul terintegrasi", company: "ARUMANIS" },
+  { value: "12+", label: "modul terintegrasi", company: "arumanis" },
   { value: "1", label: "portal data terpadu", company: "AIR MINUM & SANITASI" },
 ];
 

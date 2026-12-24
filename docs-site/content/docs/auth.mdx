@@ -6,14 +6,14 @@ description: ""
 
 ## Tujuan
 
-Modul Auth mengelola akses masuk ke aplikasi ARUMANIS. Setiap pengguna harus login dengan email dan password atau melalui Google OAuth.
+Modul Auth mengelola akses masuk ke aplikasi arumanis. Setiap pengguna harus login dengan email dan password atau melalui Google OAuth.
 
 ## Halaman Sign In
 
 <img src="/docs/assets/screenshots/auth-01-sign-in.png" alt="screenshot" class="rounded-lg border" />
 
 **Elemen Halaman:**
-- Logo/title "ARUMANIS"
+- Logo/title "arumanis"
 - Form email
 - Form password dengan toggle visibility
 - Link "Lupa?" (reset password — hubungi admin)
@@ -75,14 +75,14 @@ Session berlaku selama token valid. Keluar aplikasi:
 
 Panel Pengawasan berada di pengawasan.arumanis.cianjur.space dan memakai akun APIAMIS yang sama. Alurnya:
 
-1. User login di Arumanis utama
+1. User login di arumanis utama
 2. Jika role pengawas/konsultan_pengawas **tanpa** role admin atau manager, diarahkan ke Panel Pengawasan di pengawasan.arumanis.cianjur.space
 3. Panel pengawasan sinkron token via BFF → sesi cookie diset
 4. Token dihapus dari URL; user masuk dashboard pengawasan
 
 ### Impersonate pengawas (admin)
 
-Admin dapat impersonate user pengawas dari halaman Users. Panel pengawasan dibuka dengan sesi impersonate. **Stop Impersonate** mengembalikan sesi admin ke Dashboard Arumanis.
+Admin dapat impersonate user pengawas dari halaman Users. Panel pengawasan dibuka dengan sesi impersonate. **Stop Impersonate** mengembalikan sesi admin ke Dashboard arumanis.
 
 ### Tanpa sesi di panel pengawasan
 

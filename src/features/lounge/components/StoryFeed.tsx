@@ -826,7 +826,7 @@ export function StoryFeed({
             ) : (
                 <CommentThread
                     comments={thread}
-                    title="Arumanis Threads"
+                    title="arumanis Threads"
                     currentUser={pengguna?.name ?? 'Anda'}
                     currentUserId={pengguna?.id}
                     currentUserAvatar={

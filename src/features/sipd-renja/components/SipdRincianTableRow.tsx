@@ -68,7 +68,7 @@ export function SipdRincianTableRow({
     onSetLink: (idRinciSubBl: number, pekerjaanId: number | null) => void
     /** Konteks sub kegiatan untuk prefill "Buat paket". */
     sipdParent: SipdParentContext
-    /** Desa dan kecamatan hasil pencocokan teks lokasi dengan master Arumanis. */
+    /** Desa dan kecamatan hasil pencocokan teks lokasi dengan master arumanis. */
     lokasi: HasilLokasi | null
     /** Kode sub kegiatan induk, dipakai untuk format "Rincian X Rekening Y". */
     kodeSubGiat?: string | null

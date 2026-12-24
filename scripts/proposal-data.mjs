@@ -58,7 +58,7 @@ export const anggaranKontrak = Number(dash.totalNilaiKontrak) || 0
 export const anggaranPengawasan = Number(pengawas.total_pagu) || 0
 
 export const disclaimerSinkronisasi =
-    'Catatan: data bersumber dari Arumanis dan masih dalam tahap sinkronisasi; dapat terdapat ketidaksesuaian, duplikasi, atau kesalahan. Angka bersifat progresif, bukan pernyataan final.'
+    'Catatan: data bersumber dari arumanis dan masih dalam tahap sinkronisasi; dapat terdapat ketidaksesuaian, duplikasi, atau kesalahan. Angka bersifat progresif, bukan pernyataan final.'
 
 export const gapAirMinumKk = Math.max(0, Number(spam.total_target) - Number(spam.capaian_kk))
 export const gapSanitasiKk = Math.max(0, Number(san.target_kk) - Number(san.total_pemanfaat_kk))
@@ -83,6 +83,6 @@ export const SCREENSHOTS = [
     },
     {
         file: 'sign-in.png',
-        caption: 'Gambar 5. Akses terintegrasi (SSO) ke Arumanis dan Panel Pengawasan dengan satu akun.',
+        caption: 'Gambar 5. Akses terintegrasi (SSO) ke arumanis dan Panel Pengawasan dengan satu akun.',
     },
 ]

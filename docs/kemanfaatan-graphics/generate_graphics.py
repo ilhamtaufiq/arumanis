@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate infographic PNGs for Dokumen Kemanfaatan Inovasi Arumanis."""
+"""Generate infographic PNGs for Dokumen Kemanfaatan Inovasi arumanis."""
 from __future__ import annotations
 
 import math
@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 OUT = Path(__file__).resolve().parent
 W, H = 1600, 900  # 16:9 slides for Word / presentation
 
-# Brand (align Arumanis remotion)
+# Brand (align arumanis remotion)
 PURPLE = (124, 58, 237)
 PURPLE_D = (91, 33, 182)
 PINK = (236, 72, 153)
@@ -79,7 +79,7 @@ def wrap_text(draw, text, fnt, max_w):
     return lines
 
 
-def footer(draw, note="Data live Arumanis · masih tahap sinkronisasi & harmonisasi"):
+def footer(draw, note="Data live arumanis · masih tahap sinkronisasi & harmonisasi"):
     f = font(16)
     draw.text((48, H - 40), note, font=f, fill=MUTED)
     draw.text((W - 48 - text_w(draw, "DISPERKIM Cianjur", f), H - 40), "DISPERKIM Cianjur", font=f, fill=MUTED)
@@ -97,7 +97,7 @@ def make_01_ringkasan():
     img = Image.new("RGB", (W, H))
     gradient_bg(img)
     d = ImageDraw.Draw(img)
-    title_block(d, "Ringkasan Kemanfaatan Arumanis", "Satu platform monitoring SPAM perdesaan & sanitasi air limbah")
+    title_block(d, "Ringkasan Kemanfaatan arumanis", "Satu platform monitoring SPAM perdesaan & sanitasi air limbah")
 
     cards = [
         ("558", "Pekerjaan", "terpantau lintas tahun", PURPLE),
@@ -156,7 +156,7 @@ def make_02_spm_cakupan():
     img = Image.new("RGB", (W, H))
     gradient_bg(img, SLATE_900, (15, 40, 60))
     d = ImageDraw.Draw(img)
-    title_block(d, "Capaian SPM — SPAM Perdesaan & Sanitasi Air Limbah", "Agregat live portal Arumanis (masih tahap harmonisasi)")
+    title_block(d, "Capaian SPM — SPAM Perdesaan & Sanitasi Air Limbah", "Agregat live portal arumanis (masih tahap harmonisasi)")
 
     # Left card SPAM
     rounded_rect(d, (60, 160, 760, 820), 28, SLATE_800, PURPLE, 3)
@@ -209,7 +209,7 @@ def make_03_tren_tahunan():
     img = Image.new("RGB", (W, H))
     gradient_bg(img)
     d = ImageDraw.Draw(img)
-    title_block(d, "Tren Capaian Tahunan SPAM Perdesaan", "Record capaian per tahun (API Arumanis)")
+    title_block(d, "Tren Capaian Tahunan SPAM Perdesaan", "Record capaian per tahun (API arumanis)")
 
     years = [2009, 2014, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
     records = [1, 1, 63, 59, 61, 55, 192, 71, 9]
@@ -334,12 +334,12 @@ def make_06_rantai():
     img = Image.new("RGB", (W, H))
     gradient_bg(img, SLATE_900, (30, 20, 70))
     d = ImageDraw.Draw(img)
-    title_block(d, "Rantai Nilai Inovasi Arumanis", "Dari rencana hingga manfaat di Kabupaten Cianjur")
+    title_block(d, "Rantai Nilai Inovasi arumanis", "Dari rencana hingga manfaat di Kabupaten Cianjur")
 
     nodes = [
         ("SIPD", "Perencanaan\n& anggaran", PURPLE),
         ("SPSE", "Pengadaan\npaket/kontrak", CYAN),
-        ("Arumanis", "Pelaksanaan &\npengawasan", PINK),
+        ("arumanis", "Pelaksanaan &\npengawasan", PINK),
         ("Manfaat", "Rekap SPM &\nintervensi desa", GREEN),
     ]
     nw, nh = 260, 200
@@ -422,7 +422,7 @@ def main():
     ]
     readme = OUT / "README.md"
     readme.write_text(
-        "# Grafik Kemanfaatan Inovasi Arumanis\n\n"
+        "# Grafik Kemanfaatan Inovasi arumanis\n\n"
         "Dihasilkan dari data `Kemanfaatan-Inovasi-Arumanis.docx` (live 9 Juli 2026).\n\n"
         "| File | Isi |\n|------|-----|\n"
         "| `01-ringkasan-kemanfaatan.png` | KPI hero 558 / 364 / 167 / 6.787 |\n"
@@ -430,7 +430,7 @@ def main():
         "| `03-tren-capaian-tahunan.png` | Bar tren record capaian |\n"
         "| `04-tiga-peran-lapangan.png` | Pengawas · Konsultan · TFL |\n"
         "| `05-manfaat-terukur.png` | Tabel visual manfaat platform |\n"
-        "| `06-rantai-nilai-integrasi.png` | SIPD → SPSE → Arumanis → Manfaat |\n"
+        "| `06-rantai-nilai-integrasi.png` | SIPD → SPSE → arumanis → Manfaat |\n"
         "| `07-sanitasi-jenis.png` | SPALD-S / T / IPLT |\n\n"
         "Regenerate: `python docs/kemanfaatan-graphics/generate_graphics.py`\n",
         encoding="utf-8",

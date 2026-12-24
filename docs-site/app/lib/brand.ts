@@ -1,16 +1,16 @@
 /**
- * Brand tokens aligned with Arumanis app defaults:
+ * Brand tokens aligned with arumanis app defaults:
  * - logo fallback: /arumanis.svg
  * - brand_primary_color setting default: #674bb5
  * - landing/logo palette: purple, pink, yellow
  * - auth neo-brutal accents: #FB8500, #8ECAE6, #111111
  */
 export const brand = {
-  appName: 'Arumanis',
-  appNameFull: 'Arumanis — Portal Air Minum & Sanitasi Kabupaten Cianjur',
-  docsTitle: 'Arumanis Docs',
+  appName: 'arumanis',
+  appNameFull: 'arumanis — Portal Air Minum & Sanitasi Kabupaten Cianjur',
+  docsTitle: 'arumanis Docs',
   description:
-    'Panduan pengguna Arumanis: sistem informasi air minum dan sanitasi Kabupaten Cianjur — pekerjaan, SPSE, OnlyOffice, panel pengawas.',
+    'Panduan pengguna arumanis: sistem informasi air minum dan sanitasi Kabupaten Cianjur — pekerjaan, SPSE, OnlyOffice, panel pengawas.',
   siteUrl: 'https://arumanis.cianjur.space',
   docsUrl: 'https://arumanis.cianjur.space/docs',
   /** Default from app settings `brand_primary_color` */

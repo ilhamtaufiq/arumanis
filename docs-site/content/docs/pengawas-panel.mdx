@@ -24,15 +24,15 @@ Panel Pengawasan adalah SPA lapangan (React + Bun BFF) untuk personil yang ditug
 | Notifikasi | Inbox & broadcast |
 | Panduan in-app | Menu Panduan di panel |
 
-Masuk lewat Arumanis dengan akun APIAMIS yang sama; pengawas diarahkan ke panel di pengawasan.arumanis.cianjur.space.
+Masuk lewat arumanis dengan akun APIAMIS yang sama; pengawas diarahkan ke panel di pengawasan.arumanis.cianjur.space.
 
 ---
 
 ## Masuk & sesi
 
-### Alur utama (SSO dari Arumanis)
+### Alur utama (SSO dari arumanis)
 
-1. Login di **Arumanis** (`/sign-in`) dengan akun APIAMIS.
+1. Login di **arumanis** (`/sign-in`) dengan akun APIAMIS.
 2. Jika role pengawas/konsultan pengawas **tanpa** role admin/manager, browser dialihkan ke panel di pengawasan.arumanis.cianjur.space.
 3. Panel menampilkan **Menyinkronkan sesi SSO…** lalu menghapus token dari URL.
 4. Cookie **`pengawas_session`** (httpOnly) dipakai untuk request berikutnya.
@@ -47,9 +47,9 @@ Buka pengawasan.arumanis.cianjur.space. Bila belum ada sesi, Anda diarahkan masu
 
 | Aksi | Hasil |
 |------|--------|
-| **Keluar** di sidebar | Hapus sesi → Sign In Arumanis |
+| **Keluar** di sidebar | Hapus sesi → Sign In arumanis |
 | **401** | Tombol **Masuk ulang** |
-| **Impersonate** (admin dari Users Arumanis) | Banner kuning; Stop Impersonate kembali ke dashboard Arumanis |
+| **Impersonate** (admin dari Users arumanis) | Banner kuning; Stop Impersonate kembali ke dashboard arumanis |
 
 ---
 
@@ -100,7 +100,7 @@ Alamat panel: pengawasan.arumanis.cianjur.space.
 |---------|----------|
 | Loading | Spinner memuat ringkasan |
 | 401 | Sesi tidak valid → Masuk ulang |
-| Kosong | Tidak ada pekerjaan (cek assignment di Arumanis/APIAMIS) |
+| Kosong | Tidak ada pekerjaan (cek assignment di arumanis/APIAMIS) |
 
 ---
 
@@ -171,7 +171,7 @@ Upload gagal di jaringan buruk: cek antrian unggah tertunda (banner) dan coba la
 3. Isi **Rencana** dan **Realisasi** per item
 4. **Simpan** (aktif hanya jika ada perubahan)
 
-Data progress tampil pada rekap di Arumanis utama.  
+Data progress tampil pada rekap di arumanis utama.  
 Paket **dibatalkan (canceled)** tidak perlu dilanjutkan di lapangan.
 
 
@@ -200,7 +200,7 @@ Panduan admin/operator: [Tiket](/docs/tiket)
 
 - Ikon lonceng di header
 - Halaman **`/notifikasi`**
-- Broadcast dari Arumanis dipetakan ke rute panel terkait
+- Broadcast dari arumanis dipetakan ke rute panel terkait
 
 ### Profil
 
@@ -211,7 +211,7 @@ Panduan admin/operator: [Tiket](/docs/tiket)
 
 ## Alur kerja harian (ringkas)
 
-1. **Masuk** lewat Arumanis → tiba di Dashboard
+1. **Masuk** lewat arumanis → tiba di Dashboard
 2. Cek KPI & **paket perlu perhatian**
 3. Buka detail → lengkapi **Output** & **Penerima**
 4. **Unggah foto** slot progress + GPS
@@ -226,10 +226,10 @@ Skenario peran lain: [Skenario penggunaan](/docs/skenario-penggunaan)
 ## FAQ
 
 **Bagaimana login?**  
-Lewat Arumanis `/sign-in`, atau buka langsung pengawasan.arumanis.cianjur.space dengan akun APIAMIS yang sama.
+Lewat arumanis `/sign-in`, atau buka langsung pengawasan.arumanis.cianjur.space dengan akun APIAMIS yang sama.
 
 **Kenapa paket saya kosong?**  
-Assignment user–pekerjaan belum diset di Arumanis (menu penugasan), atau filter tahun salah.
+Assignment user–pekerjaan belum diset di arumanis (menu penugasan), atau filter tahun salah.
 
 **Komunal vs individu?**  
 Komunal = kelompok (tanpa jiwa/NIK). Individu = perorangan (wajib jiwa + NIK).
@@ -249,12 +249,12 @@ Izinkan lokasi browser, atau isi koordinat manual.
 
 | Masalah | Solusi |
 |---------|--------|
-| Loop redirect setelah login | Build terbaru; hard-reload; login ulang dari Arumanis |
+| Loop redirect setelah login | Build terbaru; hard-reload; login ulang dari arumanis |
 | Blank setelah deploy | Hard-reload / clear cache browser |
-| 401 berulang | Masuk ulang via Arumanis; cek cookie domain |
+| 401 berulang | Masuk ulang via arumanis; cek cookie domain |
 | 403 | Paket di luar assignment — hubungi admin |
 | GPS / upload gagal | Izin lokasi; file valid; coba manual koordinat |
-| Popup cetak diblokir | Izinkan popup untuk domain Arumanis |
+| Popup cetak diblokir | Izinkan popup untuk domain arumanis |
 | Offline sementara | Antrian foto tertunda; unggah ulang saat online |
 
 Lihat juga: [Pemecahan masalah](/docs/pemecahan-masalah)

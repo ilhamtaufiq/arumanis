@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generate SOP Markdown — semua modul Arumanis, Puspen, Panel Pengawasan.
+ * Generate SOP Markdown — semua modul arumanis, Puspen, Panel Pengawasan.
  * - Diagram alur: SVG + PNG (docs/sop-flow/, docs/sop-flow-png/)
  * - Snapshot operasional: database APIAMIS lokal (MySQL)
  * - Role lapangan setara: pengawas, konsultan_pengawas, tfl
@@ -35,13 +35,13 @@ const CORE_ROLES = [
     name: "admin",
     group: "Kantor",
     akses: "Semua data; bypass route/menu; settings, broadcast, IAM, impersonate",
-    app: "Arumanis",
+    app: "arumanis",
   },
   {
     name: "operator",
     group: "Kantor",
     akses: "Hampir semua data di portal; kontrak, register dokumen, import/export",
-    app: "Arumanis",
+    app: "arumanis",
   },
   {
     name: "pengawas",
@@ -65,7 +65,7 @@ const CORE_ROLES = [
     name: "user",
     group: "Terbatas",
     akses: "Assign dan/atau kegiatan_role; view terbatas (bukan full master data)",
-    app: "Arumanis (terbatas)",
+    app: "arumanis (terbatas)",
   },
 ];
 
@@ -284,7 +284,7 @@ function sopTable(sop) {
   return `${routeLine}<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;${FONT}">
 <tr><td colspan="7" ${TITLE}>${esc(lampiran)}</td></tr>
 <tr><td colspan="7" style="${B}text-align:center;padding:8px;${FONT}">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="${B}text-align:center;padding:6px;${FONT}">Nomor : ....................................&emsp;&emsp;Tanggal : ${DOC_DATE_SHORT}</td></tr>
 <tr><td colspan="7" ${TITLE}>${esc(title)}</td></tr>
@@ -318,7 +318,7 @@ function pengesahan() {
   return `<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;${FONT}">
 <tr>
   ${cell("DINAS PEKERJAAN UMUM DAN TATA RUANG<br>KABUPATEN CIANJUR", "width:50%")}
-  ${cell(`<table width="100%" border="0" cellpadding="2">${metaRow("Nama SOP", "SOP Penggunaan Arumanis &amp; Panel Pengawasan")}</table>`, "width:50%")}
+  ${cell(`<table width="100%" border="0" cellpadding="2">${metaRow("Nama SOP", "SOP Penggunaan arumanis &amp; Panel Pengawasan")}</table>`, "width:50%")}
 </tr>
 <tr>${cell("BIDANG AIR MINUM DAN SANITASI")}${cell(`<table width="100%" border="0" cellpadding="2">${metaRow("Tgl Pembuatan", "1 Juli 2026")}</table>`)}</tr>
 <tr>
@@ -330,7 +330,7 @@ function pengesahan() {
 <tr>${cell(`<b>Tanda Tangan dan Stempel</b><br><br><br><br><br>`, "text-align:center;height:90px")}</tr>
 <tr>
   ${cell("Nama SOP")}
-  ${cell("<b>SOP PENGGUNAAN APLIKASI ARUMANIS<br>DAN PANEL PENGAWASAN</b>", "text-align:center;font-size:12px;font-weight:bold")}
+  ${cell("<b>SOP PENGGUNAAN APLIKASI arumanis<br>DAN PANEL PENGAWASAN</b>", "text-align:center;font-size:12px;font-weight:bold")}
 </tr>
 <tr>
   <td colspan="2" style="${B}padding:0;">
@@ -340,11 +340,11 @@ function pengesahan() {
           "Undang-Undang Nomor 25 Tahun 2009 tentang Pelayanan Publik.",
           "Peraturan Menteri Dalam Negeri Nomor 57 Tahun 2007 tentang Petunjuk Teknis Penataan Organisasi Perangkat Daerah.",
           "Peraturan Bupati Cianjur tentang Standar Pelayanan Minimum Air Minum dan Sanitasi.",
-          "Keputusan Kepala Dinas terkait pembentukan SOP operasional sistem informasi ARUMANIS.",
+          "Keputusan Kepala Dinas terkait pembentukan SOP operasional sistem informasi arumanis.",
         ])}</td>
         <td style="${B}width:50%;vertical-align:top;${FONT}">${leftBlock("Kualifikasi Pelaksana", [
           "Memahami tugas dan fungsi Bidang Air Minum dan Sanitasi.",
-          "Memahami alur kerja aplikasi ARUMANIS (www/bun) dan Panel Pengawasan (www/pengawas).",
+          "Memahami alur kerja aplikasi arumanis (www/bun) dan Panel Pengawasan (www/pengawas).",
           "Admin/Operator: mampu mengelola master data, kontrak, dokumentasi, dan akses.",
           "Pengawas lapangan (role pengawas / konsultan_pengawas / tfl — setara): mampu mengisi foto ber-GPS, progress, laporan mingguan, dan tiket.",
         ])}</td>
@@ -370,7 +370,7 @@ function pengesahan() {
         ])}</td>
         <td style="${B}vertical-align:top;${FONT}">${leftBlock("Pencatatan dan Pendataan", [
           "Database APIAMIS lokal (MySQL) — sumber snapshot operasional SOP.",
-          "Audit Trail di modul /audit-logs (Arumanis).",
+          "Audit Trail di modul /audit-logs (arumanis).",
           "Berkas digital di modul Berkas & Drive 3-zona.",
           "Dokumentasi foto slot 0%–100% di Panel Pengawasan.",
           "Tiket dan notifikasi sebagai jejak tindak lanjut.",
@@ -432,7 +432,7 @@ function snapshotSection(live) {
 
 ### Alur Integrasi Sistem
 
-![Alur integrasi Arumanis](${overviewSvg})
+![Alur integrasi arumanis](${overviewSvg})
 
 
 ### Matriks Role
@@ -459,7 +459,7 @@ ${otherRows}
 |:-----|:------|:------|
 ${dualRows}
 
-> Dual \`operator\` + role lapangan: di **portal Arumanis** data pekerjaan full (operator); di **Panel Pengawasan** tetap dibatasi assign.
+> Dual \`operator\` + role lapangan: di **portal arumanis** data pekerjaan full (operator); di **Panel Pengawasan** tetap dibatasi assign.
 
 ### Volume Data Induk
 
@@ -534,13 +534,13 @@ function sopSections() {
 const live = fetchLiveData();
 const platform = live.platform ?? platformVersion();
 
-const body = `# SOP Penggunaan Arumanis & Panel Pengawasan
+const body = `# SOP Penggunaan arumanis & Panel Pengawasan
 
 | Item | Nilai |
 |:-----|:------|
 | **Versi dokumen** | ${DOC_VERSION} |
 | **Tanggal** | ${DOC_DATE} |
-| **Platform** | Arumanis v${platform} |
+| **Platform** | arumanis v${platform} |
 | **Total SOP** | ${ALL_SOPS.length} lembar |
 | **Sumber data** | MySQL lokal \`apiamis\` (restore) |
 | **Snapshot** | \`${live.snapshot_at}\` |

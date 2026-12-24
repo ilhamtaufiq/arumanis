@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build SK Inovasi Arumanis from draft template."""
+"""Build SK Inovasi arumanis from draft template."""
 from __future__ import annotations
 
 import re
@@ -227,7 +227,7 @@ def build_lampiran() -> str:
             center=True,
         )
         + para(
-            run('ARUMANIS (AIR MINUM DAN SANITASI)'),
+            run('arumanis (AIR MINUM DAN SANITASI)'),
             center=True,
         )
         + para(
@@ -235,7 +235,7 @@ def build_lampiran() -> str:
             center=True,
         )
         + para("")
-        + para(run("TIM PELAKSANA INOVASI ARUMANIS (AIR MINUM DAN SANITASI)"))
+        + para(run("TIM PELAKSANA INOVASI arumanis (AIR MINUM DAN SANITASI)"))
         + para("")
         + table
         + para("")
@@ -248,7 +248,7 @@ def build_lampiran() -> str:
 
 def build_body_replacement(kop_drawing: str) -> str:
     tasks = [
-        "menyusun rencana kerja penyelenggaraan inovasi Arumanis",
+        "menyusun rencana kerja penyelenggaraan inovasi arumanis",
         "melaksanakan pemantauan pelaksanaan pekerjaan konstruksi Sistem Penyediaan Air Minum (SPAM) perdesaan dan pekerjaan sanitasi",
         "mengoordinasikan pelaksanaan inovasi pada Bidang Air Minum dan Sanitasi serta pengawas lapangan",
         "melaksanakan pembinaan dan pendampingan kepada operator data, pengawas lapangan, dan pengguna sistem",
@@ -300,7 +300,7 @@ def build_body_replacement(kop_drawing: str) -> str:
             run("PENETAPAN TIM PELAKSANA KEGIATAN INOVASI")
             + "<w:r>"
             + rpr()
-            + '<w:br/><w:t>ARUMANIS (AIR MINUM DAN SANITASI)</w:t></w:r>',
+            + '<w:br/><w:t>arumanis (AIR MINUM DAN SANITASI)</w:t></w:r>',
             center=True,
             spacing_after=0,
         )
@@ -323,14 +323,14 @@ def build_body_replacement(kop_drawing: str) -> str:
             "Penyediaan Air Minum (SPAM) perdesaan serta pekerjaan sanitasi, khususnya "
             "pengelolaan air limbah, di 32 (tiga puluh dua) kecamatan dan 360 (tiga ratus "
             "enam puluh) desa/kelurahan Kabupaten Cianjur, perlu dilaksanakan inovasi "
-            "digital Arumanis (Air Minum dan Sanitasi)",
+            "digital arumanis (Air Minum dan Sanitasi)",
             first=True,
         )
     )
     parts.append(
         menimbang_item(
             "b",
-            "agar pelaksanaan inovasi Arumanis dapat berjalan secara efektif, terarah, "
+            "agar pelaksanaan inovasi arumanis dapat berjalan secara efektif, terarah, "
             "terukur, dan berkelanjutan dalam rangka mendukung peningkatan capaian Standar "
             "Pelayanan Minimum (SPM) bidang air minum dan sanitasi serta transformasi "
             "digital Sistem Pemerintahan Berbasis Elektronik (SPBE), perlu menetapkan "
@@ -342,7 +342,7 @@ def build_body_replacement(kop_drawing: str) -> str:
             "c",
             "berdasarkan pertimbangan sebagaimana dimaksud pada huruf a dan huruf b, "
             "perlu menetapkan Keputusan Bupati tentang Penetapan Tim Pelaksana Kegiatan "
-            "Inovasi Arumanis (Air Minum dan Sanitasi) pada Dinas Perumahan dan Kawasan "
+            "Inovasi arumanis (Air Minum dan Sanitasi) pada Dinas Perumahan dan Kawasan "
             "Permukiman Kabupaten Cianjur",
         )
     )
@@ -436,7 +436,7 @@ def build_body_replacement(kop_drawing: str) -> str:
     parts.append(
         para(
             run("KEPUTUSAN BUPATI CIANJUR TENTANG PENETAPAN TIM PELAKSANA KEGIATAN ")
-            + run("INOVASI ARUMANIS (AIR MINUM DAN SANITASI) PADA DINAS PERUMAHAN DAN ")
+            + run("INOVASI arumanis (AIR MINUM DAN SANITASI) PADA DINAS PERUMAHAN DAN ")
             + run("KAWASAN PERMUKIMAN KABUPATEN CIANJUR."),
             spacing_after=0,
         )
@@ -445,7 +445,7 @@ def build_body_replacement(kop_drawing: str) -> str:
     parts.append(
         diktum(
             "KESATU",
-            "Menetapkan Arumanis (Air Minum dan Sanitasi) sebagai inovasi daerah di "
+            "Menetapkan arumanis (Air Minum dan Sanitasi) sebagai inovasi daerah di "
             "lingkungan Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur dalam "
             "rangka pemantauan terintegrasi pekerjaan konstruksi SPAM perdesaan dan "
             "sanitasi, rekapitulasi capaian Standar Pelayanan Minimum (SPM), serta "
@@ -455,7 +455,7 @@ def build_body_replacement(kop_drawing: str) -> str:
     parts.append(
         diktum(
             "KEDUA",
-            "Membentuk Tim Pelaksana Inovasi Arumanis sebagaimana tercantum dalam "
+            "Membentuk Tim Pelaksana Inovasi arumanis sebagaimana tercantum dalam "
             "Lampiran I yang merupakan bagian tidak terpisahkan dari Keputusan Bupati ini",
         )
     )

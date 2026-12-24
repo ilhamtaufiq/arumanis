@@ -22,7 +22,7 @@ export function PublikasiLayout({ children }: PublikasiLayoutProps) {
                 <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:px-8 lg:py-16">
                     <div className="space-y-4">
                         <h4 className="text-lg font-bold tracking-tight">
-                            {appName || 'Arumanis'}{' '}
+                            {appName || 'arumanis'}{' '}
                             <span className="text-primary">Publikasi</span>
                         </h4>
                         <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
@@ -32,7 +32,7 @@ export function PublikasiLayout({ children }: PublikasiLayoutProps) {
                     </div>
                     <div className="flex flex-col gap-3 text-sm text-muted-foreground lg:items-end">
                         <Link to="/" className="font-medium text-foreground transition-colors hover:text-primary">
-                            Kembali ke Beranda Arumanis
+                            Kembali ke Beranda arumanis
                         </Link>
                         <Link
                             to="/publikasi"

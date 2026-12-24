@@ -10,7 +10,7 @@ const XML = `<?xml version="1.0" encoding="UTF-8"?>
 <channel><title>arumanis podcast</title>
 <item><title>Episode 1: Berkenalan</title><guid>ep1</guid>
 <pubDate>Mon, 14 Dec 2026 00:06:14 GMT</pubDate>
-<description><![CDATA[<p>Mengenal <b>Arumanis</b>.</p>]]></description>
+<description><![CDATA[<p>Mengenal <b>arumanis</b>.</p>]]></description>
 <itunes:duration>450</itunes:duration>
 <enclosure url="https://example.com/ep1.mp3" type="audio/mpeg"/></item>
 <item><title>Pilot</title><guid>pilot</guid>
@@ -20,13 +20,13 @@ const XML = `<?xml version="1.0" encoding="UTF-8"?>
 <enclosure url="https://example.com/pilot.mp3" type="audio/mpeg"/></item>
 </channel></rss>`
 
-describe('parser feed Arumanis Podcast', () => {
+describe('parser feed arumanis Podcast', () => {
     it('mem-parsing episode beserta audio, tanggal, dan durasi', () => {
         const episodes = parsePodcastFeed(XML)
         expect(episodes).toHaveLength(2)
         expect(episodes[0]).toMatchObject({
             title: 'Episode 1: Berkenalan',
-            description: 'Mengenal Arumanis.',
+            description: 'Mengenal arumanis.',
             publishedAt: '14 Desember 2026',
             duration: '7:30',
             audioUrl: 'https://example.com/ep1.mp3',

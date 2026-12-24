@@ -77,13 +77,13 @@ const CORE_ROLES = [
         name: 'admin',
         group: 'Kantor',
         akses: 'Semua data; bypass route/menu; settings, broadcast, IAM, impersonate',
-        app: 'Arumanis',
+        app: 'arumanis',
     },
     {
         name: 'operator',
         group: 'Kantor',
         akses: 'Hampir semua data di portal; kontrak, register dokumen, import/export',
-        app: 'Arumanis',
+        app: 'arumanis',
     },
     {
         name: 'pengawas',
@@ -107,7 +107,7 @@ const CORE_ROLES = [
         name: 'user',
         group: 'Terbatas',
         akses: 'Assign dan/atau kegiatan_role; view terbatas (bukan full master data)',
-        app: 'Arumanis (terbatas)',
+        app: 'arumanis (terbatas)',
     },
 ]
 
@@ -383,14 +383,14 @@ function pengesahanTable() {
                 'Undang-Undang Nomor 25 Tahun 2009 tentang Pelayanan Publik.',
                 'Peraturan Menteri Dalam Negeri Nomor 57 Tahun 2007 tentang Petunjuk Teknis Penataan Organisasi Perangkat Daerah.',
                 'Peraturan Bupati Cianjur tentang Standar Pelayanan Minimum Air Minum dan Sanitasi.',
-                'Keputusan Kepala Dinas terkait pembentukan SOP operasional sistem informasi ARUMANIS.',
+                'Keputusan Kepala Dinas terkait pembentukan SOP operasional sistem informasi arumanis.',
             ],
         ],
         [
             'Kualifikasi Pelaksana',
             [
                 'Memahami tugas dan fungsi Bidang Air Minum dan Sanitasi.',
-                'Memahami alur kerja aplikasi ARUMANIS (www/bun) dan Panel Pengawasan (www/pengawas).',
+                'Memahami alur kerja aplikasi arumanis (www/bun) dan Panel Pengawasan (www/pengawas).',
                 'Admin/Operator: mampu mengelola master data, kontrak, dokumentasi, dan akses.',
                 'Pengawas lapangan (role pengawas / konsultan_pengawas / tfl — setara): mampu mengisi foto ber-GPS, progress, laporan mingguan, dan tiket.',
             ],
@@ -421,7 +421,7 @@ function pengesahanTable() {
             'Pencatatan dan Pendataan',
             [
                 'Database APIAMIS lokal (MySQL) — sumber snapshot operasional SOP.',
-                'Audit Trail di modul /audit-logs (Arumanis).',
+                'Audit Trail di modul /audit-logs (arumanis).',
                 'Berkas digital di modul Berkas & Drive 3-zona.',
                 'Dokumentasi foto slot 0%–100% di Panel Pengawasan.',
                 'Tiket dan notifikasi sebagai jejak tindak lanjut.',
@@ -436,7 +436,7 @@ function pengesahanTable() {
                     center: true,
                     colWidths: TWO_W,
                 }),
-                mkCell('Nama SOP : SOP Penggunaan Arumanis & Panel Pengawasan', 1, { colWidths: TWO_W }),
+                mkCell('Nama SOP : SOP Penggunaan arumanis & Panel Pengawasan', 1, { colWidths: TWO_W }),
             ],
         }),
         new TableRow({
@@ -488,7 +488,7 @@ function pengesahanTable() {
         new TableRow({
             children: [
                 mkCell('Nama SOP', 0, { colWidths: TWO_W }),
-                mkCell(['SOP PENGGUNAAN APLIKASI ARUMANIS', 'DAN PANEL PENGAWASAN'], 1, {
+                mkCell(['SOP PENGGUNAAN APLIKASI arumanis', 'DAN PANEL PENGAWASAN'], 1, {
                     center: true,
                     bold: true,
                     size: 22,
@@ -591,7 +591,7 @@ function snapshotSection(live) {
         )
         parts.push(
             p(
-                'Dual operator + role lapangan: di portal Arumanis data pekerjaan full (operator); di Panel Pengawasan tetap dibatasi assign.',
+                'Dual operator + role lapangan: di portal arumanis data pekerjaan full (operator); di Panel Pengawasan tetap dibatasi assign.',
                 { italics: true, size: 16, after: 120 },
             ),
         )
@@ -668,7 +668,7 @@ function sopTable(sop) {
         new TableRow({
             children: [
                 mkCell(
-                    'Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur',
+                    'Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur',
                     0,
                     { colspan: nCols, center: true, size: 16, colWidths: COL_W },
                 ),
@@ -761,7 +761,7 @@ const platform = live?.platform ?? '0.8.0'
 const metaPairs = [
     ['Versi dokumen', DOC_VERSION],
     ['Tanggal', DOC_DATE],
-    ['Platform', `Arumanis v${platform}`],
+    ['Platform', `arumanis v${platform}`],
     ['Total SOP', `${ALL_SOPS.length} lembar`],
     ['Sumber data', 'MySQL lokal apiamis (restore)'],
     ['Snapshot', live?.snapshot_at ?? '—'],
@@ -774,7 +774,7 @@ const metaPairs = [
 // Seluruh dokumen: A4 landscape
 const children = [
     p('STANDAR OPERASIONAL PROSEDUR', { center: true, bold: true, size: 28, after: 40 }),
-    p('PENGGUNAAN APLIKASI ARUMANIS dan PANEL PENGAWASAN', { center: true, bold: true, size: 26, after: 40 }),
+    p('PENGGUNAAN APLIKASI arumanis dan PANEL PENGAWASAN', { center: true, bold: true, size: 26, after: 40 }),
     p('Air Minum & Sanitasi Kabupaten Cianjur · A4 Landscape', { center: true, size: 18, after: 120 }),
     p(
         'Format: pengesahan + snapshot DB + daftar isi + 65 lembar SOP (tabel + diagram satu halaman). Role lapangan setara: pengawas, konsultan_pengawas, tfl.',
@@ -851,7 +851,7 @@ function footer() {
                 alignment: AlignmentType.CENTER,
                 children: [
                     new TextRun({
-                        text: 'SOP Penggunaan Arumanis & Panel Pengawasan — Halaman ',
+                        text: 'SOP Penggunaan arumanis & Panel Pengawasan — Halaman ',
                         size: 16,
                     }),
                     new TextRun({ children: [PageNumber.CURRENT], size: 16 }),

@@ -79,13 +79,13 @@ export function DashboardDestinationModal({
                             )}
                         </div>
                         <div className="space-y-1">
-                            <p className="font-semibold">Arumanis Dashboard</p>
+                            <p className="font-semibold">arumanis Dashboard</p>
                             <p className="text-xs text-muted-foreground leading-relaxed">
                                 Portal operator: pekerjaan, checklist, kontrak, dan administrasi.
                             </p>
                         </div>
                         <Button variant="secondary" size="sm" className="mt-auto w-full" tabIndex={-1}>
-                            Buka Arumanis
+                            Buka arumanis
                         </Button>
                     </button>
 

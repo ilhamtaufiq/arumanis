@@ -318,7 +318,7 @@ export default function SpseSyncPage() {
     const handleBookmarkletClick = (e: MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault();
         toast.message('Seret tautan ini ke bookmark bar browser — jangan diklik di sini.', {
-            description: 'Lalu buka SPSE (login), klik bookmark "Kirim Session → Arumanis".',
+            description: 'Lalu buka SPSE (login), klik bookmark "Kirim Session → arumanis".',
         });
     };
 
@@ -391,7 +391,7 @@ export default function SpseSyncPage() {
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight">Sync SPSE Cianjur</h1>
                     <p className="text-sm text-muted-foreground mt-1">
-                        Login manual di SPSE (CAPTCHA), simpan session, lalu tarik daftar paket PPK ke Arumanis.
+                        Login manual di SPSE (CAPTCHA), simpan session, lalu tarik daftar paket PPK ke arumanis.
                     </p>
                 </div>
 
@@ -456,7 +456,7 @@ export default function SpseSyncPage() {
                                     </li>
                                     <li>
                                         Di tab SPSE, klik bookmark <strong className="text-foreground">{SPSE_BOOKMARKLET_TITLE}</strong>{' '}
-                                        — session terkirim ke Arumanis otomatis
+                                        — session terkirim ke arumanis otomatis
                                     </li>
                                 </ol>
 
@@ -492,7 +492,7 @@ export default function SpseSyncPage() {
                                     Bookmarklet hanya berjalan di domain SPSE dan kembali ke halaman ini
                                     (/procurement-sync). Bookmark lama dari halaman arumanis+ kembali ke
                                     /plus/spse — seret ulang dari halaman yang Anda pakai bila tujuannya
-                                    tidak sesuai. Pastikan Arumanis dibuka di browser yang sama (sudah login).
+                                    tidak sesuai. Pastikan arumanis dibuka di browser yang sama (sudah login).
                                 </p>
 
                                 <Collapsible
@@ -679,7 +679,7 @@ export default function SpseSyncPage() {
                                         <TableHead>Status</TableHead>
                                         <TableHead>Metode</TableHead>
                                         <TableHead>Match</TableHead>
-                                        <TableHead>Pekerjaan Arumanis</TableHead>
+                                        <TableHead>Pekerjaan arumanis</TableHead>
                                         <TableHead className="w-40">Aksi</TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -729,7 +729,7 @@ export default function SpseSyncPage() {
                                                             setMapRow(row);
                                                             setMapOpen(true);
                                                         }}
-                                                        title="Map manual ke pekerjaan Arumanis"
+                                                        title="Map manual ke pekerjaan arumanis"
                                                     >
                                                         Map
                                                     </Button>

@@ -29,13 +29,13 @@ export type BlogResponse = {
   data?: BlogPost
 }
 
-const DEFAULT_TITLE = 'Arumanis — Portal Air Minum & Sanitasi Kabupaten Cianjur'
+const DEFAULT_TITLE = 'arumanis — Portal Air Minum & Sanitasi Kabupaten Cianjur'
 const DEFAULT_DESCRIPTION =
   'Portal informasi publik capaian layanan air minum dan sanitasi Kabupaten Cianjur. Peta interaktif, data per desa, publikasi, dan dokumen terbuka.'
 export const DEFAULT_IMAGE_PATH = '/images/default-publikasi.jpg'
-const PUSPEN_TITLE = 'Puspen Arumanis'
+const PUSPEN_TITLE = 'Puspen arumanis'
 const PUSPEN_DESCRIPTION =
-  'Ruang kerja publikasi, media sharing, PDF, dan progress fisik Puspen Arumanis.'
+  'Ruang kerja publikasi, media sharing, PDF, dan progress fisik Puspen arumanis.'
 
 export function getSiteUrl() {
   return (Bun.env.PUBLIC_SITE_URL || 'https://arumanis.cianjur.space').replace(/\/$/, '')
@@ -195,7 +195,7 @@ export function buildPublikasiListHtml(indexHtml: string) {
   const siteUrl = getSiteUrl()
 
   return injectMetaIntoHtml(indexHtml, {
-    title: 'Arumanis Publikasi — Berita & Dokumentasi Air Minum dan Sanitasi',
+    title: 'arumanis Publikasi — Berita & Dokumentasi Air Minum dan Sanitasi',
     description:
       'Berita, galeri, informasi publik, dan dokumentasi resmi seputar pembangunan infrastruktur air minum dan sanitasi Kabupaten Cianjur.',
     image: `${siteUrl}${DEFAULT_IMAGE_PATH}`,

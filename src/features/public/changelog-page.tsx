@@ -141,7 +141,7 @@ export function ChangelogPage() {
                             <div className="grid gap-4 bg-card p-4 sm:grid-cols-3">
                                 <div>
                                     <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                                        Arumanis
+                                        arumanis
                                     </p>
                                     <EntryList entries={release.repos.arumanis} />
                                 </div>

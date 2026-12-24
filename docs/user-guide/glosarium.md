@@ -4,7 +4,7 @@
 **Addendum Kontrak** — Perubahan thd kontrak existing (nilai/waktu/scope)
 **Admin** — Role akses penuh
 **APBD/APBN** — Sumber dana: Anggaran Pendapatan Belanja Daerah/Nasional
-**ARUMANIS** — Air Minum & Sanitasi Cianjur
+**arumanis** — Air Minum & Sanitasi Cianjur
 **Assign Pekerjaan** — Menugaskan user ke pekerjaan tertentu
 **Audit Trail** — Log aktivitas pengguna
 
@@ -55,7 +55,7 @@
 **Session** — Masa berlaku login
 **Sidebar** — Menu navigasi kiri
 **SPAM** — Sistem Penyediaan Air Minum
-**SSO (Single Sign-On)** — Login sekali di Arumanis, otomatis masuk Panel Pengawasan via token handoff
+**SSO (Single Sign-On)** — Login sekali di arumanis, otomatis masuk Panel Pengawasan via token handoff
 
 ## T
 **Toast Notification** — Notifikasi pop-up sementara

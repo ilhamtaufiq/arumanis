@@ -10,13 +10,13 @@ export function Terms() {
     return (
         <LegalPageLayout
             title='Syarat & Ketentuan'
-            subtitle='Ketentuan penggunaan platform Arumanis dan Panel Pengawasan'
+            subtitle='Ketentuan penggunaan platform arumanis dan Panel Pengawasan'
             icon={Scale}
             badge='Dokumen Hukum'
             active='terms'
         >
             <LegalCallout variant='important'>
-                Dengan mengakses atau menggunakan Arumanis, Anda menyatakan telah
+                Dengan mengakses atau menggunakan arumanis, Anda menyatakan telah
                 membaca, memahami, dan menyetujui Syarat & Ketentuan ini beserta{' '}
                 <a href='/privacy-policy' className='font-black underline underline-offset-2'>
                     Kebijakan Privasi
@@ -26,7 +26,7 @@ export function Terms() {
 
             <LegalSection id='pendahuluan' title='1. Pendahuluan'>
 <p>
-                    Arumanis adalah project kolektif dengan sumber terbuka untuk
+                    arumanis adalah project kolektif dengan sumber terbuka untuk
                     mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur,
                     dan bukan kanal resmi Pemerintah Kabupaten Cianjur. Data yang
                     ditampilkan mengacu pada instansi terkait dan hanya dapat
@@ -45,7 +45,7 @@ export function Terms() {
                     (opendata.cianjurkab.go.id).
                 </p>
                 <p>
-                    Platform ini mencakup aplikasi utama Arumanis dan Panel
+                    Platform ini mencakup aplikasi utama arumanis dan Panel
                     Pengawasan (<code className='rounded border border-border bg-muted px-1 py-0.5 text-xs text-foreground'>/pengawasan</code>
                     ) yang terhubung melalui akun terpadu (SSO).
                 </p>
@@ -73,7 +73,7 @@ export function Terms() {
                     items={[
                         'Anda bertanggung jawab atas seluruh aktivitas yang terjadi melalui akun Anda.',
                         'Segera laporkan kepada administrator jika menduga akun disalahgunakan atau terjadi kebocoran akses.',
-                        'Sesi yang berakhir (misalnya error 401) harus diperbarui melalui halaman masuk resmi Arumanis.',
+                        'Sesi yang berakhir (misalnya error 401) harus diperbarui melalui halaman masuk resmi arumanis.',
                         'Fitur impersonate hanya boleh digunakan administrator sesuai prosedur internal dan audit yang berlaku.',
                     ]}
                 />
@@ -109,7 +109,7 @@ export function Terms() {
 
             <LegalSection id='data' title='6. Data & Konten'>
                 <p>
-                    Data yang diinput ke dalam Arumanis mengacu pada instansi terkait
+                    Data yang diinput ke dalam arumanis mengacu pada instansi terkait
                     dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan
                     instansi tersebut. Data yang belum diterbitkan untuk publik tidak
                     diperkenankan disebarluaskan tanpa izin instansi terkait. Hak
@@ -117,9 +117,9 @@ export function Terms() {
                     berlaku.
                 </p>
                 <p>
-                    Keterbukaan kode sumber Arumanis berdasarkan lisensi MIT mencakup
+                    Keterbukaan kode sumber arumanis berdasarkan lisensi MIT mencakup
                     kode, bukan data, kredensial, domain, atau nama dan logo
-                    Arumanis.
+                    arumanis.
                 </p>
                 <p>
                     Pengguna memberikan izin kepada sistem untuk memproses, menyimpan,
@@ -161,9 +161,9 @@ export function Terms() {
             <LegalSection id='kontak' title='10. Kontak'>
                 <p>
                     Pertanyaan mengenai Syarat & Ketentuan ini dapat disampaikan kepada
-                    administrator sistem Arumanis. Bidang Air Minum dan Sanitasi
+                    administrator sistem arumanis. Bidang Air Minum dan Sanitasi
                     Kabupaten Cianjur adalah unit terkait, bukan pemilik kanal resmi
-                    Arumanis; permintaan informasi publik diajukan melalui PPID
+                    arumanis; permintaan informasi publik diajukan melalui PPID
                     Kabupaten Cianjur.
                 </p>
             </LegalSection>

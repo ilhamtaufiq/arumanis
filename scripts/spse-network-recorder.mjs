@@ -25,7 +25,7 @@ const DEFAULT_URL = 'https://spse.inaproc.id/cianjurkab'
 const MAX_BODY_BYTES = 512_000
 const INTERESTING_HOST_RE = /(inaproc\.id|lkpp\.go\.id)/i
 
-/** Field Arumanis yang nanti perlu dipush ke SPSE — catat nama field di form SPSE saat rekaman. */
+/** Field arumanis yang nanti perlu dipush ke SPSE — catat nama field di form SPSE saat rekaman. */
 const KONTRAK_FIELD_MAPPING = [
     { arumanis: 'kode_paket', spse: '(belum diketahui — catat dari URL /nontender/{id})', wajib: true },
     { arumanis: 'kode_rup', spse: '(belum diketahui)', wajib: false },
@@ -45,7 +45,7 @@ const SCENARIOS = {
         steps: null,
     },
     kontrak: {
-        title: 'Rekam alur INPUT kontrak di SPSE (untuk sync Arumanis → SPSE)',
+        title: 'Rekam alur INPUT kontrak di SPSE (untuk sync arumanis → SPSE)',
         startUrl: 'https://spse.inaproc.id/cianjurkab/beranda/nontender',
         steps: [
             {
@@ -103,7 +103,7 @@ function printHelp() {
 SPSE Network Recorder
 
   bun run spse:record              eksplorasi bebas
-  bun run spse:record:kontrak      panduan rekam input kontrak (sync Arumanis → SPSE)
+  bun run spse:record:kontrak      panduan rekam input kontrak (sync arumanis → SPSE)
 
 Opsi:
   --scenario kontrak|default
@@ -115,7 +115,7 @@ Output: scripts/spse-discovery/output/<timestamp>/
   write-operations.json    POST/PUT simpan form (penting untuk sync)
   endpoints-summary.json   ringkasan endpoint
   scenario-log.json        langkah terpandu (mode kontrak)
-  kontrak-field-mapping.json  template field Arumanis ↔ SPSE
+  kontrak-field-mapping.json  template field arumanis ↔ SPSE
 `)
 }
 
@@ -203,7 +203,7 @@ async function waitForEnter(message) {
 
 function printKontrakMapping() {
     console.log('')
-    console.log('Field Arumanis → yang perlu dicari di form SPSE:')
+    console.log('Field arumanis → yang perlu dicari di form SPSE:')
     console.log('─'.repeat(60))
     for (const row of KONTRAK_FIELD_MAPPING) {
         const mark = row.wajib ? '*' : ' '
@@ -268,7 +268,7 @@ async function main() {
 
     if (parsed.scenario === 'kontrak') {
         console.log('Tujuan: merekam request SIMPAN saat input kontrak di SPSE,')
-        console.log('       supaya kontrak Arumanis bisa di-push balik lewat API yang sama.')
+        console.log('       supaya kontrak arumanis bisa di-push balik lewat API yang sama.')
         console.log('')
         console.log('Rekaman sebelumnya (2026-07-03) hanya menangkap BACA daftar paket (/dt/paket-ppk).')
         console.log('Belum ada POST simpan kontrak — langkah 5 di bawah wajib dilakukan.')
@@ -442,7 +442,7 @@ async function main() {
     }
 
     const mappingDoc = {
-        purpose: 'Mapping field kontrak Arumanis → form/API SPSE (isi setelah rekaman)',
+        purpose: 'Mapping field kontrak arumanis → form/API SPSE (isi setelah rekaman)',
         recordedAt: new Date().toISOString(),
         scenario: parsed.scenario,
         arumanisSource: 'tbl_kontrak via /kontrak form',

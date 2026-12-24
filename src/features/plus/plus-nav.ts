@@ -210,7 +210,7 @@ export type SideNav =
     | 'buku-kontrak'
 
 /**
- * Item inti bottom-nav seluler (di luar tautan keluar "Arumanis").
+ * Item inti bottom-nav seluler (di luar tautan keluar "arumanis").
  * Dibatasi 4 agar total dengan tautan keluar tetap ≤5.
  */
 export const NAV_BAWAH_PLUS: SideNav[] = ['ringkasan', 'pekerjaan', 'kontrak', 'butuh-tindakan']

@@ -137,7 +137,7 @@ function main() {
 
     const unguardedAuthenticated = fileAudit.filter((entry) => !entry.guarded)
 
-    console.log('\nArumanis route permission audit\n')
+    console.log('\narumanis route permission audit\n')
     console.log(`Admin-only bases (ProtectedRoute.tsx): ${adminOnlyRoutes.length}`)
     console.log(`Authenticated route files: ${fileAudit.length}`)
     console.log(`Guarded route files: ${fileAudit.filter((e) => e.guarded).length}`)

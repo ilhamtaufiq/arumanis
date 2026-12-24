@@ -13,8 +13,8 @@
 |---------|--------|
 | Loop redirect `?token=...` | Update ke build terbaru; token hanya boleh di `/pengawasan/login` |
 | Blank / chunk error setelah deploy | Refresh — sistem auto hard-reload; clear cache jika perlu |
-| 401 di dashboard/pekerjaan | Klik **Masuk ulang** → login di Arumanis `/sign-in` |
-| Tidak bisa login di `/pengawasan/login` | Normal — tidak ada form password; masuk lewat Arumanis |
+| 401 di dashboard/pekerjaan | Klik **Masuk ulang** → login di arumanis `/sign-in` |
+| Tidak bisa login di `/pengawasan/login` | Normal — tidak ada form password; masuk lewat arumanis |
 | Stop impersonate loop | Pastikan build terbaru bun + pengawas; kembali ke `/dashboard` |
 | GPS / upload foto gagal | Izinkan lokasi; koordinat manual; cek koneksi |
 | Progress tidak tersimpan | Pastikan ada perubahan Rencana/Realisasi |

@@ -1,7 +1,7 @@
 import type { Context } from 'hono'
 
 /**
- * Proxy feed RSS Arumanis Podcast.
+ * Proxy feed RSS arumanis Podcast.
  *
  * Browser tidak bisa mengambil feed muse.ai langsung (CORS/403),
  * jadi BFF mengambilnya di server. URL upstream tetap satu konstanta
@@ -54,7 +54,7 @@ export async function proxyPodcastFeed(
       console.error('[BFF] Podcast feed upstream status:', response.status)
       return c.json(
         {
-          message: 'Feed Arumanis Podcast tidak dapat diambil saat ini.',
+          message: 'Feed arumanis Podcast tidak dapat diambil saat ini.',
           code: 'PODCAST_FEED_UPSTREAM_ERROR',
           upstream_status: response.status,
         },
@@ -67,7 +67,7 @@ export async function proxyPodcastFeed(
       console.error('[BFF] Podcast feed upstream bukan XML RSS yang valid')
       return c.json(
         {
-          message: 'Feed Arumanis Podcast mengembalikan data tidak valid.',
+          message: 'Feed arumanis Podcast mengembalikan data tidak valid.',
           code: 'PODCAST_FEED_BAD_RESPONSE',
         },
         502,
@@ -84,7 +84,7 @@ export async function proxyPodcastFeed(
     console.error('[BFF] Podcast feed proxy failed:', error)
     return c.json(
       {
-        message: 'Feed Arumanis Podcast tidak dapat dihubungi dari server Arumanis.',
+        message: 'Feed arumanis Podcast tidak dapat dihubungi dari server arumanis.',
         code: 'PODCAST_FEED_UNAVAILABLE',
       },
       502,

@@ -53,7 +53,7 @@ function posterSvg({ width, height, title, subtitle, shotW, shotH, shotY }) {
     <circle cx="${frameX + 60}" cy="${frameY + 26}" r="5" fill="#06D6A0"/>
     <text x="${frameX + frameW / 2}" y="${frameY + 31}" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#666666">arumanis.cianjur.space</text>
   </g>
-  <text x="${width / 2}" y="${height - 22}" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#FFFFFF" opacity="0.9">ARUMANIS · Alat Kerja Inovasi · Dinas Perkim Kab. Cianjur</text>
+  <text x="${width / 2}" y="${height - 22}" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#FFFFFF" opacity="0.9">arumanis · Alat Kerja Inovasi · Dinas Perkim Kab. Cianjur</text>
 </svg>`)
 }
 
@@ -87,7 +87,7 @@ function androidSvg({ width, height, title, subtitle, phoneX, phoneY, phoneW, ph
     <ellipse cx="${phoneX + phoneW / 2}" cy="${phoneY + 28}" rx="10" ry="10" fill="#0A0A0A"/>
     <rect x="${phoneX + phoneW / 2 - 36}" y="${phoneY + phoneH - 22}" width="72" height="5" rx="2.5" fill="#333333"/>
   </g>
-  <text x="${width / 2}" y="${height - 28}" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#AAAAAA">Android · Arumanis Pengawasan · space.cianjur.pengawas</text>
+  <text x="${width / 2}" y="${height - 28}" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#AAAAAA">Android · arumanis Pengawasan · space.cianjur.pengawas</text>
 </svg>`)
 }
 

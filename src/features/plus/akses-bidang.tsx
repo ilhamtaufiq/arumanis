@@ -27,7 +27,7 @@ export function GerbangBelumDitugaskan() {
             </p>
             <div className='plus-gerbang-aksi'>
                 <a className='plus-btn plus-btn-primary' href='/dashboard'>
-                    Kembali ke Arumanis
+                    Kembali ke arumanis
                 </a>
             </div>
         </section>
