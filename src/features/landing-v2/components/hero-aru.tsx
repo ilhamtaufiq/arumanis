@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePublicLocale } from "@/features/public/i18n/use-public-locale";
 import { ARU_POSES, nextAruPoseIndex } from "./hero-aru-poses";
+import "./aru.css";
 
 function aruPoseSrc(index: number): string {
   return `/animations/aru/aru-${ARU_POSES[index].slug}.svg`;
@@ -9,12 +10,13 @@ function aruPoseSrc(index: number): string {
 const BURST_ANGLES = [0, 60, 120, 180, 240, 300];
 
 /**
- * Aru melayang di kanan bawah landing, menggantikan Driplet. Klik (atau
- * Enter/Space) mengganti pose berurutan melewati 18 pose lalu kembali ke
- * awal. Tanpa label terlihat; nama pose hanya diumumkan ke screen reader
- * lewat aria-live.
+ * Aru, maskot arumanis. Klik (atau Enter/Space) mengganti pose berurutan
+ * melewati 18 pose lalu kembali ke awal. Tanpa label terlihat; nama pose
+ * hanya diumumkan ke screen reader lewat aria-live. Dipakai melayang di
+ * landing dan sebagai dekorasi panel halaman masuk; ukuran/posisi diatur
+ * pemanggil lewat className.
  */
-export function FloatingAru() {
+export function AruMascot({ className = "" }: { className?: string }) {
   const { messages } = usePublicLocale();
   const copy = messages.landing.shell.hero;
   const [index, setIndex] = useState(0);
@@ -47,7 +49,7 @@ export function FloatingAru() {
       }}
       onPointerEnter={() => prefetch(nextAruPoseIndex(index))}
       onFocus={() => prefetch(nextAruPoseIndex(index))}
-      className="aru-button group fixed bottom-4 right-4 z-40 aspect-square w-24 cursor-pointer rounded-full bg-transparent p-0 sm:bottom-6 sm:right-6 sm:w-32 lg:w-[200px]"
+      className={`aru-button group aspect-square shrink-0 cursor-pointer rounded-full bg-transparent p-0 ${className}`}
     >
       <span
         aria-hidden="true"
@@ -80,5 +82,12 @@ export function FloatingAru() {
         {copy.aruPoses[index]}
       </span>
     </button>
+  );
+}
+
+/** Aru melayang di kanan bawah landing, mengikuti scroll. */
+export function FloatingAru() {
+  return (
+    <AruMascot className="fixed bottom-4 right-4 z-40 w-24 sm:bottom-6 sm:right-6 sm:w-32 lg:w-[200px]" />
   );
 }
