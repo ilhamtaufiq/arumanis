@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { BookmarkPlus, Copy, FileDown, Link2, RefreshCw, Unplug, X } from 'lucide-react'
+import { BookmarkPlus, Copy, FileDown, Link2, ListChecks, Loader2, RefreshCw, Unplug, X } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { bidangEfektif, bolehAksesBidang } from '@/lib/user-bidang'
@@ -16,6 +16,7 @@ import {
     saveSpseSession,
     triggerSpseSync,
 } from '@/features/procurement-sync/api'
+import { SpseBulkDocumentImportDialog } from '@/features/procurement-sync/components/SpseBulkDocumentImportDialog'
 import { SpseDocumentImportDialog } from '@/features/procurement-sync/components/SpseDocumentImportDialog'
 import { SpseManualMapDialog } from '@/features/procurement-sync/components/SpseManualMapDialog'
 import { SpseStagingDetailDialog } from '@/features/procurement-sync/components/SpseStagingDetailDialog'
@@ -28,6 +29,16 @@ import {
     SPSE_BOOKMARKLET_TITLE,
 } from '@/features/procurement-sync/lib/spse-session'
 import { useSpseBookmarkletReturn } from '@/features/procurement-sync/lib/use-spse-bookmarklet-return'
+import {
+    countSpseSelection,
+    fetchAllSpseStagingRows,
+    mergeSpseSelection,
+    setSpsePageSelection,
+    spseStagingRange,
+    toggleSpseSelection,
+    SPSE_STAGING_PER_PAGE_OPTIONS,
+    type SpseSelection,
+} from '@/features/procurement-sync/lib/spse-staging-list'
 import type {
     ProcurementStagingPaket,
     ProcurementSyncRun,
@@ -85,7 +96,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
     const [statusGagal, setStatusGagal] = useState<string | null>(null)
     const [sessionValue, setSessionValue] = useState('')
     const [staging, setStaging] = useState<ProcurementStagingPaket[]>([])
-    const [selected, setSelected] = useState<Set<number>>(new Set())
+    const [selectedRows, setSelectedRows] = useState<SpseSelection>(new Map())
     const [syncRuns, setSyncRuns] = useState<ProcurementSyncRun[]>([])
     const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 })
     const [loading, setLoading] = useState(false)
@@ -97,6 +108,10 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
     const [mapOpen, setMapOpen] = useState(false)
     const [detailRow, setDetailRow] = useState<ProcurementStagingPaket | null>(null)
     const [detailOpen, setDetailOpen] = useState(false)
+    const [perPage, setPerPage] = useState<number>(STAGING_PER_PAGE)
+    const [selectingAll, setSelectingAll] = useState(false)
+    const [bulkRows, setBulkRows] = useState<ProcurementStagingPaket[]>([])
+    const [bulkOpen, setBulkOpen] = useState(false)
 
     const connected = Boolean(status?.connected && status?.is_active)
 
@@ -168,7 +183,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                     match_status: match || undefined,
                     tahun: tahunAnggaran || undefined,
                     page: pageOverride ?? page,
-                    per_page: STAGING_PER_PAGE,
+                    per_page: perPage,
                 })
                 setStaging(res.data)
                 setPagination({
@@ -176,14 +191,13 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                     last_page: res.last_page,
                     total: res.total,
                 })
-                setSelected(new Set())
             } catch (e) {
                 toast.error(getApiErrorMessage(e, 'Gagal memuat staging'))
             } finally {
                 setLoading(false)
             }
         },
-        [q, match, tahunAnggaran, page],
+        [q, match, tahunAnggaran, page, perPage],
     )
 
     const loadSyncRuns = useCallback(async () => {
@@ -232,14 +246,41 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
         if (manualRequested) setManualOpen(true)
     }, [manualRequested])
 
-    const matchedIds = useMemo(
-        () => staging.filter((row) => row.match_status !== 'unmatched').map((r) => r.id),
-        [staging],
+    // Filter/pencarian/tahun berubah: centang hasil filter lama dibersihkan.
+    // Pindah halaman, ganti per halaman, dan muat ulang tidak menghapusnya.
+    useEffect(() => {
+        setSelectedRows(new Map())
+    }, [q, match, tahunAnggaran])
+
+    // Hitungan aksi dari semua baris tercentang lintas halaman.
+    const selectedList = useMemo(() => [...selectedRows.values()], [selectedRows])
+    const selectionCounts = useMemo(() => countSpseSelection(selectedList), [selectedList])
+    const pageSelectedCount = useMemo(
+        () => staging.filter((row) => selectedRows.has(row.id)).length,
+        [staging, selectedRows],
     )
-    const unmatchedIds = useMemo(
-        () => staging.filter((row) => row.match_status === 'unmatched').map((r) => r.id),
-        [staging],
-    )
+    const range = spseStagingRange(pagination.current_page, perPage, pagination.total, staging.length)
+
+    const handleSelectAllFiltered = async () => {
+        setSelectingAll(true)
+        try {
+            const rows = await fetchAllSpseStagingRows((fetchPage, fetchPerPage) =>
+                fetchSpseStaging({
+                    search: q.trim() || undefined,
+                    match_status: match || undefined,
+                    tahun: tahunAnggaran || undefined,
+                    page: fetchPage,
+                    per_page: fetchPerPage,
+                }),
+            )
+            setSelectedRows((prev) => mergeSpseSelection(prev, rows))
+            toast.success(`${rows.length} paket hasil filter tercentang`)
+        } catch (e) {
+            toast.error(getApiErrorMessage(e, 'Centang semua hasil filter gagal'))
+        } finally {
+            setSelectingAll(false)
+        }
+    }
 
     const pilihBidang = (kode: string) => {
         const bersih = kode.toUpperCase()
@@ -307,7 +348,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
     }
 
     const handleApply = async () => {
-        const ids = [...selected].filter((id) => matchedIds.includes(id))
+        const ids = selectedList.filter((row) => row.match_status !== 'unmatched').map((r) => r.id)
         if (ids.length === 0) {
             toast.error('Pilih minimal satu baris yang sudah cocok (Apply lewati yang belum cocok)')
             return
@@ -315,6 +356,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
         try {
             const res = await applySpseStaging(ids, false)
             toast.success(res.message)
+            setSelectedRows(new Map())
             await loadStaging()
         } catch (e) {
             toast.error(getApiErrorMessage(e, 'Apply gagal'))
@@ -322,7 +364,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
     }
 
     const handlePromoteDraft = async () => {
-        const ids = [...selected].filter((id) => unmatchedIds.includes(id))
+        const ids = selectedList.filter((row) => row.match_status === 'unmatched').map((r) => r.id)
         if (ids.length === 0) {
             toast.error('Pilih minimal satu baris yang belum cocok untuk Promote Draft')
             return
@@ -330,7 +372,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
         try {
             const res = await promoteSpseStagingDraft(ids, { is_konsultan: true })
             toast.success(res.message)
-            setSelected(new Set())
+            setSelectedRows(new Map())
             await loadStaging()
         } catch (e) {
             toast.error(getApiErrorMessage(e, 'Promote draft gagal'))
@@ -554,9 +596,11 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                             <div>
                                 <h2>Preview Staging</h2>
                                 <p>
-                                    Centang baris: <b>Apply</b> mengisi kode_paket ke kontrak yang
-                                    cocok; <b>Promote Draft</b> membuat draft pekerjaan + kontrak
-                                    untuk paket belum cocok. Tahun: {tahunAnggaran}.
+                                    Centang baris (bertahan lintas halaman): <b>Apply</b> mengisi
+                                    kode_paket ke kontrak yang cocok; <b>Promote Draft</b> membuat
+                                    draft untuk paket belum cocok; <b>Import ke Berkas</b>{' '}
+                                    mengimport dokumen semua pekerjaan tercentang sekaligus. Tahun:{' '}
+                                    {tahunAnggaran}.
                                 </p>
                             </div>
                             <div className='plus-aksi-baris'>
@@ -571,20 +615,60 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                                 <button
                                     type='button'
                                     className='plus-btn plus-btn-kecil'
-                                    onClick={() => void handleApply()}
-                                    disabled={selected.size === 0}
+                                    onClick={() => void handleSelectAllFiltered()}
+                                    disabled={selectingAll || pagination.total === 0}
+                                    title='Centang semua paket sesuai filter, pencarian, dan tahun aktif (lintas halaman)'
                                 >
-                                    Apply ({[...selected].filter((id) => matchedIds.includes(id)).length})
+                                    {selectingAll ? (
+                                        <Loader2 size={14} className='plus-putar' aria-hidden='true' />
+                                    ) : (
+                                        <ListChecks size={14} aria-hidden='true' />
+                                    )}{' '}
+                                    Centang semua {angka(pagination.total)} hasil filter
+                                </button>
+                                {selectionCounts.total > 0 ? (
+                                    <>
+                                        <span className='plus-cell-sub' aria-live='polite'>
+                                            {angka(selectionCounts.total)} tercentang
+                                        </span>
+                                        <button
+                                            type='button'
+                                            className='plus-btn plus-btn-kecil'
+                                            onClick={() => setSelectedRows(new Map())}
+                                        >
+                                            Batalkan centang ({angka(selectionCounts.total)})
+                                        </button>
+                                    </>
+                                ) : null}
+                                <button
+                                    type='button'
+                                    className='plus-btn plus-btn-kecil'
+                                    onClick={() => void handleApply()}
+                                    disabled={selectionCounts.total === 0}
+                                >
+                                    Apply ({angka(selectionCounts.matched)})
                                 </button>
                                 <button
                                     type='button'
                                     className='plus-btn plus-btn-kecil'
                                     onClick={() => void handlePromoteDraft()}
-                                    disabled={selected.size === 0}
+                                    disabled={selectionCounts.total === 0}
                                     title='Buat draft pekerjaan + kontrak dari staging yang belum cocok'
                                 >
-                                    Promote Draft (
-                                    {[...selected].filter((id) => unmatchedIds.includes(id)).length})
+                                    Promote Draft ({angka(selectionCounts.unmatched)})
+                                </button>
+                                <button
+                                    type='button'
+                                    className='plus-btn plus-btn-kecil plus-btn-primary'
+                                    onClick={() => {
+                                        setBulkRows(selectedList)
+                                        setBulkOpen(true)
+                                    }}
+                                    disabled={selectionCounts.importable === 0}
+                                    title='Import dokumen SPSE semua pekerjaan tercentang ke Berkas sekaligus'
+                                >
+                                    <FileDown size={14} aria-hidden='true' /> Import ke Berkas (
+                                    {angka(selectionCounts.importable)})
                                 </button>
                             </div>
                         </div>
@@ -646,16 +730,25 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                                                     <input
                                                         type='checkbox'
                                                         className='plus-centang-besar'
-                                                        aria-label='Pilih semua baris tampil'
+                                                        aria-label='Centang semua baris halaman ini'
+                                                        ref={(el) => {
+                                                            if (el) {
+                                                                el.indeterminate =
+                                                                    pageSelectedCount > 0 &&
+                                                                    pageSelectedCount < staging.length
+                                                            }
+                                                        }}
                                                         checked={
                                                             staging.length > 0 &&
-                                                            selected.size === staging.length
+                                                            pageSelectedCount === staging.length
                                                         }
                                                         onChange={(e) =>
-                                                            setSelected(
-                                                                e.target.checked
-                                                                    ? new Set(staging.map((r) => r.id))
-                                                                    : new Set(),
+                                                            setSelectedRows((prev) =>
+                                                                setSpsePageSelection(
+                                                                    prev,
+                                                                    staging,
+                                                                    e.target.checked,
+                                                                ),
                                                             )
                                                         }
                                                     />
@@ -677,14 +770,15 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                                                             type='checkbox'
                                                             className='plus-centang-besar'
                                                             aria-label={`Pilih paket ${row.nama_paket}`}
-                                                            checked={selected.has(row.id)}
+                                                            checked={selectedRows.has(row.id)}
                                                             onChange={(e) =>
-                                                                setSelected((prev) => {
-                                                                    const next = new Set(prev)
-                                                                    if (e.target.checked) next.add(row.id)
-                                                                    else next.delete(row.id)
-                                                                    return next
-                                                                })
+                                                                setSelectedRows((prev) =>
+                                                                    toggleSpseSelection(
+                                                                        prev,
+                                                                        row,
+                                                                        e.target.checked,
+                                                                    ),
+                                                                )
                                                             }
                                                         />
                                                     </td>
@@ -751,18 +845,45 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                                         </tbody>
                                     </table>
                                 </div>
+                                <div
+                                    style={{
+                                        display: 'flex',
+                                        flexWrap: 'wrap',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        gap: 10,
+                                    }}
+                                >
+                                    <label className='plus-filter-label'>
+                                        Per halaman
+                                        <select
+                                            className='plus-sipd-select'
+                                            value={perPage}
+                                            onChange={(e) => {
+                                                setPerPage(Number(e.target.value))
+                                                ubah({ page: undefined })
+                                            }}
+                                            title='Jumlah paket per halaman'
+                                        >
+                                            {SPSE_STAGING_PER_PAGE_OPTIONS.map((option) => (
+                                                <option key={option} value={option}>
+                                                    {option}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                    {pagination.last_page <= 1 ? (
+                                        <span className='plus-cell-sub' aria-live='polite'>
+                                            Menampilkan {angka(range.dari)}–{angka(range.sampai)} dari{' '}
+                                            {angka(pagination.total)} paket
+                                        </span>
+                                    ) : null}
+                                </div>
                                 <PagerPlus
                                     halaman={pagination.current_page}
                                     totalHalaman={pagination.last_page}
-                                    dari={
-                                        staging.length === 0
-                                            ? 0
-                                            : (pagination.current_page - 1) * STAGING_PER_PAGE + 1
-                                    }
-                                    sampai={
-                                        (pagination.current_page - 1) * STAGING_PER_PAGE +
-                                        staging.length
-                                    }
+                                    dari={range.dari}
+                                    sampai={range.sampai}
                                     total={pagination.total}
                                     satuan='paket'
                                     onHalaman={(p) => ubah({ page: p === 1 ? undefined : p })}
@@ -827,6 +948,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                 onMapped={() => void loadStaging()}
             />
             <SpseDocumentImportDialog row={importRow} open={importOpen} onOpenChange={setImportOpen} />
+            <SpseBulkDocumentImportDialog rows={bulkRows} open={bulkOpen} onOpenChange={setBulkOpen} />
             <SpseStagingDetailDialog
                 row={detailRow}
                 open={detailOpen}
