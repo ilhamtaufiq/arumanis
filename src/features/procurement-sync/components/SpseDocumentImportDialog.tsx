@@ -31,6 +31,11 @@ import {
     isSpseDocAutoSelected,
     isSpseDocZipDownloadable,
 } from '@/features/procurement-sync/lib/spse-document-kinds';
+import {
+    PESAN_TIDAK_SHARED,
+    ringkasHasilImportSpse,
+    type RingkasanHasilImportSpse,
+} from '@/features/procurement-sync/lib/spse-import-hasil';
 import type { ProcurementStagingPaket, SpsePackageDocument } from '@/features/procurement-sync/types';
 
 type DocRow = SpsePackageDocument & { jenis_dokumen: string };
@@ -47,6 +52,7 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
     const [loading, setLoading] = useState(false);
     const [importing, setImporting] = useState(false);
     const [downloadingZip, setDownloadingZip] = useState(false);
+    const [hasilImport, setHasilImport] = useState<RingkasanHasilImportSpse | null>(null);
 
     const pekerjaanId = row?.matched_pekerjaan_id ?? row?.pekerjaan?.id ?? null;
 
@@ -84,6 +90,7 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
         } else if (!open) {
             setDocuments([]);
             setSelected(new Set());
+            setHasilImport(null);
         }
     }, [open, row, loadDocuments]);
 
@@ -184,8 +191,31 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
                     label: doc.label,
                 })),
             });
-            toast.success(res.message);
-            if (res.failed === 0) {
+            const hasil = ringkasHasilImportSpse(res.results, row.matched_kontrak_id);
+            // Tanpa rincian per berkas, pakai hitungan ringkas backend.
+            if ((res.results?.length ?? 0) === 0) {
+                hasil.terimport = res.imported;
+                hasil.gagal = res.failed;
+                hasil.dilewati = res.dilewati ?? 0;
+            }
+            setHasilImport(hasil);
+            const rincian =
+                `${hasil.terimport} berkas terimport` +
+                (hasil.dilewati > 0 ? `, ${hasil.dilewati} dilewati (sudah ada)` : '') +
+                (hasil.gagal > 0 ? `, ${hasil.gagal} gagal` : '');
+            if (hasil.tidakShared > 0) {
+                toast.warning(
+                    `Import selesai: ${rincian}. ${hasil.tidakShared} berkas tidak shared: ${PESAN_TIDAK_SHARED}`,
+                    { duration: 15000 },
+                );
+            } else if (hasil.gagal > 0) {
+                toast.warning(`Import selesai: ${rincian}.`);
+            } else {
+                toast.success(`Import selesai: ${rincian}.`);
+            }
+            // Dialog tetap terbuka bila ada gagal, berkas dilewati, atau
+            // peringatan tidak shared supaya rinciannya terbaca.
+            if (hasil.gagal === 0 && hasil.dilewati === 0 && hasil.tidakShared === 0) {
                 onOpenChange(false);
             }
         } catch (e) {
@@ -228,9 +258,32 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
                         Paket ini terhubung ke kontrak. Berkas hasil import tersimpan
                         sekali di kontrak dan tampil di halaman kontrak serta semua
                         pekerjaan terkait/konsolidasi — tidak perlu import berulang
-                        untuk tiap pekerjaan.
+                        untuk tiap pekerjaan. Berkas yang sudah ada dilewati otomatis
+                        dan tidak membuat salinan baru.
                     </p>
                 ) : null}
+
+                {hasilImport && (
+                    <div className="space-y-1 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+                        <p>
+                            Hasil import: {hasilImport.terimport} berkas terimport
+                            {hasilImport.dilewati > 0
+                                ? `, ${hasilImport.dilewati} dilewati (sudah ada)`
+                                : ''}
+                            {hasilImport.gagal > 0 ? `, ${hasilImport.gagal} gagal` : ''}.
+                        </p>
+                        {hasilImport.alasanDilewati.map((alasan) => (
+                            <p key={alasan} className="text-muted-foreground">
+                                Dilewati: {alasan}
+                            </p>
+                        ))}
+                        {hasilImport.tidakShared > 0 && (
+                            <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1">
+                                {hasilImport.tidakShared} berkas tidak shared: {PESAN_TIDAK_SHARED}
+                            </p>
+                        )}
+                    </div>
+                )}
 
                 <Table>
                     <TableHeader>

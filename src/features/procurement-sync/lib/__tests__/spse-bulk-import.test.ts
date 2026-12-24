@@ -174,9 +174,26 @@ describe('ringkasan import massal', () => {
             dilewati: 2,
             berkasImported: 8,
             berkasFailed: 3,
+            berkasDilewati: 0,
+            berkasTidakShared: 0,
         })
         expect(formatSpseBulkImportSummary(summary)).toBe(
             '2 pekerjaan berhasil, 1 gagal, 2 dilewati — 8 berkas terimport, 3 berkas gagal',
+        )
+    })
+
+    it('berkas dilewati dedupe dan tidak shared dihitung terpisah dari terimport/gagal', () => {
+        const summary = summarizeSpseBulkImport([
+            { status: 'berhasil', imported: 3, failed: 0, skippedFiles: 2, tidakShared: 1 },
+            { status: 'dilewati', imported: 0, failed: 0, skippedFiles: 4, tidakShared: 0 },
+            { status: 'gagal', imported: 0, failed: 2 },
+        ])
+        expect(summary.berkasImported).toBe(3)
+        expect(summary.berkasDilewati).toBe(6)
+        expect(summary.berkasTidakShared).toBe(1)
+        expect(formatSpseBulkImportSummary(summary)).toBe(
+            '1 pekerjaan berhasil, 1 gagal, 1 dilewati — 3 berkas terimport, 2 berkas gagal, ' +
+                '6 berkas dilewati (sudah ada), 1 berkas tidak shared ke konsolidasi',
         )
     })
 })

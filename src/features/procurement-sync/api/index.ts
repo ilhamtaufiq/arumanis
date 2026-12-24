@@ -98,6 +98,8 @@ export async function importSpsePackageDocuments(payload: {
         message: string;
         imported: number;
         failed: number;
+        /** Berkas dilewati dedupe backend karena sudah ada. */
+        dilewati?: number;
         results: SpseDocumentImportResult[];
     }>(`${BASE}/packages/import-documents`, payload);
 }

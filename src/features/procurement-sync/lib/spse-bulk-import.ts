@@ -6,10 +6,10 @@ import type { ProcurementStagingPaket, SpsePackageDocument } from '../types'
  * Logika murni import berkas SPSE massal (semua baris staging tercentang).
  *
  * Import dijalankan frontend-only memakai endpoint import per pekerjaan
- * yang sama dengan dialog import single; backend tidak dedupe, jadi
- * dedupe di sini hanya mencegah pekerjaan/paket yang sama diimport dua
- * kali dalam satu batch. Import ulang di batch lain tetap membuat berkas
- * baru, sama seperti import single.
+ * yang sama dengan dialog import single. Dedupe di sini mencegah
+ * pekerjaan/paket yang sama diimport dua kali dalam satu batch; import
+ * ulang di batch lain dilewati dedupe backend per berkas (hasilnya
+ * dilaporkan sebagai berkas dilewati, bukan berkas baru).
  */
 
 export type SpseBulkImportStatus =
@@ -33,6 +33,10 @@ export interface SpseBulkImportResultEntry {
     status: SpseBulkImportStatus
     imported: number
     failed: number
+    /** Berkas dilewati dedupe backend karena sudah ada. */
+    skippedFiles?: number
+    /** Berkas hasil import yang tidak terikat kontrak (tidak shared). */
+    tidakShared?: number
 }
 
 export interface SpseBulkImportSummary {
@@ -41,6 +45,8 @@ export interface SpseBulkImportSummary {
     dilewati: number
     berkasImported: number
     berkasFailed: number
+    berkasDilewati: number
+    berkasTidakShared: number
 }
 
 /** Pekerjaan tujuan satu baris staging, sama seperti dialog import single. */
@@ -142,6 +148,8 @@ export function summarizeSpseBulkImport(
         dilewati: 0,
         berkasImported: 0,
         berkasFailed: 0,
+        berkasDilewati: 0,
+        berkasTidakShared: 0,
     }
     for (const entry of entries) {
         if (entry.status === 'berhasil') summary.berhasil += 1
@@ -149,14 +157,23 @@ export function summarizeSpseBulkImport(
         else if (entry.status === 'dilewati') summary.dilewati += 1
         summary.berkasImported += entry.imported
         summary.berkasFailed += entry.failed
+        summary.berkasDilewati += entry.skippedFiles ?? 0
+        summary.berkasTidakShared += entry.tidakShared ?? 0
     }
     return summary
 }
 
 export function formatSpseBulkImportSummary(summary: SpseBulkImportSummary): string {
-    return (
+    const dasar =
         `${summary.berhasil} pekerjaan berhasil, ${summary.gagal} gagal, ` +
         `${summary.dilewati} dilewati — ${summary.berkasImported} berkas terimport, ` +
         `${summary.berkasFailed} berkas gagal`
-    )
+    const tambahan: string[] = []
+    if (summary.berkasDilewati > 0) {
+        tambahan.push(`${summary.berkasDilewati} berkas dilewati (sudah ada)`)
+    }
+    if (summary.berkasTidakShared > 0) {
+        tambahan.push(`${summary.berkasTidakShared} berkas tidak shared ke konsolidasi`)
+    }
+    return tambahan.length > 0 ? `${dasar}, ${tambahan.join(', ')}` : dasar
 }
