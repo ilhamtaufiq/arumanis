@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx'
+import { unduhWorkbookXlsx } from '@/lib/disclaimer-laporan'
 import { sumAchievementsForTahun } from './achievement-source'
 import type { UnitSpam } from '../types'
 import { SPAM_ACCUMULATION_START_TAHUN, SPAM_BASELINE_CAP_TAHUN } from './baseline'
@@ -842,7 +843,7 @@ export function downloadKelembagaanPokmasWorkbook(
         /** Total resmi dari /spam-units/stats agar Capaian SPM = tab Capaian SPM. */
         spmTotals?: SpmOfficialTotals | null
     },
-): void {
+): Promise<void> {
     const wb = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(wb, buildKelembagaanPokmasSheet(rows), KELEMBAGAAN_SHEET_NAME)
 
@@ -859,5 +860,5 @@ export function downloadKelembagaanPokmasWorkbook(
     const filename =
         options?.filename ||
         `Pemantauan_Kelembagaan_SPAM_Pokmas_Kab_Cianjur_${suffix}.xlsx`
-    XLSX.writeFile(wb, filename)
+    return unduhWorkbookXlsx(wb, filename)
 }

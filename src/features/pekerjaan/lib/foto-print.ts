@@ -5,6 +5,8 @@
  */
 
 import jsPDF from 'jspdf'
+import { DISCLAIMER_LAPORAN } from '@/lib/disclaimer-laporan'
+import { drawReportPdfFooter } from './export-pdf-branding'
 import type { Foto } from '@/features/foto/types'
 import { normalizeStorageUrl } from '@/features/foto/lib/foto-url'
 import { hasFotoKoordinat, isFotoKoordinatInvalid } from '@/features/foto/lib/koordinat-status'
@@ -167,16 +169,16 @@ function photosPerPage(layout: FotoPrintLayout): number {
 }
 
 function gridImgHeightMm(layout: FotoPrintLayout): number {
-    if (layout === 'grid6') return 58
-    if (layout === 'grid4') return 78
-    return 105
+    if (layout === 'grid6') return 52
+    if (layout === 'grid4') return 70
+    return 92
 }
 
 function sharedStyles(orientation: 'portrait' | 'landscape'): string {
     return `
         @page {
             size: A4 ${orientation};
-            margin: 10mm 12mm 14mm 12mm;
+            margin: 10mm 12mm 22mm 12mm;
         }
         @media print {
             body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -223,11 +225,18 @@ function sharedStyles(orientation: 'portrait' | 'landscape'): string {
             bottom: 4mm;
             left: 12mm;
             right: 12mm;
-            display: flex;
-            justify-content: space-between;
-            font-size: 8px;
-            color: #94a3b8;
+            border-top: 1px solid #2563eb;
+            padding-top: 4px;
+            font-size: 7.5px;
+            line-height: 1.35;
+            color: #475569;
+            background: #fff;
             z-index: 0;
+        }
+        .watermark .halaman {
+            display: block;
+            text-align: right;
+            margin-bottom: 2px;
         }
         .page-num::after {
             content: counter(page) " / " counter(pages);
@@ -268,11 +277,11 @@ function runningHeadHtml(meta: FotoPrintMeta): string {
     return `<div class="running-head">${escapeHtml(meta.paketName)} · ${escapeHtml(meta.komponenLabel)} · ${escapeHtml(meta.lokasi)}</div>`
 }
 
-function footerFixedHtml(meta: FotoPrintMeta): string {
+function footerFixedHtml(_meta: FotoPrintMeta): string {
     return `
       <div class="watermark">
-        <span>${escapeHtml(meta.watermark || 'Arumanis · Kabupaten Cianjur')} · Dokumentasi resmi progress lapangan</span>
-        <span>Halaman <span class="page-num"></span></span>
+        <span class="halaman">Halaman <span class="page-num"></span></span>
+        <span>${escapeHtml(DISCLAIMER_LAPORAN)}</span>
       </div>
     `
 }
@@ -642,14 +651,13 @@ export async function downloadFotoPdf(
         format: 'a4',
     })
     const pageW = doc.internal.pageSize.getWidth()
-    const pageH = doc.internal.pageSize.getHeight()
     const margin = 12
     const contentW = pageW - margin * 2
 
     const cols = options.layout === 'grid2' ? 1 : options.layout === 'grid4' ? 2 : 3
     const gap = 4
     const cardW = (contentW - gap * (cols - 1)) / cols
-    const imgH = options.layout === 'grid6' ? 48 : options.layout === 'grid4' ? 62 : 95
+    const imgH = options.layout === 'grid6' ? 48 : options.layout === 'grid4' ? 62 : 80
     const infoH = options.includeKoordinat ? 18 : 14
     const cardH = imgH + infoH + 4
 
@@ -702,15 +710,12 @@ export async function downloadFotoPdf(
     }
 
     const drawFooter = (pageNo: number, totalPages: number) => {
-        doc.setFontSize(7.5)
-        doc.setTextColor(140)
-        doc.text(
-            `${meta.watermark || 'Arumanis · Kabupaten Cianjur'} · Dokumentasi resmi progress lapangan`,
-            margin,
-            pageH - 6,
-        )
-        doc.text(`Halaman ${pageNo}/${totalPages}`, pageW - margin, pageH - 6, { align: 'right' })
-        doc.setTextColor(0)
+        drawReportPdfFooter(doc, {
+            pageNumber: pageNo,
+            totalPages,
+            marginLeft: margin,
+            marginRight: margin,
+        })
     }
 
     // Pre-count pages for footer total

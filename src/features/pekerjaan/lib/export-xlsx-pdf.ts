@@ -4,6 +4,10 @@ import autoTable, { type RowInput } from 'jspdf-autotable'
 import type { Berkas } from '@/features/berkas/types'
 import { normalizeStorageUrl } from '@/features/foto/lib/foto-url'
 import { safeDownloadFilename } from '@/lib/download-file'
+import {
+    drawReportPdfFooter,
+    PDF_REPORT_FOOTER_MM,
+} from './export-pdf-branding'
 
 /** Margin A4 dalam mm. */
 const MARGIN = 10
@@ -275,7 +279,7 @@ function tuliSheet(doc: jsPDF, sheet: SheetSiap) {
             lebarMm(sheet.lebarPx.map((px) => px * MM_PER_PX), usable).map((w, i) => [i, { cellWidth: w }])
         ),
         tableWidth: usable,
-        margin: { left: MARGIN, right: MARGIN, bottom: MARGIN + 4 },
+        margin: { left: MARGIN, right: MARGIN, bottom: PDF_REPORT_FOOTER_MM + 2 },
     })
 }
 
@@ -301,15 +305,15 @@ export function workbookKePdf(wb: XLSX.WorkBook, judul: string): jsPDF {
     })
 
     const total = doc.getNumberOfPages()
-    const lebar = doc.internal.pageSize.getWidth()
-    const tinggi = doc.internal.pageSize.getHeight()
     for (let i = 1; i <= total; i++) {
         doc.setPage(i)
-        doc.setFontSize(7)
-        doc.setTextColor(110)
-        doc.text(judul, MARGIN, tinggi - 5)
-        doc.text(`Halaman ${i} dari ${total}`, lebar - MARGIN, tinggi - 5, { align: 'right' })
-        doc.setTextColor(0)
+        drawReportPdfFooter(doc, {
+            pageNumber: i,
+            totalPages: total,
+            marginLeft: MARGIN,
+            marginRight: MARGIN,
+            printedAt: judul,
+        })
     }
     return doc
 }

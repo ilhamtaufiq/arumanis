@@ -4,6 +4,11 @@ import autoTable from 'jspdf-autotable'
 import { getPenerimaList } from '../api'
 import type { Penerima } from '../types'
 import { fetchAllPages } from '@/lib/paginated-fetch'
+import { unduhWorkbookXlsx } from '@/lib/disclaimer-laporan'
+import {
+    drawReportPdfFooter,
+    PDF_REPORT_FOOTER_MM,
+} from '@/features/pekerjaan/lib/export-pdf-branding'
 
 export type PenerimaExportRow = Pick<
     Penerima,
@@ -47,7 +52,7 @@ export async function fetchAllPenerimaByPekerjaan(pekerjaanId: number): Promise<
 export function exportPenerimaExcel(
     data: PenerimaExportRow[],
     options?: { pekerjaanName?: string; filename?: string },
-) {
+): Promise<void> {
     if (!data.length) {
         throw new Error('Tidak ada data penerima untuk diekspor')
     }
@@ -67,7 +72,7 @@ export function exportPenerimaExcel(
 
     const label = options?.pekerjaanName ? slugify(options.pekerjaanName) : 'pekerjaan'
     const filename = options?.filename ?? `Penerima_${label}_${dateStamp()}.xlsx`
-    XLSX.writeFile(workbook, filename)
+    return unduhWorkbookXlsx(workbook, filename)
 }
 
 export function exportPenerimaPdf(
@@ -111,6 +116,14 @@ export function exportPenerimaPdf(
             fontStyle: 'bold',
         },
         styles: { fontSize: 8, cellPadding: 2 },
+        margin: { left: 12, right: 12, bottom: PDF_REPORT_FOOTER_MM + 2 },
+        didDrawPage: (data) => {
+            drawReportPdfFooter(doc, {
+                pageNumber: data.pageNumber,
+                marginLeft: 12,
+                marginRight: 12,
+            })
+        },
         columnStyles: {
             0: { cellWidth: 12, halign: 'center' },
             1: { cellWidth: 50 },

@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { DISCLAIMER_LAPORAN, unduhWorkbookXlsx } from '@/lib/disclaimer-laporan';
 import type { KontrakAddendum, KontrakAddendumRegisterGap } from '../types';
 import {
     deltaNilaiAddendum,
@@ -63,7 +64,7 @@ export function exportRekapAddendum(
     rows: KontrakAddendum[],
     gaps: KontrakAddendumRegisterGap[],
     namaBerkas: string,
-) {
+): Promise<void> {
     const workbook = XLSX.utils.book_new();
     const sheetRekap = XLSX.utils.json_to_sheet(barisRekapAddendum(rows, gaps));
     XLSX.utils.book_append_sheet(workbook, sheetRekap, 'Rekap Addendum');
@@ -89,7 +90,7 @@ export function exportRekapAddendum(
         }] : []),
     ]);
     XLSX.utils.book_append_sheet(workbook, sheetRingkasan, 'Ringkasan');
-    XLSX.writeFile(workbook, namaBerkas);
+    return unduhWorkbookXlsx(workbook, namaBerkas);
 }
 
 function escapeHtml(value: string): string {
@@ -132,8 +133,8 @@ export function cetakRekapAddendum(
     if (!jendela) return false;
     jendela.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8">
         <title>${escapeHtml(judul)}</title>
-        <style>body{font-family:system-ui,sans-serif;margin:24px;color:#111}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:6px 8px;font-size:12px;vertical-align:top;text-align:left}small{color:#555}</style>
-        </head><body><h1>${escapeHtml(judul)}</h1>
+        <style>@page{margin:12mm 12mm 22mm}body{font-family:system-ui,sans-serif;margin:24px;color:#111}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:6px 8px;font-size:12px;vertical-align:top;text-align:left}small{color:#555}.footer-disclaimer{position:fixed;bottom:4mm;left:12mm;right:12mm;border-top:1px solid #2563eb;padding-top:4px;font-size:7.5px;line-height:1.35;color:#475569;background:#fff}.footer-disclaimer .halaman{display:block;text-align:right;margin-bottom:2px}.page-num::after{content:counter(page) " / " counter(pages)}</style>
+        </head><body><div class="footer-disclaimer"><span class="halaman">Halaman <span class="page-num"></span></span><span>${escapeHtml(DISCLAIMER_LAPORAN)}</span></div><h1>${escapeHtml(judul)}</h1>
         <h2>Ringkasan</h2><ul>${ringkasanHtml}</ul>
         <table><thead><tr><th>Addendum</th><th>Pekerjaan</th><th>Jenis</th><th>Tanggal</th><th>Nilai Sebelum → Sesudah</th><th>Status</th></tr></thead>
         <tbody>${barisHtml}${gapHtml}</tbody></table>

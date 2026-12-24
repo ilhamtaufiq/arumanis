@@ -15,13 +15,13 @@ type BuildReportPdfOptions = {
 export async function buildReportPdf({ title, subtitle, filename, table }: BuildReportPdfOptions): Promise<void> {
     const jsPDF = (await import('jspdf')).default
     const autoTable = (await import('jspdf-autotable')).default
-    const { drawReportPdfHeader, drawReportPdfFooter, loadReportPdfLogosSelective } = await import(
+    const { drawReportPdfHeader, drawReportPdfFooter, loadReportPdfLogosSelective, PDF_REPORT_FOOTER_MM } = await import(
         '@/features/pekerjaan/lib/export-pdf-branding'
     )
 
     const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
     const logos = await loadReportPdfLogosSelective({ showCianjur: true, showAms: false, showArumanis: false })
-    const margin = { top: 42, right: 12, bottom: 14, left: 12 }
+    const margin = { top: 42, right: 12, bottom: PDF_REPORT_FOOTER_MM + 2, left: 12 }
 
     autoTable(doc, {
         head: table.head,

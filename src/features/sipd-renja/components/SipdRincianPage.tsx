@@ -454,9 +454,9 @@ export function SipdRincianPage() {
                                 variant="outline"
                                 size="sm"
                                 disabled={rows.length === 0}
-                                onClick={() => {
+                                onClick={async () => {
                                     try {
-                                        unduhRincianXlsx(
+                                        await unduhRincianXlsx(
                                             tampilRows,
                                             lokasiByRinci,
                                             statLokasi,

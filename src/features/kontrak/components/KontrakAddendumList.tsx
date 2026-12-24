@@ -208,7 +208,7 @@ export default function KontrakAddendumList({ search, onSearchChange }: Props) {
                 toast.warning('Rekap melebihi 10000 baris dan terpotong di batas server. Persempit filter untuk export lengkap.');
             }
             if (mode === 'excel') {
-                exportRekapAddendum(rows, gaps, `rekap-addendum-${labelStatus}.xlsx`);
+                await exportRekapAddendum(rows, gaps, `rekap-addendum-${labelStatus}.xlsx`);
                 toast.success(`Rekap addendum diexport: ${rows.length} addendum${gaps.length ? ` dan ${gaps.length} perlu dilengkapi` : ''}.`);
             } else if (!cetakRekapAddendum(rows, gaps, `Rekap Addendum Kontrak (${status === 'all' ? 'Semua Status' : labelStatusAddendum(status)})`)) {
                 toast.error('Jendela cetak diblokir peramban. Izinkan pop-up untuk mencetak rekap.');

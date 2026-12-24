@@ -1,9 +1,10 @@
 import type jsPDF from 'jspdf'
+import { DISCLAIMER_LAPORAN } from '@/lib/disclaimer-laporan'
 
 /** Tinggi area kop (mm) di atas tabel — landscape A4 (logo + instansi + judul + meta). */
 export const PDF_REPORT_HEADER_MM = 42
-/** Tinggi area footer (mm). */
-export const PDF_REPORT_FOOTER_MM = 12
+/** Tinggi area footer disclaimer (mm), termasuk baris nomor halaman/tanggal. */
+export const PDF_REPORT_FOOTER_MM = 17
 
 const LOGO_CIANJUR_PATH = '/logo-cianjurkab.png'
 const LOGO_AMS_PATH = '/logo-ams.png'
@@ -212,47 +213,56 @@ export function drawReportPdfHeader(doc: jsPDF, options: ReportPdfHeaderOptions)
 }
 
 /**
- * Footer profesional setiap halaman.
+ * Footer disclaimer setiap halaman laporan PDF.
+ * Nomor halaman dan tanggal cetak tetap tampil sebagai elemen terpisah
+ * di atas garis footer; redaksi disclaimer dibungkus 2-3 baris dengan
+ * huruf kecil di bawahnya dan tidak menimpa isi tabel.
  */
 export function drawReportPdfFooter(
     doc: jsPDF,
     options: {
-        pageNumber: number
+        /** Nomor halaman; kosongkan untuk halaman sampul tanpa nomor. */
+        pageNumber?: number
         totalPages?: number
         marginLeft: number
         marginRight: number
+        /** Keterangan terpisah di kiri atas garis footer, mis. tanggal cetak atau nama berkas. */
         printedAt?: string
-        leftLabel?: string
     },
 ) {
     const pageW = doc.internal.pageSize.getWidth()
     const pageH = doc.internal.pageSize.getHeight()
     const left = options.marginLeft
     const right = pageW - options.marginRight
-    const yLine = pageH - 10
-    const yText = pageH - 6
-
-    doc.setDrawColor(37, 99, 235)
-    doc.setLineWidth(0.35)
-    doc.line(left, yLine, right, yLine)
+    const contentW = right - left
+    const footerTop = pageH - PDF_REPORT_FOOTER_MM
+    const yMeta = footerTop + 3.5
+    const yLine = footerTop + 5
+    const yDisclaimer = footerTop + 8.5
 
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(7)
     doc.setTextColor(71, 85, 105)
 
-    const leftLabel = options.leftLabel ?? 'Bidang Air Minum dan Sanitasi · Disperkim Cianjur · Arumanis'
-    doc.text(leftLabel, left, yText)
-
-    const pageLabel =
-        options.totalPages != null
-            ? `Halaman ${options.pageNumber} / ${options.totalPages}`
-            : `Halaman ${options.pageNumber}`
-    doc.text(pageLabel, right, yText, { align: 'right' })
-
     if (options.printedAt) {
-        doc.setFontSize(6.5)
-        doc.text(options.printedAt, (left + right) / 2, yText, { align: 'center' })
+        doc.text(options.printedAt, left, yMeta, { maxWidth: contentW * 0.7 })
     }
+
+    if (options.pageNumber != null) {
+        const pageLabel =
+            options.totalPages != null
+                ? `Halaman ${options.pageNumber} / ${options.totalPages}`
+                : `Halaman ${options.pageNumber}`
+        doc.text(pageLabel, right, yMeta, { align: 'right' })
+    }
+
+    doc.setDrawColor(37, 99, 235)
+    doc.setLineWidth(0.35)
+    doc.line(left, yLine, right, yLine)
+
+    doc.setFontSize(6.5)
+    const barisDisclaimer = doc.splitTextToSize(DISCLAIMER_LAPORAN, contentW)
+    doc.text(barisDisclaimer, left, yDisclaimer, { lineHeightFactor: 1.35 })
 
     doc.setTextColor(0)
 }

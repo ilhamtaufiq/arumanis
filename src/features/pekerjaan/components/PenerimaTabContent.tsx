@@ -209,7 +209,7 @@ export default function PenerimaTabContent({
             }
             const options = { pekerjaanName };
             if (format === 'excel') {
-                exportPenerimaExcel(all, options);
+                await exportPenerimaExcel(all, options);
                 toast.success(`Excel berhasil diunduh (${all.length} data)`);
             } else {
                 exportPenerimaPdf(all, options);
