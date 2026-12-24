@@ -203,7 +203,7 @@ export function SpamKelembagaanDashboard({
             const exportRows = allUnits.map((u, idx) =>
                 mapUnitToKelembagaanRow(u, idx + 1, tahun),
             )
-            downloadKelembagaanPokmasWorkbook(exportRows, {
+            await downloadKelembagaanPokmasWorkbook(exportRows, {
                 tahun,
                 units: allUnits,
                 spmTotals,

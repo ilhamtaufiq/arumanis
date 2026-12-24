@@ -284,9 +284,9 @@ export default function ImportPenerimaDialog({
                                 variant="outline"
                                 size="sm"
                                 disabled={!selectedOutput}
-                                onClick={() => {
+                                onClick={async () => {
                                     if (!selectedOutput) return;
-                                    downloadPenerimaImportTemplate(selectedOutput);
+                                    await downloadPenerimaImportTemplate(selectedOutput);
                                     toast.success('Template komponen berhasil diunduh');
                                 }}
                             >
@@ -298,8 +298,8 @@ export default function ImportPenerimaDialog({
                                 variant="ghost"
                                 size="sm"
                                 disabled={outputList.length === 0}
-                                onClick={() => {
-                                    downloadAllPenerimaImportTemplates(outputList);
+                                onClick={async () => {
+                                    await downloadAllPenerimaImportTemplates(outputList);
                                     toast.success('Template semua komponen berhasil diunduh');
                                 }}
                             >

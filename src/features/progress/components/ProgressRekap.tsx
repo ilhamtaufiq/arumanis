@@ -48,6 +48,7 @@ import {
     type RekapSortState,
 } from '../lib/rekap-progress';
 import { buildReportPdf } from '@/features/laporan/lib/laporan-pdf';
+import { unduhWorkbookXlsx } from '@/lib/disclaimer-laporan';
 import { ProgressRekapRow } from './ProgressRekapRow';
 import { ProgressRekapPagination } from './ProgressRekapPagination';
 
@@ -250,7 +251,7 @@ export default function ProgressRekap() {
                 { wch: 5 }, { wch: 60 }, { wch: 40 }, { wch: 20 }, { wch: 20 },
                 { wch: 18 }, { wch: 18 }, { wch: 25 }, { wch: 15 }, { wch: 18 },
             ];
-            XLSX.writeFile(workbook, `Rekap_Progress_${tahunAnggaran}_${new Date().getTime()}.xlsx`);
+            await unduhWorkbookXlsx(workbook, `Rekap_Progress_${tahunAnggaran}_${new Date().getTime()}.xlsx`);
             toast.success("Data rekap progress telah diekspor ke Excel.");
         } catch (error) {
             console.error('Export error:', error);

@@ -13,6 +13,7 @@ import {
 } from '@/features/checklist/api/checklist'
 import { exportPostPekerjaanExcel, exportPostPekerjaanPdf } from '@/features/post-pekerjaan/api/post-pekerjaan'
 import { buildReportPdf } from './laporan-pdf'
+import { unduhWorkbookXlsx } from '@/lib/disclaimer-laporan'
 import type { MasaPemeliharaanRow } from '../api/masa-pemeliharaan'
 
 async function writeExcelFile(filename: string, sheetName: string, rows: Record<string, unknown>[]) {
@@ -20,7 +21,7 @@ async function writeExcelFile(filename: string, sheetName: string, rows: Record<
     const worksheet = XLSX.utils.json_to_sheet(rows)
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, worksheet, sheetName)
-    XLSX.writeFile(workbook, filename)
+    await unduhWorkbookXlsx(workbook, filename)
 }
 
 function stamp(): string {
@@ -74,7 +75,7 @@ export async function exportProgramExcel(stats: KegiatanStats, tahun: string): P
         ),
         'Kegiatan per Tahun',
     )
-    XLSX.writeFile(workbook, `Ringkasan_Program_${tahun}_${stamp()}.xlsx`)
+    await unduhWorkbookXlsx(workbook, `Ringkasan_Program_${tahun}_${stamp()}.xlsx`)
 }
 
 /** Unduh Excel laporan paket pekerjaan per sub kegiatan. */

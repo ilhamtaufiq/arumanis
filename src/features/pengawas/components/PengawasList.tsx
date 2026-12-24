@@ -31,6 +31,10 @@ import { PageToolbar } from '@/components/shared/PageToolbar';
 import { LoadingState } from '@/components/shared/LoadingState';
 import { Main } from '@/components/layout/main';
 import { PengawasForm } from './PengawasForm';
+import {
+    drawReportPdfFooter,
+    PDF_REPORT_FOOTER_MM,
+} from '@/features/pekerjaan/lib/export-pdf-branding';
 
 // Format number to IDR currency
 const formatCurrency = (value: number) => {
@@ -150,6 +154,14 @@ export default function PengawasList() {
                     3: { cellWidth: 35 },
                     4: { halign: 'center', cellWidth: 28 },
                     5: { halign: 'right', cellWidth: 30 },
+                },
+                margin: { left: 12, right: 12, bottom: PDF_REPORT_FOOTER_MM + 2 },
+                didDrawPage: (data) => {
+                    drawReportPdfFooter(doc, {
+                        pageNumber: data.pageNumber,
+                        marginLeft: 12,
+                        marginRight: 12,
+                    });
                 },
             });
 

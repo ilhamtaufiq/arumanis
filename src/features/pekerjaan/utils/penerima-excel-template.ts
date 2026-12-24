@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { unduhWorkbookXlsx } from '@/lib/disclaimer-laporan';
 import type { Output } from '@/features/output/types';
 import {
     getFotoImportHeaders,
@@ -145,21 +146,21 @@ function buildWorkbookForProfile(profile: PenerimaImportProfile): XLSX.WorkBook 
     return workbook;
 }
 
-export function downloadPenerimaImportTemplate(output: Output): void {
+export function downloadPenerimaImportTemplate(output: Output): Promise<void> {
     const profile = getPenerimaImportProfile(output);
     const workbook = buildWorkbookForProfile(profile);
     const slug = sanitizeSheetName(profile.komponen).replace(/\s+/g, '_').toLowerCase();
-    XLSX.writeFile(workbook, `template_import_${slug}.xlsx`);
+    // Template dibaca ulang saat import: struktur sheet tidak diubah, cukup footer cetak.
+    return unduhWorkbookXlsx(workbook, `template_import_${slug}.xlsx`, { catatanDiSheet: false });
 }
 
-export function downloadAllPenerimaImportTemplates(outputs: Output[]): void {
+export function downloadAllPenerimaImportTemplates(outputs: Output[]): Promise<void> {
     if (outputs.length === 0) {
-        return;
+        return Promise.resolve();
     }
 
     if (outputs.length === 1) {
-        downloadPenerimaImportTemplate(outputs[0]);
-        return;
+        return downloadPenerimaImportTemplate(outputs[0]);
     }
 
     const workbook = XLSX.utils.book_new();
@@ -205,7 +206,7 @@ export function downloadAllPenerimaImportTemplates(outputs: Output[]): void {
     guideSheet['!cols'] = [{ wch: 90 }];
     XLSX.utils.book_append_sheet(workbook, guideSheet, 'Petunjuk');
 
-    XLSX.writeFile(workbook, 'template_import_semua_komponen.xlsx');
+    return unduhWorkbookXlsx(workbook, 'template_import_semua_komponen.xlsx', { catatanDiSheet: false });
 }
 
 export { buildWorkbookForProfile };
