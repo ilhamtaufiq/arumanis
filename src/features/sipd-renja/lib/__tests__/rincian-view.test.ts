@@ -9,6 +9,7 @@ import {
 import type { SipdRincianRow } from '@/features/sipd-renja/types'
 
 const FISIK = 'Belanja Barang untuk Dijual/Diserahkan kepada Masyarakat'
+const FISIK_PIHAK_KETIGA = 'Belanja Barang untuk Dijual/Diserahkan kepada Pihak Ketiga/Pihak Lain'
 const rows: SipdRincianRow[] = [
     { id_rinci_sub_bl: 1, subs_bl_teks: 'Pipa', kode_akun: '5.1.02.04.001.00002', nama_akun: FISIK, total_harga: 500 },
     { id_rinci_sub_bl: 2, subs_bl_teks: 'Honor', kode_akun: '5.1.02.01.001.00001', nama_akun: 'Belanja Barang Operasional', total_harga: 900 },
@@ -40,6 +41,11 @@ describe('kategoriRincian', () => {
         ['pemeliharaan gedung', { kode_akun: '5.1.02.03.03.0001' }, 'Kegiatan Fisik'],
         ['pemeliharaan jaringan', { kode_akun: '5.1.02.03.04.0001' }, 'Kegiatan Fisik'],
         ['barang diserahkan masyarakat (perilaku lama)', { kode_akun: '5.1.02.01.01.0039', nama_akun: FISIK }, 'Kegiatan Fisik'],
+        ['barang diserahkan masyarakat format 00039', { kode_akun: '5.1.02.01.001.00039', nama_akun: FISIK }, 'Kegiatan Fisik'],
+        ['barang diserahkan pihak ketiga format 0040', { kode_akun: '5.1.02.01.01.0040', nama_akun: FISIK_PIHAK_KETIGA }, 'Kegiatan Fisik'],
+        ['barang diserahkan pihak ketiga format 00040', { kode_akun: '5.1.02.01.001.00040', nama_akun: FISIK_PIHAK_KETIGA }, 'Kegiatan Fisik'],
+        ['barang diserahkan pihak ketiga dari kode saja', { kode_akun: '5.1.02.01.001.00040' }, 'Kegiatan Fisik'],
+        ['barang diserahkan pihak ketiga dari nama saja', { nama_akun: '  belanja barang untuk dijual / diserahkan kepada pihak ketiga / pihak lain ' }, 'Kegiatan Fisik'],
         ['modal peralatan pompa SPAM', { kode_akun: '5.2.02.01.0001', subs_bl_teks: 'Pengadaan pompa submersible SPAM' }, 'Kegiatan Fisik'],
         ['modal peralatan panel', { kode_akun: '5.2.02.01.0002', ket_bl_teks: 'Panel kontrol reservoir' }, 'Kegiatan Fisik'],
         ['modal peralatan genset', { kode_akun: '5.2.02.01.0003', subs_bl_teks: 'Genset cadangan instalasi' }, 'Kegiatan Fisik'],
@@ -59,6 +65,7 @@ describe('kategoriRincian', () => {
         ['jasa kantor honor', { kode_akun: '5.1.02.02.01.0004', nama_akun: 'Honorarium Tim Pelaksana Kegiatan' }, 'Penunjang'],
         ['sewa peralatan', { kode_akun: '5.1.02.02.04.0001', nama_akun: 'Belanja Sewa Peralatan dan Mesin' }, 'Penunjang'],
         ['perjalanan dinas', { kode_akun: '5.1.02.04.01.0003', nama_akun: 'Belanja Perjalanan Dinas Dalam Kota' }, 'Penunjang'],
+        ['ekor 00040 di luar belanja barang', { kode_akun: '5.1.02.04.001.00040', nama_akun: 'Belanja Perjalanan Dinas Biasa' }, 'Penunjang'],
         ['pemeliharaan peralatan kantor', { kode_akun: '5.1.02.03.02.0001', nama_akun: 'Belanja Pemeliharaan Peralatan dan Mesin' }, 'Penunjang'],
         ['hibah', { kode_akun: '5.1.05.01.0001', nama_akun: 'Belanja Hibah' }, 'Penunjang'],
         ['segmen mirip bukan prefix: 5.2.030', { kode_akun: '5.2.030.01', nama_akun: 'Belanja Modal Lainnya' }, 'Penunjang'],

@@ -1,5 +1,5 @@
 import type { SipdRincianRow } from '@/features/sipd-renja/types'
-import { adalahAkunLokasi, type HasilLokasi } from '@/features/sipd-renja/lib/lokasi-wilayah'
+import { normalisasiNama, type HasilLokasi } from '@/features/sipd-renja/lib/lokasi-wilayah'
 
 export const KATEGORI_FISIK = 'Kegiatan Fisik'
 export const KATEGORI_KONSULTAN = 'Kegiatan Konsultan'
@@ -33,6 +33,26 @@ function kodeBerawalan(segmen: string[], prefix: string): boolean {
     return target.every((seg, i) => segmen[i] === seg)
 }
 
+const NAMA_BARANG_DISERAHKAN = new Set([
+    'belanja barang untuk dijual diserahkan kepada masyarakat',
+    'belanja barang untuk dijual diserahkan kepada pihak ketiga pihak lain',
+    'belanja barang untuk dijual diserahkan kepada pihak ketiga',
+])
+
+/**
+ * Belanja Barang untuk Dijual/Diserahkan, kedua variannya: kepada Masyarakat
+ * (kode berakhiran 0039/00039) dan kepada Pihak Ketiga/Pihak Lain (0040/00040),
+ * di bawah 5.1.02.01. Keduanya output utama kegiatan, jadi Fisik. Ini sengaja
+ * terpisah dari adalahAkunLokasi: pengisian desa/kecamatan tetap hanya untuk
+ * varian Masyarakat.
+ */
+function adalahBarangDiserahkan(segmen: string[], namaAkun: string | null | undefined): boolean {
+    if (namaAkun && NAMA_BARANG_DISERAHKAN.has(normalisasiNama(namaAkun))) return true
+    if (segmen.length < 6 || !kodeBerawalan(segmen, '5.1.02.01')) return false
+    const ekor = segmen[segmen.length - 1].replace(/^0+(?=\d)/, '')
+    return ekor === '39' || ekor === '40'
+}
+
 const KATA_SARANA = [
     'pompa',
     'panel',
@@ -59,7 +79,8 @@ export type BarisKategori = {
  * Urutan cek: Konsultan dulu (jasa konsultansi konstruksi 5.1.02.02.08 dan
  * non konstruksi 5.1.02.02.09), lalu Fisik (modal gedung/bangunan 5.2.03,
  * modal jalan/jaringan/irigasi 5.2.04, pemeliharaan gedung/jaringan
- * 5.1.02.03.03/.04, belanja barang untuk diserahkan kepada masyarakat, dan
+ * 5.1.02.03.03/.04, belanja barang untuk dijual/diserahkan kepada masyarakat
+ * maupun pihak ketiga/pihak lain, dan
  * modal peralatan/mesin 5.2.02 hanya bila uraian menyebut sarana terpasang
  * seperti pompa/panel/reservoir). Sisanya Penunjang, termasuk modal tanah
  * 5.2.01, komputer/kendaraan kantor, ATK, makan minum, honor, sewa, dan
@@ -83,7 +104,7 @@ export function kategoriRincian(row: BarisKategori): KategoriRincian {
         kodeBerawalan(segmen, '5.2.04') ||
         kodeBerawalan(segmen, '5.1.02.03.03') ||
         kodeBerawalan(segmen, '5.1.02.03.04') ||
-        adalahAkunLokasi(row.nama_akun)
+        adalahBarangDiserahkan(segmen, row.nama_akun)
     ) {
         return KATEGORI_FISIK
     }
