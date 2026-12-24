@@ -7,7 +7,7 @@ import { useLandingCopy } from '@/features/landing-v2/i18n'
 import '../features/landing-v2/landing-v2.css'
 import { Navigation } from '@/features/landing-v2/components/navigation'
 import { HeroSection } from '@/features/landing-v2/components/hero-section'
-import { FloatingDriplet } from '@/features/landing-v2/components/floating-driplet'
+import { FloatingAru } from '@/features/landing-v2/components/hero-aru'
 
 // Code-split below-the-fold landing sections to reduce initial JS payload by ~80%
 const FeaturesSection = lazy(() =>
@@ -133,7 +133,7 @@ function LandingPage() {
   return (
     <div id="top" className="landing-v2 noise-overlay relative min-h-svh overflow-x-hidden antialiased">
       <Navigation />
-      <FloatingDriplet />
+      <FloatingAru />
       <main>
         <HeroSection />
         <BagianTertunda id="features" tinggiKasar="120vh">

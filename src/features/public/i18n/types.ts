@@ -24,6 +24,8 @@ export type PublicMessages = {
                 ctaProgram: string
                 ctaPublications: string
                 unofficialNote: string
+                aruLabel: string
+                aruPoses: string[]
             }
             collab: {
                 label: string

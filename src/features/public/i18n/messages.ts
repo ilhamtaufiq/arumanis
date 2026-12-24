@@ -18,6 +18,13 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     closeMenu: 'Tutup menu',
                 },
                 hero: {
+                    aruLabel: 'Aru, maskot arumanis. Aktifkan untuk mengganti pose.',
+                    aruPoses: [
+                        'Senang', 'Semangat', 'Berpikir', 'Bingung', 'Khawatir', 'Ngantuk',
+                        'Tertawa', 'Kaget', 'Malu', 'Bangga', 'Sedih', 'Sayang',
+                        'Periksa pipa', 'Foto progress', 'Cuci tangan', 'Bawa air',
+                        'Tanam pohon', 'Sosialisasi',
+                    ],
                     eyebrow: 'Portal Infrastruktur Air Minum dan Sanitasi',
                     titleLine: 'Air Lebih Dekat,',
                     titleLine2: 'Sanitasi Lebih Sehat',
@@ -446,6 +453,13 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     closeMenu: 'Close menu',
                 },
                 hero: {
+                    aruLabel: 'Aru, the arumanis mascot. Activate to change pose.',
+                    aruPoses: [
+                        'Happy', 'Excited', 'Thinking', 'Confused', 'Worried', 'Sleepy',
+                        'Laughing', 'Surprised', 'Shy', 'Proud', 'Sad', 'Loving',
+                        'Checking a pipe', 'Progress photo', 'Washing hands', 'Carrying water',
+                        'Planting a tree', 'Outreach',
+                    ],
                     eyebrow: 'Drinking Water and Sanitation Infrastructure Portal',
                     titleLine: 'Water Closer to Home,',
                     titleLine2: 'Healthier Sanitation',
