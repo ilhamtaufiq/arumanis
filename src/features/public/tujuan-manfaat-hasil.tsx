@@ -15,7 +15,7 @@ export function TujuanManfaatHasil() {
     return (
         <LegalPageLayout
             title='Tujuan, Manfaat, dan Hasil'
-            subtitle='Tujuan, manfaat, dan hasil penyelenggaraan Arumanis — DPKP Kabupaten Cianjur'
+            subtitle='Tujuan, manfaat, dan hasil penyelenggaraan Arumanis'
             icon={Target}
             badge='Dokumen Inovasi'
             active='tujuan-manfaat-hasil'
@@ -24,10 +24,21 @@ export function TujuanManfaatHasil() {
             footerNote='Dokumen inovasi Arumanis — melengkapi panduan operasional dan dokumen hukum.'
         >
             <LegalCallout>
-                <strong>Arumanis</strong> (Aplikasi Satu Data Air Minum dan Sanitasi) dikelola{' '}
-                <strong>Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur</strong> untuk
-                menyatukan data air minum dan sanitasi di seluruh desa/kelurahan dan kecamatan.
-                Permasalahan latar diuraikan pada{' '}
+                <strong>Arumanis</strong> adalah project kolektif dengan sumber terbuka untuk
+                mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur, dan bukan
+                kanal resmi Pemerintah Kabupaten Cianjur. Data yang ditampilkan mengacu pada
+                instansi terkait dan hanya dapat digunakan sesuai kewenangan, izin, serta
+                tujuan instansi tersebut. Data yang belum diterbitkan untuk publik tidak
+                diperkenankan disebarluaskan tanpa izin instansi terkait. Permintaan informasi
+                publik diajukan melalui{' '}
+                <a href='https://ppid.cianjurkab.go.id/' className='font-black underline underline-offset-2'>
+                    PPID Kabupaten Cianjur
+                </a>
+                , sedangkan dataset yang telah diterbitkan untuk publik tersedia melalui{' '}
+                <a href='https://opendata.cianjurkab.go.id/' className='font-black underline underline-offset-2'>
+                    Open Data Kabupaten Cianjur
+                </a>
+                . Permasalahan latar diuraikan pada{' '}
                 <Link to='/rancang-bangun-inovasi' className='font-black underline underline-offset-2'>
                     Latar Belakang
                 </Link>

@@ -22,7 +22,7 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     titleLine: 'Air Lebih Dekat,',
                     titleLine2: 'Sanitasi Lebih Sehat',
                     description:
-                        'Kolaborasi pemerintah, operator, dan mitra untuk memperluas akses air minum dan sanitasi yang layak, aman, dan berkelanjutan di Kabupaten Cianjur.',
+                        'Project kolektif untuk memperluas akses air minum dan sanitasi yang layak, aman, dan berkelanjutan di Kabupaten Cianjur — mendukung operator dan mitra di lapangan.',
                     ctaProgram: 'Kenali program kami',
                     ctaPublications: 'Lihat publikasi',
                     unofficialNote:
@@ -450,7 +450,7 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     titleLine: 'Water Closer to Home,',
                     titleLine2: 'Healthier Sanitation',
                     description:
-                        'Collaboration between government, operators, and partners to expand access to decent, safe, and sustainable drinking water and sanitation in Cianjur Regency.',
+                        'A collective project to expand access to decent, safe, and sustainable drinking water and sanitation in Cianjur Regency — supporting operators and partners in the field.',
                     ctaProgram: 'Explore our program',
                     ctaPublications: 'View publications',
                     unofficialNote:

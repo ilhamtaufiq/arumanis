@@ -326,7 +326,7 @@ const id: LandingV2Copy = {
     copyright: '2026 Arumanis Cianjur. Hak cipta dilindungi.',
     status: 'Portal layanan air minum & sanitasi',
     disclaimer:
-      'Arumanis adalah project kolektif dengan sumber terbuka untuk mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur, dan bukan kanal resmi Pemerintah Kabupaten Cianjur. Data yang ditampilkan mengacu pada instansi terkait dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan instansi tersebut. Permintaan informasi publik diajukan melalui PPID Kabupaten Cianjur (ppid.cianjurkab.go.id), sedangkan dataset yang telah diterbitkan untuk publik tersedia melalui Open Data Kabupaten Cianjur (opendata.cianjurkab.go.id).',
+      'Arumanis adalah project kolektif dengan sumber terbuka untuk mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur, dan bukan kanal resmi Pemerintah Kabupaten Cianjur. Data yang ditampilkan mengacu pada instansi terkait dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan instansi tersebut. Data yang belum diterbitkan untuk publik tidak diperkenankan disebarluaskan tanpa izin instansi terkait. Permintaan informasi publik diajukan melalui PPID Kabupaten Cianjur (ppid.cianjurkab.go.id), sedangkan dataset yang telah diterbitkan untuk publik tersedia melalui Open Data Kabupaten Cianjur (opendata.cianjurkab.go.id).',
     atribusiData:
       'Peta dasar, batas wilayah, dan data elevasi pada ekosistem arumanis bersumber dari Ina-Geoportal, Badan Informasi Geospasial (BIG).',
     logoAlt: 'Logo Arumanis',
@@ -566,7 +566,7 @@ const en: LandingV2Copy = {
     copyright: '2026 Arumanis Cianjur. All rights reserved.',
     status: 'Drinking water & sanitation service portal',
     disclaimer:
-      'Arumanis is a collective open-source project supporting drinking water and sanitation monitoring in Cianjur Regency, and is not an official channel of the Cianjur Regency Government. The data shown refers to the relevant agencies and may only be used in accordance with their authority, permission, and purposes. Public information requests are submitted through PPID Kabupaten Cianjur (ppid.cianjurkab.go.id), while datasets published for the public are available through Open Data Kabupaten Cianjur (opendata.cianjurkab.go.id).',
+      'Arumanis is a collective open-source project supporting drinking water and sanitation monitoring in Cianjur Regency, and is not an official channel of the Cianjur Regency Government. The data shown refers to the relevant agencies and may only be used in accordance with their authority, permission, and purposes. Data that has not been published for the public may not be disseminated without permission from the relevant agency. Public information requests are submitted through PPID Kabupaten Cianjur (ppid.cianjurkab.go.id), while datasets published for the public are available through Open Data Kabupaten Cianjur (opendata.cianjurkab.go.id).',
     atribusiData:
       'Basemaps, administrative boundaries, and elevation data in the arumanis ecosystem are sourced from Ina-Geoportal, the Geospatial Information Agency (BIG) of Indonesia.',
     logoAlt: 'Arumanis logo',
