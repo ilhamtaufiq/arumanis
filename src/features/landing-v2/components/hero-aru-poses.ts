@@ -1,4 +1,4 @@
-// Aru, maskot Arumanis: tetes air pink-ungu dengan sparkle kuning.
+// Aru, maskot arumanis: tetes air pink-ungu dengan sparkle kuning.
 // 18 pose transparan di public/animations/aru/ (WebP tertanam dalam SVG,
 // mengikuti pola aset docs karena jalur push menolak biner). Hanya pose
 // yang tampil yang dimuat; pose berikutnya di-prefetch setelah jeda

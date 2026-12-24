@@ -9,11 +9,12 @@ function aruPoseSrc(index: number): string {
 const BURST_ANGLES = [0, 60, 120, 180, 240, 300];
 
 /**
- * Aru bergerak di hero. Klik (atau Enter/Space) mengganti pose berurutan
- * melewati 18 pose lalu kembali ke awal. Tanpa label terlihat; nama pose
- * hanya diumumkan ke screen reader lewat aria-live.
+ * Aru melayang di kanan bawah landing, menggantikan Driplet. Klik (atau
+ * Enter/Space) mengganti pose berurutan melewati 18 pose lalu kembali ke
+ * awal. Tanpa label terlihat; nama pose hanya diumumkan ke screen reader
+ * lewat aria-live.
  */
-export function HeroAru() {
+export function FloatingAru() {
   const { messages } = usePublicLocale();
   const copy = messages.landing.shell.hero;
   const [index, setIndex] = useState(0);
@@ -46,7 +47,7 @@ export function HeroAru() {
       }}
       onPointerEnter={() => prefetch(nextAruPoseIndex(index))}
       onFocus={() => prefetch(nextAruPoseIndex(index))}
-      className="aru-button group absolute z-20 aspect-square w-24 cursor-pointer rounded-full bg-transparent p-0 sm:w-32 lg:w-40 xl:w-44 right-3 bottom-36 sm:right-8 sm:bottom-40 lg:right-52 lg:bottom-60 xl:right-60"
+      className="aru-button group fixed bottom-4 right-4 z-40 aspect-square w-24 cursor-pointer rounded-full bg-transparent p-0 sm:bottom-6 sm:right-6 sm:w-32 lg:w-[200px]"
     >
       <span
         aria-hidden="true"
