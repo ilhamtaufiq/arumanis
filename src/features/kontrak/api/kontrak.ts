@@ -1,6 +1,10 @@
 import api from '@/lib/api-client';
 import { sortAddendumUntukServer } from '../lib/addendum-utils';
-import { parseCoverSimpanHeaders, type CoverSimpanStatus } from '../lib/cover-kontrak';
+import {
+    parseCoverSimpanHeaders,
+    type CoverSemuaRingkasan,
+    type CoverSimpanStatus,
+} from '../lib/cover-kontrak';
 import type {
     Kontrak,
     KontrakAddendum,
@@ -294,6 +298,18 @@ export const generateKontrakCover = async (id: number): Promise<KontrakCoverResu
 export const exportKontrakCover = async (id: number) => {
     const { blob } = await generateKontrakCover(id);
     return blob;
+};
+
+/**
+ * Generate cover semua kontrak tahun anggaran tersebut dan simpan ke berkas
+ * setiap pekerjaan kontrak, menimpa cover lama. Tanpa unduhan; respons
+ * ringkasan jumlah berhasil/sebagian/gagal/dilewati beserta daftar error.
+ */
+export const generateCoverSemuaKontrak = async (tahun?: string) => {
+    const res = await api.post<{ data: CoverSemuaRingkasan }>('/kontrak/cover/semua', undefined, {
+        params: { tahun },
+    });
+    return res.data;
 };
 
 export const exportAllKontrakCovers = async (tahun?: string) => {

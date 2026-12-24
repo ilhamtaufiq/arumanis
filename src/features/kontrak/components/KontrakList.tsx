@@ -41,6 +41,7 @@ import {
     Download,
     Upload,
     FileSpreadsheet,
+    Files,
     Loader2,
     AlertCircle,
     CheckCircle2,
@@ -79,6 +80,7 @@ import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog';
 import { BlobPreviewModal } from '@/components/shared/BlobPreviewModal';
 import { Progress } from '@/components/ui/progress';
 import { KontrakRow } from './KontrakRow';
+import { CoverSemuaKontrakDialog } from './CoverSemuaKontrakDialog';
 import { KontrakMobileCard } from './KontrakMobileCard';
 import { BmdSuratPernyataanModal } from './BmdSuratPernyataanModal';
 import { SuketDesaModal } from './SuketDesaModal';
@@ -133,6 +135,7 @@ export default function KontrakList() {
     const [blockedBapContext, setBlockedBapContext] = useState<KontrakBapContext | null>(null);
     const [bapForm, setBapForm] = useState<BapFormState>(createDefaultBapForm);
     const [isDownloadingAllCover, setIsDownloadingAllCover] = useState(false);
+    const [showCoverSemua, setShowCoverSemua] = useState(false);
     const [bmdKontrak, setBmdKontrak] = useState<Kontrak | null>(null);
     const [isBmdModalOpen, setIsBmdModalOpen] = useState(false);
     const [suketKontrak, setSuketKontrak] = useState<Kontrak | null>(null);
@@ -512,6 +515,10 @@ export default function KontrakList() {
                                     )}
                                     <span>Download Semua Cover</span>
                                 </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => setShowCoverSemua(true)}>
+                                    <Files className="mr-2 h-4 w-4" />
+                                    <span>Generate Cover Semua Kontrak</span>
+                                </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                         <Button asChild>
@@ -787,6 +794,12 @@ export default function KontrakList() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            <CoverSemuaKontrakDialog
+                open={showCoverSemua}
+                onOpenChange={setShowCoverSemua}
+                tahun={tahunAnggaran}
+            />
         </>
     );
 }
