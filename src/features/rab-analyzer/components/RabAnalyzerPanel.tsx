@@ -297,7 +297,7 @@ export function RabAnalyzerPanel({ initialPekerjaanId }: RabAnalyzerPanelProps) 
                         <Button variant="secondary" onClick={handleImportToPekerjaan} className="gap-2">
                             Simpan ke Progress
                         </Button>
-                        <Button variant="outline" onClick={() => downloadRincianHps(result)} className="gap-2">
+                        <Button variant="outline" onClick={() => void downloadRincianHps(result)} className="gap-2">
                             Download rincian-hps
                         </Button>
                         <Button variant="outline" onClick={handleReset}>

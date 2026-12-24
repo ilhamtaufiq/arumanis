@@ -4,13 +4,24 @@ import { describe, expect, it, mock } from 'bun:test'
 mock.module('xlsx', () => {
     const utils = {
         json_to_sheet: (rows: unknown[]) => ({ rows, '!cols': undefined as unknown }),
-        book_new: () => ({ sheets: [] as unknown[] }),
-        book_append_sheet: (wb: { sheets: unknown[] }, sheet: unknown, name: string) => {
+        book_new: () => ({
+            sheets: [] as unknown[],
+            SheetNames: [] as string[],
+            Sheets: {} as Record<string, unknown>,
+        }),
+        book_append_sheet: (
+            wb: { sheets: unknown[]; SheetNames: string[]; Sheets: Record<string, unknown> },
+            sheet: unknown,
+            name: string,
+        ) => {
             wb.sheets.push({ sheet, name })
+            wb.SheetNames.push(name)
+            wb.Sheets[name] = sheet
         },
     }
     return {
         utils,
+        write: mock(() => new ArrayBuffer(8)),
         writeFile: mock(() => undefined),
     }
 })
@@ -19,12 +30,29 @@ mock.module('jspdf', () => {
     class jsPDF {
         setFontSize() {}
         setFont() {}
+        setTextColor() {}
+        setDrawColor() {}
+        setLineWidth() {}
+        line() {}
         text() {}
+        splitTextToSize(teks: string) {
+            return [teks]
+        }
         save = mock(() => undefined)
-        internal = { pageSize: { getWidth: () => 297 } }
+        internal = { pageSize: { getWidth: () => 297, getHeight: () => 210 } }
     }
     return { default: jsPDF }
 })
+
+mock.module('jszip', () => ({
+    default: {
+        loadAsync: mock(async () => ({
+            files: {},
+            file: mock(() => undefined),
+            generateAsync: mock(async () => new ArrayBuffer(8)),
+        })),
+    },
+}))
 
 mock.module('jspdf-autotable', () => ({
     default: mock(() => undefined),
@@ -60,10 +88,10 @@ describe('exportPenerima', () => {
         expect(() => exportPenerimaPdf([])).toThrow('Tidak ada data penerima')
     })
 
-    it('exports excel without throwing', () => {
-        expect(() =>
+    it('exports excel without throwing', async () => {
+        await expect(
             exportPenerimaExcel(sample, { pekerjaanName: 'Paket SR Desa Contoh' }),
-        ).not.toThrow()
+        ).resolves.toBeUndefined()
     })
 
     it('exports pdf without throwing', () => {

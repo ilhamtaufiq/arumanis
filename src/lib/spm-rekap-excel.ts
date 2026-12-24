@@ -9,6 +9,7 @@ import {
     type SpmRekapWilayahRow,
     type SpmYearlyRow,
 } from './spm-rekap'
+import { unduhWorkbookXlsx } from './disclaimer-laporan'
 
 type Cell = string | number | null
 export type RekapSheet = { name: string; rows: Cell[][]; widths?: number[] }
@@ -207,5 +208,5 @@ export async function exportRekapExcel(input: RekapExcelInput, filename: string)
         if (sheet.widths) ws['!cols'] = sheet.widths.map((wch) => ({ wch }))
         XLSX.utils.book_append_sheet(wb, ws, sheet.name)
     }
-    XLSX.writeFile(wb, filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`)
+    await unduhWorkbookXlsx(wb, filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`)
 }

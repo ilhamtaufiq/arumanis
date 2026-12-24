@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx'
+import { unduhWorkbookXlsx } from '@/lib/disclaimer-laporan'
 import type { Sp2dMatchedRow } from '../types'
 import { aggregateByPekerjaan } from './match-sp2d'
 import { SP2D_KATEGORI_LABEL, SP2D_KATEGORI_SHORT } from './normalize'
@@ -7,7 +8,7 @@ function dateStamp() {
     return new Date().toISOString().split('T')[0]
 }
 
-export function exportSp2dMatchExcel(rows: Sp2dMatchedRow[], fileName?: string) {
+export function exportSp2dMatchExcel(rows: Sp2dMatchedRow[], fileName?: string): Promise<void> {
     const detail = rows.map((r, i) => ({
         No: i + 1,
         File: r.fileName,
@@ -90,5 +91,5 @@ export function exportSp2dMatchExcel(rows: Sp2dMatchedRow[], fileName?: string) 
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detail), 'Detail SP2D')
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(byPaket), 'Rekap per Paket')
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(byKat), 'Ringkas Kategori')
-    XLSX.writeFile(wb, fileName ?? `Realisasi_SP2D_Match_${dateStamp()}.xlsx`)
+    return unduhWorkbookXlsx(wb, fileName ?? `Realisasi_SP2D_Match_${dateStamp()}.xlsx`)
 }

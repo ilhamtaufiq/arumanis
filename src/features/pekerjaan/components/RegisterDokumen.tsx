@@ -19,6 +19,7 @@ import { Link } from '@tanstack/react-router';
 import { DatePickerField } from '@/components/shared/DatePickerField';
 import { StatGrid } from '@/components/shared/StatGrid';
 import { cn, orEmpty } from '@/lib/utils';
+import { unduhWorkbookXlsx } from '@/lib/disclaimer-laporan';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -396,7 +397,7 @@ export default function RegisterDokumen() {
                 }
             }
 
-            XLSX.writeFile(workbook, `Register_Dokumen_${selectedYear}_${new Date().toISOString().split('T')[0]}.xlsx`);
+            await unduhWorkbookXlsx(workbook, `Register_Dokumen_${selectedYear}_${new Date().toISOString().split('T')[0]}.xlsx`);
             toast.dismiss();
             toast.success('Excel berhasil diunduh');
         } catch (error) {

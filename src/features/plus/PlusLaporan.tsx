@@ -12,6 +12,7 @@ import {
 import { toast } from 'sonner'
 
 import { bidangEfektif, bolehAksesBidang, saringBidangDiizinkan } from '@/lib/user-bidang'
+import { DISCLAIMER_LAPORAN } from '@/lib/disclaimer-laporan'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { useAuthStore } from '@/stores/auth-stores'
 import { getDashboardStats } from '@/features/dashboard/api/dashboard'
@@ -433,6 +434,10 @@ export function PlusLaporan({ search }: { search: PlusLaporanSearch }) {
             }
         >
             <div className='plus-cetak-area'>
+                {/* Footer disclaimer hanya tampil saat cetak A4, berulang tiap halaman. */}
+                <p className='plus-disclaimer-cetak' aria-hidden='true'>
+                    {DISCLAIMER_LAPORAN}
+                </p>
                 {/* Kop hanya tampil saat cetak A4. */}
                 <div className='plus-kop-cetak' aria-hidden='true'>
                     <b>PEMERINTAH KABUPATEN CIANJUR</b>

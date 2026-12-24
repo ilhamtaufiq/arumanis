@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx'
 import { downloadBlob } from '@/lib/download-file'
+import { buatBlobWorkbookXlsx } from '@/lib/disclaimer-laporan'
 import type { SipdRincianRow } from '@/features/sipd-renja/types'
 import type { HasilLokasi, StatLokasi } from '@/features/sipd-renja/lib/lokasi-wilayah'
 import {
@@ -130,12 +131,10 @@ export function unduhRincianXlsx(
     stat: StatLokasi,
     meta: ExportRincianMeta,
     agregatRealisasi?: Map<string, AgregatRealisasi>,
-): void {
+): Promise<void> {
     const wb = buatWorkbookRincian(rows, lokasiByRinci, stat, meta, agregatRealisasi)
-    const bytes = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer
     const nama = meta.subKegiatan.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'rincian'
-    downloadBlob(
-        new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
-        `Rincian_${nama}${meta.tahun ? `_${meta.tahun}` : ''}.xlsx`,
+    return buatBlobWorkbookXlsx(wb).then((blob) =>
+        downloadBlob(blob, `Rincian_${nama}${meta.tahun ? `_${meta.tahun}` : ''}.xlsx`),
     )
 }

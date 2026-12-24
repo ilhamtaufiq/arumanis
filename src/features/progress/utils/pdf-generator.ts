@@ -631,8 +631,8 @@ function drawLaporanMingguanCover(
         : '0.00'
     const stripH = 16
     // Pastikan muat di atas footer cover
-    if (y + stripH > pageH - 16) {
-        y = pageH - 16 - stripH
+    if (y + stripH > pageH - PDF_REPORT_FOOTER_MM - 4) {
+        y = pageH - PDF_REPORT_FOOTER_MM - 4 - stripH
     }
     doc.setFillColor(239, 246, 255)
     doc.setDrawColor(...COLORS.primary)
@@ -654,19 +654,11 @@ function drawLaporanMingguanCover(
         align: 'center',
     })
 
-    // Bottom note
-    doc.setDrawColor(...COLORS.primary)
-    doc.setLineWidth(0.3)
-    doc.line(left + 40, pageH - 10, right - 40, pageH - 10)
-    doc.setFontSize(7)
-    doc.setTextColor(...COLORS.muted)
-    doc.text(
-        'Dokumen ini dihasilkan dari aplikasi arumanis · Bidang Air Minum dan Sanitasi · Disperkim Cianjur',
-        centerX,
-        pageH - 6,
-        { align: 'center' },
-    )
-    doc.setTextColor(0)
+    // Footer disclaimer sampul (tanpa nomor halaman)
+    drawReportPdfFooter(doc, {
+        marginLeft: MARGIN.left,
+        marginRight: MARGIN.right,
+    })
 }
 
 export const generatePdf = async ({

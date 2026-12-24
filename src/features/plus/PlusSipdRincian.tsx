@@ -467,9 +467,9 @@ export function PlusSipdRincian({
                         type='button'
                         className='plus-btn'
                         disabled={rows.length === 0}
-                        onClick={() => {
+                        onClick={async () => {
                             try {
-                                unduhRincianXlsx(
+                                await unduhRincianXlsx(
                                     tampilRows,
                                     lokasiByRinci,
                                     statLokasi,

@@ -733,8 +733,8 @@ export default function Sp2dRealisasiPage() {
                                 type="button"
                                 variant="outline"
                                 disabled={!matched.length}
-                                onClick={() => {
-                                    exportSp2dMatchExcel(matched)
+                                onClick={async () => {
+                                    await exportSp2dMatchExcel(matched)
                                     toast.success('Excel hasil match diunduh')
                                 }}
                             >

@@ -279,7 +279,7 @@ export default function ProgressReportEditor({
         }
     }
 
-    const handleExportExcel = () => {
+    const handleExportExcel = async () => {
         if (!ensureExportReady() || !signatureData || !dpaData) return
         const payload = buildExportReportPayload()
         if (!payload) return
@@ -291,7 +291,7 @@ export default function ProgressReportEditor({
         setExporting(true)
         try {
             persistCurrentExportFields()
-            generateExcel({
+            await generateExcel({
                 report: payload,
                 weekCount: exportWeekCount,
                 dpaData,

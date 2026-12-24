@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx'
 import { downloadBlob } from '@/lib/download-file'
+import { buatBlobWorkbookXlsx } from '@/lib/disclaimer-laporan'
 import type { RabAnalysisResult } from '../types'
 import { PAJAK_PERSEN, rapikanTeks } from './rapikan-teks'
 
@@ -24,11 +25,10 @@ export function buildRincianHpsWorkbook(result: RabAnalysisResult): XLSX.WorkBoo
     return workbook
 }
 
-export function downloadRincianHps(result: RabAnalysisResult): void {
+export function downloadRincianHps(result: RabAnalysisResult): Promise<void> {
     const workbook = buildRincianHpsWorkbook(result)
-    const bytes = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer
-    const blob = new Blob([bytes], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    })
-    downloadBlob(blob, 'rincian-hps.xlsx')
+    // Struktur sheet dibaca ulang SPSE: tanpa catatan di sheet, cukup footer cetak.
+    return buatBlobWorkbookXlsx(workbook, { catatanDiSheet: false }).then((blob) =>
+        downloadBlob(blob, 'rincian-hps.xlsx'),
+    )
 }

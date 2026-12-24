@@ -1,4 +1,8 @@
 import type { Pekerjaan } from '../types'
+import {
+    DISCLAIMER_LAPORAN,
+    DISCLAIMER_LAPORAN_FOOTER_EXCEL,
+} from '@/lib/disclaimer-laporan'
 
 export type ExportColumnId =
     | 'no'
@@ -540,6 +544,21 @@ export async function buildStyledExcelWorkbook(
         right: { style: 'thin', color: { argb: 'FFCBD5E1' } },
     }
 
+    // Footer cetak disclaimer (oddFooter) + catatan terbaca di bawah tabel.
+    function tambahDisclaimerSheet(sheet: ExcelJS.Worksheet, jumlahKolom: number) {
+        sheet.headerFooter.oddFooter = DISCLAIMER_LAPORAN_FOOTER_EXCEL
+        sheet.pageMargins = { ...sheet.pageMargins, bottom: 0.75, footer: 0.3 }
+        sheet.addRow([])
+        const barisCatatan = sheet.addRow([DISCLAIMER_LAPORAN])
+        if (jumlahKolom > 1) {
+            sheet.mergeCells(barisCatatan.number, 1, barisCatatan.number, jumlahKolom)
+        }
+        const sel = barisCatatan.getCell(1)
+        sel.font = { size: 8, italic: true, color: { argb: 'FF475569' } }
+        sel.alignment = { wrapText: true, vertical: 'top' }
+        barisCatatan.height = 30
+    }
+
     function addStyledSheet(items: Pekerjaan[], name: string) {
         const sheet = workbook.addWorksheet(name.slice(0, 31))
         const headers = columns.map((c) => c.header)
@@ -599,6 +618,8 @@ export async function buildStyledExcelWorkbook(
                 to: { row: items.length + 1, column: columns.length },
             }
         }
+
+        tambahDisclaimerSheet(sheet, columns.length)
     }
 
     // Ringkasan sheet
@@ -657,6 +678,8 @@ export async function buildStyledExcelWorkbook(
         sheet.getColumn(2).width = 50
         for (let c = 3; c <= centerUntil; c++) sheet.getColumn(c).width = 14
         for (let c = centerUntil + 1; c <= centerUntil + 4; c++) sheet.getColumn(c).width = 22
+
+        tambahDisclaimerSheet(sheet, summaryHeaders.length)
     }
 
     // Belum Berkontrak
