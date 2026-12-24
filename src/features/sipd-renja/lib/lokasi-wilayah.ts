@@ -1,6 +1,6 @@
 /**
  * Mencocokkan teks lokasi dari SIPD (mis. "Kp. Joglo Rt 02 Rw. 04 Desa Sukarama Kecamatan Bojongpicung,
- * Kab. Cianjur") dengan master desa dan kecamatan di Arumanis.
+ * Kab. Cianjur") dengan master desa dan kecamatan di arumanis.
  */
 
 export type MasterDesa = {

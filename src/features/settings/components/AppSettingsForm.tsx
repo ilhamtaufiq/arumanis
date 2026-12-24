@@ -408,7 +408,7 @@ export default function AppSettingsForm() {
                             <p className="text-sm text-muted-foreground">
                                 Tampilkan berkas pekerjaan dengan judul dokumen tertentu di tab Berkas
                                 (detail pekerjaan) untuk role <strong>pengawas</strong> dan{' '}
-                                <strong>konsultan_pengawas</strong> — di Arumanis dan panel pengawasan.
+                                <strong>konsultan_pengawas</strong> — di arumanis dan panel pengawasan.
                                 Matching judul tidak case-sensitive dan menerima alias, mis.{' '}
                                 <code className="rounded bg-muted px-1 text-xs">RAB</code>/<code className="rounded bg-muted px-1 text-xs">Rab</code>,{' '}
                                 <code className="rounded bg-muted px-1 text-xs">GAMBAR</code>/<code className="rounded bg-muted px-1 text-xs">Gambar</code>/<code className="rounded bg-muted px-1 text-xs">gbr</code>,{' '}

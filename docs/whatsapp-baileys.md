@@ -1,6 +1,6 @@
 # WhatsApp Baileys Integration
 
-Arumanis memakai bridge lokal berbasis [Baileys](https://github.com/whiskeysockets/Baileys) (`@whiskeysockets/baileys`).
+arumanis memakai bridge lokal berbasis [Baileys](https://github.com/whiskeysockets/Baileys) (`@whiskeysockets/baileys`).
 
 ## Runtime
 

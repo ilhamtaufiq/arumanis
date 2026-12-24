@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Post-build smoke checks for Arumanis deploy gate.
+ * Post-build smoke checks for arumanis deploy gate.
  * Usage: bun run build && bun run smoke
  * Optional: SMOKE_BFF_URL=http://127.0.0.1:8787 bun run smoke
  */
@@ -87,7 +87,7 @@ await checkBffHealth()
 
 const failed = checks.filter((check) => !check.ok)
 
-console.log('\nArumanis smoke test\n')
+console.log('\narumanis smoke test\n')
 for (const check of checks) {
     const icon = check.ok ? '✓' : '✗'
     const suffix = check.detail ? ` — ${check.detail}` : ''

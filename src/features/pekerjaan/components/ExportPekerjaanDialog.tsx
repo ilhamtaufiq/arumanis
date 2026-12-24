@@ -288,7 +288,7 @@ export function ExportPekerjaanDialog({
     const [mergeKonsolidasi, setMergeKonsolidasi] = useState(false)
     const [kegiatanSearch, setKegiatanSearch] = useState('')
     const [exporting, setExporting] = useState(false)
-    /** Header PDF: logo AMS & Arumanis default tidak tampil */
+    /** Header PDF: logo AMS & arumanis default tidak tampil */
     const [pdfShowLogoAms, setPdfShowLogoAms] = useState(false)
     const [pdfShowLogoArumanis, setPdfShowLogoArumanis] = useState(false)
 
@@ -1079,7 +1079,7 @@ export function ExportPekerjaanDialog({
                                 <span>
                                     <span className="font-medium">Logo Bidang Air Minum dan Sanitasi</span>
                                     <span className="mt-0.5 block text-xs text-muted-foreground">
-                                        Di samping kanan header (sebelum Arumanis)
+                                        Di samping kanan header (sebelum arumanis)
                                     </span>
                                 </span>
                             </label>
@@ -1091,7 +1091,7 @@ export function ExportPekerjaanDialog({
                                     className="mt-0.5"
                                 />
                                 <span>
-                                    <span className="font-medium">Logo Arumanis</span>
+                                    <span className="font-medium">Logo arumanis</span>
                                     <span className="mt-0.5 block text-xs text-muted-foreground">
                                         Di ujung kanan header
                                     </span>
@@ -1173,7 +1173,7 @@ export function ExportPekerjaanDialog({
                         )}
                         {format === 'pdf' && (
                             <p className="text-xs text-muted-foreground">
-                                PDF A4 landscape, kop Disperkim Cianjur. Logo AMS/Arumanis hanya jika
+                                PDF A4 landscape, kop Disperkim Cianjur. Logo AMS/arumanis hanya jika
                                 dicentang di opsi header. Font menyesuaikan jumlah kolom
                                 {selectedIds.length > 10 ? ' (kolom banyak → font lebih rapat)' : ''}.
                             </p>

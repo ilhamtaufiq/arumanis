@@ -136,4 +136,4 @@ Bun.serve({
   },
 });
 
-console.log(`Arumanis server listening on ${host}:${port}`);
+console.log(`arumanis server listening on ${host}:${port}`);

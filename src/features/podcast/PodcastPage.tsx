@@ -59,7 +59,7 @@ export function PodcastPage() {
                     Kembali ke beranda
                 </Link>
                 <span className='inline-flex items-center gap-2 font-display text-xl'>
-                    Arumanis
+                    arumanis
                     <img
                         src='/images/logo-arumanis-96.webp'
                         alt=''
@@ -78,7 +78,7 @@ export function PodcastPage() {
                             Podcast mingguan
                         </p>
                         <h1 className='mt-4 max-w-3xl text-5xl leading-[1.02] sm:text-6xl lg:text-7xl'>
-                            Arumanis Podcast
+                            arumanis Podcast
                         </h1>
                         <p className='mt-6 max-w-2xl text-lg text-muted-foreground'>
                             Obrolan Bahasa Indonesia seputar air minum dan
@@ -87,7 +87,7 @@ export function PodcastPage() {
                             warga.
                         </p>
                         <p className='mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground'>
-                            Arumanis adalah project kolektif dengan sumber
+                            arumanis adalah project kolektif dengan sumber
                             terbuka dan bukan kanal resmi Pemerintah
                             Kabupaten Cianjur. Data yang dibahas mengacu
                             pada instansi terkait. Permintaan informasi
@@ -215,7 +215,7 @@ export function PodcastPage() {
                         </div>
                         <p className='max-w-md text-sm text-muted-foreground'>
                             Daftar episode diambil langsung dari feed RSS
-                            Arumanis Podcast dan bisa diputar di halaman
+                            arumanis Podcast dan bisa diputar di halaman
                             ini.
                         </p>
                     </div>
@@ -292,7 +292,7 @@ export function PodcastPage() {
                                 Daftar episode terbaru belum bisa dimuat dari
                                 feed saat ini. Episode yang sudah terbit ada
                                 di bawah ini, dan daftar lengkap terbarunya
-                                ada di feed RSS Arumanis Podcast.
+                                ada di feed RSS arumanis Podcast.
                             </p>
                             <ol className='mt-5 grid gap-5 md:grid-cols-2'>
                                 {PODCAST_EPISODES.map((episode) => (
@@ -336,10 +336,10 @@ export function PodcastPage() {
                                 Dengarkan tiap Senin pagi
                             </h2>
                             <p className='mt-4 max-w-2xl opacity-80'>
-                                Episode baru Arumanis Podcast terbit setiap
+                                Episode baru arumanis Podcast terbit setiap
                                 Senin pagi. Ikuti feed resminya saat tautan
                                 RSS tersedia, atau pantau pengumumannya di
-                                Instagram Bidang AMS dan Arumanis Space.
+                                Instagram Bidang AMS dan arumanis Space.
                             </p>
                         </div>
                         {PODCAST_RSS_URL ? (
@@ -359,7 +359,7 @@ export function PodcastPage() {
 
             <footer className='relative z-10 border-t border-foreground/10'>
                 <div className='mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-12'>
-                    <p>Arumanis Podcast · Air minum dan sanitasi Cianjur</p>
+                    <p>arumanis Podcast · Air minum dan sanitasi Cianjur</p>
                     <p>
                         <a
                             href='https://www.instagram.com/bidang_ams/'

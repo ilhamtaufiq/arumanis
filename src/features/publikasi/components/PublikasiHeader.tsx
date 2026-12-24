@@ -53,7 +53,7 @@ export function PublikasiHeader() {
                         )}
                         <div className="min-w-0 leading-none">
                             <p className="truncate text-sm font-bold uppercase tracking-tight text-foreground">
-                                {appName || 'Arumanis'}
+                                {appName || 'arumanis'}
                             </p>
                             <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.28em] text-primary">
                                 Publikasi

@@ -1,10 +1,10 @@
-# Deck Paparan Inovasi — Arumanis
+# Deck Paparan Inovasi — arumanis
 
 ---
 
 ## SLIDE 1 — Pembuka
 
-# Arumanis
+# arumanis
 ### Aplikasi Satu Data Air Minum dan Sanitasi
 
 **Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur**
@@ -19,7 +19,7 @@
 
 **"Berapa persen sebenarnya capaian air minum layak di Cianjur?"**
 
-Sebelum Arumanis, jawaban atas pertanyaan ini memakan waktu **5–10 hari kerja** — rekap dari Excel, WhatsApp, PDF, dan berkas fisik yang tersebar di berbagai pihak.
+Sebelum arumanis, jawaban atas pertanyaan ini memakan waktu **5–10 hari kerja** — rekap dari Excel, WhatsApp, PDF, dan berkas fisik yang tersebar di berbagai pihak.
 
 Hari ini? **2,3 detik.**
 
@@ -43,7 +43,7 @@ Hari ini? **2,3 detik.**
 
 ## SLIDE 4 — Latar Belakang: Isu Strategis
 
-### Arumanis Menjawab Isu yang Lebih Besar
+### arumanis Menjawab Isu yang Lebih Besar
 
 | Level | Isu | Keterkaitan |
 |-------|-----|-------------|
@@ -60,7 +60,7 @@ Hari ini? **2,3 detik.**
 
 ## SLIDE 5 — Kondisi Sebelum
 
-### Era Pra-Arumanis: Fragmentasi dan Manual
+### Era Pra-arumanis: Fragmentasi dan Manual
 
 | Proses | Kondisi | Waktu |
 |--------|---------|-------|
@@ -81,11 +81,11 @@ Hari ini? **2,3 detik.**
 
 ## SLIDE 6 — Kondisi Sesudah
 
-### Era Arumanis: Terintegrasi, Real-Time, Terukur
+### Era arumanis: Terintegrasi, Real-Time, Terukur
 
 | Proses | Kondisi | Waktu | Perubahan |
 |--------|---------|-------|-----------|
-| **Sumber data SPAM & proyek** | **1 platform terintegrasi** — Arumanis + apiamis | — | 4→1 sumber |
+| **Sumber data SPAM & proyek** | **1 platform terintegrasi** — arumanis + apiamis | — | 4→1 sumber |
 | **Rekapitulasi capaian SPM 365 desa** | Agregasi otomatis via API | **< 1 hari** (median **2,3 detik**) | **98,7% lebih cepat** |
 | **Unit SPAM terdigitalisasi** | **364 unit** dalam satu basis data terstruktur | — | <50% → **99,7%** cakupan desa |
 | **Monitoring paket pekerjaan** | **426 paket** dalam modul pekerjaan | — | 0 → 426 paket |
@@ -124,9 +124,9 @@ Hari ini? **2,3 detik.**
 
 ## SLIDE 8 — Keunggulan dan Kebaruan
 
-### Apa yang Membuat Arumanis Berbeda?
+### Apa yang Membuat arumanis Berbeda?
 
-| Aspek | Sistem Konvensional / Sejenis | **Arumanis** |
+| Aspek | Sistem Konvensional / Sejenis | **arumanis** |
 |-------|-------------------------------|--------------|
 | **Cakupan fungsi** | Fokus tunggal (hanya SPAM atau hanya monitoring) | **Satu data** air minum, sanitasi, aset, proyek, pengawasan |
 | **Arsitektur** | Monolith atau spreadsheet terpusat | **React SPA + Laravel API** — skalabel, terpisah |
@@ -156,8 +156,8 @@ Hari ini? **2,3 detik.**
 
 | # | Hasil | Data |
 |---|-------|------|
-| **H1** | Platform Arumanis Utama | Produksi: `arumanis.cianjur.space` |
-| **H2** | Panel Pengawasan Terintegrasi | Route `/pengawasan` — SSO dari Arumanis |
+| **H1** | Platform arumanis Utama | Produksi: `arumanis.cianjur.space` |
+| **H2** | Panel Pengawasan Terintegrasi | Route `/pengawasan` — SSO dari arumanis |
 | **H3** | Backend API (apiamis) | Produksi: `apiamis.cianjur.space` |
 | **H4** | Basis Data Terintegrasi SPAM–SPM | **364 unit** · **505 achievement** · **365 desa** |
 | **H5** | Halaman Publik Capaian SPM | Peta choropleth 365 desa, akses 24/7 tanpa login |
@@ -255,7 +255,7 @@ Hari ini? **2,3 detik.**
 ```
 
 **Platform tiga repo, satu versi:**
-- **Arumanis** (frontend + BFF) — v0.8.0
+- **arumanis** (frontend + BFF) — v0.8.0
 - **APIAMIS** (backend Laravel) — v0.6.0
 - **Panel Pengawasan** (lapangan, SSO) — v0.6.0
 
@@ -277,7 +277,7 @@ Hari ini? **2,3 detik.**
 
 ## SLIDE 14 — Studi Kasus
 
-### Dua Paket Nyata yang Termonitor via Arumanis
+### Dua Paket Nyata yang Termonitor via arumanis
 
 **Paket Sanitasi — Desa Bojong, Kec. Karangtengah**
 - **Pagu:** Rp 350 Juta (DAK 2025)
@@ -297,7 +297,7 @@ Kedua paket termonitor secara real-time: progres fisik, foto ber-GPS, deviasi ke
 
 ## SLIDE 15 — Penutup
 
-### Arumanis: Satu Data. Satu Platform. Satu Cianjur.
+### arumanis: Satu Data. Satu Platform. Satu Cianjur.
 
 > **Dari 5–10 hari menjadi 2,3 detik.**
 

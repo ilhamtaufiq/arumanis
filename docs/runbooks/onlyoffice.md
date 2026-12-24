@@ -22,7 +22,7 @@ ONLYOFFICE_JWT_SECRET=...
 APP_URL=https://apiamis.example.com   # harus dijangkau container OnlyOffice
 ```
 
-**Arumanis BFF**
+**arumanis BFF**
 
 ```env
 ONLYOFFICE_DOCUMENT_SERVER_URL=...   # upstream untuk proxy /office

@@ -1,5 +1,5 @@
 /**
- * Generate Panduan Arumanis (DOCX) v5 — format Bahasa Indonesia (id-ID)
+ * Generate Panduan arumanis (DOCX) v5 — format Bahasa Indonesia (id-ID)
  * Run: bun scripts/generate-panduan-docx.mjs
  */
 import fs from 'fs';
@@ -343,7 +343,7 @@ function coverPage() {
                 new Paragraph({
                   alignment: AlignmentType.CENTER,
                   spacing: { after: 160 },
-                  children: [tr('ARUMANIS', { bold: true, size: 72, color: accent })],
+                  children: [tr('arumanis', { bold: true, size: 72, color: accent })],
                 }),
                 new Paragraph({
                   alignment: AlignmentType.CENTER,
@@ -458,7 +458,7 @@ const children = [
   bullet('bullets-a', 'Hero menampilkan judul "Air Minum dan Sanitasi" dengan dua tombol: Lihat Capaian SPM dan Lihat Publikasi.'),
   bullet('bullets-a', 'Di bawah hero ada ringkasan angka capaian per sektor.'),
   bullet('bullets-a', 'Footer berisi form kontak: Nama, Email, Telepon (opsional), Subjek, Pesan.'),
-  ...figure('landing-01-hero.png', 'Landing page ARUMANIS: hero, peta capaian, dan menu atas'),
+  ...figure('landing-01-hero.png', 'Landing page arumanis: hero, peta capaian, dan menu atas'),
 
   h2('A.2 Peta capaian SPM'),
   p('Peta di landing page punya dua layer. Tab Air Minum dan Sanitasi mengganti warna desa di peta.'),
@@ -498,7 +498,7 @@ const children = [
   bullet('bullets-b', 'Email + password (minimal 7 karakter), atau tombol GOOGLE.'),
   bullet('bullets-b', 'Link LUPA? untuk reset password lewat admin.'),
   bullet('bullets-b', 'Link PANDUAN PENGGUNAAN di halaman login menuju /panduan di dalam aplikasi.'),
-  ...figure('auth-01-sign-in.png', 'Halaman login ARUMANIS'),
+  ...figure('auth-01-sign-in.png', 'Halaman login arumanis'),
 
   h2('B.2 Peran pengguna'),
   p('Perilaku setelah login bergantung pada slug role di database, bukan hanya label tampilan.'),
@@ -541,7 +541,7 @@ const children = [
 
   h2('B.3 Navigasi aplikasi utama'),
   p('Sidebar kiri mengelompokkan menu. Header atas berisi:'),
-  bullet('bullets-b', 'Switcher tim ARUMANIS ↔ PUSPEN'),
+  bullet('bullets-b', 'Switcher tim arumanis ↔ PUSPEN'),
   bullet('bullets-b', 'Breadcrumb (Home / halaman aktif)'),
   bullet('bullets-b', 'Pemilih Tahun Anggaran, misalnya TA 2026'),
   bullet('bullets-b', 'Pencarian (⌘K), toggle tema gelap/terang, notifikasi, profil user'),
@@ -595,13 +595,13 @@ const children = [
 
   h2('B.6 Pengawas & konsultan pengawas'),
   p('Panel Pengawasan tidak punya halaman login terpisah. Alurnya:'),
-  bullet('bullets-b', 'Login di /sign-in ARUMANIS seperti biasa.'),
+  bullet('bullets-b', 'Login di /sign-in arumanis seperti biasa.'),
   bullet('bullets-b', 'Jika role pengawas atau konsultan_pengawas (tanpa admin/manager), browser diarahkan ke /pengawasan/login?token=...'),
   bullet('bullets-b', 'BFF men-set cookie pengawas_session.'),
   bullet('bullets-b', 'Menu panel: Dashboard, Pekerjaan, Buat Laporan, Tiket, Notifikasi, Panduan, Profil.'),
   p('Admin yang juga punya role pengawas tidak otomatis pindah ke panel. Gunakan impersonasi dari halaman Users untuk melihat tampilan pengawas.'),
-  p('Puspen (/puspen) adalah permukaan terpisah untuk tim PUSPEN. Switcher di sidebar ARUMANIS memudahkan pindah tanpa login ulang.'),
-  ...figure('puspen-01.png', 'Beranda Puspen (diakses lewat switcher tim di sidebar ARUMANIS)'),
+  p('Puspen (/puspen) adalah permukaan terpisah untuk tim PUSPEN. Switcher di sidebar arumanis memudahkan pindah tanpa login ulang.'),
+  ...figure('puspen-01.png', 'Beranda Puspen (diakses lewat switcher tim di sidebar arumanis)'),
 
   h2('B.7 Dokumentasi lapangan'),
   p('Empat modul ini dipakai pengawas dan staff untuk mencatat progres di lapangan.'),
@@ -717,7 +717,7 @@ const doc = new Document({
               border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: 'DDDDDD', space: 4 } },
               spacing: { after: 80 },
               children: [
-                tr('Panduan ARUMANIS', { bold: true, size: SIZE_SMALL, color: accent }),
+                tr('Panduan arumanis', { bold: true, size: SIZE_SMALL, color: accent }),
                 tr('  |  arumanis.cianjur.space', { size: SIZE_SMALL, color: '888888' }),
               ],
             }),

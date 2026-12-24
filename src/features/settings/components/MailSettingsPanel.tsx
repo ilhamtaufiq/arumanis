@@ -266,7 +266,7 @@ export function MailSettingsPanel({ settings, appName, onDraftChange }: MailSett
                         id="mail_from_name"
                         value={mailFromName}
                         onChange={(e) => setMailFromName(e.target.value)}
-                        placeholder={appName || 'Arumanis'}
+                        placeholder={appName || 'arumanis'}
                         disabled={!mailEnabled}
                     />
                 </div>

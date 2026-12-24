@@ -48,7 +48,7 @@
 
 ## 8. Admin Impersonate Pengawas
 1. Users → pilih user pengawas → Impersonate
-2. Arumanis buka Panel Pengawasan atas nama user
+2. arumanis buka Panel Pengawasan atas nama user
 3. Selesai review → Stop Impersonate → kembali ke Dashboard admin
 
 ## Diagram Alur

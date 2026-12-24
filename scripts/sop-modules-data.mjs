@@ -1,5 +1,5 @@
 /**
- * Definisi SOP per modul Arumanis, Puspen, dan Panel Pengawasan.
+ * Definisi SOP per modul arumanis, Puspen, dan Panel Pengawasan.
  * Dipakai oleh scripts/generate-sop-md.mjs
  */
 
@@ -24,7 +24,7 @@ function tplCrud(route, modul, aksi, opts = {}) {
   return [
     {
       no: "1.",
-      kegiatan: `Login Arumanis → buka ${route} (${modul}).`,
+      kegiatan: `Login arumanis → buka ${route} (${modul}).`,
       flow: { col, type: "process", label: "Buka" },
       persyaratan: "Hak akses menu " + modul,
       waktu: "± 2 menit",
@@ -134,8 +134,8 @@ function def(num, id, slug, app, route, title, steps, category = "") {
 
 /** SOP integrasi (alur lintas modul) */
 export const SOPS_INTEGRASI = [
-  def(1, "Login & SSO", "sop-01-login", "Keduanya", "/sign-in", "AKSES & AUTENTIKASI ARUMANIS / PANEL PENGAWASAN", [
-    { no: "1.", kegiatan: "Pengguna membuka URL Arumanis di browser terbaru.", flow: { col: "operator", type: "process", label: "User" }, persyaratan: "Browser terbaru", waktu: "± 2 menit", output: "/sign-in" },
+  def(1, "Login & SSO", "sop-01-login", "Keduanya", "/sign-in", "AKSES & AUTENTIKASI arumanis / PANEL PENGAWASAN", [
+    { no: "1.", kegiatan: "Pengguna membuka URL arumanis di browser terbaru.", flow: { col: "operator", type: "process", label: "User" }, persyaratan: "Browser terbaru", waktu: "± 2 menit", output: "/sign-in" },
     { no: "2.", kegiatan: "Masukkan email & password APIAMIS → Sign In.", flow: { col: "operator", type: "process", label: "Login" }, persyaratan: "Akun aktif", waktu: "± 1 menit", output: "Sesi cookie" },
     { no: "3.", kegiatan: "Validasi kredensial via BFF → APIAMIS.", flow: { col: "sistem", type: "decision", label: "Berhasil?" }, tidakIn: "operator", tidakLoopTo: 1, persyaratan: "Kredensial benar", waktu: "Real-time", output: "Token valid", ket: "Ulangi bila Tidak" },
     { no: "4.", kegiatan: "Routing role: kantor → dashboard; pengawas → SSO.", flow: { col: "sistem", type: "red", label: "Role" }, persyaratan: "Role terdaftar", waktu: "Real-time", output: "Halaman tujuan" },
@@ -160,7 +160,7 @@ export const SOPS_INTEGRASI = [
     { no: "2.", kegiatan: "Kelola penerima, foto GPS, progress.", flow: { col: "pengawas", type: "red", label: "Lapangan" }, persyaratan: "GPS & slot foto", waktu: "Per kunjungan", output: "Matriks terisi" },
     { no: "3.", kegiatan: "Buat laporan mingguan.", flow: { col: "pengawas", type: "process", label: "Laporan" }, persyaratan: "Form progress", waktu: "Mingguan", output: "Deviasi update" },
     { no: "4.", kegiatan: "Tiket kendala bila ada.", flow: { col: "pengawas", type: "decision", label: "Kendala?" }, tidakIn: "sistem", persyaratan: "Modul tiket", waktu: "Sesuai kejadian", output: "Tiket / selesai" },
-    { no: "5.", kegiatan: "Sinkron ke Arumanis via APIAMIS.", flow: { col: "sistem", type: "process", label: "Sinkron" }, persyaratan: "API aktif", waktu: "Real-time", output: "Data kantor = lapangan" },
+    { no: "5.", kegiatan: "Sinkron ke arumanis via APIAMIS.", flow: { col: "sistem", type: "process", label: "Sinkron" }, persyaratan: "API aktif", waktu: "Real-time", output: "Data kantor = lapangan" },
   ], "Integrasi"),
   def(5, "Penugasan Pengawas", "sop-05-penugasan", "Keduanya", "/user-pekerjaan", "PENUGASAN PENGAWAS", [
     { no: "1.", kegiatan: "Master /pengawas (NIP benar).", flow: { col: "admin", type: "process", label: "Master" }, persyaratan: "Data NIP", waktu: "± 10 mnt", output: "Pengawas valid" },
@@ -185,10 +185,10 @@ function view(num, id, slug, app, route, title, modul, opts) {
   return def(num, id, slug, app, route, title, tplView(route, modul, opts), modul);
 }
 
-/** SOP per modul Arumanis & Panel Pengawasan */
+/** SOP per modul arumanis & Panel Pengawasan */
 export const SOPS_MODUL = [
-  // —— Dashboard & Pelaporan (Arumanis) ——
-  view(n++, "Dashboard", "sop-dashboard", "www/bun", "/dashboard", "DASHBOARD ARUMANIS", "Dashboard", {
+  // —— Dashboard & Pelaporan (arumanis) ——
+  view(n++, "Dashboard", "sop-dashboard", "www/bun", "/dashboard", "DASHBOARD arumanis", "Dashboard", {
     filter: "Pilih tahun anggaran & filter kecamatan pada widget.",
     aksi: "Baca card statistik, grafik capaian, dan data quality.",
     waktu: "± 10 mnt",
@@ -389,7 +389,7 @@ export const SOPS_MODUL = [
   def(n++, "PG Buat Laporan", "sop-pg-buat-laporan", "www/pengawas", "/pengawasan/buat-laporan", "PANEL PENGAWASAN — BUAT LAPORAN MINGGUAN", pgSteps([
     { kegiatan: "Buka /pengawasan/buat-laporan → pilih paket.", flow: { type: "process", label: "Pilih" }, persyaratan: "Minggu aktif", waktu: "± 5 mnt", output: "Form laporan" },
     { kegiatan: "Isi Rencana & Realisasi per item RAB.", flow: { type: "red", label: "Input" }, persyaratan: "Kunjungan lapangan", waktu: "± 30 mnt", output: "Angka terisi" },
-    { kegiatan: "Simpan → sinkron ke APIAMIS/Arumanis.", flow: { col: "sistem", type: "process", label: "Simpan" }, persyaratan: "API aktif", waktu: "Real-time", output: "Laporan tersimpan" },
+    { kegiatan: "Simpan → sinkron ke APIAMIS/arumanis.", flow: { col: "sistem", type: "process", label: "Simpan" }, persyaratan: "API aktif", waktu: "Real-time", output: "Laporan tersimpan" },
     { kegiatan: "Verifikasi di tab Progress pekerjaan.", flow: { type: "process", label: "Selesai" }, persyaratan: "—", waktu: "± 3 mnt", output: "Konsisten" },
   ]), "Panel Pengawasan"),
   def(n++, "PG Tiket", "sop-pg-tiket", "www/pengawas", "/pengawasan/tiket", "PANEL PENGAWASAN — TIKET KENDALA", pgSteps([
@@ -419,9 +419,9 @@ export const ALL_SOPS = [...SOPS_INTEGRASI, ...SOPS_MODUL];
 
 export const SOP_KETERANGAN = [
   "Bagian A — Integrasi (SOP-01 s/d SOP-06)",
-  "Bagian B — Dashboard & Pelaporan Arumanis (SOP-07 s/d SOP-15)",
-  "Bagian C — Master Data Arumanis (SOP-16 s/d SOP-32)",
-  "Bagian D — Dokumentasi Arumanis (SOP-33 s/d SOP-37)",
+  "Bagian B — Dashboard & Pelaporan arumanis (SOP-07 s/d SOP-15)",
+  "Bagian C — Master Data arumanis (SOP-16 s/d SOP-32)",
+  "Bagian D — Dokumentasi arumanis (SOP-33 s/d SOP-37)",
   "Bagian E — Publikasi (SOP-38 s/d SOP-39)",
   "Bagian F — Akses & Keamanan (SOP-40 s/d SOP-45)",
   "Bagian G — Pengaturan (SOP-46 s/d SOP-50)",

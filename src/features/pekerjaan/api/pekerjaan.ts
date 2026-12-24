@@ -21,7 +21,7 @@ export const getPekerjaan = async (params?: {
     is_konsultan?: number;
     /** true = hanya paket yang sudah punya kontrak */
     has_kontrak?: boolean;
-    /** Filter ke sub kegiatan SIPD (nama_sub_kegiatan) — untuk dropdown Status Arumanis */
+    /** Filter ke sub kegiatan SIPD (nama_sub_kegiatan) — untuk dropdown Status arumanis */
     nama_sub_kegiatan?: string;
 }) => {
     const url = '/pekerjaan';

@@ -27,16 +27,16 @@ export function RancangBangunInovasi() {
     return (
         <LegalPageLayout
             title='Latar Belakang'
-            subtitle='Fungsi Arumanis dan tujuan penyelenggaraan satu data air minum–sanitasi — DPKP Kabupaten Cianjur'
+            subtitle='Fungsi arumanis dan tujuan penyelenggaraan satu data air minum–sanitasi — DPKP Kabupaten Cianjur'
             icon={Layers}
             badge='Dokumen Inovasi'
             active='rancang-bangun-inovasi'
             backTo='/'
             updatedAt={INNOVATION_DOC_UPDATED_AT}
-            footerNote='Dokumen inovasi Arumanis — melengkapi panduan operasional dan dokumen hukum.'
+            footerNote='Dokumen inovasi arumanis — melengkapi panduan operasional dan dokumen hukum.'
         >
             <LegalCallout>
-                <strong>Arumanis</strong> (Aplikasi Satu Data Air Minum dan Sanitasi) — Dinas
+                <strong>arumanis</strong> (Aplikasi Satu Data Air Minum dan Sanitasi) — Dinas
                 Perumahan dan Kawasan Permukiman Kabupaten Cianjur ·{' '}
                 <a
                     href='https://arumanis.cianjur.space'
@@ -55,7 +55,7 @@ export function RancangBangunInovasi() {
 
             <LegalSection id='dasar-hukum' title='A. Dasar Hukum'>
                 <p>
-                    Inovasi Arumanis disusun dan dioperasikan berlandaskan regulasi yang sah,
+                    Inovasi arumanis disusun dan dioperasikan berlandaskan regulasi yang sah,
                     sebagai berikut:
                 </p>
 
@@ -155,7 +155,7 @@ export function RancangBangunInovasi() {
             <LegalSection id='isu-strategis' title='C. Isu Strategis'>
                 <LegalSubheading>Isu Global — SDGs</LegalSubheading>
                 <LegalTable
-                    headers={['SDGs', 'Keterkaitan Arumanis']}
+                    headers={['SDGs', 'Keterkaitan arumanis']}
                     rows={[
                         [
                             <strong key='s1'>SDGs 6: Air Bersih dan Sanitasi</strong>,
@@ -197,7 +197,7 @@ export function RancangBangunInovasi() {
                 <LegalCallout variant='important'>
                     <strong>Isu strategis utama:</strong> SDGs 6 — Air Bersih dan Sanitasi Layak.
                     Capaian SPM <strong>air minum</strong> dan <strong>sanitasi</strong> direkapitulasi dan
-                    divisualisasikan melalui portal informasi publik Arumanis, selaras RPJMD 2025–2029 dan
+                    divisualisasikan melalui portal informasi publik arumanis, selaras RPJMD 2025–2029 dan
                     RISPAM. Data sanitasi dapat masih disinkronkan — lihat disclaimer pada peta landing.
                 </LegalCallout>
 
@@ -205,19 +205,19 @@ export function RancangBangunInovasi() {
                 <p className='mb-4 text-sm leading-relaxed'>
                     Indikator capaian SPM bidang air minum dan sanitasi disajikan secara langsung
                     melalui portal informasi publik (peta dan ringkasan cakupan desa) serta modul
-                    operasional Arumanis, tanpa perlu login.
+                    operasional arumanis, tanpa perlu login.
                 </p>
             </LegalSection>
 
             <LegalSection id='metode-pembaharuan' title='D. Metode Pembaharuan'>
                 <p>
-                    Perbandingan kondisi sebelum (praktik manual) dan sesudah (operasional Arumanis):
+                    Perbandingan kondisi sebelum (praktik manual) dan sesudah (operasional arumanis):
                 </p>
 
                 <LegalSubheading>1. Integrasi Data Satu Platform</LegalSubheading>
                 <BeforeAfterTable
                     rows={[
-                        ['Sumber data SPAM & proyek', 'Tersebar (Excel, PDF, WhatsApp, berkas fisik)', 'Satu platform — Arumanis + api amis'],
+                        ['Sumber data SPAM & proyek', 'Tersebar (Excel, PDF, WhatsApp, berkas fisik)', 'Satu platform — arumanis + api amis'],
                         ['Unit SPAM terdigitalisasi', 'Tersebar per kecamatan', 'Unit SPAM dalam satu basis data terpadu'],
                         ['Rekapitulasi SPM air minum per desa', 'Berhari-hari kerja / triwulan', 'Agregasi otomatis dalam hitungan jam'],
                         ['Risiko inkonsistensi data', 'Tinggi (input manual berulang)', 'Rendah — validasi server'],
@@ -270,7 +270,7 @@ export function RancangBangunInovasi() {
                 <LegalSubheading>Keunggulan dibanding sistem sejenis</LegalSubheading>
                 <LegalTable
                     compact
-                    headers={['Aspek', 'Sistem Konvensional', 'Arumanis']}
+                    headers={['Aspek', 'Sistem Konvensional', 'arumanis']}
                     rows={[
                         ['Cakupan fungsi', 'Fokus tunggal (SPAM atau monitoring saja)', 'Satu data: SPAM, proyek, pengawasan lapangan'],
                         ['Arsitektur', 'Monolith / spreadsheet', 'React frontend + Laravel API'],
@@ -305,7 +305,7 @@ export function RancangBangunInovasi() {
                     headers={['Tahap', 'Kegiatan']}
                     rows={[
                         [<strong key='t1'>Analisis kebutuhan</strong>, 'Identifikasi permasalahan data SPAM, proyek, dan pengawasan lapangan.'],
-                        [<strong key='t2'>Perancangan sistem</strong>, 'Arsitektur Arumanis + api amis, skema database, alur SSO Panel Pengawasan.'],
+                        [<strong key='t2'>Perancangan sistem</strong>, 'Arsitektur arumanis + api amis, skema database, alur SSO Panel Pengawasan.'],
                         [<strong key='t3'>Pengembangan modul</strong>, 'Pekerjaan, SPAM unit, dashboard, panel pengawasan, notifikasi, peta, landing publik.'],
                         [<strong key='t4'>Migrasi data</strong>, 'Impor unit SPAM dan capaian historis via template CSV/Excel.'],
                         [<strong key='t5'>Uji coba terbatas</strong>, 'Pilot operator kantor dan pengawas terpilih.'],
@@ -313,7 +313,7 @@ export function RancangBangunInovasi() {
                     ]}
                 />
 
-                <LegalSubheading>2. Pemanfaatan — Arumanis Utama</LegalSubheading>
+                <LegalSubheading>2. Pemanfaatan — arumanis Utama</LegalSubheading>
                 <LegalFlowBlock>{`Login (/sign-in)
     ↓
 Dashboard — ringkasan KPI fisik, keuangan, dan SPAM
@@ -336,7 +336,7 @@ Ekspor laporan PDF/Excel`}</LegalFlowBlock>
                 />
 
                 <LegalSubheading>3. Pemanfaatan — Panel Pengawasan</LegalSubheading>
-                <LegalFlowBlock>{`Login via Arumanis (/sign-in) — SSO otomatis
+                <LegalFlowBlock>{`Login via arumanis (/sign-in) — SSO otomatis
     ↓
 Panel Pengawasan (/pengawasan/)
     ↓
@@ -349,11 +349,11 @@ Laporan Mingguan — RAB rencana & realisasi
 Notifikasi — lonceng header`}</LegalFlowBlock>
                 <LegalCallout>
                     Pengawas tidak memiliki form login terpisah. Jika sesi habis (401), gunakan
-                    Masuk ulang via Arumanis.
+                    Masuk ulang via arumanis.
                 </LegalCallout>
 
                 <LegalSubheading>4. Pemanfaatan — Masyarakat/Publik</LegalSubheading>
-                <LegalFlowBlock>{`Landing Arumanis (tanpa login) — portal informasi publik
+                <LegalFlowBlock>{`Landing arumanis (tanpa login) — portal informasi publik
     ↓
 Ringkasan cakupan desa air minum & sanitasi (hero)
     ↓

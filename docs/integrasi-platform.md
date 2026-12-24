@@ -1,4 +1,4 @@
-# Dokumen Integrasi Platform Arumanis
+# Dokumen Integrasi Platform arumanis
 
 **Versi:** 1.0 (8 Juli 2026)  
 **Lingkup:** Portal operasional `www/bun`, layanan SIPD, SPSE, panel pengawasan web, dan aplikasi mobile pengawas.
@@ -7,7 +7,7 @@
 
 ## 1. Apa yang sudah terhubung
 
-Arumanis di `C:\laragon\www\bun` bukan aplikasi tunggal. Portal ini jadi pintu masuk operator Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur, lalu data mengalir ke beberapa sistem lain:
+arumanis di `C:\laragon\www\bun` bukan aplikasi tunggal. Portal ini jadi pintu masuk operator Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur, lalu data mengalir ke beberapa sistem lain:
 
 | Sistem | Peran | Cara sambung |
 |--------|--------|--------------|
@@ -17,7 +17,7 @@ Arumanis di `C:\laragon\www\bun` bukan aplikasi tunggal. Portal ini jadi pintu m
 | **Panel Pengawasan** (`www/pengawas`) | Dashboard pengawas di `/pengawasan` | SSO handoff satu kali pakai |
 | **Mobile Pengawasan** (`apps/mobile`) | Foto GPS, progress, tiket di lapangan | Langsung ke APIAMIS |
 
-Backend tetap di `C:\laragon\www\apiamis`. Frontend Arumanis dan panel pengawasan hanya menampilkan dan memproksi; aturan bisnis tidak diduplikasi di sisi UI.
+Backend tetap di `C:\laragon\www\apiamis`. Frontend arumanis dan panel pengawasan hanya menampilkan dan memproksi; aturan bisnis tidak diduplikasi di sisi UI.
 
 ---
 
@@ -25,7 +25,7 @@ Backend tetap di `C:\laragon\www\apiamis`. Frontend Arumanis dan panel pengawasa
 
 ```text
                     ┌─────────────────────────────────────┐
-                    │   Arumanis (www/bun)                │
+                    │   arumanis (www/bun)                │
                     │   React SPA + BFF Bun (Hono)        │
                     └──────────┬────────────┬─────────────┘
                                │            │
@@ -44,11 +44,11 @@ Backend tetap di `C:\laragon\www\apiamis`. Frontend Arumanis dan panel pengawasa
  (session cookie)   /pengawasan            Bearer token
 ```
 
-Operator kantor biasanya hanya membuka domain Arumanis. Pengawas bisa masuk lewat portal yang sama (lalu dialihkan), lewat `/pengawasan` langsung, atau lewat APK mobile.
+Operator kantor biasanya hanya membuka domain arumanis. Pengawas bisa masuk lewat portal yang sama (lalu dialihkan), lewat `/pengawasan` langsung, atau lewat APK mobile.
 
 ---
 
-## 3. Arumanis utama (`www/bun`)
+## 3. arumanis utama (`www/bun`)
 
 ### 3.1 BFF sebagai satu pintu API
 
@@ -66,13 +66,13 @@ Proxy APIAMIS: `app.all('/bff/api/*', ...)` di `server/index.ts`. Operasi SPSE y
 
 Portal memakai Laravel Reverb untuk notifikasi dan presence. Mobile dan panel pengawasan juga berlangganan channel yang sama lewat `apiamis.cianjur.space` (konfigurasi `VITE_REVERB_*` / `EXPO_PUBLIC_REVERB_*`).
 
-Di dashboard Arumanis, panel **Pengguna Online** membedakan app `portal` dan `pengawasan`, termasuk koordinat terakhir dari mobile.
+Di dashboard arumanis, panel **Pengguna Online** membedakan app `portal` dan `pengawasan`, termasuk koordinat terakhir dari mobile.
 
 ---
 
 ## 4. Integrasi SPSE
 
-SPSE dipakai untuk menarik data paket LPSE dan, pada paket tertentu, mengirim balik data kontrak dari Arumanis ke formulir SPSE.
+SPSE dipakai untuk menarik data paket LPSE dan, pada paket tertentu, mengirim balik data kontrak dari arumanis ke formulir SPSE.
 
 ### 4.1 Lokasi di UI
 
@@ -93,23 +93,23 @@ Prefix: `/bff/api/procurement/spse` (client memanggil `/procurement/spse` via `a
 | `POST /staging/apply` | Terapkan staging ke master pekerjaan |
 | `POST /staging/map` | Petakan manual staging ↔ pekerjaan |
 | `GET /packages/{kode}/documents` | Daftar dokumen paket SPSE |
-| `POST /packages/import-documents` | Import dokumen ke pekerjaan Arumanis |
-| `POST /kontrak/push` | Push kontrak Arumanis → form SPSE |
+| `POST /packages/import-documents` | Import dokumen ke pekerjaan arumanis |
+| `POST /kontrak/push` | Push kontrak arumanis → form SPSE |
 
 LPSE target: `https://spse.inaproc.id/cianjurkab`.
 
 ### 4.3 Cara kerja session SPSE
 
-SPSE tidak punya OAuth terbuka untuk integrasi pihak ketiga. Operator login manual di SPSE (termasuk CAPTCHA), lalu menyalin `document.cookie` dari DevTools ke form **Sync SPSE** di Arumanis. Cookie disimpan di server APIAMIS dan dipakai ulang untuk sync serta push.
+SPSE tidak punya OAuth terbuka untuk integrasi pihak ketiga. Operator login manual di SPSE (termasuk CAPTCHA), lalu menyalin `document.cookie` dari DevTools ke form **Sync SPSE** di arumanis. Cookie disimpan di server APIAMIS dan dipakai ulang untuk sync serta push.
 
 Field kontrak yang sudah dilacak di kode (contoh): `kode_paket`, `sppbj`, `tgl_sppbj`, `spk`, `nilai_kontrak`, `penyedia`, `tgl_selesai`. Setelah push berhasil, kontrak menyimpan `spse_pushed_at`, `spse_sppbj_id`, `spse_spk_id`, dan nama paket SPSE.
 
 ### 4.4 Alur operator (ringkas)
 
 1. Buka SPSE, login, salin cookie.
-2. Di Arumanis: Sync SPSE → tempel cookie → **Sync sekarang**.
+2. Di arumanis: Sync SPSE → tempel cookie → **Sync sekarang**.
 3. Review staging, apply atau map ke pekerjaan yang sudah ada.
-4. Lengkapi kontrak di Arumanis, lalu **Push ke SPSE** dari halaman detail kontrak.
+4. Lengkapi kontrak di arumanis, lalu **Push ke SPSE** dari halaman detail kontrak.
 
 Skrip bantu rekaman jaringan SPSE ada di `scripts/spse-network-recorder.mjs` untuk dokumentasi endpoint tulis baru.
 
@@ -117,7 +117,7 @@ Skrip bantu rekaman jaringan SPSE ada di `scripts/spse-network-recorder.mjs` unt
 
 ## 5. Integrasi SIPD
 
-SIPD dipakai untuk membaca **Penganggaran** (`is_anggaran=1`) dan **rincian belanja** yang sudah di-cache di layanan Python terpisah. Arumanis tidak menulis balik ke SIPD; sinkronisasi sumber dilakukan manual di UI SIPD Web (mode Penganggaran).
+SIPD dipakai untuk membaca **Penganggaran** (`is_anggaran=1`) dan **rincian belanja** yang sudah di-cache di layanan Python terpisah. arumanis tidak menulis balik ke SIPD; sinkronisasi sumber dilakukan manual di UI SIPD Web (mode Penganggaran).
 
 ### 5.1 Lokasi di UI
 
@@ -135,7 +135,7 @@ Frontend memanggil `sipdClient` dengan prefix `/bff/sipd`. BFF memetakan path:
 | `/bff/sipd/renja?tahun=&is_anggaran=1` | `/api/cache/renja` (Penganggaran) |
 | `/bff/sipd/rincian/{id}?is_anggaran=1` | `/api/cache/rincian/{id}` |
 
-Sebelum proxy, BFF memverifikasi sesi Arumanis. Ke upstream SIPD, BFF mengirim `SIPD_SERVICE_TOKEN` (production wajib sama di kedua service). Tanpa token layanan, SIPD memvalidasi token user ke APIAMIS.
+Sebelum proxy, BFF memverifikasi sesi arumanis. Ke upstream SIPD, BFF mengirim `SIPD_SERVICE_TOKEN` (production wajib sama di kedua service). Tanpa token layanan, SIPD memvalidasi token user ke APIAMIS.
 
 ### 5.3 Variabel lingkungan
 
@@ -150,19 +150,19 @@ Sebelum proxy, BFF memverifikasi sesi Arumanis. Ke upstream SIPD, BFF mengirim `
 
 ## 6. Panel Pengawasan web (`www/pengawas`)
 
-Repositori terpisah di `C:\laragon\www\pengawas`. Di produksi di-mount sebagai subpath **`/pengawasan`** pada domain yang sama dengan Arumanis (`arumanis.cianjur.space/pengawasan`).
+Repositori terpisah di `C:\laragon\www\pengawas`. Di produksi di-mount sebagai subpath **`/pengawasan`** pada domain yang sama dengan arumanis (`arumanis.cianjur.space/pengawasan`).
 
 ### 6.1 Arsitektur
 
-Sama seperti Arumanis: React + Vite di browser, BFF Bun (Hono) di `server/index.ts`, upstream `APIAMIS_BASE_URL`. Token user disimpan httpOnly; frontend tidak menyimpan bearer token di `localStorage`.
+Sama seperti arumanis: React + Vite di browser, BFF Bun (Hono) di `server/index.ts`, upstream `APIAMIS_BASE_URL`. Token user disimpan httpOnly; frontend tidak menyimpan bearer token di `localStorage`.
 
-### 6.2 SSO dari Arumanis
+### 6.2 SSO dari arumanis
 
 Alur handoff:
 
 ```text
-1. User sudah login di Arumanis (cookie sesi aktif)
-2. Frontend Arumanis: POST /bff/auth/handoff
+1. User sudah login di arumanis (cookie sesi aktif)
+2. Frontend arumanis: POST /bff/auth/handoff
 3. APIAMIS mengeluarkan kode sekali pakai
 4. Browser redirect ke {VITE_PENGAWAS_APP_BASE_URL}/login?code=...
 5. BFF pengawasan menukar kode → sesi cookie panel pengawasan
@@ -172,7 +172,7 @@ Implementasi: `src/lib/auth-handoff.ts`, `src/lib/pengawas-app.ts`.
 
 Role yang otomatis diarahkan ke panel setelah login (bila bukan admin/manager): `pengawas`, `pengawasan`, `konsultan_pengawas`.
 
-Admin bisa impersonate pengawas dari daftar user Arumanis; redirect impersonate juga memakai handoff ke `/pengawasan`.
+Admin bisa impersonate pengawas dari daftar user arumanis; redirect impersonate juga memakai handoff ke `/pengawasan`.
 
 ### 6.3 Fitur yang bergantung pada APIAMIS
 
@@ -181,11 +181,11 @@ Admin bisa impersonate pengawas dari daftar user Arumanis; redirect impersonate 
 - Statistik KPI pengawas
 - Echo/Reverb untuk notifikasi realtime
 
-Service worker Arumanis sengaja **tidak** mengintercept path `/pengawasan` agar Apache/nginx bisa melayani SPA pengawasan secara native.
+Service worker arumanis sengaja **tidak** mengintercept path `/pengawasan` agar Apache/nginx bisa melayani SPA pengawasan secara native.
 
 ### 6.4 Konfigurasi produksi
 
-| Variabel Arumanis | Contoh produksi |
+| Variabel arumanis | Contoh produksi |
 |-------------------|-----------------|
 | `VITE_PENGAWAS_APP_BASE_URL` | `https://arumanis.cianjur.space/pengawasan` |
 
@@ -198,7 +198,7 @@ Service worker Arumanis sengaja **tidak** mengintercept path `/pengawasan` agar 
 
 ## 7. Aplikasi mobile (`www/pengawas/apps/mobile`)
 
-Aplikasi **Arumanis Pengawasan** (Expo/React Native, package `space.cianjur.pengawas`) ditujukan untuk pengawas di lapangan. Beda dengan panel web: mobile **langsung** ke APIAMIS, tanpa BFF `www/pengawas`.
+Aplikasi **arumanis Pengawasan** (Expo/React Native, package `space.cianjur.pengawas`) ditujukan untuk pengawas di lapangan. Beda dengan panel web: mobile **langsung** ke APIAMIS, tanpa BFF `www/pengawas`.
 
 ### 7.1 Koneksi API
 
@@ -215,9 +215,9 @@ Auth: Bearer token disimpan aman di perangkat (SecureStore), bukan cookie browse
 - Callback native: `pengawas://oauth-callback`
 - Callback web build: `{origin}/oauth-callback`
 
-### 7.3 Fitur lapangan yang terhubung ke Arumanis
+### 7.3 Fitur lapangan yang terhubung ke arumanis
 
-| Fitur mobile | Endpoint / mekanisme | Tampil di portal Arumanis |
+| Fitur mobile | Endpoint / mekanisme | Tampil di portal arumanis |
 |--------------|----------------------|---------------------------|
 | Upload foto + GPS | API foto pekerjaan | Indeks foto, peta, executive dashboard |
 | Progress estimasi | API progress | Deviasi di dashboard & panel pengawasan |
@@ -226,7 +226,7 @@ Auth: Bearer token disimpan aman di perangkat (SecureStore), bukan cookie browse
 | Notifikasi broadcast | Reverb + local notification | Notifikasi di mobile & web |
 | Antrean upload offline | Queue lokal, retry otomatis | Data masuk setelah online |
 
-GPS background (Android) mengirim koordinat berkala untuk presence; portal Arumanis menampilkan titik terakhir di fitur **Lokasi Pengawas**.
+GPS background (Android) mengirim koordinat berkala untuk presence; portal arumanis menampilkan titik terakhir di fitur **Lokasi Pengawas**.
 
 ### 7.4 OTA & build
 
@@ -238,10 +238,10 @@ Pembaruan JavaScript lewat EAS Update (`scripts/publish-eas-update.ts`). Build n
 
 | Klien | Sesi | Menuju APIAMIS |
 |-------|------|----------------|
-| Arumanis web | Cookie via BFF Arumanis | Bearer dari cookie BFF |
+| arumanis web | Cookie via BFF arumanis | Bearer dari cookie BFF |
 | Panel pengawasan web | Cookie via BFF pengawasan | Bearer dari cookie BFF |
 | Mobile pengawas | Token di SecureStore | Bearer langsung |
-| SIPD proxy | Sesi Arumanis + service token | Tidak langsung (ke SIPD Python) |
+| SIPD proxy | Sesi arumanis + service token | Tidak langsung (ke SIPD Python) |
 | SPSE sync | Session cookie SPSE di server | Via modul procurement APIAMIS |
 
 Satu akun APIAMIS bisa dipakai di ketiga klien (portal, panel web, mobile) selama role dan assignment mengizinkan.
@@ -252,13 +252,13 @@ Satu akun APIAMIS bisa dipakai di ketiga klien (portal, panel web, mobile) selam
 
 **SPSE:** Session kedaluwarsa setelah logout SPSE atau perubahan password LPSE. Gejala: sync gagal atau push kontrak ditolak. Ulangi simpan cookie di Sync SPSE.
 
-**SIPD:** Error `SIPD_SERVICE_TOKEN_MISSING` di production berarti token belum diset di Coolify BFF Arumanis. Pastikan nilai sama di container SIPD Python.
+**SIPD:** Error `SIPD_SERVICE_TOKEN_MISSING` di production berarti token belum diset di Coolify BFF arumanis. Pastikan nilai sama di container SIPD Python.
 
-**Pengawasan:** Jika redirect SSO gagal, cek `VITE_PENGAWAS_APP_BASE_URL` saat build Arumanis dan `PUBLIC_BASE` di container pengawasan. Handoff code hanya valid sekali dan singkat.
+**Pengawasan:** Jika redirect SSO gagal, cek `VITE_PENGAWAS_APP_BASE_URL` saat build arumanis dan `PUBLIC_BASE` di container pengawasan. Handoff code hanya valid sekali dan singkat.
 
-**Mobile:** Jika foto tidak naik, cek assignment pekerjaan di modul `user-pekerjaan` Arumanis. Tanpa assignment, daftar pekerjaan di mobile kosong meski akun role pengawas.
+**Mobile:** Jika foto tidak naik, cek assignment pekerjaan di modul `user-pekerjaan` arumanis. Tanpa assignment, daftar pekerjaan di mobile kosong meski akun role pengawas.
 
-**CORS & path:** `/pengawasan` harus di-exclude dari rewrite SPA utama dan dari service worker PWA Arumanis.
+**CORS & path:** `/pengawasan` harus di-exclude dari rewrite SPA utama dan dari service worker PWA arumanis.
 
 ---
 
@@ -266,7 +266,7 @@ Satu akun APIAMIS bisa dipakai di ketiga klien (portal, panel web, mobile) selam
 
 | Topik | Berkas utama |
 |-------|----------------|
-| BFF Arumanis | `server/index.ts`, `server/sipd-proxy.ts` |
+| BFF arumanis | `server/index.ts`, `server/sipd-proxy.ts` |
 | Client SPSE | `src/features/procurement-sync/` |
 | Client SIPD | `src/features/sipd-renja/`, `src/lib/sipd-client.ts` |
 | SSO pengawasan | `src/lib/auth-handoff.ts`, `src/lib/pengawas-app.ts` |

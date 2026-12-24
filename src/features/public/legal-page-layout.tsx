@@ -67,14 +67,14 @@ export function LegalPageLayout({
                     <div className='flex min-w-0 items-center gap-2.5'>
                         <img
                             src={finalLogo}
-                            alt={appName || 'Arumanis'}
+                            alt={appName || 'arumanis'}
                             className='h-9 w-9 shrink-0'
                             loading='eager'
                             decoding='async'
                         />
                         <div className='min-w-0 text-right sm:text-left'>
                             <p className='truncate text-xs font-semibold uppercase tracking-[0.14em]'>
-                                {appName || 'Arumanis'}
+                                {appName || 'arumanis'}
                             </p>
                             <p className='truncate text-[10px] font-medium text-muted-foreground'>
                                 {legalCopy.subtitle}

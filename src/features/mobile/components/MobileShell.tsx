@@ -63,8 +63,8 @@ function Header({ onBuka }: { onBuka: () => void }) {
                     >
                         <Menu className="h-[18px] w-[18px]" aria-hidden />
                     </button>
-                    <Link to={'/m' as never} aria-label="Arumanis Cianjur Space" className="flex items-center">
-                        <img src="/logo-arumanis-cianjur-space.png" alt="Arumanis Cianjur Space" className="h-14 w-14 object-contain" />
+                    <Link to={'/m' as never} aria-label="arumanis Cianjur Space" className="flex items-center">
+                        <img src="/logo-arumanis-cianjur-space.png" alt="arumanis Cianjur Space" className="h-14 w-14 object-contain" />
                     </Link>
                 </div>
                 <div className="flex items-center gap-2">

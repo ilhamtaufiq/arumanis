@@ -23,8 +23,8 @@ Sistem **RBAC** (Role-Based Access Control) + **Route Permissions** dari databas
 - Tidak bisa tambah/edit/hapus/upload
 
 ### Pengawas / Konsultan Pengawas
-- Login di Arumanis → redirect otomatis ke `/pengawasan/` (SSO token handoff)
-- Tidak mengakses sidebar Arumanis utama (kecuali juga punya role admin/manager)
+- Login di arumanis → redirect otomatis ke `/pengawasan/` (SSO token handoff)
+- Tidak mengakses sidebar arumanis utama (kecuali juga punya role admin/manager)
 - Panel pengawasan tidak punya login terpisah — sesi via cookie `pengawas_session`
 - Admin dapat **impersonate** untuk review tampilan pengawas
 

@@ -1,8 +1,8 @@
-# Timeline Pengembangan Arumanis
+# Timeline Pengembangan arumanis
 
 **Periode:** Januari – April 2024 (bulan ke-1 sampai ke-4)  
 **Instansi:** Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur  
-**Produk:** Arumanis (lini: SandB pilot → AMS Pro prototipe → platform final)
+**Produk:** arumanis (lini: SandB pilot → AMS Pro prototipe → platform final)
 
 Empat bulan pertama adalah **satu kesatuan tahap pembuatan**: analisis, pengembangan pilot, prototipe, dan **uji coba berulang** berjalan berlapis sepanjang Januari–April. **Penetapan dan implementasi awal** resmi di lingkungan Dinas ditetapkan pada **April 2024**, setelah verifikasi hasil uji coba.
 

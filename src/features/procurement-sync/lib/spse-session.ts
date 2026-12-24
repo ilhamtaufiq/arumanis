@@ -60,7 +60,7 @@ export type SpseSessionUrlPayload = {
     source: 'spse_session' | 'spse_cookie'
 }
 
-/** Parameter query yang dibawa bookmarklet saat kembali ke Arumanis. */
+/** Parameter query yang dibawa bookmarklet saat kembali ke arumanis. */
 export const SPSE_BOOKMARKLET_PARAMS = ['spse_session', 'spse_cookie', 'spse_diagnose'] as const
 
 export type SpseBookmarkletReturn =
@@ -204,11 +204,11 @@ export function resolveSpseReturnUrl(origin: string, path = '/procurement-sync')
  * Build a drag-to-bookmarks `javascript:` URL.
  *
  * When clicked on a SPSE tab (after login), reads `SPSE_SESSION` from
- * `document.cookie` and redirects to Arumanis with `?spse_session=...`.
+ * `document.cookie` and redirects to arumanis with `?spse_session=...`.
  *
  * Jika cookie tidak terbaca (umumnya karena flag HttpOnly — JS memang
  * tidak bisa membacanya walau user sudah login), bookmarklet redirect ke
- * Arumanis dengan `?spse_diagnose=<nama-cookie-terbaca>` agar halaman
+ * arumanis dengan `?spse_diagnose=<nama-cookie-terbaca>` agar halaman
  * otomatis membuka panduan tempel manual, bukan berhenti di alert.
  */
 export function buildSpseBookmarkletHref(returnUrl: string): string {
@@ -220,4 +220,4 @@ export function buildSpseBookmarkletHref(returnUrl: string): string {
     return `javascript:${code}`
 }
 
-export const SPSE_BOOKMARKLET_TITLE = 'Kirim Session → Arumanis'
+export const SPSE_BOOKMARKLET_TITLE = 'Kirim Session → arumanis'

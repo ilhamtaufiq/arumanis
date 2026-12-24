@@ -312,7 +312,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
     const handleBookmarkletClick = (e: MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault()
         toast.message('Seret tautan ini ke bookmark bar browser — jangan diklik di sini.', {
-            description: 'Lalu buka SPSE (login), klik bookmark "Kirim Session → Arumanis".',
+            description: 'Lalu buka SPSE (login), klik bookmark "Kirim Session → arumanis".',
         })
     }
 
@@ -418,7 +418,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                     </h1>
                     <p>
                         Login manual di SPSE (CAPTCHA) dengan akun Anda sendiri, simpan session,
-                        lalu tarik daftar paket PPK ke Arumanis. Session, riwayat, dan staging
+                        lalu tarik daftar paket PPK ke arumanis. Session, riwayat, dan staging
                         terikat akun Anda; pencocokan dan apply hanya ke pekerjaan bidang Anda.
                     </p>
                 </div>
@@ -476,7 +476,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                             </li>
                             <li>
                                 Di tab SPSE, klik bookmark <b>{SPSE_BOOKMARKLET_TITLE}</b> — session
-                                terkirim ke Arumanis otomatis
+                                terkirim ke arumanis otomatis
                             </li>
                         </ol>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -504,7 +504,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                             Bookmarklet hanya berjalan di domain SPSE dan kembali ke halaman ini
                             (/plus/spse). Bookmark lama dari halaman klasik kembali ke
                             /procurement-sync — seret ulang dari halaman yang Anda pakai bila
-                            tujuannya tidak sesuai. Pastikan Arumanis dibuka di browser yang sama
+                            tujuannya tidak sesuai. Pastikan arumanis dibuka di browser yang sama
                             (sudah login).
                         </p>
                         <button
@@ -758,7 +758,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                                                 <th>Status</th>
                                                 <th>Metode</th>
                                                 <th>Match</th>
-                                                <th>Pekerjaan Arumanis</th>
+                                                <th>Pekerjaan arumanis</th>
                                                 <th className='num'>Aksi</th>
                                             </tr>
                                         </thead>
@@ -816,7 +816,7 @@ export function PlusSpse({ search }: { search: PlusSpseSearch }) {
                                                             <button
                                                                 type='button'
                                                                 className='plus-btn plus-btn-kecil'
-                                                                title='Map manual ke pekerjaan Arumanis'
+                                                                title='Map manual ke pekerjaan arumanis'
                                                                 onClick={() => {
                                                                     setMapRow(row)
                                                                     setMapOpen(true)

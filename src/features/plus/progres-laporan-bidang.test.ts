@@ -227,7 +227,7 @@ describe('navigasi paket B', () => {
         expect(keuangan?.items.map((i) => i.key)).toEqual(['keuangan', 'sipd'])
     })
 
-    it('bottom-nav tetap 4 item inti (+ tautan keluar Arumanis = 5)', () => {
+    it('bottom-nav tetap 4 item inti (+ tautan keluar arumanis = 5)', () => {
         expect(navBawahTerlihat(true).map((i) => i.key)).toEqual([
             'ringkasan',
             'pekerjaan',

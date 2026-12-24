@@ -59,7 +59,7 @@ async function sipdRequest<T>(
             && /error code:\s*502/i.test(text)
         ) {
             payload = {
-                message: 'Server Arumanis crash/timeout saat memanggil SIPD (Cloudflare 502).',
+                message: 'Server arumanis crash/timeout saat memanggil SIPD (Cloudflare 502).',
                 cloudflare_error: true,
             }
         } else {
@@ -87,7 +87,7 @@ async function sipdRequest<T>(
         } | null
 
         const message = record?.cloudflare_error
-            ? 'Server Arumanis crash/timeout saat memanggil SIPD (Cloudflare 502). Set SIPD_SERVICE_TOKEN di Coolify lalu redeploy.'
+            ? 'Server arumanis crash/timeout saat memanggil SIPD (Cloudflare 502). Set SIPD_SERVICE_TOKEN di Coolify lalu redeploy.'
             : record?.message
             || record?.detail
             || response.statusText

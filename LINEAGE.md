@@ -1,4 +1,4 @@
-# Riwayat Asal Arumanis Platform
+# Riwayat Asal arumanis Platform
 
 Dokumen ini menjelaskan evolusi produk dari pilot hingga platform operasional saat ini.
 
@@ -35,4 +35,4 @@ Versi operasional diselaraskan lintas tiga repo aktif. Lihat `platform.version.j
 
 ## Changelog publik
 
-Riwayat rilis untuk publik: `/changelog` pada situs Arumanis.
+Riwayat rilis untuk publik: `/changelog` pada situs arumanis.

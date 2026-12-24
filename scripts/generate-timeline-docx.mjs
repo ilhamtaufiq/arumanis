@@ -1,5 +1,5 @@
 /**
- * Generate Timeline Pengembangan Arumanis (Jan–Apr 2024) — format id-ID
+ * Generate Timeline Pengembangan arumanis (Jan–Apr 2024) — format id-ID
  * Run: bun scripts/generate-timeline-docx.mjs
  */
 import fs from 'fs';
@@ -171,7 +171,7 @@ const MONTHS = [
 const children = [
   new Paragraph({ spacing: { before: 1600 } }),
   p('TIMELINE PENGEMBANGAN', { center: true, bold: true, size: 28, color: accent }),
-  p('Aplikasi ARUMANIS', { center: true, bold: true, size: 40, color: accent }),
+  p('Aplikasi arumanis', { center: true, bold: true, size: 40, color: accent }),
   p('Periode: Januari – April 2024 (Bulan ke-1 sampai ke-4)', { center: true, size: SIZE_BODY }),
   p('Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur', { center: true, size: SIZE_BODY, color: '555555' }),
   p('Bahasa: Indonesia (Indonesia) · Font: Arial 11 pt · Spasi baris: 1,5', { center: true, size: SIZE_SMALL, color: '888888' }),
@@ -213,7 +213,7 @@ const children = [
     [
       ['SandB (pilot)', 'Awal 2024', 'Laravel monolith, fokus sanitasi', 'Diarsipkan'],
       ['AMS Pro (prototipe)', '2024', 'Laravel + Inertia + React monolith', 'Diarsipkan'],
-      ['Arumanis Platform', '2025 – sekarang', 'SPA React + BFF + API Laravel + app pengawas', 'Aktif'],
+      ['arumanis Platform', '2025 – sekarang', 'SPA React + BFF + API Laravel + app pengawas', 'Aktif'],
     ],
     [2200, 2000, 3200, 1626],
   ),
@@ -279,7 +279,7 @@ const doc = new Document({
               border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: 'DDDDDD', space: 4 } },
               spacing: { after: 80 },
               children: [
-                tr('Timeline Pengembangan ARUMANIS', { bold: true, size: SIZE_SMALL, color: accent }),
+                tr('Timeline Pengembangan arumanis', { bold: true, size: SIZE_SMALL, color: accent }),
                 tr('  |  Jan–Apr 2024', { size: SIZE_SMALL, color: '888888' }),
               ],
             }),

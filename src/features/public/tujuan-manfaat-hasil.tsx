@@ -15,16 +15,16 @@ export function TujuanManfaatHasil() {
     return (
         <LegalPageLayout
             title='Tujuan, Manfaat, dan Hasil'
-            subtitle='Tujuan, manfaat, dan hasil penyelenggaraan Arumanis'
+            subtitle='Tujuan, manfaat, dan hasil penyelenggaraan arumanis'
             icon={Target}
             badge='Dokumen Inovasi'
             active='tujuan-manfaat-hasil'
             backTo='/'
             updatedAt={INNOVATION_DOC_UPDATED_AT}
-            footerNote='Dokumen inovasi Arumanis — melengkapi panduan operasional dan dokumen hukum.'
+            footerNote='Dokumen inovasi arumanis — melengkapi panduan operasional dan dokumen hukum.'
         >
             <LegalCallout>
-                <strong>Arumanis</strong> adalah project kolektif dengan sumber terbuka untuk
+                <strong>arumanis</strong> adalah project kolektif dengan sumber terbuka untuk
                 mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur, dan bukan
                 kanal resmi Pemerintah Kabupaten Cianjur. Data yang ditampilkan mengacu pada
                 instansi terkait dan hanya dapat digunakan sesuai kewenangan, izin, serta
@@ -101,7 +101,7 @@ export function TujuanManfaatHasil() {
                 />
                 <LegalSubheading>Narasi Tujuan Utama</LegalSubheading>
                 <p>
-                    Arumanis bertujuan menjadi satu sumber data (single source of truth) penyelenggaraan
+                    arumanis bertujuan menjadi satu sumber data (single source of truth) penyelenggaraan
                     air minum dan sanitasi Kabupaten Cianjur — mulai dari aset SPAM, capaian SPM air
                     minum dan sanitasi, hingga pelaksanaan serta pengawasan proyek — sehingga
                     perencanaan intervensi per desa, pengawasan lapangan, dan portal informasi capaian
@@ -135,7 +135,7 @@ export function TujuanManfaatHasil() {
                         ],
                         [
                             'Penguatan SPBE dan reformasi birokrasi',
-                            'Satu akun SSO untuk Arumanis utama dan Panel Pengawasan dengan kontrol akses berbasis peran',
+                            'Satu akun SSO untuk arumanis utama dan Panel Pengawasan dengan kontrol akses berbasis peran',
                         ],
                         [
                             'Perencanaan program selaras RPJMD & RISPAM',
@@ -219,7 +219,7 @@ export function TujuanManfaatHasil() {
                     compact
                     headers={['No.', 'Hasil (Output)', 'Deskripsi']}
                     rows={[
-                        ['H1', 'Platform Arumanis Utama', 'Dashboard, pekerjaan, SPAM, users, notifikasi, dan asisten Ami AI'],
+                        ['H1', 'Platform arumanis Utama', 'Dashboard, pekerjaan, SPAM, users, notifikasi, dan asisten Ami AI'],
                         ['H2', 'Panel Pengawasan Terintegrasi', 'Progress, foto ber-lokasi, laporan berkala, tiket; satu akun SSO'],
                         ['H3', 'Backend API (api amis)', 'REST API Laravel: data, validasi, dan kontrol akses/peran'],
                         ['H4', 'Basis Data Terintegrasi SPAM–SPM', 'Desa, unit SPAM, achievement, anggaran, pekerjaan, dan foto dalam satu basis data'],
@@ -241,7 +241,7 @@ export function TujuanManfaatHasil() {
                         ['H12', 'Skema role & permission', 'Admin, operator (wilayah), viewer, dan pengawas'],
                         ['H13', 'Laporan ekspor PDF/Excel', 'Output cetak/digital dari data terintegrasi'],
                         ['H14', 'Asisten Ami AI', 'Modul interaksi analisis data operasional'],
-                        ['H15', 'Dokumen Latar Belakang', 'Permasalahan, isu strategis, metode pembaharuan, dan tahapan Arumanis — /rancang-bangun-inovasi'],
+                        ['H15', 'Dokumen Latar Belakang', 'Permasalahan, isu strategis, metode pembaharuan, dan tahapan arumanis — /rancang-bangun-inovasi'],
                         ['H16', 'Peta & API capaian SPM sanitasi', 'Visualisasi geospasial dan endpoint publik capaian SPM sanitasi'],
                     ]}
                 />
@@ -251,7 +251,7 @@ export function TujuanManfaatHasil() {
                     headers={['Aspek', 'Manfaat (Outcome)', 'Hasil (Output)']}
                     rows={[
                         ['Sifat', 'Perubahan kondisi / dampak yang dirasakan', 'Produk, sistem, atau data yang dihasilkan'],
-                        ['Contoh 1', 'Rekapitulasi SPM air minum lebih cepat', 'Platform Arumanis, API, dan basis data terintegrasi'],
+                        ['Contoh 1', 'Rekapitulasi SPM air minum lebih cepat', 'Platform arumanis, API, dan basis data terintegrasi'],
                         ['Contoh 2', 'Masyarakat lebih mudah memantau capaian layanan per desa tanpa login', 'Portal informasi dengan ringkasan cakupan desa dan peta choropleth'],
                         ['Contoh 3', 'Pengawasan lapangan lebih akuntabel', 'Panel Pengawasan, dokumentasi foto ber-lokasi, dan laporan berkala'],
                         ['Contoh 4', 'Keputusan program berbasis data SPM', 'Dashboard KPI, modul SPAM Unit, dan peta/API publik'],

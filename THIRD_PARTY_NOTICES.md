@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Arumanis memakai library open source pihak ketiga. Hak cipta setiap library dimiliki pengembangnya masing-masing, dan lisensi tiap library berlaku untuk penggunaannya.
+arumanis memakai library open source pihak ketiga. Hak cipta setiap library dimiliki pengembangnya masing-masing, dan lisensi tiap library berlaku untuk penggunaannya.
 
 Dokumen ini mencantumkan dependensi **runtime** (`dependencies` di `package.json`) beserta versi dan lisensi yang tercatat di metadata paket. Dibuat pada 2026-10-29. Dependensi pengembangan (build, test, lint) tidak didistribusikan bersama aplikasi, jadi tidak dicantumkan.
 

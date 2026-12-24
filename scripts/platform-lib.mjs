@@ -9,7 +9,7 @@ export const BUN_ROOT = path.resolve(__dirname, '..')
 export const REPOS = [
   {
     id: 'arumanis',
-    label: 'Arumanis (frontend)',
+    label: 'arumanis (frontend)',
     dir: BUN_ROOT,
     versionFile: 'package.json',
     versionField: 'version',

@@ -80,7 +80,7 @@ function analyze(opts) {
   const suggested = opts.level ?? computeBumpLevel(allCommits)
   const next = bumpSemver(current, suggested)
 
-  console.log('=== Analisis Versi Platform Arumanis ===\n')
+  console.log('=== Analisis Versi Platform arumanis ===\n')
   console.log(`Versi saat ini : ${current}`)
   console.log(`Rekomendasi bump: ${suggested} → ${next}`)
   console.log(`Total commit    : ${allCommits.length}\n`)
@@ -154,10 +154,10 @@ function prependChangelog(version, perRepo) {
   try {
     existing = readFileSync(changelogPath, 'utf8')
   } catch {
-    existing = '# Changelog Arumanis Platform\n\n'
+    existing = '# Changelog arumanis Platform\n\n'
   }
 
-  const header = '# Changelog Arumanis Platform\n\n'
+  const header = '# Changelog arumanis Platform\n\n'
   const body = existing.startsWith(header)
     ? existing.slice(header.length).trimStart()
     : existing

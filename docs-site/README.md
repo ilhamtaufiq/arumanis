@@ -1,6 +1,6 @@
-# Arumanis Docs (Fumadocs)
+# arumanis Docs (Fumadocs)
 
-Panduan pengguna Arumanis — digenerate dengan [Fumadocs](https://fumadocs.dev) (React Router SPA), di-host di path **`/docs`** pada aplikasi utama.
+Panduan pengguna arumanis — digenerate dengan [Fumadocs](https://fumadocs.dev) (React Router SPA), di-host di path **`/docs`** pada aplikasi utama.
 
 ## Dev
 

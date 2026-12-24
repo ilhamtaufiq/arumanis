@@ -324,7 +324,7 @@ export default function SipdKegiatanSyncPage() {
                                             <TableHead className="w-10">✓</TableHead>
                                             <TableHead className="w-[140px]">Status</TableHead>
                                             <TableHead className="min-w-[220px]">SIPD (usulan)</TableHead>
-                                            <TableHead className="min-w-[220px]">Arumanis (saat ini)</TableHead>
+                                            <TableHead className="min-w-[220px]">arumanis (saat ini)</TableHead>
                                             <TableHead className="min-w-[260px]">Field diubah</TableHead>
                                         </TableRow>
                                     </TableHeader>

@@ -8,7 +8,7 @@
 
 Panel Pengawasan adalah aplikasi lapangan untuk personil pengawas. Fitur utama: dashboard ringkasan, detail pekerjaan, upload foto per slot progress, input progress estimasi, buat laporan mingguan, tiket kendala, dan notifikasi.
 
-**Tidak ada form login lokal** — autentikasi sepenuhnya via SSO dari Arumanis utama.
+**Tidak ada form login lokal** — autentikasi sepenuhnya via SSO dari arumanis utama.
 
 ---
 
@@ -16,7 +16,7 @@ Panel Pengawasan adalah aplikasi lapangan untuk personil pengawas. Fitur utama: 
 
 ### Alur login pengawas
 
-1. User buka `/sign-in` di Arumanis
+1. User buka `/sign-in` di arumanis
 2. Setelah login sukses, jika role termasuk pengawas (bukan admin/manager), frontend memanggil `getPengawasAppUrl(token)`
 3. Browser diarahkan ke `/pengawasan/login?token=...`
 4. `LoginPage` (SSO bootstrap) memanggil BFF `POST /bff/auth/sync-token`
@@ -28,7 +28,7 @@ Panel Pengawasan adalah aplikasi lapangan untuk personil pengawas. Fitur utama: 
 | Kondisi | Perilaku |
 |---------|----------|
 | Akses route protected tanpa cookie | Redirect ke `/sign-in?redirect=/pengawasan/...` |
-| `/login` atau `/sign-in` tanpa token | Redirect ke Arumanis `/sign-in` |
+| `/login` atau `/sign-in` tanpa token | Redirect ke arumanis `/sign-in` |
 | `?token=` di route selain bootstrap | `SsoEntryGate` paksa ke `/login?token=...` |
 | Root `/` atau `/pengawasan?token=` | Redirect ke `/pengawasan/login?token=...` |
 
@@ -36,11 +36,11 @@ Panel Pengawasan adalah aplikasi lapangan untuk personil pengawas. Fitur utama: 
 
 - **Logout sidebar** → clear session → redirect `/sign-in`
 - **401 di halaman data** → tombol **Masuk ulang** → `/sign-in?redirect=...`
-- **Stop impersonate** → restore token admin → kembali ke `/dashboard` Arumanis
+- **Stop impersonate** → restore token admin → kembali ke `/dashboard` arumanis
 
 ### Impersonate (admin)
 
-Admin di Arumanis utama dapat impersonate user pengawas → dibuka `/pengawasan/login?token=...` dengan token impersonate. Banner kuning tampil di kedua aplikasi.
+Admin di arumanis utama dapat impersonate user pengawas → dibuka `/pengawasan/login?token=...` dengan token impersonate. Banner kuning tampil di kedua aplikasi.
 
 ---
 
@@ -105,7 +105,7 @@ Admin di Arumanis utama dapat impersonate user pengawas → dibuka `/pengawasan/
 
 ### Tab Progress
 
-Menampilkan estimasi fisik/keuangan. Data tersinkron dua arah dengan modul Puspen di Arumanis (`PekerjaanProgressEstimasiSyncService`).
+Menampilkan estimasi fisik/keuangan. Data tersinkron dua arah dengan modul Puspen di arumanis (`PekerjaanProgressEstimasiSyncService`).
 
 ### Menu Buat Laporan
 
@@ -122,7 +122,7 @@ API: `GET/POST /progress/pekerjaan/{id}`
 - Ikon lonceng di header + `BannerNotification`
 - Halaman `/notifikasi`
 - API: `GET /notifications`, mark read
-- Broadcast dari Arumanis (`POST /notifications/broadcast`) — URL action dipetakan ke route pengawasan
+- Broadcast dari arumanis (`POST /notifications/broadcast`) — URL action dipetakan ke route pengawasan
 
 ---
 
@@ -143,7 +143,7 @@ Lihat juga: [Panduan Tiket publik](/docs/tiket.md)
 |---------|--------|
 | Loop redirect `?token=` | Pastikan build terbaru; token hanya di `/login` |
 | Blank setelah deploy | Auto hard-reload; clear cache browser |
-| 401 | Masuk ulang via Arumanis |
+| 401 | Masuk ulang via arumanis |
 | GPS gagal | Izinkan lokasi atau input manual |
 | Progress tidak simpan | Pastikan ada perubahan field |
 | Popup cetak diblokir | Izinkan popup browser |
@@ -156,6 +156,6 @@ Lihat juga: [Panduan Tiket publik](/docs/tiket.md)
 |----------|--------|
 | SSO helpers | `pengawas/src/lib/sso-token.ts` |
 | Entry gate | `pengawas/src/components/SsoEntryGate.tsx` |
-| Redirect dari Arumanis | `bun/src/lib/pengawas-app.ts` |
+| Redirect dari arumanis | `bun/src/lib/pengawas-app.ts` |
 | Panduan publik | `/docs/pengawas.md` |
 | Panduan in-app | `pengawas/src/pages/GuidePage.tsx` |

@@ -1,4 +1,4 @@
-# Grafik Kemanfaatan Inovasi Arumanis
+# Grafik Kemanfaatan Inovasi arumanis
 
 Dihasilkan dari data `Kemanfaatan-Inovasi-Arumanis.docx` (live 9 Juli 2026).
 
@@ -9,7 +9,7 @@ Dihasilkan dari data `Kemanfaatan-Inovasi-Arumanis.docx` (live 9 Juli 2026).
 | `03-tren-capaian-tahunan.png` | Bar tren record capaian |
 | `04-tiga-peran-lapangan.png` | Pengawas · Konsultan · TFL |
 | `05-manfaat-terukur.png` | Tabel visual manfaat platform |
-| `06-rantai-nilai-integrasi.png` | SIPD → SPSE → Arumanis → Manfaat |
+| `06-rantai-nilai-integrasi.png` | SIPD → SPSE → arumanis → Manfaat |
 | `07-sanitasi-jenis.png` | SPALD-S / T / IPLT |
 
 Regenerate: `python docs/kemanfaatan-graphics/generate_graphics.py`

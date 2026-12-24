@@ -8,8 +8,8 @@ export const Route = createFileRoute('/privacy-policy')({
 
 function PrivacyPolicyRoute() {
   usePageSeo({
-    title: 'Kebijakan Privasi — Arumanis Cianjur',
-    description: 'Kebijakan privasi perlindungan data dan privasi pengguna portal Arumanis Kabupaten Cianjur.',
+    title: 'Kebijakan Privasi — arumanis Cianjur',
+    description: 'Kebijakan privasi perlindungan data dan privasi pengguna portal arumanis Kabupaten Cianjur.',
     url: typeof window !== 'undefined' ? `${window.location.origin}/privacy-policy` : undefined,
   })
 

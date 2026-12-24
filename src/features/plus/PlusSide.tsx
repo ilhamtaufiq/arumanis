@@ -224,7 +224,7 @@ export function PlusSide({
             <aside className='plus-side'>
                 <div className='plus-brand'>
                     <div className='plus-brand-logo'>
-                        <img src='/arumanis.svg' alt='Logo Arumanis' width={500} height={500} />
+                        <img src='/arumanis.svg' alt='Logo arumanis' width={500} height={500} />
                     </div>
                     <div>
                         <b>
@@ -342,7 +342,7 @@ export function PlusSide({
                     ))}
                     <a href='/dashboard'>
                         <ArrowLeft size={17} />
-                        Kembali ke Arumanis
+                        Kembali ke arumanis
                     </a>
                 </nav>
 
@@ -408,7 +408,7 @@ export function PlusSide({
                             ))}
                             <a href='/dashboard' className='plus-sheet-keluar'>
                                 <ArrowLeft size={18} />
-                                Kembali ke Arumanis
+                                Kembali ke arumanis
                             </a>
                         </div>
                     </div>

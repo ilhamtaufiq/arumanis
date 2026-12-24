@@ -1,5 +1,5 @@
 /**
- * Format Proposal Penelitian — Arumanis
+ * Format Proposal Penelitian — arumanis
  * Mahasiswa: Moch Irsan Firmansyah (5520124132)
  * Teknik Informatika — Universitas Surya Kencana Cianjur
  */
@@ -187,7 +187,7 @@ const children = [
   center('SKRIPSI / TUGAS AKHIR', { bold: true, size: 28, after: 200, line: 276 }),
   center('(Program Studi Teknik Informatika)', { size: 22, after: 400, line: 276 }),
   ...empty(1),
-  center('EVALUASI KUALITAS SISTEM INFORMASI ARUMANIS', {
+  center('EVALUASI KUALITAS SISTEM INFORMASI arumanis', {
     bold: true,
     size: 28,
     after: 80,
@@ -226,7 +226,7 @@ const children = [
   metaTable([
     [
       'Judul Penelitian',
-      'Evaluasi Kualitas Sistem Informasi Arumanis sebagai Platform Satu Data Air Minum dan Sanitasi (Studi Kasus: Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur)',
+      'Evaluasi Kualitas Sistem Informasi arumanis sebagai Platform Satu Data Air Minum dan Sanitasi (Studi Kasus: Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur)',
     ],
     ['Nama Mahasiswa', 'Moch Irsan Firmansyah'],
     ['NIM', '5520124132'],
@@ -234,14 +234,14 @@ const children = [
     ['Fakultas', 'Fakultas Teknik'],
     ['Perguruan Tinggi', 'Universitas Surya Kencana Cianjur'],
     ['Jenis Dokumen', 'Format Proposal Penelitian (Skripsi / Tugas Akhir)'],
-    ['Objek Penelitian', 'Aplikasi Arumanis (arumanis.cianjur.space) dan APIAMIS'],
+    ['Objek Penelitian', 'Aplikasi arumanis (arumanis.cianjur.space) dan APIAMIS'],
     ['Instansi Mitra', 'Dinas Perumahan dan Kawasan Permukiman (DPKP) Kabupaten Cianjur'],
     ['Bidang Keilmuan', 'Sistem Informasi, Rekayasa Perangkat Lunak, Evaluasi Kualitas SI'],
     ['Tahun Akademik', '2025/2026'],
   ]),
   ...empty(1),
   p(
-    'Dokumen ini merangkum kerangka formal proposal penelitian yang dapat dipakai sebagai acuan penyusunan proposal skripsi. Bagian isi diisi dengan rumusan yang selaras dengan objek Arumanis di lingkungan DPKP Kabupaten Cianjur. Judul, rumusan masalah, dan metode masih dapat disesuaikan dengan arahan dosen pembimbing.',
+    'Dokumen ini merangkum kerangka formal proposal penelitian yang dapat dipakai sebagai acuan penyusunan proposal skripsi. Bagian isi diisi dengan rumusan yang selaras dengan objek arumanis di lingkungan DPKP Kabupaten Cianjur. Judul, rumusan masalah, dan metode masih dapat disesuaikan dengan arahan dosen pembimbing.',
     { firstLine: 720 },
   ),
   new Paragraph({ children: [new PageBreak()] }),
@@ -254,7 +254,7 @@ const children = [
     { firstLine: 720 },
   ),
   p(
-    'Arumanis (Aplikasi Satu Data Air Minum dan Sanitasi) dikembangkan sebagai platform digital terpusat. Portal web Arumanis melayani operator dan pejabat di kantor, sedangkan Panel Pengawasan (web dan mobile) dipakai pengawas lapangan untuk foto ber-GPS, laporan progres, dan tiket kendala. Backend APIAMIS (Laravel) menjadi sumber data tunggal, dihubungkan lewat BFF (Bun) dengan sesi cookie httpOnly.',
+    'arumanis (Aplikasi Satu Data Air Minum dan Sanitasi) dikembangkan sebagai platform digital terpusat. Portal web arumanis melayani operator dan pejabat di kantor, sedangkan Panel Pengawasan (web dan mobile) dipakai pengawas lapangan untuk foto ber-GPS, laporan progres, dan tiket kendala. Backend APIAMIS (Laravel) menjadi sumber data tunggal, dihubungkan lewat BFF (Bun) dengan sesi cookie httpOnly.',
     { firstLine: 720 },
   ),
   p(
@@ -262,7 +262,7 @@ const children = [
     { firstLine: 720 },
   ),
   p(
-    'Penelitian ini disusun agar hasilnya relevan bagi prodi Teknik Informatika sekaligus memberi masukan operasional bagi DPKP Cianjur. Objek kajian dibatasi pada Arumanis sebagai studi kasus nyata, bukan sekadar rancang bangun hipotetis.',
+    'Penelitian ini disusun agar hasilnya relevan bagi prodi Teknik Informatika sekaligus memberi masukan operasional bagi DPKP Cianjur. Objek kajian dibatasi pada arumanis sebagai studi kasus nyata, bukan sekadar rancang bangun hipotetis.',
     { firstLine: 720 },
   ),
 
@@ -272,15 +272,15 @@ const children = [
   }),
   num(
     'rumusan',
-    'Bagaimana kualitas sistem informasi Arumanis menurut kriteria kualitas perangkat lunak (misalnya functional suitability, performance efficiency, usability, reliability, security, maintainability) dari perspektif pengguna di DPKP Kabupaten Cianjur?',
+    'Bagaimana kualitas sistem informasi arumanis menurut kriteria kualitas perangkat lunak (misalnya functional suitability, performance efficiency, usability, reliability, security, maintainability) dari perspektif pengguna di DPKP Kabupaten Cianjur?',
   ),
   num(
     'rumusan',
-    'Faktor apa saja yang memengaruhi penerimaan dan penggunaan Arumanis oleh operator dan pengawas lapangan?',
+    'Faktor apa saja yang memengaruhi penerimaan dan penggunaan arumanis oleh operator dan pengawas lapangan?',
   ),
   num(
     'rumusan',
-    'Bagaimana kesesuaian arsitektur dan alur data Arumanis (portal, BFF, APIAMIS, panel pengawasan) dengan kebutuhan monitoring pekerjaan air minum dan sanitasi?',
+    'Bagaimana kesesuaian arsitektur dan alur data arumanis (portal, BFF, APIAMIS, panel pengawasan) dengan kebutuhan monitoring pekerjaan air minum dan sanitasi?',
   ),
   num(
     'rumusan',
@@ -288,7 +288,7 @@ const children = [
   ),
 
   h2('1.3 Tujuan Penelitian'),
-  num('obj', 'Mengevaluasi kualitas sistem informasi Arumanis berdasarkan model kualitas yang dipilih.'),
+  num('obj', 'Mengevaluasi kualitas sistem informasi arumanis berdasarkan model kualitas yang dipilih.'),
   num(
     'obj',
     'Mengidentifikasi faktor penerimaan dan hambatan penggunaan di kalangan operator dan pengawas.',
@@ -311,11 +311,11 @@ const children = [
   h3('1.4.2 Manfaat Praktis'),
   num(
     'manfaat',
-    'Bagi DPKP Kabupaten Cianjur: masukan prioritas perbaikan Arumanis (modul, alur kerja, pelatihan pengguna).',
+    'Bagi DPKP Kabupaten Cianjur: masukan prioritas perbaikan arumanis (modul, alur kerja, pelatihan pengguna).',
   ),
   num(
     'manfaat',
-    'Bagi pengelola teknis Arumanis: gambaran kesenjangan antara arsitektur aktual dan ekspektasi kualitas pengguna.',
+    'Bagi pengelola teknis arumanis: gambaran kesenjangan antara arsitektur aktual dan ekspektasi kualitas pengguna.',
   ),
   num(
     'manfaat',
@@ -325,7 +325,7 @@ const children = [
   h2('1.5 Batasan Penelitian'),
   num(
     'langkah',
-    'Objek dibatasi pada portal Arumanis dan Panel Pengawasan yang terhubung ke APIAMIS; integrasi eksternal (SPSE, SIPD, WhatsApp, Instagram) dibahas sebatas relevansi alur data, tidak diuji end-to-end satu per satu kecuali diperlukan.',
+    'Objek dibatasi pada portal arumanis dan Panel Pengawasan yang terhubung ke APIAMIS; integrasi eksternal (SPSE, SIPD, WhatsApp, Instagram) dibahas sebatas relevansi alur data, tidak diuji end-to-end satu per satu kecuali diperlukan.',
   ),
   num(
     'langkah',
@@ -368,13 +368,13 @@ const children = [
 
   h2('2.3 Arsitektur Aplikasi Web Modern'),
   p(
-    'Pola client-server dengan SPA (Single Page Application), API REST, dan lapisan BFF (Backend for Frontend) banyak dipakai agar otentikasi dan proxy aman di sisi server. Arumanis memakai React + BFF Bun di portal, API Laravel (APIAMIS) sebagai domain API, serta panel pengawasan terpisah dengan handoff SSO. Pola ini relevan ditinjau dari segi keamanan sesi, pemisahan concern, dan skalabilitas.',
+    'Pola client-server dengan SPA (Single Page Application), API REST, dan lapisan BFF (Backend for Frontend) banyak dipakai agar otentikasi dan proxy aman di sisi server. arumanis memakai React + BFF Bun di portal, API Laravel (APIAMIS) sebagai domain API, serta panel pengawasan terpisah dengan handoff SSO. Pola ini relevan ditinjau dari segi keamanan sesi, pemisahan concern, dan skalabilitas.',
     { firstLine: 720 },
   ),
 
-  h2('2.4 Arumanis sebagai Objek Studi'),
+  h2('2.4 arumanis sebagai Objek Studi'),
   p(
-    'Arumanis adalah platform satu data air minum dan sanitasi Kabupaten Cianjur di bawah DPKP. Modul inti mencakup master wilayah, kegiatan/sub kegiatan, pekerjaan (paket), output, kontrak dan penyedia, penerima manfaat, berkas, foto progres, rekap progress, dashboard, serta capaian SPAM/SPM. Panel Pengawasan mendukung pelaporan lapangan. URL produksi portal: arumanis.cianjur.space; API: apiamis.cianjur.space.',
+    'arumanis adalah platform satu data air minum dan sanitasi Kabupaten Cianjur di bawah DPKP. Modul inti mencakup master wilayah, kegiatan/sub kegiatan, pekerjaan (paket), output, kontrak dan penyedia, penerima manfaat, berkas, foto progres, rekap progress, dashboard, serta capaian SPAM/SPM. Panel Pengawasan mendukung pelaporan lapangan. URL produksi portal: arumanis.cianjur.space; API: apiamis.cianjur.space.',
     { firstLine: 720 },
   ),
   p('Ringkasan komponen teknis (dapat dilengkapi bagan pada lampiran):', { firstLine: 720 }),
@@ -391,7 +391,7 @@ const children = [
 
   h2('2.5 Penelitian Terdahulu'),
   p(
-    'Bagian ini diisi mahasiswa dengan minimal 5 sampai 10 ringkasan penelitian sejenis (evaluasi SI pemerintahan, usability e-government, monitoring infrastruktur berbasis web). Setiap entri memuat: penulis dan tahun, tujuan, metode, hasil pokok, serta celah yang membedakan penelitian ini (studi kasus Arumanis Cianjur).',
+    'Bagian ini diisi mahasiswa dengan minimal 5 sampai 10 ringkasan penelitian sejenis (evaluasi SI pemerintahan, usability e-government, monitoring infrastruktur berbasis web). Setiap entri memuat: penulis dan tahun, tujuan, metode, hasil pokok, serta celah yang membedakan penelitian ini (studi kasus arumanis Cianjur).',
     { firstLine: 720 },
   ),
   dataTable(
@@ -408,7 +408,7 @@ const children = [
 
   h2('2.6 Kerangka Pemikiran'),
   p(
-    'Input penelitian: objek Arumanis, responden pengguna, dan model kualitas/penerimaan yang dipilih. Proses: observasi sistem, kuesioner/wawancara, analisis arsitektur, analisis data. Output: skor/temuan kualitas, faktor penerimaan, rekomendasi perbaikan. Kerangka ini digambar ulang dalam bentuk diagram alir pada versi final proposal.',
+    'Input penelitian: objek arumanis, responden pengguna, dan model kualitas/penerimaan yang dipilih. Proses: observasi sistem, kuesioner/wawancara, analisis arsitektur, analisis data. Output: skor/temuan kualitas, faktor penerimaan, rekomendasi perbaikan. Kerangka ini digambar ulang dalam bentuk diagram alir pada versi final proposal.',
     { firstLine: 720 },
   ),
 
@@ -417,10 +417,10 @@ const children = [
     'Jika penelitian memakai model penerimaan (contoh TAM), hipotesis dapat dirumuskan misalnya:',
     { firstLine: 720 },
   ),
-  num('hipotesis', 'Perceived usefulness berpengaruh positif terhadap attitude toward using Arumanis.'),
+  num('hipotesis', 'Perceived usefulness berpengaruh positif terhadap attitude toward using arumanis.'),
   num(
     'hipotesis',
-    'Perceived ease of use berpengaruh positif terhadap attitude toward using Arumanis.',
+    'Perceived ease of use berpengaruh positif terhadap attitude toward using arumanis.',
   ),
   num(
     'hipotesis',
@@ -445,16 +445,16 @@ const children = [
   metaTable([
     [
       'Lokasi',
-      'DPKP Kabupaten Cianjur; akses sistem Arumanis (kantor dan/atau remote sesuai izin)',
+      'DPKP Kabupaten Cianjur; akses sistem arumanis (kantor dan/atau remote sesuai izin)',
     ],
-    ['Objek sistem', 'Portal Arumanis, Panel Pengawasan, dokumentasi teknis terkait'],
+    ['Objek sistem', 'Portal arumanis, Panel Pengawasan, dokumentasi teknis terkait'],
     ['Waktu', 'Semester berjalan tahun akademik 2025/2026 (jadwal rinci diisi mahasiswa)'],
   ]),
   ...empty(1),
 
   h2('3.3 Populasi dan Sampel'),
   p(
-    'Populasi: pengguna aktif Arumanis di lingkungan DPKP dan pengawas/konsultan terkait program air minum-sanitasi. Teknik sampling yang realistis: purposive sampling (pengguna yang benar-benar memakai sistem), atau stratified jika ingin membedakan peran (admin, operator, pengawas, pejabat). Target jumlah responden kuesioner disesuaikan rumus/praktis (misalnya minimal 30 untuk analisis deskriptif, atau lebih jika SEM).',
+    'Populasi: pengguna aktif arumanis di lingkungan DPKP dan pengawas/konsultan terkait program air minum-sanitasi. Teknik sampling yang realistis: purposive sampling (pengguna yang benar-benar memakai sistem), atau stratified jika ingin membedakan peran (admin, operator, pengawas, pejabat). Target jumlah responden kuesioner disesuaikan rumus/praktis (misalnya minimal 30 untuk analisis deskriptif, atau lebih jika SEM).',
     { firstLine: 720 },
   ),
 
@@ -475,7 +475,7 @@ const children = [
   ...empty(1),
 
   h2('3.5 Teknik Pengumpulan Data'),
-  num('instrumen', 'Studi dokumentasi: panduan pengguna, arsitektur, SOP, proposal inovasi Arumanis.'),
+  num('instrumen', 'Studi dokumentasi: panduan pengguna, arsitektur, SOP, proposal inovasi arumanis.'),
   num(
     'instrumen',
     'Observasi: alur login, master data, pekerjaan, kontrak, foto, dashboard, export laporan.',
@@ -533,7 +533,7 @@ const children = [
   ),
   h2('4.1 Gambaran Umum Objek Penelitian'),
   p(
-    'Uraikan profil DPKP, sejarah singkat Arumanis, modul utama, jumlah pengguna/peran (jika diizinkan dipublikasikan), dan arsitektur aktual (diagram).',
+    'Uraikan profil DPKP, sejarah singkat arumanis, modul utama, jumlah pengguna/peran (jika diizinkan dipublikasikan), dan arsitektur aktual (diagram).',
     { firstLine: 720 },
   ),
   h2('4.2 Karakteristik Responden'),
@@ -580,7 +580,7 @@ const children = [
   ),
   h2('5.2 Saran'),
   p(
-    'Saran bagi pengelola Arumanis, bagi DPKP (kebijakan penggunaan), dan bagi penelitian lanjutan (misalnya pengujian performa beban, keamanan penetrasi terbatas, atau pengembangan modul tertentu).',
+    'Saran bagi pengelola arumanis, bagi DPKP (kebijakan penggunaan), dan bagi penelitian lanjutan (misalnya pengujian performa beban, keamanan penetrasi terbatas, atau pengembangan modul tertentu).',
     { firstLine: 720 },
   ),
 
@@ -609,7 +609,7 @@ const children = [
     { firstLine: 0, after: 160 },
   ),
   p(
-    'Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur. (2026). Dokumentasi dan proposal inovasi Arumanis (Aplikasi Satu Data Air Minum dan Sanitasi). Cianjur: DPKP.',
+    'Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur. (2026). Dokumentasi dan proposal inovasi arumanis (Aplikasi Satu Data Air Minum dan Sanitasi). Cianjur: DPKP.',
     { firstLine: 0, after: 160 },
   ),
   p(
@@ -633,25 +633,25 @@ const children = [
   dataTable(
     ['Kode', 'Pernyataan (contoh)', '1', '2', '3', '4', '5'],
     [
-      ['PU1', 'Arumanis membantu saya menyelesaikan pekerjaan lebih cepat', '', '', '', '', ''],
-      ['PU2', 'Informasi di Arumanis relevan dengan tugas saya', '', '', '', '', ''],
-      ['PEOU1', 'Saya mudah mempelajari fitur Arumanis', '', '', '', '', ''],
-      ['PEOU2', 'Antarmuka Arumanis jelas dan tidak membingungkan', '', '', '', '', ''],
-      ['US1', 'Saya jarang menemui error saat memakai Arumanis', '', '', '', '', ''],
-      ['SEC1', 'Saya merasa login dan hak akses di Arumanis aman', '', '', '', '', ''],
-      ['BI1', 'Saya berniat terus memakai Arumanis dalam pekerjaan', '', '', '', '', ''],
+      ['PU1', 'arumanis membantu saya menyelesaikan pekerjaan lebih cepat', '', '', '', '', ''],
+      ['PU2', 'Informasi di arumanis relevan dengan tugas saya', '', '', '', '', ''],
+      ['PEOU1', 'Saya mudah mempelajari fitur arumanis', '', '', '', '', ''],
+      ['PEOU2', 'Antarmuka arumanis jelas dan tidak membingungkan', '', '', '', '', ''],
+      ['US1', 'Saya jarang menemui error saat memakai arumanis', '', '', '', '', ''],
+      ['SEC1', 'Saya merasa login dan hak akses di arumanis aman', '', '', '', '', ''],
+      ['BI1', 'Saya berniat terus memakai arumanis dalam pekerjaan', '', '', '', '', ''],
     ],
   ),
   ...empty(1),
 
   h2('Lampiran B. Panduan Wawancara (Draf)'),
-  num('wawancara', 'Peran Anda di DPKP/lapangan dan frekuensi memakai Arumanis?'),
+  num('wawancara', 'Peran Anda di DPKP/lapangan dan frekuensi memakai arumanis?'),
   num(
     'wawancara',
     'Modul mana yang paling sering dipakai? Modul mana yang jarang atau dibutuhkan tapi kurang?',
   ),
   num('wawancara', 'Kendala teknis atau nonteknis yang paling mengganggu?'),
-  num('wawancara', 'Apakah data di Arumanis dipercaya sebagai acuan rapat/evaluasi? Mengapa?'),
+  num('wawancara', 'Apakah data di arumanis dipercaya sebagai acuan rapat/evaluasi? Mengapa?'),
   num(
     'wawancara',
     'Jika bisa memperbaiki satu hal dalam 3 bulan ke depan, apa yang diprioritaskan?',
@@ -764,7 +764,7 @@ const doc = new Document({
               },
               spacing: { after: 120 },
               children: [
-                t('Format Penelitian Arumanis · Moch Irsan Firmansyah (5520124132)', {
+                t('Format Penelitian arumanis · Moch Irsan Firmansyah (5520124132)', {
                   size: 16,
                   color: '4B5563',
                   italics: true,

@@ -76,7 +76,7 @@ export default function AsistenChatPage() {
     return (
         <PageContainer
             pageTitle="Asisten AI"
-            pageDescription="Tanya data Arumanis ke Hermes Agent (khusus admin)."
+            pageDescription="Tanya data arumanis ke Hermes Agent (khusus admin)."
             pageHeaderAction={
                 <Button variant="outline" size="sm" onClick={mulaiBaru} disabled={loading}>
                     <Plus className="mr-1 h-4 w-4" /> Percakapan baru
@@ -91,7 +91,7 @@ export default function AsistenChatPage() {
                             <div className="space-y-1">
                                 <p className="font-medium">Mulai percakapan</p>
                                 <p className="text-muted-foreground text-sm">
-                                    Asisten membaca data Arumanis secara read-only.
+                                    Asisten membaca data arumanis secara read-only.
                                 </p>
                             </div>
                             <div className="flex flex-wrap justify-center gap-2">

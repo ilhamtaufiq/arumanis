@@ -1,4 +1,4 @@
-# Static SPA Arumanis. Dipasang ke /etc/nginx/templates/ pada image nginx resmi
+# Static SPA arumanis. Dipasang ke /etc/nginx/templates/ pada image nginx resmi
 # (envsubst mengisi ${...} saat container start).
 #
 #   API_UPSTREAM  pintu masuk API (Apache -> Rust/Laravel), default http://apiamis.test

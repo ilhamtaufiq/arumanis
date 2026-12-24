@@ -153,7 +153,7 @@ export function GoogleSearchPage() {
                 </div>
 
                 <button type="button" onClick={() => setSearchQuery('')} className="mb-6">
-                    <img src="/arumanis.svg" alt="Arumanis" className="h-[92px] w-auto md:h-[120px]" fetchPriority="high" />
+                    <img src="/arumanis.svg" alt="arumanis" className="h-[92px] w-auto md:h-[120px]" fetchPriority="high" />
                 </button>
 
                 <div className="relative w-full max-w-[584px]">
@@ -163,8 +163,8 @@ export function GoogleSearchPage() {
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             onKeyDown={handleSearchKeyDown}
-                            placeholder="Telusuri Arumanis atau ketik URL"
-                            aria-label="Telusuri Arumanis"
+                            placeholder="Telusuri arumanis atau ketik URL"
+                            aria-label="Telusuri arumanis"
                             className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
                             autoFocus
                         />
@@ -198,14 +198,14 @@ export function GoogleSearchPage() {
                 <div className="flex items-start gap-0 px-4 pt-3 md:pl-8 md:pr-6">
                     <div className={cn(LOGO_COL, 'hidden md:flex items-start pt-2')}>
                         <button type="button" onClick={() => setSearchQuery('')} className="hover:opacity-80">
-                            <img src="/arumanis.svg" alt="Arumanis" className="h-[30px] w-auto" />
+                            <img src="/arumanis.svg" alt="arumanis" className="h-[30px] w-auto" />
                         </button>
                     </div>
 
                     <div className={cn(MAIN_COL, 'flex-1')}>
                         <div className="mb-2 flex items-center gap-3 md:hidden">
                             <button type="button" onClick={() => setSearchQuery('')}>
-                                <img src="/arumanis.svg" alt="Arumanis" className="h-7 w-auto" />
+                                <img src="/arumanis.svg" alt="arumanis" className="h-7 w-auto" />
                             </button>
                         </div>
 
@@ -216,7 +216,7 @@ export function GoogleSearchPage() {
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     onKeyDown={handleSearchKeyDown}
-                                    aria-label="Telusuri Arumanis"
+                                    aria-label="Telusuri arumanis"
                                     className="min-w-0 flex-1 bg-transparent text-base outline-none"
                                 />
                                 {searchQuery ? (
@@ -395,7 +395,7 @@ function GoogleResultItem({
                         <img src="/arumanis.svg" alt="" className="h-4 w-4" />
                     </span>
                     <div className="min-w-0 truncate text-sm leading-none">
-                        <span className="text-foreground">Arumanis</span>
+                        <span className="text-foreground">arumanis</span>
                         <span className="text-[#5f6368] dark:text-muted-foreground">
                             {' '}
                             › {item.type} › <span className="truncate">{item.url}</span>

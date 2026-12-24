@@ -19,7 +19,7 @@ export function PublicPageHeader({ copy }: PublicPageHeaderProps) {
                         <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
                         {copy.back}
                     </Link>
-                    <img src="/arumanis.svg" alt="Arumanis" className="hidden h-9 w-auto sm:block" />
+                    <img src="/arumanis.svg" alt="arumanis" className="hidden h-9 w-auto sm:block" />
                 </div>
 
                 <div className="flex items-center gap-2">

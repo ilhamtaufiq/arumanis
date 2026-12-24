@@ -90,7 +90,7 @@ export function PublikasiList() {
                         </span>
                         <div className="space-y-3">
                             <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-                                Arumanis{' '}
+                                arumanis{' '}
                                 <span className="text-primary">Publikasi</span>
                             </h1>
                             <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">

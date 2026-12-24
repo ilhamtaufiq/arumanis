@@ -1,7 +1,7 @@
 import type { Context } from 'hono'
 
 /**
- * Proxy media audio Arumanis Podcast.
+ * Proxy media audio arumanis Podcast.
  *
  * Enclosure feed menunjuk langsung ke muse.ai yang membalas redirect
  * 302 lintas origin; browser menolak memutarnya
@@ -99,7 +99,7 @@ export async function proxyPodcastMedia(
     console.error('[BFF] Podcast media proxy failed:', error)
     return c.json(
       {
-        message: 'Audio episode tidak dapat dihubungi dari server Arumanis.',
+        message: 'Audio episode tidak dapat dihubungi dari server arumanis.',
         code: 'PODCAST_MEDIA_UNAVAILABLE',
       },
       502,

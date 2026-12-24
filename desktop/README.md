@@ -1,6 +1,6 @@
-# Arumanis Desktop (GPUI)
+# arumanis Desktop (GPUI)
 
-Kerangka versi desktop Arumanis memakai [GPUI](https://www.gpui.rs/), framework UI dari Zed. Aplikasi ini
+Kerangka versi desktop arumanis memakai [GPUI](https://www.gpui.rs/), framework UI dari Zed. Aplikasi ini
 berbicara langsung ke backend **apiamis** (Rust/Axum), tanpa lewat BFF web.
 
 ## Status
