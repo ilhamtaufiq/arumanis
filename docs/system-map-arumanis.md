@@ -2,7 +2,6 @@
 
 **Satu data air minum & sanitasi Kabupaten Cianjur** — peta arsitektur dari portal, API, panel lapangan, hingga integrasi eksternal.
 
-> Sumber: kode aktual + [integrasi-platform.md](./integrasi-platform.md), runbook SPSE / WhatsApp / Instagram, repo `apiamis`, `pengawas`, `arumanis-gis`.
 
 ---
 
@@ -20,7 +19,6 @@ flowchart TB
     PORTAL["Portal Arumanis<br/>React + BFF Bun<br/>arumanis.cianjur.space"]
     PANEL["Panel Pengawasan Web<br/>/pengawasan<br/>React + BFF Bun"]
     MOBILE["Mobile Pengawasan<br/>Expo / React Native"]
-    GIS["Lab GIS<br/>/gis<br/>MapLibre + BFF"]
   end
 
   subgraph Core["Inti platform"]
@@ -42,7 +40,6 @@ flowchart TB
   end
 
   OP --> PORTAL
-  OP --> GIS
   PW --> PANEL
   PW --> MOBILE
   PW --> PORTAL
@@ -53,11 +50,9 @@ flowchart TB
   BFF -->|/bff/sipd/*| SIPD
   BFF -->|/bff/instagram/*| IG
   BFF -->|handoff SSO| PANEL
-  BFF -->|handoff SSO| GIS
 
   PANEL -->|BFF pengawasan → Bearer| API
   MOBILE -->|Bearer langsung| API
-  GIS -->|BFF GIS → Bearer| API
 
   API --> DB
   API --> REDIS
@@ -125,11 +120,10 @@ flowchart TB
     A1["Portal web<br/>Cookie BFF → Bearer ke APIAMIS"]
     A2["Panel /pengawasan<br/>Cookie BFF sendiri → Bearer"]
     A3["Mobile<br/>SecureStore Bearer langsung ke APIAMIS"]
-    A4["Lab GIS /gis<br/>Cookie gis_session + SSO handoff"]
   end
 
   AKUN["Satu akun APIAMIS<br/>Spatie roles + assignment"]
-  AKUN --> A1 & A2 & A3 & A4
+  AKUN --> A1 & A2 & A3
 ```
 
 | Klien | Path / host | Sesi | Ke APIAMIS |
@@ -137,7 +131,6 @@ flowchart TB
 | Portal Arumanis | `/` | `arumanis_session` (BFF) | Bearer via BFF |
 | Panel pengawasan | `/pengawasan` | cookie BFF pengawasan | Bearer via BFF |
 | Mobile pengawas | APK Expo | SecureStore | Bearer langsung |
-| Lab GIS | `/gis` | `gis_session` path `/gis` | Bearer via BFF GIS |
 | SIPD (baca) | proxy BFF | sesi Arumanis + `SIPD_SERVICE_TOKEN` | tidak (ke SIPD Python) |
 | SPSE | server-side | cookie `SPSE_SESSION` di APIAMIS | via service procurement |
 
@@ -204,23 +197,7 @@ sequenceDiagram
 
 ---
 
-### 4.3 Lab GIS (`arumanis-gis`)
-
-```mermaid
-flowchart LR
-  PORTAL[Portal Arumanis] -->|POST handoff code| GISBFF[BFF Lab GIS]
-  GISBFF -->|exchange code → cookie| UI[React + MapLibre /gis]
-  UI --> GISBFF
-  GISBFF -->|Bearer| API[APIAMIS]
-  API --> DATA[Pekerjaan · foto GPS · wilayah]
-```
-
-- Login **hanya SSO** dari portal (pola sama pengawasan).
-- Fokus: peta, analisis spasial, batas admin, foto ber-GPS.
-
----
-
-### 4.4 Instagram (Meta)
+### 4.3 Instagram (Meta)
 
 ```mermaid
 flowchart TB
@@ -240,7 +217,7 @@ flowchart TB
 
 ---
 
-### 4.5 WhatsApp (Baileys)
+### 4.4 WhatsApp (Baileys)
 
 ```mermaid
 flowchart LR
@@ -255,7 +232,7 @@ flowchart LR
 
 ---
 
-### 4.6 Panel pengawasan web + mobile
+### 4.5 Panel pengawasan web + mobile
 
 ```mermaid
 flowchart TB
@@ -309,7 +286,7 @@ flowchart TB
   PEK --> CHK[Checklist / PUSPEN]
   PEK --> UP[User–Pekerjaan assign]
   UP --> PWUI[Panel & Mobile pengawas]
-  FOTO --> MAP[Peta portal + Lab GIS]
+  FOTO --> MAP[Peta portal]
   PEK --> DASH[Dashboard / Executive / SPM]
   PEK --> PUB2[Publikasi / Blog]
 ```
@@ -322,7 +299,6 @@ flowchart TB
 https://arumanis.cianjur.space/
 ├── /                    → Portal Arumanis (SPA + BFF)
 ├── /pengawasan/*        → Panel pengawas (SPA terpisah, exclude SW)
-├── /gis/*               → Lab GIS (SPA terpisah)
 ├── /bff/*               → BFF portal (api, sipd, instagram, auth)
 └── (static / PWA)
 
@@ -340,7 +316,6 @@ https://spse.inaproc.id/cianjurkab  → SPSE LPSE
 | `C:\laragon\www\bun` | Portal Arumanis + BFF |
 | `C:\laragon\www\apiamis` | Backend APIAMIS |
 | `C:\laragon\www\pengawas` | Panel web + `apps/mobile` |
-| `C:\laragon\www\arumanis-gis` | Lab GIS |
 
 ---
 
@@ -350,7 +325,6 @@ https://spse.inaproc.id/cianjurkab  → SPSE LPSE
 |--------|:----------------:|:-------------------:|-----------------|
 | **SIPD** | ✓ Renja cache | ✗ | `/sipd-renja` |
 | **SPSE** | ✓ paket, dokumen | ✓ push kontrak | `/procurement-sync`, detail kontrak |
-| **Lab GIS** | ✓ pekerjaan/foto | (via APIAMIS sama) | `/gis` (SSO) |
 | **Instagram** | ✓ media, DM, komentar | ✓ balas DM | `/instagram`, landing |
 | **WhatsApp** | ✓ chat status | ✓ kirim pesan | `/whatsapp` |
 | **Panel pengawasan** | ✓ assign paket | ✓ foto, progress, tiket | `/pengawasan` |
