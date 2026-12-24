@@ -5,7 +5,12 @@ import {
     groupByKonsolidasi,
     type RekapPekerjaanItem,
 } from '@/features/progress/lib/rekap-progress'
-import { exportChecklistExcel, exportChecklistPdf } from '@/features/checklist/api/checklist'
+import {
+    exportChecklistExcel,
+    exportChecklistGabunganExcel,
+    exportChecklistGabunganPdf,
+    exportChecklistPdf,
+} from '@/features/checklist/api/checklist'
 import { exportPostPekerjaanExcel, exportPostPekerjaanPdf } from '@/features/post-pekerjaan/api/post-pekerjaan'
 import { buildReportPdf } from './laporan-pdf'
 import type { MasaPemeliharaanRow } from '../api/masa-pemeliharaan'
@@ -269,6 +274,17 @@ export async function exportPostPekerjaan(kind: 'excel' | 'pdf', tahun: string):
         ? await exportPostPekerjaanExcel({ tahun })
         : await exportPostPekerjaanPdf({ tahun })
     unduhBlob(blob, `post_pekerjaan_${tahun}_${stamp()}.${kind === 'excel' ? 'xlsx' : 'pdf'}`)
+}
+
+/**
+ * Unduh laporan gabungan checklist dan post pekerjaan (Excel atau PDF) dari server:
+ * satu baris per paket, kolom item kedua konteks berdampingan, sesuai filter tahun anggaran.
+ */
+export async function exportChecklistGabungan(kind: 'excel' | 'pdf', tahun: string): Promise<void> {
+    const blob = kind === 'excel'
+        ? await exportChecklistGabunganExcel({ tahun })
+        : await exportChecklistGabunganPdf({ tahun })
+    unduhBlob(blob, `checklist_pekerjaan_gabungan_${tahun}_${stamp()}.${kind === 'excel' ? 'xlsx' : 'pdf'}`)
 }
 
 /** Unduh PDF rekap masa pemeliharaan: satu baris per kontrak dengan BASTP. */

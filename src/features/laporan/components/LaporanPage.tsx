@@ -13,8 +13,7 @@ import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { useAuthStore } from '@/stores/auth-stores'
 import { getDashboardStats } from '@/features/dashboard/api/dashboard'
 import {
-    exportChecklistPekerjaan,
-    exportPostPekerjaan,
+    exportChecklistGabungan,
     exportPaketPekerjaanExcel,
     exportPaketPekerjaanPdf,
     exportProgramExcel,
@@ -289,74 +288,44 @@ export function LaporanPage() {
                                     <ClipboardCheck className='size-7 text-sky-600' />
                                     <CardTitle className='mt-2'>Checklist Pekerjaan</CardTitle>
                                     <CardDescription>
-                                        Status checklist per paket pekerjaan, sesuai filter tahun anggaran.
+                                        Laporan gabungan checklist pekerjaan dan post pekerjaan dalam satu tabel,
+                                        sesuai filter tahun anggaran.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className='flex flex-wrap gap-2'>
                                     <Button
                                         size='sm'
                                         disabled={busy !== null}
-                                        onClick={() => void runExport('checklist', () => exportChecklistPekerjaan('excel', tahunAnggaran))}
+                                        onClick={() => void runExport('checklist-gabungan', () => exportChecklistGabungan('excel', tahunAnggaran))}
                                     >
-                                        {busy === 'checklist' ? <Loader2 className='animate-spin' /> : <Download />}
+                                        {busy === 'checklist-gabungan' ? <Loader2 className='animate-spin' /> : <Download />}
                                         Excel
                                     </Button>
                                     <Button
                                         size='sm'
                                         variant='secondary'
                                         disabled={busy !== null}
-                                        onClick={() => void runExport('checklist-pdf', () => exportChecklistPekerjaan('pdf', tahunAnggaran))}
+                                        onClick={() => void runExport('checklist-gabungan-pdf', () => exportChecklistGabungan('pdf', tahunAnggaran))}
                                     >
-                                        {busy === 'checklist-pdf' ? <Loader2 className='animate-spin' /> : <Download />}
+                                        {busy === 'checklist-gabungan-pdf' ? <Loader2 className='animate-spin' /> : <Download />}
                                         PDF
                                     </Button>
                                     <Button variant='outline' size='sm' asChild>
                                         <Link to='/checklist'>
-                                            Buka halaman
+                                            Checklist
                                             <ArrowRight />
                                         </Link>
-                                    </Button>
-                                </CardContent>
-                                <CardFooter className='text-xs text-muted-foreground'>
-                                    Kolom checklist aktif, ditambah tanggal dan pengubah terakhir
-                                </CardFooter>
-                            </Card>
-
-                            <Card>
-                                <CardHeader>
-                                    <ClipboardCheck className='size-7 text-violet-600' />
-                                    <CardTitle className='mt-2'>Post Pekerjaan</CardTitle>
-                                    <CardDescription>
-                                        Checklist post pekerjaan untuk paket yang sudah berkontrak, sesuai filter tahun anggaran.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className='flex flex-wrap gap-2'>
-                                    <Button
-                                        size='sm'
-                                        disabled={busy !== null}
-                                        onClick={() => void runExport('post', () => exportPostPekerjaan('excel', tahunAnggaran))}
-                                    >
-                                        {busy === 'post' ? <Loader2 className='animate-spin' /> : <Download />}
-                                        Excel
-                                    </Button>
-                                    <Button
-                                        size='sm'
-                                        variant='secondary'
-                                        disabled={busy !== null}
-                                        onClick={() => void runExport('post-pdf', () => exportPostPekerjaan('pdf', tahunAnggaran))}
-                                    >
-                                        {busy === 'post-pdf' ? <Loader2 className='animate-spin' /> : <Download />}
-                                        PDF
                                     </Button>
                                     <Button variant='outline' size='sm' asChild>
                                         <Link to='/post-pekerjaan'>
-                                            Buka halaman
+                                            Post Pekerjaan
                                             <ArrowRight />
                                         </Link>
                                     </Button>
                                 </CardContent>
                                 <CardFooter className='text-xs text-muted-foreground'>
-                                    Hanya pekerjaan yang sudah berkontrak
+                                    Satu baris per paket dengan persen checklist, post, dan total; kolom post hanya
+                                    untuk pekerjaan yang sudah berkontrak
                                 </CardFooter>
                             </Card>
 
