@@ -38,6 +38,54 @@ export type DaftarKonsolidasi = {
     }
 }
 
+/** Konteks konsolidasi pekerjaan tujuan: berkas semua anggota digabung. */
+export type KonteksKonsolidasi = {
+    kontrakId: number
+    anggota: { id: number; nama: string }[]
+}
+
+/** Satu pekerjaan pada daftar picker mode Pekerjaan, dengan jumlah berkas SPK. */
+export type PekerjaanBukuKontrak = {
+    id: number
+    nama_paket: string
+    kode_rekening: string | null
+    jumlah_berkas_spk: number
+}
+
+export type DaftarPekerjaanBukuKontrak = {
+    data: PekerjaanBukuKontrak[]
+    meta: {
+        total: number
+        /** Total hasil melebihi yang dikembalikan; persempit pencarian. */
+        terpotong: boolean
+    }
+}
+
+export type ParamsPekerjaanBukuKontrak = {
+    tahun: string
+    search?: string
+    /** Default true: hanya pekerjaan yang sudah ada berkas SPK. */
+    hanyaSpk?: boolean
+    limit?: number
+}
+
+/**
+ * Daftar pekerjaan tujuan mode Pekerjaan (non-konsolidasi) dari apiamis,
+ * dengan filter berkas SPK yang sama seperti mode Konsolidasi.
+ */
+export async function getPekerjaanBukuKontrak(
+    params: ParamsPekerjaanBukuKontrak,
+): Promise<DaftarPekerjaanBukuKontrak> {
+    return api.get<DaftarPekerjaanBukuKontrak>('/buku-kontrak/pekerjaan', {
+        params: {
+            tahun: params.tahun,
+            search: params.search || undefined,
+            hanya_spk: params.hanyaSpk === false ? 0 : 1,
+            limit: params.limit,
+        },
+    })
+}
+
 export type ParamsKonsolidasi = {
     tahun: string
     search?: string
@@ -68,10 +116,13 @@ export function judulKontrakKonsolidasi(kontrak: KontrakKonsolidasi): string {
 }
 
 /** Keterangan badge berkas SPK satu kontrak konsolidasi. */
+/** Keterangan badge berkas SPK dari jumlahnya, untuk kontrak maupun pekerjaan. */
+export function labelJumlahBerkasSpk(jumlah: number): string {
+    return jumlah > 0 ? `Ada SPK · ${jumlah} berkas` : 'Belum ada SPK'
+}
+
 export function labelBerkasSpk(kontrak: KontrakKonsolidasi): string {
-    return kontrak.ada_berkas_spk
-        ? `Ada SPK · ${kontrak.jumlah_berkas_spk} berkas`
-        : 'Belum ada SPK'
+    return labelJumlahBerkasSpk(kontrak.ada_berkas_spk ? kontrak.jumlah_berkas_spk : 0)
 }
 
 /** Nama tampil pekerjaan anggota; paket tanpa nama tetap bisa dipilih. */

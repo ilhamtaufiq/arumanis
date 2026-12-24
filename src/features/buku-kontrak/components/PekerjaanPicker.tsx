@@ -5,17 +5,28 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
-import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import { getApiErrorMessage } from '@/lib/api-error-message'
 import {
     getKontrakKonsolidasi,
+    getPekerjaanBukuKontrak,
     judulKontrakKonsolidasi,
     labelBerkasSpk,
+    labelJumlahBerkasSpk,
     memuatPekerjaanTerpilih,
     namaPekerjaanAnggota,
+    type KonteksKonsolidasi,
 } from '../lib/konsolidasi'
 
-export type PekerjaanTerpilih = { id: number; nama: string }
+export type PekerjaanTerpilih = {
+    id: number
+    nama: string
+    /**
+     * Diisi bila dipilih lewat mode Konsolidasi: susunan otomatis memuat
+     * berkas semua pekerjaan anggota kontrak ini dalam satu susunan,
+     * sedangkan buku kontrak tetap disimpan ke pekerjaan terpilih.
+     */
+    konsolidasi?: KonteksKonsolidasi
+}
 
 type Props = {
     value: PekerjaanTerpilih | null
@@ -31,13 +42,16 @@ const JUMLAH_CARI = 50
 /**
  * Pilih pekerjaan tujuan buku kontrak, dua mode:
  *
- * - Pekerjaan: 10 pekerjaan aktif pertama pada tahun anggaran terpilih;
- *   saat mengetik, pencarian dijalankan di server pada tahun yang sama.
- * - Konsolidasi: kontrak yang memuat lebih dari satu paket, default hanya
- *   yang sudah ada berkas SPK (filter bisa dimatikan). Klik kontraknya,
- *   pekerjaan-pekerjaan anggotanya muncul, lalu pilih satu pekerjaan —
- *   susunan otomatisnya memakai berkas pekerjaan itu termasuk mirror berkas
- *   kontrak (SPK bersama), dan buku kontrak disimpan ke pekerjaan terpilih.
+ * - Pekerjaan: 10 pekerjaan pertama pada tahun anggaran terpilih; saat
+ *   mengetik, pencarian dijalankan di server pada tahun yang sama.
+ * - Konsolidasi: kontrak yang memuat lebih dari satu paket. Klik
+ *   kontraknya, pekerjaan-pekerjaan anggotanya muncul, lalu pilih satu
+ *   pekerjaan sebagai tujuan simpan — susunan otomatisnya langsung memuat
+ *   berkas semua pekerjaan anggota dalam satu susunan kategori yang sama
+ *   (mis. Gambar dari berkas masing-masing pekerjaan), tidak terpisah.
+ *
+ * Kedua mode memakai filter yang sama, default hanya yang sudah ada
+ * berkas SPK (filter bisa dimatikan).
  */
 export function PekerjaanPicker({ value, onChange }: Props) {
     const { tahunAnggaran } = useAppSettingsValues()
@@ -65,19 +79,19 @@ export function PekerjaanPicker({ value, onChange }: Props) {
         return [dasar + 1, dasar, dasar - 1, dasar - 2, dasar - 3].map(String)
     }, [tahunAktif])
 
-    const { data: hasil = [], isFetching } = useQuery({
-        queryKey: ['buku-kontrak', 'pekerjaan-cari', tahun, cari],
+    const daftarPekerjaan = useQuery({
+        queryKey: ['buku-kontrak', 'pekerjaan-cari', tahun, cari, hanyaSpk],
         enabled: mode === 'pekerjaan',
-        queryFn: async () =>
-            (
-                await getPekerjaan({
-                    tahun,
-                    search: cari || undefined,
-                    per_page: cari ? JUMLAH_CARI : JUMLAH_AWAL,
-                    status: 'active',
-                })
-            ).data,
+        queryFn: () =>
+            getPekerjaanBukuKontrak({
+                tahun,
+                search: cari || undefined,
+                hanyaSpk,
+                limit: cari ? JUMLAH_CARI : JUMLAH_AWAL,
+            }),
     })
+    const hasil = daftarPekerjaan.data?.data ?? []
+    const isFetching = daftarPekerjaan.isFetching
 
     const konsolidasi = useQuery({
         queryKey: ['buku-kontrak', 'konsolidasi', tahun, cari, hanyaSpk],
@@ -121,16 +135,14 @@ export function PekerjaanPicker({ value, onChange }: Props) {
                         {tab.label}
                     </Button>
                 ))}
-                {mode === 'konsolidasi' ? (
-                    <label className="ml-1 flex cursor-pointer items-center gap-2 text-sm">
-                        <input
-                            type="checkbox"
-                            checked={hanyaSpk}
-                            onChange={(e) => setHanyaSpk(e.target.checked)}
-                        />
-                        Hanya yang sudah ada berkas SPK
-                    </label>
-                ) : null}
+                <label className="ml-1 flex cursor-pointer items-center gap-2 text-sm">
+                    <input
+                        type="checkbox"
+                        checked={hanyaSpk}
+                        onChange={(e) => setHanyaSpk(e.target.checked)}
+                    />
+                    Hanya yang sudah ada berkas SPK
+                </label>
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -164,6 +176,14 @@ export function PekerjaanPicker({ value, onChange }: Props) {
             {value ? (
                 <p className="text-sm">
                     Dipilih: <span className="font-medium">{value.nama}</span>
+                    {value.konsolidasi ? (
+                        <span className="text-muted-foreground">
+                            {' '}
+                            — konsolidasi {value.konsolidasi.anggota.length} paket, berkas semua
+                            anggota digabung dalam satu susunan dan buku kontrak disimpan ke
+                            pekerjaan ini.
+                        </span>
+                    ) : null}
                 </p>
             ) : null}
 
@@ -174,9 +194,29 @@ export function PekerjaanPicker({ value, onChange }: Props) {
                             <div className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
                                 <Loader2 className="h-4 w-4 animate-spin" /> Memuat pekerjaan...
                             </div>
+                        ) : daftarPekerjaan.isError ? (
+                            <div className="space-y-2 p-3 text-sm">
+                                <p className="text-destructive">
+                                    {getApiErrorMessage(daftarPekerjaan.error, 'Gagal memuat pekerjaan.')}
+                                </p>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => void daftarPekerjaan.refetch()}
+                                >
+                                    Coba lagi
+                                </Button>
+                            </div>
                         ) : hasil.length === 0 ? (
                             <p className="p-3 text-sm text-muted-foreground">
-                                {cari ? 'Tidak ada pekerjaan yang cocok pada tahun ini.' : 'Belum ada pekerjaan aktif pada tahun ini.'}
+                                {cari
+                                    ? hanyaSpk
+                                        ? 'Tidak ada pekerjaan yang cocok dan sudah ada berkas SPK pada tahun ini. Matikan filter SPK untuk melihat semua pekerjaan.'
+                                        : 'Tidak ada pekerjaan yang cocok pada tahun ini.'
+                                    : hanyaSpk
+                                      ? `Belum ada pekerjaan yang sudah ada berkas SPK pada TA ${tahun}. Matikan filter SPK untuk melihat semua pekerjaan.`
+                                      : `Belum ada pekerjaan pada TA ${tahun}.`}
                             </p>
                         ) : (
                             hasil.map((p) => (
@@ -184,19 +224,34 @@ export function PekerjaanPicker({ value, onChange }: Props) {
                                     key={p.id}
                                     type="button"
                                     onClick={() => onChange({ id: p.id, nama: p.nama_paket })}
-                                    className={`block w-full border-b px-3 py-2 text-left text-sm last:border-b-0 hover:bg-muted ${value?.id === p.id ? 'bg-muted font-medium' : ''}`}
+                                    className={`flex w-full items-start gap-2 border-b px-3 py-2 text-left text-sm last:border-b-0 hover:bg-muted ${value?.id === p.id && !value.konsolidasi ? 'bg-muted font-medium' : ''}`}
                                 >
-                                    <span className="block break-words">{p.nama_paket}</span>
-                                    {p.kode_rekening ? (
-                                        <span className="block text-xs text-muted-foreground">{p.kode_rekening}</span>
-                                    ) : null}
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block break-words">{p.nama_paket}</span>
+                                        {p.kode_rekening ? (
+                                            <span className="block text-xs text-muted-foreground">
+                                                {p.kode_rekening}
+                                            </span>
+                                        ) : null}
+                                    </span>
+                                    <Badge
+                                        variant={p.jumlah_berkas_spk > 0 ? 'outline' : 'destructive'}
+                                    >
+                                        {labelJumlahBerkasSpk(p.jumlah_berkas_spk)}
+                                    </Badge>
                                 </button>
                             ))
                         )}
                     </div>
-                    {!cari && hasil.length >= JUMLAH_AWAL ? (
+                    {daftarPekerjaan.data?.meta.terpotong ? (
                         <p className="text-xs text-muted-foreground">
-                            Menampilkan {JUMLAH_AWAL} pekerjaan pertama. Ketik untuk mencari di semua pekerjaan TA {tahun}.
+                            Menampilkan {hasil.length} dari {daftarPekerjaan.data.meta.total}{' '}
+                            pekerjaan. Ketik untuk mempersempit pencarian di TA {tahun}.
+                        </p>
+                    ) : !cari && hasil.length >= JUMLAH_AWAL ? (
+                        <p className="text-xs text-muted-foreground">
+                            Menampilkan {JUMLAH_AWAL} pekerjaan pertama. Ketik untuk mencari di
+                            semua pekerjaan TA {tahun}.
                         </p>
                     ) : null}
                 </>
@@ -260,9 +315,21 @@ export function PekerjaanPicker({ value, onChange }: Props) {
                                                         key={p.id}
                                                         type="button"
                                                         onClick={() =>
-                                                            onChange({ id: p.id, nama: namaPekerjaanAnggota(p) })
+                                                            onChange({
+                                                                id: p.id,
+                                                                nama: namaPekerjaanAnggota(p),
+                                                                konsolidasi: {
+                                                                    kontrakId: kontrak.id,
+                                                                    anggota: kontrak.pekerjaans.map(
+                                                                        (a) => ({
+                                                                            id: a.id,
+                                                                            nama: namaPekerjaanAnggota(a),
+                                                                        }),
+                                                                    ),
+                                                                },
+                                                            })
                                                         }
-                                                        className={`block w-full px-3 py-2 text-left text-sm hover:bg-muted ${value?.id === p.id ? 'bg-muted font-medium' : ''}`}
+                                                        className={`block w-full px-3 py-2 text-left text-sm hover:bg-muted ${value?.id === p.id && value.konsolidasi?.kontrakId === kontrak.id ? 'bg-muted font-medium' : ''}`}
                                                     >
                                                         <span className="block break-words">{namaPekerjaanAnggota(p)}</span>
                                                         {p.kode_rekening ? (

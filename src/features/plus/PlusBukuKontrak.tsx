@@ -33,6 +33,8 @@ import { simpanBukuKontrak } from '@/features/buku-kontrak/lib/simpan'
 import {
     ambilPdfPreviewServer,
     buatPreviewServer as buatPreviewServerApi,
+    buatSimpanLangsungServer,
+    formatUkuran,
     simpanPreviewServer,
     type PeringatanBerkas,
 } from '@/features/buku-kontrak/lib/server-preview'
@@ -96,6 +98,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
         token?: string
     } | null>(null)
     const [membuatPreviewServer, setMembuatPreviewServer] = useState(false)
+    const [membuatSimpanLangsung, setMembuatSimpanLangsung] = useState(false)
     const [membuatPreview, setMembuatPreview] = useState(false)
     // Id sumber hasil susunan otomatis, agar muat ulang hanya mengganti yang
     // otomatis dan upload/pilihan manual tidak ikut terhapus.
@@ -382,7 +385,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
     // selama masih ada, supaya tidak diam-diam hilang dari hasil gabungan.
     const adaSumberManual = sumber.some((x) => !sumberOtomatisIds.current.has(x.id))
     const serverNonaktifAlasan = adaSumberManual
-        ? 'Preview server nonaktif: ada berkas manual di editor halaman yang tidak ikut susunan otomatis. Hapus berkas manual itu, atau gabungkan lewat editor halaman (browser).'
+        ? 'Jalur server nonaktif: ada berkas manual di editor halaman yang tidak ikut susunan otomatis. Hapus berkas manual itu, atau gabungkan lewat editor halaman (browser).'
         : null
 
     /** Gabungkan berkas tercentang di server dan tampilkan preview-nya. */
@@ -418,6 +421,52 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
         }
     }
 
+
+    /** Buat buku kontrak di server dan langsung simpan, tanpa preview. */
+    const buatSimpanLangsung = async (pilih: Berkas[]) => {
+        if (!pekerjaan || pilih.length === 0) return
+        if (adaSumberManual) {
+            toast.error(serverNonaktifAlasan ?? 'Jalur server tidak bisa dipakai.')
+            return
+        }
+        setMembuatSimpanLangsung(true)
+        try {
+            const hasil = await buatSimpanLangsungServer(
+                pekerjaan.id,
+                pilih.map((b) => b.id),
+                `Buku Kontrak - ${pekerjaan.nama}.pdf`,
+            )
+            await queryClient.invalidateQueries({ queryKey: ['berkas'] })
+            await queryClient.invalidateQueries({
+                queryKey: ['buku-kontrak', 'susun-otomatis'],
+            })
+            toast.success(
+                `Buku kontrak (${hasil.halaman} halaman, ${formatUkuran(hasil.ukuran)}) disimpan di berkas pekerjaan.${
+                    kategoriTidakAda.length > 0
+                        ? ` Belum ada: ${kategoriTidakAda.join(', ')}.`
+                        : ''
+                }`,
+            )
+            if (hasil.warnings.length > 0) {
+                toast.warning(
+                    `${hasil.warnings.length} berkas tidak ikut tergabung dan tidak tersimpan di buku kontrak.`,
+                    {
+                        description: hasil.warnings
+                            .map((w) => `${w.nama}: ${w.alasan}`)
+                            .join('\n'),
+                        duration: 15000,
+                    },
+                )
+            }
+        } catch (error) {
+            toast.error(
+                getApiErrorMessage(error, 'Gagal membuat dan menyimpan buku kontrak di server'),
+            )
+        } finally {
+            setMembuatSimpanLangsung(false)
+        }
+    }
+
     /** Simpan preview server apa adanya jadi berkas pekerjaan. */
     const simpanDariPreviewServer = async () => {
         if (!pekerjaan || !previewGabungan?.token) return
@@ -427,7 +476,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
             await simpanPreviewServer(token, `Buku Kontrak - ${pekerjaan.nama}.pdf`)
             await queryClient.invalidateQueries({ queryKey: ['berkas'] })
             await queryClient.invalidateQueries({
-                queryKey: ['buku-kontrak', 'susun-otomatis', pekerjaan.id],
+                queryKey: ['buku-kontrak', 'susun-otomatis'],
             })
             tutupPreviewGabungan()
             const catatan = [
@@ -572,12 +621,15 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
             {pekerjaan ? (
                 <section className='plus-card' aria-label='Susunan otomatis buku kontrak'>
                     <PreviewSusunOtomatis
-                        key={pekerjaan.id}
+                        key={`${pekerjaan.id}-${pekerjaan.konsolidasi?.kontrakId ?? 0}`}
                         pekerjaanId={pekerjaan.id}
+                        konsolidasi={pekerjaan.konsolidasi ?? null}
                         memuatPreview={membaca}
                         onMuat={(pilih) => void muatOtomatis(pilih)}
                         onPreviewServer={(pilih) => void buatPreviewServer(pilih)}
                         membuatPreviewServer={membuatPreviewServer}
+                        onBuatSimpanLangsung={(pilih) => void buatSimpanLangsung(pilih)}
+                        membuatSimpanLangsung={membuatSimpanLangsung}
                         serverNonaktifAlasan={serverNonaktifAlasan}
                         onTidakAda={setKategoriTidakAda}
                     />

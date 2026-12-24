@@ -42,6 +42,33 @@ export async function ambilPdfPreviewServer(token: string): Promise<Blob> {
     })
 }
 
+/** Hasil buat & simpan langsung di server, tanpa token preview. */
+export type HasilBuatSimpanLangsung = {
+    data: Berkas
+    halaman: number
+    ukuran: number
+    warnings: PeringatanBerkas[]
+}
+
+/**
+ * Buat buku kontrak di server dan langsung simpan ke berkas pekerjaan,
+ * tanpa preview. Susunan yang dikirim sama seperti preview server
+ * (berkas tercentang urut kategori, semua halaman); server menggabung,
+ * mengompres, lalu menyimpan. Berkas yang gagal kembali sebagai
+ * `warnings` dan tidak ikut tersimpan.
+ */
+export async function buatSimpanLangsungServer(
+    pekerjaanId: number,
+    berkasIds: number[],
+    namaFile: string,
+): Promise<HasilBuatSimpanLangsung> {
+    return api.post<HasilBuatSimpanLangsung>('/buku-kontrak/buat-simpan', {
+        pekerjaan_id: pekerjaanId,
+        items: berkasIds.map((berkas_id) => ({ berkas_id, halaman: null })),
+        nama_file: namaFile,
+    })
+}
+
 /**
  * Simpan preview server jadi berkas pekerjaan. Server mempromosikan file
  * preview apa adanya (sudah terkompres), jadi yang tersimpan persis yang

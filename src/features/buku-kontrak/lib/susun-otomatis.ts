@@ -17,8 +17,10 @@ import type { Berkas } from '@/features/berkas/types'
  * "Berita Acara Negosiasi" tetap masuk SPSE, bukan Nego.
  *
  * Berkas hasil gabungan lama (jenis "Buku Kontrak") tidak ikut lagi.
- * Semua file dalam satu kategori ikut, urut id menaik (urutan masuk berkas),
- * dan satu berkas hanya masuk satu kategori.
+ * Semua file dalam satu kategori ikut dan satu berkas hanya masuk satu
+ * kategori. Berkas ganda (id sama, mis. mirror kontrak) diambil sekali.
+ * Urutan dalam kategori: urutan pekerjaan anggota konsolidasi bila
+ * diberikan, lalu id menaik (urutan masuk berkas).
  */
 
 export type KunciKategori =
@@ -86,9 +88,33 @@ export function namaBerkas(berkas: Berkas): string {
     return berkas.original_name || berkas.file_name || `berkas_${berkas.id}`
 }
 
-/** Susun berkas pekerjaan ke sembilan kategori buku kontrak. */
-export function susunOtomatis(daftar: Berkas[]): SusunanOtomatis {
-    const layak = daftar.filter((b) => normalisasiTeks(b.jenis_dokumen) !== JENIS_BUKU_KONTRAK)
+/** Nama pekerjaan asal berkas, untuk label susunan gabungan konsolidasi. */
+export function labelAsalBerkas(
+    berkas: Berkas,
+    anggota: { id: number; nama: string }[],
+): string {
+    const pemilik = anggota.find((a) => a.id === berkas.pekerjaan_id)
+    if (pemilik) return pemilik.nama
+    if (berkas.pekerjaan?.nama_paket) return berkas.pekerjaan.nama_paket
+    if (berkas.dari_kontrak || berkas.kontrak_id) return 'berkas kontrak bersama'
+    return `Pekerjaan #${berkas.pekerjaan_id}`
+}
+
+/**
+ * Susun berkas ke sembilan kategori buku kontrak. `urutanPekerjaanIds`
+ * adalah urutan anggota konsolidasi; berkas dari pekerjaan yang lebih
+ * awal tampil lebih dulu dalam kategorinya.
+ */
+export function susunOtomatis(
+    daftar: Berkas[],
+    urutanPekerjaanIds: number[] = [],
+): SusunanOtomatis {
+    const unik = [...new Map(daftar.map((b) => [b.id, b])).values()]
+    const layak = unik.filter((b) => normalisasiTeks(b.jenis_dokumen) !== JENIS_BUKU_KONTRAK)
+    const urutanAnggota = (berkas: Berkas) => {
+        const i = urutanPekerjaanIds.indexOf(berkas.pekerjaan_id)
+        return i === -1 ? urutanPekerjaanIds.length : i
+    }
     const terambil = new Map<number, KunciKategori>()
 
     // Tahap A: tipe berkas persis.
@@ -113,7 +139,7 @@ export function susunOtomatis(daftar: Berkas[]): SusunanOtomatis {
     const kategori = KATEGORI_BUKU_KONTRAK.map((k) => {
         const berkas = layak
             .filter((b) => terambil.get(b.id) === k.kunci)
-            .sort((a, b) => a.id - b.id)
+            .sort((a, b) => urutanAnggota(a) - urutanAnggota(b) || a.id - b.id)
         return { kunci: k.kunci, label: k.label, berkas, ada: berkas.length > 0 }
     })
 

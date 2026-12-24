@@ -9,6 +9,7 @@ vi.mock('@/lib/api-client', () => ({
 import {
     ambilPdfPreviewServer,
     buatPreviewServer,
+    buatSimpanLangsungServer,
     formatUkuran,
     simpanPreviewServer,
 } from '../server-preview'
@@ -57,6 +58,28 @@ describe('preview buku kontrak server-side', () => {
         expect(hasil.id).toBe(7)
         expect(postMock).toHaveBeenCalledWith('/buku-kontrak/simpan-preview', {
             token: 'tok',
+            nama_file: 'Buku Kontrak - Paket.pdf',
+        })
+    })
+
+    it('buat & simpan langsung mengirim manifest dan nama file, warnings diteruskan', async () => {
+        postMock.mockResolvedValue({
+            data: { id: 11, jenis_dokumen: 'Buku Kontrak' },
+            halaman: 20,
+            ukuran: 4_400_000,
+            warnings: [{ berkas_id: 9, nama: 'nego.xlsx', alasan: 'ONLYOFFICE tidak aktif' }],
+        })
+        const hasil = await buatSimpanLangsungServer(42, [5, 9], 'Buku Kontrak - Paket.pdf')
+        expect(hasil.data.id).toBe(11)
+        expect(hasil.halaman).toBe(20)
+        expect(hasil.warnings).toHaveLength(1)
+        expect(hasil.warnings[0].nama).toBe('nego.xlsx')
+        expect(postMock).toHaveBeenCalledWith('/buku-kontrak/buat-simpan', {
+            pekerjaan_id: 42,
+            items: [
+                { berkas_id: 5, halaman: null },
+                { berkas_id: 9, halaman: null },
+            ],
             nama_file: 'Buku Kontrak - Paket.pdf',
         })
     })
