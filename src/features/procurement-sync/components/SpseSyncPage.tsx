@@ -8,6 +8,7 @@ import {
     Copy,
     FileDown,
     Link2,
+    ListChecks,
     Loader2,
     RefreshCw,
     Unplug,
@@ -45,6 +46,7 @@ import {
     saveSpseSession,
     triggerSpseSync,
 } from '@/features/procurement-sync/api';
+import { SpseBulkDocumentImportDialog } from '@/features/procurement-sync/components/SpseBulkDocumentImportDialog';
 import { SpseDocumentImportDialog } from '@/features/procurement-sync/components/SpseDocumentImportDialog';
 import { SpseManualMapDialog } from '@/features/procurement-sync/components/SpseManualMapDialog';
 import { SpseStagingDetailDialog } from '@/features/procurement-sync/components/SpseStagingDetailDialog';
@@ -57,6 +59,17 @@ import {
     SPSE_BOOKMARKLET_TITLE,
 } from '@/features/procurement-sync/lib/spse-session';
 import { useSpseBookmarkletReturn } from '@/features/procurement-sync/lib/use-spse-bookmarklet-return';
+import {
+    countSpseSelection,
+    fetchAllSpseStagingRows,
+    mergeSpseSelection,
+    setSpsePageSelection,
+    spsePageNumbers,
+    spseStagingRange,
+    toggleSpseSelection,
+    SPSE_STAGING_PER_PAGE_OPTIONS,
+    type SpseSelection,
+} from '@/features/procurement-sync/lib/spse-staging-list';
 import type { ProcurementStagingPaket, ProcurementSyncRun, SpseSessionStatus } from '@/features/procurement-sync/types';
 import { Route } from '@/routes/_authenticated/procurement-sync/index';
 import { cn } from '@/lib/utils';
@@ -78,12 +91,16 @@ export default function SpseSyncPage() {
     const [status, setStatus] = useState<SpseSessionStatus | null>(null);
     const [spseSessionValue, setSpseSessionValue] = useState('');
     const [staging, setStaging] = useState<ProcurementStagingPaket[]>([]);
-    const [selected, setSelected] = useState<Set<number>>(new Set());
+    const [selectedRows, setSelectedRows] = useState<SpseSelection>(new Map());
     const [searchInput, setSearchInput] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
     const [matchFilter, setMatchFilter] = useState('');
     const [syncRuns, setSyncRuns] = useState<ProcurementSyncRun[]>([]);
     const [page, setPage] = useState(1);
+    const [perPage, setPerPage] = useState<number>(STAGING_PER_PAGE);
+    const [selectingAll, setSelectingAll] = useState(false);
+    const [bulkRows, setBulkRows] = useState<ProcurementStagingPaket[]>([]);
+    const [bulkOpen, setBulkOpen] = useState(false);
     const [pagination, setPagination] = useState({
         current_page: 1,
         last_page: 1,
@@ -160,6 +177,9 @@ export default function SpseSyncPage() {
 
     useEffect(() => {
         setPage(1);
+        // Filter/search/tahun berubah: hasil filter lama tidak relevan lagi.
+        // Pindah halaman, ganti per halaman, dan refresh tidak menghapus centang.
+        setSelectedRows(new Map());
     }, [debouncedSearch, tahunAnggaran, matchFilter]);
 
     const loadStaging = useCallback(async (pageOverride?: number) => {
@@ -171,7 +191,7 @@ export default function SpseSyncPage() {
                 match_status: matchFilter || undefined,
                 tahun: tahunAnggaran || undefined,
                 page: activePage,
-                per_page: STAGING_PER_PAGE,
+                per_page: perPage,
             });
             setStaging(res.data);
             setPagination({
@@ -180,13 +200,12 @@ export default function SpseSyncPage() {
                 per_page: res.per_page,
                 total: res.total,
             });
-            setSelected(new Set());
         } catch (e) {
             toast.error(e instanceof Error ? e.message : 'Gagal memuat staging');
         } finally {
             setLoading(false);
         }
-    }, [debouncedSearch, matchFilter, tahunAnggaran, page]);
+    }, [debouncedSearch, matchFilter, tahunAnggaran, page, perPage]);
 
     const loadSyncRuns = useCallback(async () => {
         try {
@@ -236,30 +255,43 @@ export default function SpseSyncPage() {
         if (manualRequested) setManualOpen(true);
     }, [manualRequested]);
 
-    const matchedIds = useMemo(
-        () => staging.filter((row) => row.match_status !== 'unmatched').map((r) => r.id),
-        [staging],
+    // Hitungan aksi dari semua baris tercentang lintas halaman, bukan
+    // hanya baris halaman aktif.
+    const selectedList = useMemo(() => [...selectedRows.values()], [selectedRows]);
+    const selectionCounts = useMemo(() => countSpseSelection(selectedList), [selectedList]);
+    const pageSelectedCount = useMemo(
+        () => staging.filter((row) => selectedRows.has(row.id)).length,
+        [staging, selectedRows],
     );
-    const unmatchedIds = useMemo(
-        () => staging.filter((row) => row.match_status === 'unmatched').map((r) => r.id),
-        [staging],
-    );
+    const range = spseStagingRange(pagination.current_page, perPage, pagination.total, staging.length);
 
     const toggleAll = (checked: boolean) => {
-        if (checked) {
-            setSelected(new Set(staging.map((r) => r.id)));
-        } else {
-            setSelected(new Set());
-        }
+        setSelectedRows((prev) => setSpsePageSelection(prev, staging, checked));
     };
 
-    const toggleOne = (id: number, checked: boolean) => {
-        setSelected((prev) => {
-            const next = new Set(prev);
-            if (checked) next.add(id);
-            else next.delete(id);
-            return next;
-        });
+    const toggleOne = (row: ProcurementStagingPaket, checked: boolean) => {
+        setSelectedRows((prev) => toggleSpseSelection(prev, row, checked));
+    };
+
+    const handleSelectAllFiltered = async () => {
+        setSelectingAll(true);
+        try {
+            const rows = await fetchAllSpseStagingRows((fetchPage, fetchPerPage) =>
+                fetchSpseStaging({
+                    search: debouncedSearch || undefined,
+                    match_status: matchFilter || undefined,
+                    tahun: tahunAnggaran || undefined,
+                    page: fetchPage,
+                    per_page: fetchPerPage,
+                }),
+            );
+            setSelectedRows((prev) => mergeSpseSelection(prev, rows));
+            toast.success(`${rows.length} paket hasil filter tercentang`);
+        } catch (e) {
+            toast.error(e instanceof Error ? e.message : 'Centang semua hasil filter gagal');
+        } finally {
+            setSelectingAll(false);
+        }
     };
 
     const handleConnect = async () => {
@@ -322,7 +354,7 @@ export default function SpseSyncPage() {
     };
 
     const handleApply = async () => {
-        const ids = [...selected].filter((id) => matchedIds.includes(id));
+        const ids = selectedList.filter((row) => row.match_status !== 'unmatched').map((r) => r.id);
         if (ids.length === 0) {
             toast.error('Pilih minimal satu baris yang sudah cocok (Apply lewati yang belum cocok)');
             return;
@@ -330,6 +362,7 @@ export default function SpseSyncPage() {
         try {
             const res = await applySpseStaging(ids, false);
             toast.success(res.message);
+            setSelectedRows(new Map());
             await loadStaging();
         } catch (e) {
             toast.error(e instanceof Error ? e.message : 'Apply gagal');
@@ -337,7 +370,7 @@ export default function SpseSyncPage() {
     };
 
     const handlePromoteDraft = async () => {
-        const ids = [...selected].filter((id) => unmatchedIds.includes(id));
+        const ids = selectedList.filter((row) => row.match_status === 'unmatched').map((r) => r.id);
         if (ids.length === 0) {
             toast.error('Pilih minimal satu baris yang belum cocok untuk Promote Draft');
             return;
@@ -345,7 +378,7 @@ export default function SpseSyncPage() {
         try {
             const res = await promoteSpseStagingDraft(ids, { is_konsultan: true });
             toast.success(res.message);
-            setSelected(new Set());
+            setSelectedRows(new Map());
             await loadStaging();
         } catch (e) {
             toast.error(e instanceof Error ? e.message : 'Promote draft gagal');
@@ -544,8 +577,9 @@ export default function SpseSyncPage() {
                             <div>
                                 <CardTitle className="text-lg">Preview staging</CardTitle>
                                 <CardDescription>
-                                    Centang baris: <strong>Apply</strong> mengisi kode_paket ke kontrak yang cocok;
-                                    <strong> Promote Draft</strong> membuat draft pekerjaan + kontrak untuk paket belum cocok.
+                                    Centang baris (bertahan lintas halaman): <strong>Apply</strong> mengisi kode_paket ke kontrak yang cocok;
+                                    <strong> Promote Draft</strong> membuat draft untuk paket belum cocok;
+                                    <strong> Import ke Berkas</strong> mengimport dokumen semua pekerjaan tercentang sekaligus.
                                     Tahun: {tahunAnggaran}.
                                 </CardDescription>
                             </div>
@@ -572,16 +606,53 @@ export default function SpseSyncPage() {
                                 <Button variant="outline" onClick={() => void loadStaging()} disabled={loading}>
                                     Refresh
                                 </Button>
-                                <Button onClick={handleApply} disabled={selected.size === 0}>
-                                    Apply ({[...selected].filter((id) => matchedIds.includes(id)).length})
+                                <Button
+                                    variant="outline"
+                                    onClick={() => void handleSelectAllFiltered()}
+                                    disabled={selectingAll || pagination.total === 0}
+                                    title="Centang semua paket sesuai filter, pencarian, dan tahun aktif (lintas halaman)"
+                                >
+                                    {selectingAll ? (
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    ) : (
+                                        <ListChecks className="mr-2 h-4 w-4" />
+                                    )}
+                                    Centang semua {pagination.total} hasil filter
+                                </Button>
+                                {selectionCounts.total > 0 && (
+                                    <>
+                                        <span className="text-sm text-muted-foreground" aria-live="polite">
+                                            {selectionCounts.total} tercentang
+                                        </span>
+                                        <Button
+                                            variant="ghost"
+                                            onClick={() => setSelectedRows(new Map())}
+                                        >
+                                            Batalkan centang ({selectionCounts.total})
+                                        </Button>
+                                    </>
+                                )}
+                                <Button onClick={handleApply} disabled={selectionCounts.total === 0}>
+                                    Apply ({selectionCounts.matched})
                                 </Button>
                                 <Button
                                     variant="secondary"
                                     onClick={() => void handlePromoteDraft()}
-                                    disabled={selected.size === 0}
+                                    disabled={selectionCounts.total === 0}
                                     title="Buat draft pekerjaan + kontrak dari staging yang belum cocok"
                                 >
-                                    Promote Draft ({[...selected].filter((id) => unmatchedIds.includes(id)).length})
+                                    Promote Draft ({selectionCounts.unmatched})
+                                </Button>
+                                <Button
+                                    onClick={() => {
+                                        setBulkRows(selectedList);
+                                        setBulkOpen(true);
+                                    }}
+                                    disabled={selectionCounts.importable === 0}
+                                    title="Import dokumen SPSE semua pekerjaan tercentang ke Berkas sekaligus"
+                                >
+                                    <FileDown className="mr-2 h-4 w-4" />
+                                    Import ke Berkas ({selectionCounts.importable})
                                 </Button>
                             </div>
                         </CardHeader>
@@ -591,9 +662,14 @@ export default function SpseSyncPage() {
                                     <TableRow>
                                         <TableHead className="w-10">
                                             <Checkbox
+                                                aria-label="Centang semua baris halaman ini"
                                                 checked={
                                                     staging.length > 0 &&
-                                                    selected.size === staging.length
+                                                    pageSelectedCount === staging.length
+                                                        ? true
+                                                        : pageSelectedCount > 0
+                                                          ? 'indeterminate'
+                                                          : false
                                                 }
                                                 onCheckedChange={(v) => toggleAll(Boolean(v))}
                                             />
@@ -619,8 +695,9 @@ export default function SpseSyncPage() {
                                         <TableRow key={row.id}>
                                             <TableCell>
                                                 <Checkbox
-                                                    checked={selected.has(row.id)}
-                                                    onCheckedChange={(v) => toggleOne(row.id, Boolean(v))}
+                                                    aria-label={`Centang paket ${row.nama_paket}`}
+                                                    checked={selectedRows.has(row.id)}
+                                                    onCheckedChange={(v) => toggleOne(row, Boolean(v))}
                                                 />
                                             </TableCell>
                                             <TableCell className="font-mono text-xs">{row.kode_paket}</TableCell>
@@ -675,37 +752,82 @@ export default function SpseSyncPage() {
                                 </TableBody>
                             </Table>
 
-                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pt-4">
-                                <p className="text-sm text-muted-foreground">
-                                    {pagination.total > 0
-                                        ? `Menampilkan ${staging.length} dari ${pagination.total} paket (tahun ${tahunAnggaran})`
-                                        : `Tidak ada paket untuk tahun ${tahunAnggaran}`}
-                                </p>
-                                {pagination.last_page > 1 && (
-                                    <div className="flex items-center gap-2">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => setPage((p) => Math.max(1, p - 1))}
-                                            disabled={page <= 1 || loading}
+                            <div className="flex flex-col gap-3 pt-4 lg:flex-row lg:items-center lg:justify-between">
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <p className="text-sm text-muted-foreground" aria-live="polite">
+                                        {pagination.total > 0
+                                            ? `Menampilkan ${range.dari}–${range.sampai} dari ${pagination.total} paket (tahun ${tahunAnggaran})`
+                                            : `Tidak ada paket untuk tahun ${tahunAnggaran}`}
+                                    </p>
+                                    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                                        Per halaman
+                                        <select
+                                            value={perPage}
+                                            onChange={(e) => {
+                                                setPerPage(Number(e.target.value));
+                                                setPage(1);
+                                            }}
+                                            className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground"
+                                            title="Jumlah paket per halaman"
                                         >
-                                            <ChevronLeft className="h-4 w-4 mr-1" />
-                                            Sebelumnya
-                                        </Button>
-                                        <span className="text-sm font-medium whitespace-nowrap">
-                                            Hal {pagination.current_page} / {pagination.last_page}
-                                        </span>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => setPage((p) => Math.min(pagination.last_page, p + 1))}
-                                            disabled={page >= pagination.last_page || loading}
-                                        >
-                                            Berikutnya
-                                            <ChevronRight className="h-4 w-4 ml-1" />
-                                        </Button>
-                                    </div>
-                                )}
+                                            {SPSE_STAGING_PER_PAGE_OPTIONS.map((option) => (
+                                                <option key={option} value={option}>
+                                                    {option}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                </div>
+                                <nav
+                                    className="flex flex-wrap items-center gap-1"
+                                    aria-label="Paginasi staging SPSE"
+                                >
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                                        disabled={page <= 1 || loading}
+                                    >
+                                        <ChevronLeft className="h-4 w-4 mr-1" />
+                                        Sebelumnya
+                                    </Button>
+                                    {spsePageNumbers(pagination.current_page, pagination.last_page).map(
+                                        (item, index) =>
+                                            item === 'ellipsis' ? (
+                                                <span
+                                                    key={`ellipsis-${index}`}
+                                                    className="px-1 text-sm text-muted-foreground"
+                                                    aria-hidden="true"
+                                                >
+                                                    …
+                                                </span>
+                                            ) : (
+                                                <Button
+                                                    key={item}
+                                                    variant={item === pagination.current_page ? 'default' : 'outline'}
+                                                    size="sm"
+                                                    className="min-w-9 px-2"
+                                                    aria-current={item === pagination.current_page ? 'page' : undefined}
+                                                    aria-label={`Halaman ${item}`}
+                                                    onClick={() => setPage(item)}
+                                                    disabled={loading}
+                                                >
+                                                    {item}
+                                                </Button>
+                                            ),
+                                    )}
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() =>
+                                            setPage((p) => Math.min(pagination.last_page, p + 1))
+                                        }
+                                        disabled={page >= pagination.last_page || loading}
+                                    >
+                                        Berikutnya
+                                        <ChevronRight className="h-4 w-4 ml-1" />
+                                    </Button>
+                                </nav>
                             </div>
                         </CardContent>
                     </Card>
@@ -775,6 +897,12 @@ export default function SpseSyncPage() {
                     row={importRow}
                     open={importOpen}
                     onOpenChange={setImportOpen}
+                />
+
+                <SpseBulkDocumentImportDialog
+                    rows={bulkRows}
+                    open={bulkOpen}
+                    onOpenChange={setBulkOpen}
                 />
             </div>
         </PageContainer>
