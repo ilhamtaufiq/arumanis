@@ -7,6 +7,7 @@ import {
     BookOpen,
     ChevronLeft,
     ChevronRight,
+    Eye,
     FolderOpen,
     RefreshCw,
     Save,
@@ -28,7 +29,10 @@ import {
     siapkanFileKonversi,
     ubahKePdf,
 } from '@/features/buku-kontrak/lib/convert-to-pdf'
+import { unduhBerkasJadiSumber } from '@/features/buku-kontrak/lib/muat-sumber'
 import { BerkasPdfPicker } from '@/features/buku-kontrak/components/BerkasPdfPicker'
+import { PreviewGabunganDialog } from '@/features/buku-kontrak/components/PreviewGabunganDialog'
+import { PreviewSusunOtomatis } from '@/features/buku-kontrak/components/PreviewSusunOtomatis'
 import {
     PekerjaanPicker,
     type PekerjaanTerpilih,
@@ -57,8 +61,9 @@ type Pilihan = { sumberId: string; halaman: number }
  * Buku Kontrak di arumanis+ (klasik /buku-kontrak) — khusus admin, sama
  * seperti route klasiknya (`requireAdmin`). Admin melihat seluruh bidang,
  * jadi pemilih pekerjaan tujuan tidak disaring bidang. Logika gabung PDF,
- * konversi berkas, thumbnail, dan kedua picker klasik dipakai ulang;
- * halaman ini hanya shell/desain plus di sekelilingnya.
+ * konversi berkas, thumbnail, susunan otomatis, preview gabungan, dan kedua
+ * picker klasik dipakai ulang; halaman ini hanya shell/desain plus di
+ * sekelilingnya.
  */
 export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
     useJudulPlus('arumanis+ — Buku Kontrak')
@@ -81,6 +86,20 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
     const [membaca, setMembaca] = useState(false)
     const [menyimpan, setMenyimpan] = useState(false)
     const [pickerOpen, setPickerOpen] = useState(false)
+    const [kategoriTidakAda, setKategoriTidakAda] = useState<string[]>([])
+    const [previewGabungan, setPreviewGabungan] = useState<{ url: string; halaman: number } | null>(null)
+    const [membuatPreview, setMembuatPreview] = useState(false)
+    // Id sumber hasil susunan otomatis, agar muat ulang hanya mengganti yang
+    // otomatis dan upload/pilihan manual tidak ikut terhapus.
+    const sumberOtomatisIds = useRef<Set<string>>(new Set())
+    const previewGabunganUrl = useRef<string | null>(null)
+
+    useEffect(
+        () => () => {
+            if (previewGabunganUrl.current) URL.revokeObjectURL(previewGabunganUrl.current)
+        },
+        [],
+    )
 
     useEffect(() => {
         if (belumDitugaskan || aktifDiminta === aktif) return
@@ -249,6 +268,45 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
         await tambahFile(files)
     }
 
+    /** Ganti pekerjaan: sumber otomatis pekerjaan lama dibuang, manual tetap. */
+    const handlePekerjaanChange = (baru: PekerjaanTerpilih) => {
+        if (pekerjaan && pekerjaan.id !== baru.id && sumberOtomatisIds.current.size > 0) {
+            const otomatis = sumberOtomatisIds.current
+            setSumber((s) => s.filter((x) => !otomatis.has(x.id)))
+            setDikecualikan((d) => new Set([...d].filter((k) => !otomatis.has(k.split(':')[0]))))
+            setDipilih((p) => (p && otomatis.has(p.sumberId) ? null : p))
+            sumberOtomatisIds.current = new Set()
+        }
+        setKategoriTidakAda([])
+        setPekerjaan(baru)
+    }
+
+    /**
+     * Muat berkas hasil susunan otomatis ke preview halaman, urut kategori.
+     * File bukan PDF diubah dulu ke PDF. Muat ulang mengganti sumber otomatis
+     * sebelumnya saja; bila semua gagal, preview lama dipertahankan.
+     */
+    const muatOtomatis = async (pilih: Berkas[]) => {
+        setMembaca(true)
+        try {
+            const baru = await unduhBerkasJadiSumber(pilih, (nama, alasan) =>
+                toast.error(`${nama} ${alasan}.`),
+            )
+            if (baru.length === 0) {
+                toast.error('Tidak ada berkas yang berhasil dimuat ke preview.')
+                return
+            }
+            const otomatisLama = sumberOtomatisIds.current
+            sumberOtomatisIds.current = new Set(baru.map((s) => s.id))
+            setSumber((s) => [...baru, ...s.filter((x) => !otomatisLama.has(x.id))])
+            setDikecualikan((d) => new Set([...d].filter((k) => !otomatisLama.has(k.split(':')[0]))))
+            setDipilih({ sumberId: baru[0].id, halaman: 0 })
+            toast.success(`${baru.length} berkas dimuat ke preview sesuai urutan buku kontrak.`)
+        } finally {
+            setMembaca(false)
+        }
+    }
+
     const pindah = (index: number, arah: -1 | 1) =>
         setSumber((s) => {
             const j = index + arah
@@ -273,18 +331,50 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
             return n
         })
 
-    const handleSimpan = async () => {
-        if (!pekerjaan) {
-            toast.error('Pilih pekerjaan tujuan dulu.')
-            return
-        }
+    /** Halaman yang ikut digabung, sesuai urutan sumber saat ini. */
+    const pilihanTerpilih = (): { pilihan: PilihanHalaman[]; total: number } => {
         const pilihan: PilihanHalaman[] = sumber.map((s) => ({
             sumberId: s.id,
             halaman: Array.from({ length: s.jumlahHalaman }, (_, h) => h).filter(
                 (h) => !dikecualikan.has(kunciHalaman(s.id, h)),
             ),
         }))
-        const total = pilihan.reduce((a, g) => a + g.halaman.length, 0)
+        return { pilihan, total: pilihan.reduce((a, g) => a + g.halaman.length, 0) }
+    }
+
+    /** Gabungkan jadi satu PDF dan tampilkan dulu, belum disimpan ke berkas. */
+    const buatPreviewGabungan = async () => {
+        const { pilihan, total } = pilihanTerpilih()
+        if (total === 0) {
+            toast.error('Tidak ada halaman yang dipilih.')
+            return
+        }
+        setMembuatPreview(true)
+        try {
+            const bytes = await gabungkanPdf(sumber, pilihan)
+            if (previewGabunganUrl.current) URL.revokeObjectURL(previewGabunganUrl.current)
+            const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }))
+            previewGabunganUrl.current = url
+            setPreviewGabungan({ url, halaman: total })
+        } catch (error) {
+            toast.error(getApiErrorMessage(error, 'Gagal membuat preview buku kontrak'))
+        } finally {
+            setMembuatPreview(false)
+        }
+    }
+
+    const tutupPreviewGabungan = () => {
+        if (previewGabunganUrl.current) URL.revokeObjectURL(previewGabunganUrl.current)
+        previewGabunganUrl.current = null
+        setPreviewGabungan(null)
+    }
+
+    const handleSimpan = async () => {
+        if (!pekerjaan) {
+            toast.error('Pilih pekerjaan tujuan dulu.')
+            return
+        }
+        const { pilihan, total } = pilihanTerpilih()
         if (total === 0) {
             toast.error('Tidak ada halaman yang dipilih.')
             return
@@ -310,7 +400,11 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
             fd.append('file', file)
             await createBerkas(fd)
             await queryClient.invalidateQueries({ queryKey: ['berkas'] })
-            toast.success(`Buku kontrak (${total} halaman) disimpan di berkas pekerjaan.`)
+            toast.success(
+                kategoriTidakAda.length > 0
+                    ? `Buku kontrak (${total} halaman) disimpan di berkas pekerjaan. Belum ada: ${kategoriTidakAda.join(', ')}.`
+                    : `Buku kontrak (${total} halaman) disimpan di berkas pekerjaan.`,
+            )
         } catch (error) {
             toast.error(getApiErrorMessage(error, 'Gagal menyimpan buku kontrak'))
         } finally {
@@ -345,8 +439,9 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                         <BookOpen size={24} aria-hidden='true' /> Buku Kontrak
                     </h1>
                     <p>
-                        Tambahkan beberapa berkas, atur urutan dan halaman, lalu simpan hasil
-                        gabungannya sebagai berkas pekerjaan. Khusus admin, seluruh bidang.
+                        Pilih pekerjaan, berkasnya dicari otomatis sesuai urutan buku kontrak untuk
+                        di-preview, lalu digabung jadi satu PDF dan disimpan sebagai berkas pekerjaan.
+                        Khusus admin, seluruh bidang.
                     </p>
                 </div>
             </header>
@@ -358,7 +453,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                         <p>Buku kontrak hasil gabungan disimpan ke berkas pekerjaan ini.</p>
                     </div>
                 </div>
-                <PekerjaanPicker value={pekerjaan} onChange={setPekerjaan} />
+                <PekerjaanPicker value={pekerjaan} onChange={handlePekerjaanChange} />
                 <div className='plus-aksi-bawah' style={{ marginTop: 16 }}>
                     <button
                         type='button'
@@ -403,12 +498,24 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                 </div>
             </section>
 
+            {pekerjaan ? (
+                <section className='plus-card' aria-label='Susunan otomatis buku kontrak'>
+                    <PreviewSusunOtomatis
+                        key={pekerjaan.id}
+                        pekerjaanId={pekerjaan.id}
+                        memuatPreview={membaca}
+                        onMuat={(pilih) => void muatOtomatis(pilih)}
+                        onTidakAda={setKategoriTidakAda}
+                    />
+                </section>
+            ) : null}
+
             <section className='plus-card' aria-label='Susun halaman buku kontrak'>
                 {sumber.length === 0 ? (
                     <div className='plus-empty'>
                         <p>
-                            Belum ada berkas. Upload file atau pilih dari berkas pekerjaan untuk
-                            mulai.
+                            Belum ada berkas di preview. Muat dari preview susunan di atas, upload
+                            file, atau pilih dari berkas pekerjaan untuk mulai.
                         </p>
                     </div>
                 ) : (
@@ -604,6 +711,19 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                 <div className='plus-form-aksi' style={{ marginTop: 16 }}>
                     <button
                         type='button'
+                        className='plus-btn'
+                        onClick={() => void buatPreviewGabungan()}
+                        disabled={membuatPreview || sumber.length === 0}
+                    >
+                        {membuatPreview ? (
+                            <RefreshCw size={15} className='plus-putar' aria-hidden='true' />
+                        ) : (
+                            <Eye size={15} aria-hidden='true' />
+                        )}
+                        Preview hasil gabungan
+                    </button>
+                    <button
+                        type='button'
                         className='plus-btn plus-btn-primary'
                         onClick={() => void handleSimpan()}
                         disabled={menyimpan || sumber.length === 0}
@@ -623,6 +743,12 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                 onOpenChange={setPickerOpen}
                 pekerjaanId={pekerjaan?.id ?? null}
                 onPilih={(pilih) => void ambilDariBerkas(pilih)}
+            />
+
+            <PreviewGabunganDialog
+                url={previewGabungan?.url ?? null}
+                jumlahHalaman={previewGabungan?.halaman ?? 0}
+                onTutup={tutupPreviewGabungan}
             />
         </PlusShell>
     )

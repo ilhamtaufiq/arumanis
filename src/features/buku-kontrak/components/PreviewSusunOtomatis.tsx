@@ -1,0 +1,191 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { BookOpenCheck, Loader2, RefreshCw } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { getBerkasList } from '@/features/berkas/api'
+import type { Berkas } from '@/features/berkas/types'
+import { ekstensiNama, namaUntukKonversi } from '../lib/convert-to-pdf'
+import { namaBerkas, susunOtomatis } from '../lib/susun-otomatis'
+
+type Props = {
+    pekerjaanId: number
+    /** Sedang mengunduh/mengubah berkas terpilih ke preview halaman. */
+    memuatPreview: boolean
+    /** Berkas tercentang, sudah urut kategori Cover sampai Uji Kualitas. */
+    onMuat: (berkas: Berkas[]) => void
+    /** Label kategori yang tidak ada berkasnya, untuk keterangan saat simpan. */
+    onTidakAda?: (tidakAda: string[]) => void
+    className?: string
+}
+
+/** Berkas yang formatnya diketahui bukan PDF akan diubah dulu saat dimuat. */
+function akanDiubahKePdf(berkas: Berkas): boolean {
+    const ext = ekstensiNama(namaUntukKonversi(namaBerkas(berkas), berkas.mime_type, berkas.file_name))
+    return ext !== '' && ext !== 'pdf'
+}
+
+/**
+ * Preview susunan buku kontrak: berkas pekerjaan dicari otomatis sesuai
+ * urutan Cover, SPK, Nego, SPSE, Penawaran, Gambar, NPHD, Suket Desa,
+ * Uji Kualitas. Keterangan tiap kategori ada atau tidak ada, file bisa
+ * dicentang/dilepas, lalu dimuat ke preview halaman untuk digabung jadi
+ * satu PDF. Pasang dengan `key={pekerjaanId}` agar pilihan reset saat
+ * pekerjaan berganti.
+ */
+export function PreviewSusunOtomatis({ pekerjaanId, memuatPreview, onMuat, onTidakAda, className }: Props) {
+    const [terpilih, setTerpilih] = useState<Set<number> | null>(null)
+
+    const { data: berkasList, isLoading, isError, refetch, isFetching } = useQuery({
+        queryKey: ['buku-kontrak', 'susun-otomatis', pekerjaanId],
+        queryFn: async () => {
+            // Ambil semua halaman berkas pekerjaan, bukan hanya halaman pertama.
+            const semua: Berkas[] = []
+            let page = 1
+            let lastPage = 1
+            do {
+                const res = await getBerkasList({ pekerjaan_id: pekerjaanId, page, per_page: 100 })
+                semua.push(...res.data)
+                lastPage = res.meta?.last_page ?? page
+                page += 1
+            } while (page <= lastPage)
+            return semua
+        },
+    })
+
+    const susunan = useMemo(() => (berkasList ? susunOtomatis(berkasList) : null), [berkasList])
+
+    // Default semua berkas hasil susunan tercentang.
+    useEffect(() => {
+        if (susunan && terpilih === null) {
+            setTerpilih(new Set(susunan.kategori.flatMap((k) => k.berkas.map((b) => b.id))))
+        }
+    }, [susunan, terpilih])
+
+    const onTidakAdaRef = useRef(onTidakAda)
+    onTidakAdaRef.current = onTidakAda
+    useEffect(() => {
+        onTidakAdaRef.current?.(susunan?.tidakAda ?? [])
+    }, [susunan])
+
+    const toggle = (id: number) =>
+        setTerpilih((s) => {
+            const n = new Set(
+                s ?? susunan?.kategori.flatMap((k) => k.berkas.map((b) => b.id)) ?? [],
+            )
+            if (n.has(id)) n.delete(id)
+            else n.add(id)
+            return n
+        })
+
+    // Sebelum pilihan awal terpasang, semua berkas dianggap tercentang.
+    const berkasTerpilih = susunan
+        ? susunan.kategori.flatMap((k) => k.berkas.filter((b) => terpilih === null || terpilih.has(b.id)))
+        : []
+
+    return (
+        <section className={className} aria-label="Preview susunan buku kontrak">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                    <h2 className="flex items-center gap-2 text-base font-semibold">
+                        <BookOpenCheck className="h-5 w-5 text-primary" />
+                        Preview susunan buku kontrak
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                        Berkas pekerjaan dicari otomatis sesuai urutan Cover, SPK, Nego, SPSE, Penawaran, Gambar,
+                        NPHD, Suket Desa, Uji Kualitas. File yang bukan PDF akan diubah dulu ke PDF.
+                    </p>
+                </div>
+                {susunan ? (
+                    <Badge variant={susunan.tidakAda.length === 0 ? 'default' : 'secondary'}>
+                        {susunan.lengkap} dari {susunan.totalKategori} kategori lengkap
+                    </Badge>
+                ) : null}
+            </div>
+
+            {isLoading ? (
+                <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" /> Mencari berkas pekerjaan...
+                </div>
+            ) : isError ? (
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <p className="text-sm text-destructive">Gagal memuat berkas pekerjaan.</p>
+                    <Button variant="outline" size="sm" onClick={() => void refetch()} disabled={isFetching}>
+                        <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+                        Coba lagi
+                    </Button>
+                </div>
+            ) : susunan ? (
+                <>
+                    {susunan.tidakAda.length > 0 ? (
+                        <p className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+                            Belum ada: {susunan.tidakAda.join(', ')}. Buku kontrak tetap bisa dibuat dan disimpan
+                            tanpa kategori tersebut.
+                        </p>
+                    ) : null}
+
+                    <ol className="mt-4 space-y-2">
+                        {susunan.kategori.map((kategori, index) => (
+                            <li key={kategori.kunci} className="rounded-md border px-3 py-2">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="text-sm font-medium">
+                                        {index + 1}. {kategori.label}
+                                    </span>
+                                    {kategori.ada ? (
+                                        <Badge variant="outline">Ada · {kategori.berkas.length} berkas</Badge>
+                                    ) : (
+                                        <Badge variant="destructive">Tidak ada</Badge>
+                                    )}
+                                </div>
+                                {kategori.ada ? (
+                                    <ul className="mt-2 space-y-1">
+                                        {kategori.berkas.map((berkas) => (
+                                            <li key={berkas.id}>
+                                                <label className="flex cursor-pointer items-start gap-2 text-sm">
+                                                    <input
+                                                        type="checkbox"
+                                                        className="mt-1"
+                                                        checked={terpilih === null || terpilih.has(berkas.id)}
+                                                        onChange={() => toggle(berkas.id)}
+                                                        aria-label={`Sertakan ${namaBerkas(berkas)}`}
+                                                    />
+                                                    <span className="min-w-0">
+                                                        <span className="block break-all">{namaBerkas(berkas)}</span>
+                                                        <span className="block text-xs text-muted-foreground">
+                                                            {berkas.jenis_dokumen}
+                                                            {berkas.mirror ? ' · dari kontrak' : ''}
+                                                            {akanDiubahKePdf(berkas) ? ' · akan diubah ke PDF' : ''}
+                                                        </span>
+                                                    </span>
+                                                </label>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                        Tidak ditemukan di berkas pekerjaan.
+                                    </p>
+                                )}
+                            </li>
+                        ))}
+                    </ol>
+
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                        <Button
+                            onClick={() => onMuat(berkasTerpilih)}
+                            disabled={memuatPreview || berkasTerpilih.length === 0}
+                            className="gap-2"
+                        >
+                            {memuatPreview ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                            Muat ke preview ({berkasTerpilih.length} berkas)
+                        </Button>
+                        <span className="text-sm text-muted-foreground">
+                            Sesudah dimuat, halaman bisa diatur urutannya, dikeluarkan, lalu di-preview hasil
+                            gabungannya atau langsung disimpan ke berkas.
+                        </span>
+                    </div>
+                </>
+            ) : null}
+        </section>
+    )
+}
