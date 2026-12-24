@@ -1,5 +1,5 @@
 /**
- * Analisis repo legacy sebagai bukti baseline efisiensi (pra-Arumanis terpadu).
+ * Analisis repo legacy sebagai bukti baseline efisiensi (pra-arumanis terpadu).
  *
  * Sumber publik:
  *   - https://github.com/ilhamtaufiq/amspro  (AMS Pro — manajemen proyek AMS)
@@ -159,7 +159,7 @@ function gitMeta(repoDir) {
 }
 
 function arumanisCapabilities() {
-    // Fitur yang ada di Arumanis (apiamis + bun) — pembanding sesudah unifikasi
+    // Fitur yang ada di arumanis (apiamis + bun) — pembanding sesudah unifikasi
     return {
         pekerjaan_kontrak: true,
         progress_fisik: true,
@@ -221,7 +221,7 @@ function buildProcessBaseline(repos) {
     const amspro = repos.find((r) => r.id === 'amspro')
     const aru = arumanisCapabilities()
 
-    // Fitur yang HANYA ada di Arumanis (gap legacy)
+    // Fitur yang HANYA ada di arumanis (gap legacy)
     const keys = Object.keys(aru)
     const gaps = keys.filter((k) => {
         const inLegacy =
@@ -238,7 +238,7 @@ function buildProcessBaseline(repos) {
                 ? `${amspro.git.first_commit} s.d. ${amspro.git.last_commit}`
                 : '2024-05 s.d. 2025-11',
             catatan_2024:
-                'amspro aktif sejak Mei 2024 (selaras masa uji coba/penerapan awal Arumanis); sandb adalah silo sanitasi 2022 yang membuktikan fragmentasi multi-aplikasi.',
+                'amspro aktif sejak Mei 2024 (selaras masa uji coba/penerapan awal arumanis); sandb adalah silo sanitasi 2022 yang membuktikan fragmentasi multi-aplikasi.',
         },
         fragmentasi: {
             jumlah_aplikasi_legacy: 2,
@@ -291,13 +291,13 @@ function main() {
     const result = {
         generatedAt: new Date().toISOString(),
         purpose:
-            'Bukti baseline efisiensi 2022–2025 dari artefak kode publik (legacy), melengkapi pengukuran live Arumanis.',
+            'Bukti baseline efisiensi 2022–2025 dari artefak kode publik (legacy), melengkapi pengukuran live arumanis.',
         sources: REPOS.map((r) => ({ id: r.id, url: r.url, role: r.role })),
         repos: analyzed,
         process_baseline: processBaseline,
         how_to_cite: {
             proposal:
-                'Baseline “sebelum” didukung artefak repositori publik AMS Pro dan Database Sanitasi yang membuktikan fragmentasi multi-aplikasi sebelum unifikasi Arumanis; waktu rekap 5–10 HK dihitung dari rekonstruksi langkah lintas sistem tersebut.',
+                'Baseline “sebelum” didukung artefak repositori publik AMS Pro dan Database Sanitasi yang membuktikan fragmentasi multi-aplikasi sebelum unifikasi arumanis; waktu rekap 5–10 HK dihitung dari rekonstruksi langkah lintas sistem tersebut.',
             monev:
                 'Lampiran bukti: docs/baseline-legacy-repos.json; repo https://github.com/ilhamtaufiq/amspro dan https://github.com/ilhamtaufiq/sandb.',
         },
@@ -310,7 +310,7 @@ function main() {
         '| rekap HK',
         processBaseline.estimasi_waktu_rekap_dari_bukti_arsitektur.midpoint,
     )
-    console.log('Gaps (hanya Arumanis):', processBaseline.fitur_hanya_di_arumanis.join(', '))
+    console.log('Gaps (hanya arumanis):', processBaseline.fitur_hanya_di_arumanis.join(', '))
     for (const r of analyzed) {
         console.log(
             `- ${r.id}: local=${r.available_local}`,

@@ -483,7 +483,7 @@ app.all('/bff/sipd/*', async (c) => {
   } catch (error) {
     console.error('[BFF] Unhandled SIPD route error:', error)
     return c.json({
-      message: 'Proxy SIPD gagal di server Arumanis.',
+      message: 'Proxy SIPD gagal di server arumanis.',
       code: 'SIPD_PROXY_FAILED',
     }, 502)
   }
@@ -690,7 +690,7 @@ Bun.serve({
   },
 })
 
-console.log(`Arumanis server running on http://${HOST}:${PORT}`)
+console.log(`arumanis server running on http://${HOST}:${PORT}`)
 
 async function handleLogin(c: Context) {
   try {

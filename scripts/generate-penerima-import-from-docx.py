@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Arumanis penerima import Excel + foto ZIP from a Word recipient list."""
+"""Generate arumanis penerima import Excel + foto ZIP from a Word recipient list."""
 
 from __future__ import annotations
 
@@ -197,7 +197,7 @@ def build_workbook(rows: list[dict], source_name: str) -> Workbook:
     guide.append([f"IMPORT PENERIMA — {source_name}"])
     guide.append([""])
     guide.append(["File ini dibuat otomatis dari dokumen Word."])
-    guide.append(["Saat import di Arumanis, pilih komponen/output pekerjaan yang sesuai."])
+    guide.append(["Saat import di arumanis, pilih komponen/output pekerjaan yang sesuai."])
     guide.append(["Kosongkan atau abaikan komponen_id di sheet Info jika tidak cocok."])
     guide.append([f"Total penerima: {len(rows)}"])
     guide.append([f"Baris dengan foto 0%: {sum(1 for row in rows if row['media_targets'])}"])

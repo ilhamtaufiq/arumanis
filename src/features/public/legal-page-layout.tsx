@@ -4,7 +4,7 @@ import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { LocaleToggle } from './components/locale-toggle'
 import { usePublicLocale } from './i18n/use-public-locale'
 
-export const LEGAL_UPDATED_AT = '25 Juni 2026'
+export const LEGAL_UPDATED_AT = '24 Desember 2026'
 export const INNOVATION_DOC_UPDATED_AT = '29 Juni 2026'
 export const INNOVATION_DOC_VERSION_LATAR_BELAKANG = '1.2'
 export const INNOVATION_DOC_VERSION_TUJUAN = '1.1'
@@ -67,14 +67,14 @@ export function LegalPageLayout({
                     <div className='flex min-w-0 items-center gap-2.5'>
                         <img
                             src={finalLogo}
-                            alt={appName || 'Arumanis'}
+                            alt={appName || 'arumanis'}
                             className='h-9 w-9 shrink-0'
                             loading='eager'
                             decoding='async'
                         />
                         <div className='min-w-0 text-right sm:text-left'>
                             <p className='truncate text-xs font-semibold uppercase tracking-[0.14em]'>
-                                {appName || 'Arumanis'}
+                                {appName || 'arumanis'}
                             </p>
                             <p className='truncate text-[10px] font-medium text-muted-foreground'>
                                 {legalCopy.subtitle}

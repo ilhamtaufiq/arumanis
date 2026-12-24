@@ -95,9 +95,9 @@ export type LandingV2Copy = {
 
 const id: LandingV2Copy = {
   seo: {
-    title: 'Arumanis Cianjur | Air Minum dan Sanitasi',
+    title: 'arumanis Cianjur | Air Minum dan Sanitasi',
     description:
-      'Arumanis adalah project kolektif dengan sumber terbuka untuk air minum dan sanitasi Kabupaten Cianjur, dan bukan kanal resmi pemerintah daerah.',
+      'arumanis adalah project kolektif dengan sumber terbuka untuk air minum dan sanitasi Kabupaten Cianjur, dan bukan kanal resmi pemerintah daerah.',
   },
   features: {
     eyebrow: 'Layanan utama',
@@ -133,7 +133,7 @@ const id: LandingV2Copy = {
       {
         title: 'Aplikasi Pengawasan Lapangan',
         description:
-          'Aplikasi untuk pengawas lapangan memantau paket pekerjaan yang ditugaskan — progres mingguan, foto dokumentasi ber-GPS pada milestone 0% sampai 100%, penerima manfaat, berkas, dan tiket — terhubung satu akun dengan Arumanis.',
+          'Aplikasi untuk pengawas lapangan memantau paket pekerjaan yang ditugaskan — progres mingguan, foto dokumentasi ber-GPS pada milestone 0% sampai 100%, penerima manfaat, berkas, dan tiket — terhubung satu akun dengan arumanis.',
         linkLabel: 'Buka Pengawasan',
       },
       {
@@ -173,7 +173,7 @@ const id: LandingV2Copy = {
         result: 'Capaian terukur',
       },
     ],
-    process: 'proses Arumanis',
+    process: 'proses arumanis',
     active: 'Alur aktif dan terpantau',
   },
   infrastructure: {
@@ -183,7 +183,7 @@ const id: LandingV2Copy = {
     description:
       'Satu portal untuk menghubungkan data program air minum dan sanitasi Kabupaten Cianjur dari perencanaan hingga pengawasan lapangan.',
     stats: ['Kecamatan', 'Satu data terpadu', 'Pemantauan program'],
-    network: 'Jaringan data Arumanis',
+    network: 'Jaringan data arumanis',
     allConnected: 'Semua modul terhubung',
     locations: [
       { city: 'Kabupaten Cianjur', region: 'Jawa Barat', status: 'Aktif' },
@@ -232,7 +232,7 @@ const id: LandingV2Copy = {
     title: 'Kepercayaan',
     titleLine2: 'tidak bisa ditawar.',
     description:
-      'Akuntabilitas bukan pilihan. Arumanis dibangun untuk mendukung perencanaan layanan air minum dan sanitasi yang aman, transparan, dan berkelanjutan.',
+      'Akuntabilitas bukan pilihan. arumanis dibangun untuk mendukung perencanaan layanan air minum dan sanitasi yang aman, transparan, dan berkelanjutan.',
     features: [
       {
         title: 'Akses berbasis peran',
@@ -256,7 +256,7 @@ const id: LandingV2Copy = {
     label: 'Kata mereka',
     items: [
       {
-        quote: 'Arumanis mempertemukan pemerintah dan masyarakat untuk mempercepat layanan air minum dan sanitasi.',
+        quote: 'arumanis mempertemukan pemerintah dan masyarakat untuk mempercepat layanan air minum dan sanitasi.',
         author: 'Bidang Air Minum',
         role: 'Pengelola program',
         company: 'Kab. Cianjur',
@@ -273,7 +273,7 @@ const id: LandingV2Copy = {
         quote: 'Progres lapangan, foto, dan berkas kini terdokumentasi rapi dalam satu alur kerja.',
         author: 'Pengawas Lapangan',
         role: 'Pelaksana kegiatan',
-        company: 'Arumanis',
+        company: 'arumanis',
         metric: 'Dokumentasi terkendali',
       },
       {
@@ -308,14 +308,14 @@ const id: LandingV2Copy = {
     titleLine2: 'layanan Cianjur?',
     description:
       'Mari berkolaborasi mempercepat layanan air minum dan sanitasi. Sampaikan aspirasi dan kebutuhan wilayah Anda.',
-    open: 'Buka Arumanis',
+    open: 'Buka arumanis',
     info: 'Lihat informasi program',
     note: 'Platform informasi dan pengendalian layanan air minum serta sanitasi Kabupaten Cianjur',
   },
   footer: {
     tagline: 'Platform kolaborasi untuk layanan air minum dan sanitasi yang layak bagi masyarakat Cianjur.',
     columns: [
-      { title: 'Arumanis', links: ['Layanan', 'Cara kerja', 'Publikasi', 'Capaian SPM', 'Podcast'] },
+      { title: 'arumanis', links: ['Layanan', 'Cara kerja', 'Publikasi', 'Capaian SPM', 'Podcast'] },
       { title: 'Kolaborasi', links: ['Informasi layanan', 'Masuk portal', 'Program'] },
       {
         title: 'Pemerintah Kabupaten Cianjur',
@@ -323,21 +323,21 @@ const id: LandingV2Copy = {
       },
       { title: 'Kebijakan', links: ['Privasi data', 'Ketentuan layanan', 'Transparansi'] },
     ],
-    copyright: '2026 Arumanis Cianjur. Hak cipta dilindungi.',
+    copyright: '2026 arumanis Cianjur. Hak cipta dilindungi.',
     status: 'Portal layanan air minum & sanitasi',
     disclaimer:
-      'Arumanis adalah project kolektif dengan sumber terbuka untuk mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur, dan bukan kanal resmi Pemerintah Kabupaten Cianjur. Data yang ditampilkan mengacu pada instansi terkait dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan instansi tersebut. Permintaan informasi publik diajukan melalui PPID Kabupaten Cianjur (ppid.cianjurkab.go.id), sedangkan dataset yang telah diterbitkan untuk publik tersedia melalui Open Data Kabupaten Cianjur (opendata.cianjurkab.go.id).',
+      'arumanis adalah project kolektif dengan sumber terbuka untuk mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur, dan bukan kanal resmi Pemerintah Kabupaten Cianjur. Data yang ditampilkan mengacu pada instansi terkait dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan instansi tersebut. Data yang belum diterbitkan untuk publik tidak diperkenankan disebarluaskan tanpa izin instansi terkait. Permintaan informasi publik diajukan melalui PPID Kabupaten Cianjur (ppid.cianjurkab.go.id), sedangkan dataset yang telah diterbitkan untuk publik tersedia melalui Open Data Kabupaten Cianjur (opendata.cianjurkab.go.id).',
     atribusiData:
       'Peta dasar, batas wilayah, dan data elevasi pada ekosistem arumanis bersumber dari Ina-Geoportal, Badan Informasi Geospasial (BIG).',
-    logoAlt: 'Logo Arumanis',
+    logoAlt: 'Logo arumanis',
   },
 }
 
 const en: LandingV2Copy = {
   seo: {
-    title: 'Arumanis Cianjur | Drinking Water and Sanitation',
+    title: 'arumanis Cianjur | Drinking Water and Sanitation',
     description:
-      'Arumanis is a collective open-source project for drinking water and sanitation in Cianjur Regency, and is not an official channel of the regional government.',
+      'arumanis is a collective open-source project for drinking water and sanitation in Cianjur Regency, and is not an official channel of the regional government.',
   },
   features: {
     eyebrow: 'Core services',
@@ -373,7 +373,7 @@ const en: LandingV2Copy = {
       {
         title: 'Field Supervision App',
         description:
-          'An app for field supervisors to monitor their assigned work packages — weekly progress, GPS-tagged photo documentation at 0% to 100% milestones, beneficiaries, files, and tickets — connected to Arumanis with a single account.',
+          'An app for field supervisors to monitor their assigned work packages — weekly progress, GPS-tagged photo documentation at 0% to 100% milestones, beneficiaries, files, and tickets — connected to arumanis with a single account.',
         linkLabel: 'Open Supervision',
       },
       {
@@ -413,7 +413,7 @@ const en: LandingV2Copy = {
         result: 'Measured achievements',
       },
     ],
-    process: 'Arumanis process',
+    process: 'arumanis process',
     active: 'Flow active and monitored',
   },
   infrastructure: {
@@ -423,7 +423,7 @@ const en: LandingV2Copy = {
     description:
       'One portal connecting Cianjur Regency drinking water and sanitation program data, from planning to field supervision.',
     stats: ['Districts', 'One unified dataset', 'Program monitoring'],
-    network: 'Arumanis data network',
+    network: 'arumanis data network',
     allConnected: 'All modules connected',
     locations: [
       { city: 'Cianjur Regency', region: 'West Java', status: 'Active' },
@@ -472,7 +472,7 @@ const en: LandingV2Copy = {
     title: 'Trust',
     titleLine2: 'is non-negotiable.',
     description:
-      'Accountability is not optional. Arumanis is built to support safe, transparent, and sustainable planning of drinking water and sanitation services.',
+      'Accountability is not optional. arumanis is built to support safe, transparent, and sustainable planning of drinking water and sanitation services.',
     features: [
       {
         title: 'Role-based access',
@@ -496,7 +496,7 @@ const en: LandingV2Copy = {
     label: 'What they say',
     items: [
       {
-        quote: 'Arumanis brings government and communities together to speed up drinking water and sanitation services.',
+        quote: 'arumanis brings government and communities together to speed up drinking water and sanitation services.',
         author: 'Drinking Water Division',
         role: 'Program manager',
         company: 'Cianjur Regency',
@@ -513,7 +513,7 @@ const en: LandingV2Copy = {
         quote: 'Field progress, photos, and documents are now neatly documented in a single workflow.',
         author: 'Field Supervisor',
         role: 'Activity implementer',
-        company: 'Arumanis',
+        company: 'arumanis',
         metric: 'Controlled documentation',
       },
       {
@@ -548,14 +548,14 @@ const en: LandingV2Copy = {
     titleLine2: 'Cianjur’s services?',
     description:
       'Let’s collaborate to accelerate drinking water and sanitation services. Share your voice and your area’s needs.',
-    open: 'Open Arumanis',
+    open: 'Open arumanis',
     info: 'View program information',
     note: 'Information and control platform for drinking water and sanitation services in Cianjur Regency',
   },
   footer: {
     tagline: 'A collaboration platform for decent drinking water and sanitation services for the people of Cianjur.',
     columns: [
-      { title: 'Arumanis', links: ['Services', 'How it works', 'Publications', 'SPM achievements', 'Podcast'] },
+      { title: 'arumanis', links: ['Services', 'How it works', 'Publications', 'SPM achievements', 'Podcast'] },
       { title: 'Collaboration', links: ['Service information', 'Sign in to portal', 'Programs'] },
       {
         title: 'Cianjur Regency Government',
@@ -563,13 +563,13 @@ const en: LandingV2Copy = {
       },
       { title: 'Policy', links: ['Data privacy', 'Terms of service', 'Transparency'] },
     ],
-    copyright: '2026 Arumanis Cianjur. All rights reserved.',
+    copyright: '2026 arumanis Cianjur. All rights reserved.',
     status: 'Drinking water & sanitation service portal',
     disclaimer:
-      'Arumanis is a collective open-source project supporting drinking water and sanitation monitoring in Cianjur Regency, and is not an official channel of the Cianjur Regency Government. The data shown refers to the relevant agencies and may only be used in accordance with their authority, permission, and purposes. Public information requests are submitted through PPID Kabupaten Cianjur (ppid.cianjurkab.go.id), while datasets published for the public are available through Open Data Kabupaten Cianjur (opendata.cianjurkab.go.id).',
+      'arumanis is a collective open-source project supporting drinking water and sanitation monitoring in Cianjur Regency, and is not an official channel of the Cianjur Regency Government. The data shown refers to the relevant agencies and may only be used in accordance with their authority, permission, and purposes. Data that has not been published for the public may not be disseminated without permission from the relevant agency. Public information requests are submitted through PPID Kabupaten Cianjur (ppid.cianjurkab.go.id), while datasets published for the public are available through Open Data Kabupaten Cianjur (opendata.cianjurkab.go.id).',
     atribusiData:
       'Basemaps, administrative boundaries, and elevation data in the arumanis ecosystem are sourced from Ina-Geoportal, the Geospatial Information Agency (BIG) of Indonesia.',
-    logoAlt: 'Arumanis logo',
+    logoAlt: 'arumanis logo',
   },
 }
 

@@ -30,7 +30,7 @@ function CapaianSpmRoute() {
     const parsedSector = parseSpmSector(sector)
 
     usePageSeo({
-        title: `Capaian SPM ${parsedSector === 'sanitasi' ? 'Sanitasi' : 'Air Minum'} — Arumanis Cianjur`,
+        title: `Capaian SPM ${parsedSector === 'sanitasi' ? 'Sanitasi' : 'Air Minum'} — arumanis Cianjur`,
         description: `Data capaian SPM indikator ${parsedSector === 'sanitasi' ? 'sanitasi' : 'air minum'} per desa/kecamatan di Kabupaten Cianjur.`,
         url: typeof window !== 'undefined' ? `${window.location.origin}/capaian-spm` : undefined,
     })

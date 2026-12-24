@@ -183,7 +183,7 @@ export function PlusKontrakDetail({
                 <span className='pd-mono'>Kontrak #{k.id}</span>
                 <span className='pd-actions'>
                     <a className='plus-btn' href={`/kontrak/${k.id}`}>
-                        Buka di Arumanis klasik <ExternalLink size={14} aria-hidden='true' />
+                        Buka di arumanis klasik <ExternalLink size={14} aria-hidden='true' />
                     </a>
                 </span>
             </nav>
@@ -449,7 +449,7 @@ export function PlusKontrakDetail({
                         <div className='plus-empty'>Data penyedia tidak tersedia.</div>
                     )}
                     <p className='plus-footnote'>
-                        Pengelolaan kontrak (edit, cetak SPK, addendum baru) tetap di Arumanis klasik;
+                        Pengelolaan kontrak (edit, cetak SPK, addendum baru) tetap di arumanis klasik;
                         halaman ini untuk membaca dan memantau.
                     </p>
                 </div>

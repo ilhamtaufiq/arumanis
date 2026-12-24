@@ -37,7 +37,7 @@ const SCREENSHOTS = [
     { file: 'pengawas-foto.png', caption: 'Gambar 14. Panel Pengawasan — Tab Foto (slot 0%–100% ber-GPS)' },
     { file: 'pengawas-buat-laporan.png', caption: 'Gambar 15. Panel Pengawasan — Buat Laporan mingguan' },
     { file: 'pengawas-tiket.png', caption: 'Gambar 16. Panel Pengawasan — Tiket kendala lapangan' },
-    { file: 'tiket.png', caption: 'Gambar 17. Tiket & Laporan Arumanis Utama — /tiket' },
+    { file: 'tiket.png', caption: 'Gambar 17. Tiket & Laporan arumanis Utama — /tiket' },
     { file: 'users.png', caption: 'Gambar 18. Manajemen User & tombol Impersonate — /users (admin)' },
 ]
 
@@ -182,7 +182,7 @@ const doc = new Document({
                             alignment: AlignmentType.CENTER,
                             children: [
                                 new TextRun({
-                                    text: 'Petunjuk Teknis Aplikasi Arumanis — Halaman ',
+                                    text: 'Petunjuk Teknis Aplikasi arumanis — Halaman ',
                                     size: 18,
                                 }),
                                 new TextRun({ children: [PageNumber.CURRENT], size: 18 }),
@@ -202,7 +202,7 @@ const doc = new Document({
                 new Paragraph({
                     alignment: AlignmentType.CENTER,
                     spacing: { after: 120 },
-                    children: [new TextRun({ text: 'APLIKASI ARUMANIS', bold: true, size: 38 })],
+                    children: [new TextRun({ text: 'APLIKASI arumanis', bold: true, size: 38 })],
                 }),
                 new Paragraph({
                     alignment: AlignmentType.CENTER,
@@ -236,10 +236,10 @@ const doc = new Document({
                 h1('BAB I  PENDAHULUAN'),
                 h2('1.1  Tentang Aplikasi'),
                 p(
-                    'ARUMANIS (Air Minum & Sanitasi Cianjur) adalah sistem informasi manajemen program air minum dan sanitasi untuk Kabupaten Cianjur. Aplikasi digunakan untuk perencanaan kegiatan, pelaksanaan pekerjaan, pengelolaan kontrak, dokumentasi lapangan, pelaporan progress, capaian Standar Pelayanan Minimum (SPM), dan pemantauan oleh pengawas.',
+                    'arumanis (Air Minum & Sanitasi Cianjur) adalah sistem informasi manajemen program air minum dan sanitasi untuk Kabupaten Cianjur. Aplikasi digunakan untuk perencanaan kegiatan, pelaksanaan pekerjaan, pengelolaan kontrak, dokumentasi lapangan, pelaporan progress, capaian Standar Pelayanan Minimum (SPM), dan pemantauan oleh pengawas.',
                 ),
                 p('Aplikasi terdiri dari dua bagian utama:'),
-                bullet('bullets', 'Arumanis Utama (/) — kantor pusat: master data, dashboard, kontrak, berkas, administrasi akses'),
+                bullet('bullets', 'arumanis Utama (/) — kantor pusat: master data, dashboard, kontrak, berkas, administrasi akses'),
                 bullet('bullets', 'Panel Pengawasan (/pengawasan/) — aplikasi lapangan untuk pengawas dan konsultan pengawas'),
 
                 h2('1.2  Persyaratan Sistem'),
@@ -258,10 +258,10 @@ const doc = new Document({
                 h1('BAB II  NAVIGASI DAN ANTARMUKA'),
                 h2('2.1  Tata Letak Halaman'),
                 p(
-                    'Setelah login, tampilan Arumanis Utama terdiri dari Header (atas), Sidebar (kiri), dan Area Konten Utama. Header berisi logo, pemilih tahun anggaran (Fiscal Year), pencarian global (Ctrl+K), toggle tema terang/gelap, notifikasi, dan menu pengguna. Sidebar menampilkan modul sesuai hak akses role.',
+                    'Setelah login, tampilan arumanis Utama terdiri dari Header (atas), Sidebar (kiri), dan Area Konten Utama. Header berisi logo, pemilih tahun anggaran (Fiscal Year), pencarian global (Ctrl+K), toggle tema terang/gelap, notifikasi, dan menu pengguna. Sidebar menampilkan modul sesuai hak akses role.',
                 ),
 
-                h2('2.2  Menu Sidebar (Arumanis Utama)'),
+                h2('2.2  Menu Sidebar (arumanis Utama)'),
                 h3('Dashboard & Layanan'),
                 bullet('bullets', 'Dashboard (/dashboard) — ringkasan metrik dan grafik'),
                 bullet('bullets', 'Rekap Progress (/progress_rekap) — progress pekerjaan'),
@@ -354,10 +354,10 @@ const doc = new Document({
                 h1('BAB IV  PANEL PENGAWASAN'),
                 h2('4.1  Akses dan SSO'),
                 p(
-                    'Panel Pengawasan tidak memiliki form login terpisah. Pengguna dengan role pengawas atau konsultan_pengawas login di /sign-in Arumanis, lalu diarahkan otomatis ke /pengawasan/ via SSO (token handoff → cookie pengawas_session).',
+                    'Panel Pengawasan tidak memiliki form login terpisah. Pengguna dengan role pengawas atau konsultan_pengawas login di /sign-in arumanis, lalu diarahkan otomatis ke /pengawasan/ via SSO (token handoff → cookie pengawas_session).',
                 ),
                 p(
-                    'Admin dan manager tetap di Arumanis utama. Admin dapat impersonate pengawas dari halaman Users (tombol Impersonate pada baris user) untuk meninjau tampilan lapangan — browser diarahkan ke /pengawasan/login?code=... lalu masuk dashboard panel atas nama pengawas tersebut.',
+                    'Admin dan manager tetap di arumanis utama. Admin dapat impersonate pengawas dari halaman Users (tombol Impersonate pada baris user) untuk meninjau tampilan lapangan — browser diarahkan ke /pengawasan/login?code=... lalu masuk dashboard panel atas nama pengawas tersebut.',
                 ),
                 p(
                     'Cuplikan layar Panel Pengawasan dalam Lampiran A diambil dengan impersonate akun FITRI ANITA (beatrix3181@gmail.com, role user pengawas) dari akun admin.',
@@ -400,7 +400,7 @@ const doc = new Document({
                 h2('5.3  Logout'),
                 bullet('numbers', 'Klik avatar/nama di header → Logout'),
                 bullet('numbers', 'Session berakhir → otomatis kembali ke /sign-in'),
-                bullet('numbers', 'Panel Pengawasan: logout sidebar → kembali ke /sign-in Arumanis'),
+                bullet('numbers', 'Panel Pengawasan: logout sidebar → kembali ke /sign-in arumanis'),
 
                 h1('BAB VI  SKENARIO PENGGUNAAN'),
                 h2('6.1  Input Kegiatan Baru + Pekerjaan + Dokumentasi'),
@@ -443,7 +443,7 @@ const doc = new Document({
                 bullet('bullets', 'Gagal upload — cek koneksi, coba refresh'),
 
                 h2('7.4  Panel Pengawasan'),
-                bullet('bullets', 'Loop redirect token — pastikan build terbaru; masuk lewat /sign-in Arumanis'),
+                bullet('bullets', 'Loop redirect token — pastikan build terbaru; masuk lewat /sign-in arumanis'),
                 bullet('bullets', '401 di panel — klik Masuk ulang'),
                 bullet('bullets', 'GPS gagal — izinkan lokasi browser atau isi koordinat manual'),
                 bullet('bullets', 'Progress tidak tersimpan — pastikan ada perubahan Rencana/Realisasi'),
@@ -456,12 +456,12 @@ const doc = new Document({
 
                 h1('LAMPIRAN A  CUPLIKAN LAYAR'),
                 p(
-                    'Gambar berikut diambil otomatis dari lingkungan produksi https://arumanis.cianjur.space per Juni 2026 menggunakan PinchTab. Modul Arumanis Utama diambil dengan akun admin; Panel Pengawasan (Gambar 11–16) diambil setelah admin melakukan Impersonate pada user FITRI ANITA (role pengawas).',
+                    'Gambar berikut diambil otomatis dari lingkungan produksi https://arumanis.cianjur.space per Juni 2026 menggunakan PinchTab. Modul arumanis Utama diambil dengan akun admin; Panel Pengawasan (Gambar 11–16) diambil setelah admin melakukan Impersonate pada user FITRI ANITA (role pengawas).',
                 ),
                 ...buildScreenshotBlocks(),
 
                 h1('LAMPIRAN B  GLOSARIUM SINGKAT'),
-                bullet('bullets', 'ARUMANIS — Air Minum & Sanitasi Cianjur'),
+                bullet('bullets', 'arumanis — Air Minum & Sanitasi Cianjur'),
                 bullet('bullets', 'SPAM — Sarana Penyediaan Air Minum'),
                 bullet('bullets', 'SPM — Standar Pelayanan Minimum'),
                 bullet('bullets', 'SPALD-T/S — Sistem Pengolahan Air Limbah Domestik'),

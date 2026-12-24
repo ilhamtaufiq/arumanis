@@ -10,13 +10,13 @@ export function Terms() {
     return (
         <LegalPageLayout
             title='Syarat & Ketentuan'
-            subtitle='Ketentuan penggunaan platform Arumanis dan Panel Pengawasan'
+            subtitle='Ketentuan penggunaan platform arumanis dan Panel Pengawasan'
             icon={Scale}
             badge='Dokumen Hukum'
             active='terms'
         >
             <LegalCallout variant='important'>
-                Dengan mengakses atau menggunakan Arumanis, Anda menyatakan telah
+                Dengan mengakses atau menggunakan arumanis, Anda menyatakan telah
                 membaca, memahami, dan menyetujui Syarat & Ketentuan ini beserta{' '}
                 <a href='/privacy-policy' className='font-black underline underline-offset-2'>
                     Kebijakan Privasi
@@ -25,15 +25,27 @@ export function Terms() {
             </LegalCallout>
 
             <LegalSection id='pendahuluan' title='1. Pendahuluan'>
-                <p>
-                    Arumanis (Aplikasi Satu Data Air Minum dan Sanitasi) adalah
-                    platform digital yang dikelola Bidang Air Minum dan Sanitasi
-                    Pemerintah Kabupaten Cianjur untuk mendukung perencanaan,
-                    pelaksanaan, pemantauan, dan pelaporan program air minum serta
-                    sanitasi.
+<p>
+                    arumanis adalah project kolektif dengan sumber terbuka untuk
+                    mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur,
+                    dan bukan kanal resmi Pemerintah Kabupaten Cianjur. Data yang
+                    ditampilkan mengacu pada instansi terkait dan hanya dapat
+                    digunakan sesuai kewenangan, izin, serta tujuan instansi
+                    tersebut. Data yang belum diterbitkan untuk publik tidak
+                    diperkenankan disebarluaskan tanpa izin instansi terkait.
+                    Permintaan informasi publik diajukan melalui{' '}
+                    <a href='https://ppid.cianjurkab.go.id/' className='font-black underline underline-offset-2'>
+                        PPID Kabupaten Cianjur
+                    </a>{' '}
+                    (ppid.cianjurkab.go.id), sedangkan dataset yang telah diterbitkan
+                    untuk publik tersedia melalui{' '}
+                    <a href='https://opendata.cianjurkab.go.id/' className='font-black underline underline-offset-2'>
+                        Open Data Kabupaten Cianjur
+                    </a>{' '}
+                    (opendata.cianjurkab.go.id).
                 </p>
                 <p>
-                    Platform ini mencakup aplikasi utama Arumanis dan Panel
+                    Platform ini mencakup aplikasi utama arumanis dan Panel
                     Pengawasan (<code className='rounded border border-border bg-muted px-1 py-0.5 text-xs text-foreground'>/pengawasan</code>
                     ) yang terhubung melalui akun terpadu (SSO).
                 </p>
@@ -61,7 +73,7 @@ export function Terms() {
                     items={[
                         'Anda bertanggung jawab atas seluruh aktivitas yang terjadi melalui akun Anda.',
                         'Segera laporkan kepada administrator jika menduga akun disalahgunakan atau terjadi kebocoran akses.',
-                        'Sesi yang berakhir (misalnya error 401) harus diperbarui melalui halaman masuk resmi Arumanis.',
+                        'Sesi yang berakhir (misalnya error 401) harus diperbarui melalui halaman masuk resmi arumanis.',
                         'Fitur impersonate hanya boleh digunakan administrator sesuai prosedur internal dan audit yang berlaku.',
                     ]}
                 />
@@ -69,7 +81,7 @@ export function Terms() {
 
             <LegalSection id='penggunaan' title='4. Penggunaan yang Diperbolehkan'>
                 <p>
-                    Sistem hanya digunakan untuk kepentingan operasional resmi program
+                    Sistem hanya digunakan untuk kepentingan operasional sesuai kewenangan pengguna dalam program
                     air minum dan sanitasi. Pengguna wajib memasukkan data yang akurat,
                     dapat dipertanggungjawabkan, dan sesuai kewenangan peran.
                 </p>
@@ -97,9 +109,17 @@ export function Terms() {
 
             <LegalSection id='data' title='6. Data & Konten'>
                 <p>
-                    Data yang diinput ke dalam Arumanis menjadi bagian dari repositori
-                    operasional instansi. Hak cipta atas dokumen resmi mengikuti
-                    ketentuan peraturan yang berlaku.
+                    Data yang diinput ke dalam arumanis mengacu pada instansi terkait
+                    dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan
+                    instansi tersebut. Data yang belum diterbitkan untuk publik tidak
+                    diperkenankan disebarluaskan tanpa izin instansi terkait. Hak
+                    cipta atas dokumen resmi mengikuti ketentuan peraturan yang
+                    berlaku.
+                </p>
+                <p>
+                    Keterbukaan kode sumber arumanis berdasarkan lisensi MIT mencakup
+                    kode, bukan data, kredensial, domain, atau nama dan logo
+                    arumanis.
                 </p>
                 <p>
                     Pengguna memberikan izin kepada sistem untuk memproses, menyimpan,
@@ -132,7 +152,7 @@ export function Terms() {
             <LegalSection id='perubahan' title='9. Perubahan Ketentuan'>
                 <p>
                     Syarat & Ketentuan dapat diperbarui sewaktu-waktu. Perubahan material
-                    akan diinformasikan melalui aplikasi atau saluran resmi instansi.
+                    akan diinformasikan melalui aplikasi.
                     Penggunaan berkelanjutan setelah perubahan dianggap sebagai
                     persetujuan atas ketentuan yang diperbarui.
                 </p>
@@ -141,9 +161,10 @@ export function Terms() {
             <LegalSection id='kontak' title='10. Kontak'>
                 <p>
                     Pertanyaan mengenai Syarat & Ketentuan ini dapat disampaikan kepada
-                    administrator sistem Arumanis melalui unit Bidang Air Minum dan
-                    Sanitasi Kabupaten Cianjur atau kanal dukungan internal yang
-                    ditetapkan instansi.
+                    administrator sistem arumanis. Bidang Air Minum dan Sanitasi
+                    Kabupaten Cianjur adalah unit terkait, bukan pemilik kanal resmi
+                    arumanis; permintaan informasi publik diajukan melalui PPID
+                    Kabupaten Cianjur.
                 </p>
             </LegalSection>
         </LegalPageLayout>

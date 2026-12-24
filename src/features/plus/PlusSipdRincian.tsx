@@ -525,7 +525,7 @@ export function PlusSipdRincian({
                                     <th>Keterangan</th>
                                     <th>Desa</th>
                                     <th>Kecamatan</th>
-                                    <th>Status Arumanis</th>
+                                    <th>Status arumanis</th>
                                     <th>Rekening</th>
                                     <th>SSH</th>
                                     <th>Ket. Koef.</th>

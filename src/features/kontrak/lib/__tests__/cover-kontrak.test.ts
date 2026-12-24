@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseCoverSimpanHeaders, pesanCoverKontrak } from '../cover-kontrak'
+import { parseCoverSimpanHeaders, pesanCoverKontrak, pesanCoverSemua } from '../cover-kontrak'
 
 function headers(values: Record<string, string>) {
     return { get: (name: string) => values[name] ?? null }
@@ -64,5 +64,42 @@ describe('pesanCoverKontrak', () => {
             jenis: 'netral',
             pesan: 'Cover kontrak dibuat',
         })
+    })
+})
+
+describe('pesanCoverSemua', () => {
+    const dasar = {
+        tahun: 2026,
+        total_kontrak: 10,
+        berhasil: 10,
+        sebagian: 0,
+        gagal: 0,
+        dilewati_tanpa_pekerjaan: 0,
+        total_pekerjaan_tersimpan: 14,
+        errors: [],
+        errors_dipotong: 0,
+    }
+
+    it('semua berhasil: sukses dan menyebut jumlah kontrak serta berkas pekerjaan', () => {
+        const pesan = pesanCoverSemua(dasar)
+        expect(pesan.jenis).toBe('sukses')
+        expect(pesan.pesan).toContain('10 dari 10 kontrak berhasil')
+        expect(pesan.pesan).toContain('berkas 14 pekerjaan')
+    })
+
+    it('ada sebagian, gagal, dan dilewati: peringatan dengan rincian', () => {
+        const pesan = pesanCoverSemua({
+            ...dasar,
+            berhasil: 7,
+            sebagian: 1,
+            gagal: 1,
+            dilewati_tanpa_pekerjaan: 1,
+            total_pekerjaan_tersimpan: 9,
+        })
+        expect(pesan.jenis).toBe('peringatan')
+        expect(pesan.pesan).toContain('7 dari 10 kontrak berhasil')
+        expect(pesan.pesan).toContain('1 tersimpan sebagian')
+        expect(pesan.pesan).toContain('1 gagal')
+        expect(pesan.pesan).toContain('1 dilewati tanpa pekerjaan')
     })
 })

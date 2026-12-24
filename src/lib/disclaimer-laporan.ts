@@ -6,7 +6,7 @@ import type * as XLSX from 'xlsx'
  * teks yang persis sama dan tidak drift antarfitur.
  */
 export const DISCLAIMER_LAPORAN =
-    'Dokumen ini dihasilkan oleh Arumanis hanya untuk kepentingan kedinasan dan tidak diperkenankan digunakan untuk tujuan lain. Arumanis bukan kanal resmi Pemerintah Kabupaten Cianjur; data yang ditampilkan mengacu pada instansi terkait dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan instansi tersebut.'
+    'Dokumen ini dihasilkan oleh arumanis hanya untuk kepentingan kedinasan dan tidak diperkenankan digunakan untuk tujuan lain. arumanis bukan kanal resmi Pemerintah Kabupaten Cianjur; data yang ditampilkan mengacu pada instansi terkait dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan instansi tersebut.'
 
 /**
  * Footer cetak Excel (oddFooter): rata tengah, huruf 8pt, dipecah manual
@@ -14,8 +14,8 @@ export const DISCLAIMER_LAPORAN =
  * landscape. Kode &C dan &8 adalah kode format header/footer Excel.
  */
 export const DISCLAIMER_LAPORAN_FOOTER_EXCEL = [
-    '&C&8Dokumen ini dihasilkan oleh Arumanis hanya untuk kepentingan kedinasan dan tidak diperkenankan digunakan untuk tujuan lain.',
-    'Arumanis bukan kanal resmi Pemerintah Kabupaten Cianjur; data yang ditampilkan mengacu pada instansi terkait',
+    '&C&8Dokumen ini dihasilkan oleh arumanis hanya untuk kepentingan kedinasan dan tidak diperkenankan digunakan untuk tujuan lain.',
+    'arumanis bukan kanal resmi Pemerintah Kabupaten Cianjur; data yang ditampilkan mengacu pada instansi terkait',
     'dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan instansi tersebut.',
 ].join('\n')
 

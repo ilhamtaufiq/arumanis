@@ -1,5 +1,5 @@
 /**
- * Data tabel Gantt timeline Arumanis (Jan–Apr 2024).
+ * Data tabel Gantt timeline arumanis (Jan–Apr 2024).
  * weeks: 16 boolean — Jan(1-4), Feb(1-4), Mar(1-4), Apr(1-4)
  */
 export const GANTT_MONTHS = [

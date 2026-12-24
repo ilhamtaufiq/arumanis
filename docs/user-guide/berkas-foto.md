@@ -47,9 +47,9 @@ Kontrak, Laporan, Gambar Teknis, RAB, Berita Acara, Pendukung
 
 ## Foto di Panel Pengawasan
 
-Pengawas mengunggah foto lewat **Panel Pengawasan** (`/pengawasan/pekerjaan/:id` → tab Foto), bukan modul `/foto` Arumanis utama.
+Pengawas mengunggah foto lewat **Panel Pengawasan** (`/pengawasan/pekerjaan/:id` → tab Foto), bukan modul `/foto` arumanis utama.
 
-| Aspek | Panel Pengawasan | Arumanis `/foto` |
+| Aspek | Panel Pengawasan | arumanis `/foto` |
 |-------|------------------|------------------|
 | Slot progress | 5 slot: 0%, 25%, 50%, 75%, 100% per output | Galeri umum per pekerjaan |
 | Koordinat | GPS wajib (auto/manual) | Opsional |

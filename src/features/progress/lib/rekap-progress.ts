@@ -15,7 +15,7 @@ export type RekapPekerjaanItem = {
     /** Loaded when paginated (not unbounded). Used for konsolidasi grouping. */
     kontrak?: Kontrak[]
     tags?: Tag[]
-    /** Jumlah baris rincian SIPD (Status Arumanis) yang menautkan pekerjaan ini. */
+    /** Jumlah baris rincian SIPD (Status arumanis) yang menautkan pekerjaan ini. */
     sipd_links_count?: number
 }
 

@@ -159,7 +159,7 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
 
     const handleImport = async () => {
         if (!row || !pekerjaanId) {
-            toast.error('Paket belum dipetakan ke pekerjaan Arumanis.');
+            toast.error('Paket belum dipetakan ke pekerjaan arumanis.');
             return;
         }
         if (selectedDocs.length === 0) {
@@ -219,7 +219,7 @@ export function SpseDocumentImportDialog({ row, open, onOpenChange }: SpseDocume
 
                 {!pekerjaanId && (
                     <p className="text-sm text-destructive">
-                        Paket ini belum cocok dengan pekerjaan Arumanis. Mapping manual diperlukan sebelum import.
+                        Paket ini belum cocok dengan pekerjaan arumanis. Mapping manual diperlukan sebelum import.
                     </p>
                 )}
 

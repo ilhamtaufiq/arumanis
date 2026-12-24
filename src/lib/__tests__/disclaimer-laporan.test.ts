@@ -54,7 +54,7 @@ describe('disclaimer laporan', () => {
         const zip = await JSZip.loadAsync(await blob.arrayBuffer())
         const xml = await zip.file('xl/worksheets/sheet1.xml')?.async('string')
         expect(xml).toContain('<headerFooter><oddFooter>')
-        expect(xml).toContain('Dokumen ini dihasilkan oleh Arumanis')
+        expect(xml).toContain('Dokumen ini dihasilkan oleh arumanis')
         expect(xml).toContain('bukan kanal resmi Pemerintah Kabupaten Cianjur')
 
         const terbaca = XLSX.read(await blob.arrayBuffer(), { type: 'array' })

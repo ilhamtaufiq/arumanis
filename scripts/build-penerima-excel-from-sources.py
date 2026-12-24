@@ -231,7 +231,7 @@ def write_workbook(rows: list[dict], output_path: Path, source_title: str, zip_n
     guide = workbook.create_sheet("Petunjuk")
     guide.append([f"Sumber: {source_title}"])
     guide.append([])
-    guide.append(["Template import Arumanis — format foto progress 0%, 25%, 50%, 75%, 100%."])
+    guide.append(["Template import arumanis — format foto progress 0%, 25%, 50%, 75%, 100%."])
     guide.append(["Koordinat satu baris dipakai untuk semua level foto pada baris yang sama."])
     guide.append([])
     guide.append(["Kolom foto:", ", ".join(f"nama_file_foto_{level}" for level in FOTO_LEVELS)])

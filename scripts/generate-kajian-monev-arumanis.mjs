@@ -1,5 +1,5 @@
 /**
- * Generate: Kajian Monitoring dan Evaluasi Implementasi Arumanis
+ * Generate: Kajian Monitoring dan Evaluasi Implementasi arumanis
  *
  * Sumber:
  * - docs/efficiency-baseline-live.json (hasil measure-efficiency-baseline.mjs)
@@ -277,7 +277,7 @@ function buildDoc({ live, eff, prop, legacy }) {
             alignment: AlignmentType.CENTER,
             spacing: { after: 120 },
             children: [
-                tr('IMPLEMENTASI APLIKASI ARUMANIS', { bold: true, size: 28 }),
+                tr('IMPLEMENTASI APLIKASI arumanis', { bold: true, size: 28 }),
             ],
         }),
         new Paragraph({
@@ -288,13 +288,13 @@ function buildDoc({ live, eff, prop, legacy }) {
             ],
         }),
         p(
-            'Dokumen ini merangkum kerangka, metodologi, temuan, dan rekomendasi monitoring serta evaluasi implementasi Arumanis sebagai platform tata kelola data dan pengawasan pekerjaan air minum perdesaan serta sanitasi di Kabupaten Cianjur.',
+            'Dokumen ini merangkum kerangka, metodologi, temuan, dan rekomendasi monitoring serta evaluasi implementasi arumanis sebagai platform tata kelola data dan pengawasan pekerjaan air minum perdesaan serta sanitasi di Kabupaten Cianjur.',
             { after: 300 },
         ),
         simpleTable(
             ['Uraian', 'Keterangan'],
             [
-                ['Nama inovasi', 'Arumanis – Air Minum dan Sanitasi'],
+                ['Nama inovasi', 'arumanis – Air Minum dan Sanitasi'],
                 ['OPD pengampu', 'Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur'],
                 ['Wilayah', '33 kecamatan · 365 desa/kelurahan'],
                 ['Tahap inovasi', 'Diterapkan (uji coba 9 Jan 2024; diterapkan 15 Apr 2024)'],
@@ -313,7 +313,7 @@ function buildDoc({ live, eff, prop, legacy }) {
             `Kabupaten Cianjur berpenduduk ${fmtNum(penduduk)} jiwa masih menghadapi kesenjangan akses air minum layak dan sanitasi. Per periode kajian, capaian Standar Pelayanan Minimum (SPM) air minum tercatat ${fmtPct(spmAir)} (${fmtNum(capaianKk)} KK terlayani dari target ${fmtNum(targetKk)} KK; gap ${fmtNum(gapKk)} KK) dan SPM sanitasi ${fmtPct(spmSan)}, dengan ${fmtNum(desaTanpa)} desa belum berinfrastruktur sanitasi terpetakan. Kesenjangan ini menuntut tata kelola data yang mampu menghubungkan perencanaan, kontrak, pengawasan lapangan, capaian SPM, dan informasi publik.`,
         ),
         p(
-            'Sebelum digitalisasi, progres fisik–keuangan dan dokumentasi lapangan tersebar di Excel, PDF, WhatsApp, dan berkas fisik. Rekapitulasi capaian SPM lintas desa memakan waktu lama, sehingga keputusan pimpinan sering bertumpu pada data yang sudah usang. Arumanis dibangun untuk menyatukan rantai data tersebut dalam satu platform operasional Bidang Air Minum dan Sanitasi.',
+            'Sebelum digitalisasi, progres fisik–keuangan dan dokumentasi lapangan tersebar di Excel, PDF, WhatsApp, dan berkas fisik. Rekapitulasi capaian SPM lintas desa memakan waktu lama, sehingga keputusan pimpinan sering bertumpu pada data yang sudah usang. arumanis dibangun untuk menyatukan rantai data tersebut dalam satu platform operasional Bidang Air Minum dan Sanitasi.',
         ),
         p(
             'Kajian monitoring dan evaluasi (monev) diperlukan agar klaim efisiensi dan efektivitas tidak bersifat anekdotal, melainkan dapat diuji dengan indikator, sumber data, dan rumus yang transparan—termasuk batasan metodologis (misalnya cakupan audit log).',
@@ -321,7 +321,7 @@ function buildDoc({ live, eff, prop, legacy }) {
 
         h2('1.2 Tujuan Kajian'),
         bullet(
-            'Menyusun kerangka monev implementasi Arumanis (input–proses–output–outcome) yang selaras dengan tujuan operasional platform.',
+            'Menyusun kerangka monev implementasi arumanis (input–proses–output–outcome) yang selaras dengan tujuan operasional platform.',
         ),
         bullet(
             'Mengukur efisiensi proses (waktu rekap SPM dan interval update progres) dengan metodologi hibrida: rekonstruksi baseline manual + pengukuran live sistem.',
@@ -335,7 +335,7 @@ function buildDoc({ live, eff, prop, legacy }) {
 
         h2('1.3 Ruang Lingkup'),
         p(
-            'Kajian mencakup modul operasional Arumanis: kegiatan–kontrak–pekerjaan, unit SPAM dan capaian, SPM sanitasi, pengawasan lapangan (foto, progres, KPI), PUSPEN/progress fisik, serta publikasi peta capaian. Di luar lingkup: evaluasi dampak kesehatan masyarakat (misalnya penurunan stunting) dan audit keuangan formal atas kontrak—meski data anggaran digunakan sebagai konteks volume program.',
+            'Kajian mencakup modul operasional arumanis: kegiatan–kontrak–pekerjaan, unit SPAM dan capaian, SPM sanitasi, pengawasan lapangan (foto, progres, KPI), PUSPEN/progress fisik, serta publikasi peta capaian. Di luar lingkup: evaluasi dampak kesehatan masyarakat (misalnya penurunan stunting) dan audit keuangan formal atas kontrak—meski data anggaran digunakan sebagai konteks volume program.',
         ),
 
         h2('1.4 Dasar Hukum Singkat'),
@@ -347,10 +347,10 @@ function buildDoc({ live, eff, prop, legacy }) {
         h1('2. Kerangka Konseptual Monev'),
         h2('2.1 Rantai Hasil'),
         p(
-            'Monev Arumanis memakai rantai hasil sederhana agar membedakan produk sistem (output) dari perubahan perilaku/proses (outcome) dan dampak layanan jangka panjang (impact).',
+            'Monev arumanis memakai rantai hasil sederhana agar membedakan produk sistem (output) dari perubahan perilaku/proses (outcome) dan dampak layanan jangka panjang (impact).',
         ),
         simpleTable(
-            ['Tingkat', 'Definisi operasional Arumanis', 'Contoh indikator'],
+            ['Tingkat', 'Definisi operasional arumanis', 'Contoh indikator'],
             [
                 [
                     'Input',
@@ -384,12 +384,12 @@ function buildDoc({ live, eff, prop, legacy }) {
             'Tabel 2. Kerangka rantai hasil (*impact multi-tahun bergantung investasi fisik, bukan hanya aplikasi)',
         ),
         p(
-            'Penting: Arumanis mempercepat dan menertibkan tata kelola data serta pengawasan. Kenaikan poin SPM adalah outcome bersama program konstruksi multi-tahun dan faktor kependudukan; monev platform tidak mengklaim bahwa aplikasi semata menaikkan cakupan SPM tanpa pembangunan infrastruktur.',
+            'Penting: arumanis mempercepat dan menertibkan tata kelola data serta pengawasan. Kenaikan poin SPM adalah outcome bersama program konstruksi multi-tahun dan faktor kependudukan; monev platform tidak mengklaim bahwa aplikasi semata menaikkan cakupan SPM tanpa pembangunan infrastruktur.',
         ),
 
         h2('2.2 Fungsi Monitoring vs Evaluasi'),
         simpleTable(
-            ['Fungsi', 'Frekuensi', 'Pertanyaan inti', 'Instrumen Arumanis'],
+            ['Fungsi', 'Frekuensi', 'Pertanyaan inti', 'Instrumen arumanis'],
             [
                 [
                     'Monitoring',
@@ -418,7 +418,7 @@ function buildDoc({ live, eff, prop, legacy }) {
         h1('3. Metodologi'),
         h2('3.1 Desain'),
         p(
-            'Desain kajian bersifat deskriptif-analitis dengan pendekatan mixed evidence: (a) data administratif live dari API produksi Arumanis; (b) jejak audit log; (c) snapshot modul progress fisik dan KPI pengawas; (d) baseline “sebelum” berupa rekonstruksi proses manual Bidang AMS pra-penerapan—karena audit log sistem baru aktif sejak akhir Desember 2025 dan tidak merekam praktik 2023–awal 2024.',
+            'Desain kajian bersifat deskriptif-analitis dengan pendekatan mixed evidence: (a) data administratif live dari API produksi arumanis; (b) jejak audit log; (c) snapshot modul progress fisik dan KPI pengawas; (d) baseline “sebelum” berupa rekonstruksi proses manual Bidang AMS pra-penerapan—karena audit log sistem baru aktif sejak akhir Desember 2025 dan tidak merekam praktik 2023–awal 2024.',
         ),
 
         h2('3.2 Sumber Data'),
@@ -484,7 +484,7 @@ function buildDoc({ live, eff, prop, legacy }) {
 
         h2('3.4 Bukti Baseline dari Repo Legacy (2022–2025)'),
         p(
-            'Untuk memperkuat baseline “sebelum unifikasi”, kajian memakai artefak kode publik yang merekam sistem terpisah sebelum/bersisian dengan Arumanis terpadu:',
+            'Untuk memperkuat baseline “sebelum unifikasi”, kajian memakai artefak kode publik yang merekam sistem terpisah sebelum/bersisian dengan arumanis terpadu:',
         ),
         bullet(
             'Database Sanitasi (sandb) — https://github.com/ilhamtaufiq/sandb — aktif Okt–Des 2022 (67 commit): silo manajemen paket/realisasi/foto sanitasi.',
@@ -498,7 +498,7 @@ function buildDoc({ live, eff, prop, legacy }) {
                       `Implikasi fragmentasi: rekap Bidang AMS memerlukan paling sedikit ${legacy.process_baseline.fragmentasi?.jumlah_aplikasi_legacy ?? 2} aplikasi plus spreadsheet capaian SPM air minum (fitur unit SPAM tidak ada di kedua repo). Langkah rekonstruksi menghasilkan rentang ${legacy.process_baseline.estimasi_waktu_rekap_dari_bukti_arsitektur?.total_hari_kerja_min ?? 5}–${legacy.process_baseline.estimasi_waktu_rekap_dari_bukti_arsitektur?.total_hari_kerja_max ?? 10} hari kerja (titik tengah ${fmtId(legacy.process_baseline.estimasi_waktu_rekap_dari_bukti_arsitektur?.midpoint ?? 7.5, 1)} HK) — dipakai sebagai baseline rekap.`,
                   ),
                   simpleTable(
-                      ['Kapabilitas', 'sandb', 'amspro', 'Arumanis'],
+                      ['Kapabilitas', 'sandb', 'amspro', 'arumanis'],
                       [
                           ['Pekerjaan / kontrak', 'Ya', 'Ya', 'Ya'],
                           ['Progress / realisasi', 'Ya', 'Ya', 'Ya'],
@@ -513,7 +513,7 @@ function buildDoc({ live, eff, prop, legacy }) {
                       [2600, 1600, 1600, 2988],
                   ),
                   caption(
-                      'Tabel 5a. Matriks kapabilitas legacy vs Arumanis (bukti repo publik)',
+                      'Tabel 5a. Matriks kapabilitas legacy vs arumanis (bukti repo publik)',
                   ),
               ]
             : [
@@ -557,7 +557,7 @@ function buildDoc({ live, eff, prop, legacy }) {
 
         h2('4.2 Aktor dan Peran'),
         simpleTable(
-            ['Aktor', 'Peran utama di Arumanis'],
+            ['Aktor', 'Peran utama di arumanis'],
             [
                 ['Operator / koordinator dinas', 'Kegiatan, kontrak, master SPAM/sanitasi, rekap'],
                 ['Pengawas lapangan', 'Progres mingguan, foto GPS, tiket, output'],
@@ -586,7 +586,7 @@ function buildDoc({ live, eff, prop, legacy }) {
             ],
             [4400, 4388],
         ),
-        caption('Tabel 8. Volume operasional Arumanis'),
+        caption('Tabel 8. Volume operasional arumanis'),
 
         // 5
         h1('5. Temuan Monitoring'),
@@ -845,7 +845,7 @@ function buildDoc({ live, eff, prop, legacy }) {
         // 10
         h1('10. Kesimpulan'),
         p(
-            `Implementasi Arumanis pada tahap diterapkan telah menghasilkan output operasional yang kuat: ratusan paket pekerjaan, ratusan unit SPAM, ribuan foto, serta modul pengawasan dan publikasi capaian. Evaluasi efisiensi menunjukkan perbaikan sangat signifikan pada waktu ketersediaan rekap SPM (≈${fmtId(rekap.efisiensi_pct ?? 98.7, 1)}%) dan perbaikan sedang pada interval update progres (≈${fmtId(interval.efisiensi_pct ?? 42.9, 1)}%), dengan metodologi yang dapat diaudit ulang melalui skrip pengukuran dan API produksi.`,
+            `Implementasi arumanis pada tahap diterapkan telah menghasilkan output operasional yang kuat: ratusan paket pekerjaan, ratusan unit SPAM, ribuan foto, serta modul pengawasan dan publikasi capaian. Evaluasi efisiensi menunjukkan perbaikan sangat signifikan pada waktu ketersediaan rekap SPM (≈${fmtId(rekap.efisiensi_pct ?? 98.7, 1)}%) dan perbaikan sedang pada interval update progres (≈${fmtId(interval.efisiensi_pct ?? 42.9, 1)}%), dengan metodologi yang dapat diaudit ulang melalui skrip pengukuran dan API produksi.`,
         ),
         p(
             'Efektivitas terhadap tujuan tata kelola data dan transparansi sudah terlihat; efektivitas terhadap outcome cakupan SPM masih bergantung pada investasi fisik multi-tahun. Agenda utama ke depan adalah menertibkan frekuensi update lapangan, memperluas sampel pelaporan, dan menjalankan monev berkala agar perbaikan berkelanjutan terukur—bukan hanya diyakini.',
@@ -888,7 +888,7 @@ function buildDoc({ live, eff, prop, legacy }) {
         p('Dinas Perumahan dan Kawasan Permukiman Kabupaten Cianjur'),
         new Paragraph({ spacing: { before: 800 }, children: [] }),
         p('_________________________'),
-        p('Tim Pengelola Arumanis / Inisiator'),
+        p('Tim Pengelola arumanis / Inisiator'),
     ]
 
     return new Document({
@@ -965,7 +965,7 @@ function buildDoc({ live, eff, prop, legacy }) {
                             new Paragraph({
                                 alignment: AlignmentType.RIGHT,
                                 children: [
-                                    tr('Kajian Monev Implementasi Arumanis · DPKP Cianjur', {
+                                    tr('Kajian Monev Implementasi arumanis · DPKP Cianjur', {
                                         size: 16,
                                         color: '666666',
                                         italics: true,

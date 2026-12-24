@@ -130,7 +130,7 @@ const collabCards: CardItem[] = [
     icon: <LayoutDashboard className="size-5" />,
   },
   {
-    title: 'Ekosistem Arumanis',
+    title: 'Ekosistem arumanis',
     description: 'arsgis untuk peta SPAM dan simulasi EPANET, serta Podcast.',
     href: '/docs/ekosistem',
     icon: <Map className="size-5" />,
@@ -140,7 +140,7 @@ const collabCards: CardItem[] = [
 const highlights = [
   {
     title: 'Satu akun APIAMIS',
-    description: 'Arumanis dan Panel Pengawasan memakai sesi yang sama.',
+    description: 'arumanis dan Panel Pengawasan memakai sesi yang sama.',
   },
   {
     title: 'Dokumen di browser',
@@ -215,7 +215,7 @@ export function DocsHomePage() {
               <p className="text-lg text-white/90 md:text-xl leading-relaxed">
                 Sistem informasi Air Minum &amp; Sanitasi Kabupaten Cianjur — dari
                 perencanaan kegiatan, pekerjaan lapangan, dokumen SPSE, hingga panel
-                pengawas. Arumanis adalah project kolektif dengan sumber
+                pengawas. arumanis adalah project kolektif dengan sumber
                 terbuka, bukan kanal resmi pemerintah daerah.
               </p>
             </div>
@@ -288,7 +288,7 @@ export function DocsHomePage() {
             <div className="mb-8">
               <h2 className="text-2xl font-bold tracking-tight">Modul inti</h2>
               <p className="mt-1 text-fd-muted-foreground">
-                Operasional harian di Arumanis utama.
+                Operasional harian di arumanis utama.
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

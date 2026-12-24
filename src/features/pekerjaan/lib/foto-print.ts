@@ -257,7 +257,7 @@ function sharedStyles(orientation: 'portrait' | 'landscape'): string {
 function headerHtml(meta: FotoPrintMeta, extraLine?: string): string {
     return `
       <div class="doc-header">
-        <p class="brand">${escapeHtml(meta.watermark || 'Arumanis · Kabupaten Cianjur')}</p>
+        <p class="brand">${escapeHtml(meta.watermark || 'arumanis · Kabupaten Cianjur')}</p>
         <h1>Dokumentasi Foto Progress</h1>
         <div class="meta">
           <span><strong>Paket:</strong> ${escapeHtml(meta.paketName)}</span>
@@ -683,7 +683,7 @@ export async function downloadFotoPdf(
         doc.setFont('helvetica', 'normal')
         doc.setFontSize(8)
         doc.setTextColor(100)
-        doc.text(meta.watermark || 'Arumanis · Kabupaten Cianjur', margin, margin - 2)
+        doc.text(meta.watermark || 'arumanis · Kabupaten Cianjur', margin, margin - 2)
         doc.setTextColor(15)
         doc.setFont('helvetica', 'bold')
         doc.setFontSize(13)

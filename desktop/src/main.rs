@@ -1,4 +1,4 @@
-//! Arumanis desktop (GPUI). Kerangka: jendela, sidebar, login, dan daftar pekerjaan dari apiamis.
+//! arumanis desktop (GPUI). Kerangka: jendela, sidebar, login, dan daftar pekerjaan dari apiamis.
 //!
 //! Konfigurasi lewat environment:
 //! - `ARUMANIS_API_URL`  (default `http://localhost:8000`)
@@ -14,7 +14,7 @@ use gpui::{
 
 const JUMLAH_BARIS: u32 = 50;
 
-struct Arumanis {
+struct arumanis {
     base_url: String,
     kredensial: Option<(String, String)>,
     session: Option<Session>,
@@ -23,7 +23,7 @@ struct Arumanis {
     sedang_memuat: bool,
 }
 
-impl Arumanis {
+impl arumanis {
     fn new() -> Self {
         let base_url = std::env::var("ARUMANIS_API_URL").unwrap_or_else(|_| "http://localhost:8000".into());
         let kredensial = match (std::env::var("ARUMANIS_EMAIL"), std::env::var("ARUMANIS_PASSWORD")) {
@@ -95,7 +95,7 @@ impl Arumanis {
             .text_color(rgb(0xf9fafb))
             .p_4()
             .gap_2()
-            .child(div().text_lg().font_weight(gpui::FontWeight::BOLD).child("ARUMANIS"))
+            .child(div().text_lg().font_weight(gpui::FontWeight::BOLD).child("arumanis"))
             .child(div().text_sm().text_color(rgb(0x9ca3af)).child("Air Minum & Sanitasi"))
             .child(div().mt_4().px_2().py_1().rounded_md().bg(rgb(0x374151)).child("Pekerjaan"))
     }
@@ -126,7 +126,7 @@ impl Arumanis {
     }
 }
 
-impl Render for Arumanis {
+impl Render for arumanis {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let tombol_masuk = div()
             .px_3()
@@ -177,7 +177,7 @@ fn main() {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 ..Default::default()
             },
-            |_, cx| cx.new(|_| Arumanis::new()),
+            |_, cx| cx.new(|_| arumanis::new()),
         )
         .expect("jendela utama tidak bisa dibuka");
         cx.activate(true);

@@ -396,7 +396,7 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
                                         <th aria-label='Pilih baris'>✓</th>
                                         <th>Status</th>
                                         <th>SIPD (usulan)</th>
-                                        <th>Arumanis (saat ini)</th>
+                                        <th>arumanis (saat ini)</th>
                                         <th>Field diubah</th>
                                     </tr>
                                 </thead>

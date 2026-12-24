@@ -1,4 +1,4 @@
-/* Arumanis+ — layout mandiri (bukan sidebar aplikasi utama).
+/* arumanis+ — layout mandiri (bukan sidebar aplikasi utama).
    Semua selector di-scope ke .plus-root supaya tidak bentrok dengan tema Tailwind. */
 
 .plus-root {

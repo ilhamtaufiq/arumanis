@@ -73,7 +73,7 @@ function buildMeta(
         komponenLabel,
         printedAt: today,
         totalLabel,
-        watermark: 'Arumanis · Kabupaten Cianjur',
+        watermark: 'arumanis · Kabupaten Cianjur',
     }
 }
 
@@ -212,7 +212,7 @@ export function CetakFotoDialog({
                 <DialogHeader className="shrink-0">
                     <DialogTitle>Cetak / Unduh Dokumentasi Foto</DialogTitle>
                     <DialogDescription>
-                        A4 profesional dengan header paket, status GPS, dan watermark Arumanis.
+                        A4 profesional dengan header paket, status GPS, dan watermark arumanis.
                         Cetak lewat browser atau unduh PDF (grid).
                     </DialogDescription>
                 </DialogHeader>

@@ -10,7 +10,7 @@ const meta: FotoPrintMeta = {
     komponenLabel: 'Pipa',
     printedAt: '27 Oktober 2026',
     totalLabel: '3 foto',
-    watermark: 'Arumanis · Kabupaten Cianjur',
+    watermark: 'arumanis · Kabupaten Cianjur',
 }
 
 const opts: FotoPrintOptions = {

@@ -21,7 +21,7 @@ function PublicLayout() {
     isDetailRoute
       ? null
       : {
-          title: 'Arumanis Publikasi — Berita & Dokumentasi Air Minum dan Sanitasi',
+          title: 'arumanis Publikasi — Berita & Dokumentasi Air Minum dan Sanitasi',
           description:
             'Berita, galeri, informasi publik, dan dokumentasi resmi seputar pembangunan infrastruktur air minum dan sanitasi Kabupaten Cianjur.',
           url: `${typeof window !== 'undefined' ? window.location.origin : ''}/publikasi`,

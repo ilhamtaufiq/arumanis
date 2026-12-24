@@ -85,7 +85,7 @@ export function planSpseBulkImport(
                 queued: false,
                 skipReason:
                     row.match_status === 'unmatched'
-                        ? 'Belum cocok dengan pekerjaan Arumanis'
+                        ? 'Belum cocok dengan pekerjaan arumanis'
                         : 'Tidak ada pekerjaan tujuan',
             }
         }

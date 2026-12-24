@@ -1,9 +1,9 @@
 ---
-title: "Arumanis: Satu Platform untuk Monitoring Air Minum & Sanitasi di Seluruh Cianjur"
-description: "Arumanis adalah platform digital Kabupaten Cianjur untuk memantau pekerjaan infrastruktur air minum dan sanitasi, capaian SPM per desa, serta pengawasan lapangan — terintegrasi dari kantor pusat hingga pengawas di 33 kecamatan."
+title: "arumanis: Satu Platform untuk Monitoring Air Minum & Sanitasi di Seluruh Cianjur"
+description: "arumanis adalah platform digital Kabupaten Cianjur untuk memantau pekerjaan infrastruktur air minum dan sanitasi, capaian SPM per desa, serta pengawasan lapangan — terintegrasi dari kantor pusat hingga pengawas di 33 kecamatan."
 date: 2026-06-27
 tags:
-  - Arumanis
+  - arumanis
   - Air Minum
   - Sanitasi
   - SPM
@@ -15,19 +15,19 @@ status: draft
 url: https://arumanis.cianjur.space
 ---
 
-# Arumanis: Satu Platform untuk Monitoring Air Minum & Sanitasi di Seluruh Cianjur
+# arumanis: Satu Platform untuk Monitoring Air Minum & Sanitasi di Seluruh Cianjur
 
 Program air minum dan sanitasi di Kabupaten Cianjur menyentuh ratusan desa, ratusan unit SPAM, dan ratusan paket pekerjaan konstruksi setiap tahun. Data capaian layanan, progress fisik, kontrak, dan dokumentasi lapangan kerap tersebar di berkas Excel, PDF, dan grup pesan — sehingga rekapitulasi memakan waktu berhari-hari dan deviasi proyek baru terdeteksi setelah periode pelaporan berakhir.
 
-**Arumanis** (Air Minum & Sanitasi Cianjur) hadir untuk menjawab masalah itu: satu platform digital yang menghubungkan perencanaan, pelaksanaan, pengawasan, dan publikasi capaian dalam satu ekosistem data.
+**arumanis** (Air Minum & Sanitasi Cianjur) hadir untuk menjawab masalah itu: satu platform digital yang menghubungkan perencanaan, pelaksanaan, pengawasan, dan publikasi capaian dalam satu ekosistem data.
 
 Akses: **[arumanis.cianjur.space](https://arumanis.cianjur.space)**
 
 ---
 
-## Apa itu Arumanis?
+## Apa itu arumanis?
 
-Arumanis adalah **Aplikasi Satu Data Air Minum dan Sanitasi** untuk Kabupaten Cianjur. Platform ini dirancang khusus bagi Dinas Perumahan dan Kawasan Permukiman (DPKP) dan seluruh pemangku kepentingan program air minum serta sanitasi — operator kantor, pengawas lapangan, konsultan, hingga masyarakat yang ingin melihat capaian layanan di desanya.
+arumanis adalah **Aplikasi Satu Data Air Minum dan Sanitasi** untuk Kabupaten Cianjur. Platform ini dirancang khusus bagi Dinas Perumahan dan Kawasan Permukiman (DPKP) dan seluruh pemangku kepentingan program air minum serta sanitasi — operator kantor, pengawas lapangan, konsultan, hingga masyarakat yang ingin melihat capaian layanan di desanya.
 
 Wilayah kerja sistem mencakup **33 kecamatan** dan **365 desa/kelurahan** — skala yang menuntut alat kerja yang bukan sekadar arsip, melainkan **sistem monitoring real-time**.
 
@@ -35,9 +35,9 @@ Wilayah kerja sistem mencakup **33 kecamatan** dan **365 desa/kelurahan** — sk
 
 ## Dua aplikasi, satu akun
 
-Arumanis terdiri dari dua bagian yang saling terintegrasi:
+arumanis terdiri dari dua bagian yang saling terintegrasi:
 
-### 1. Arumanis Utama — kantor pusat & manajemen program
+### 1. arumanis Utama — kantor pusat & manajemen program
 
 Untuk admin, operator, dan tim perencanaan. Fitur utamanya:
 
@@ -51,7 +51,7 @@ Untuk admin, operator, dan tim perencanaan. Fitur utamanya:
 
 ### 2. Panel Pengawasan — aplikasi lapangan
 
-Untuk pengawas dan konsultan pengawas di lokasi proyek. Tidak ada login terpisah: setelah masuk di Arumanis, sistem mengalihkan otomatis via **SSO** ke `/pengawasan/`.
+Untuk pengawas dan konsultan pengawas di lokasi proyek. Tidak ada login terpisah: setelah masuk di arumanis, sistem mengalihkan otomatis via **SSO** ke `/pengawasan/`.
 
 Di panel ini, pengawas dapat:
 
@@ -66,7 +66,7 @@ Alur lapangan–kantor pusat berjalan dalam satu sistem, bukan lagi lewat chat d
 
 ## Capaian SPM yang bisa dilihat publik
 
-Salah satu terobosan Arumanis adalah **peta capaian Standar Pelayanan Minimum (SPM)** air minum dan sanitasi per desa — dapat diakses tanpa login di halaman utama [arumanis.cianjur.space](https://arumanis.cianjur.space).
+Salah satu terobosan arumanis adalah **peta capaian Standar Pelayanan Minimum (SPM)** air minum dan sanitasi per desa — dapat diakses tanpa login di halaman utama [arumanis.cianjur.space](https://arumanis.cianjur.space).
 
 Masyarakat dapat:
 
@@ -82,7 +82,7 @@ Ini sejalan dengan tuntutan **keterbukaan informasi publik**, **SPBE**, dan targ
 
 Sebelum platform terintegrasi, tantangan yang sering muncul:
 
-| Sebelum | Sesudah Arumanis |
+| Sebelum | Sesudah arumanis |
 |---------|------------------|
 | 4–6 format data terpisah (Excel, PDF, WhatsApp) | Satu sumber data terpusat |
 | Rekapitulasi capaian SPM lintas desa: 5–10 hari | Kurang dari 1 hari kerja |
@@ -90,7 +90,7 @@ Sebelum platform terintegrasi, tantangan yang sering muncul:
 | Foto progress tersebar di perangkat pengawas | Ribuan foto terindeks, ber-GPS, terhubung ke paket |
 | Masyarakat sulit akses info capaian desa | Peta publik 365 desa, 24 jam |
 
-Arumanis bukan sekadar digitalisasi formulir. Ini adalah **sistem kerja** yang menghubungkan perencanaan, pelaksanaan, pengawasan, dan akuntabilitas publik.
+arumanis bukan sekadar digitalisasi formulir. Ini adalah **sistem kerja** yang menghubungkan perencanaan, pelaksanaan, pengawasan, dan akuntabilitas publik.
 
 ---
 
@@ -104,7 +104,7 @@ Arumanis bukan sekadar digitalisasi formulir. Ini adalah **sistem kerja** yang m
 
 ---
 
-## Mulai menggunakan Arumanis
+## Mulai menggunakan arumanis
 
 **Pengguna kantor pusat & operator:**
 
@@ -128,13 +128,13 @@ Login di halaman yang sama — sistem otomatis mengalihkan ke Panel Pengawasan.
 
 Air minum layak dan sanitasi yang memadai adalah hak dasar yang menyangkut kesehatan, produktivitas, dan kualitas hidup jutaan warga Cianjur. Agar target itu tercapai, data program harus **akurat, terkini, terbuka, dan dapat dipertanggungjawabkan**.
 
-Arumanis adalah langkah konkret menuju itu: satu data, satu platform, dari hulu perencanaan hingga hilir pengawasan dan transparansi publik.
+arumanis adalah langkah konkret menuju itu: satu data, satu platform, dari hulu perencanaan hingga hilir pengawasan dan transparansi publik.
 
 *Data dalam platform masih dalam proses sinkronisasi dari berbagai sumber historis — angka capaian bersifat progresif dan akan terus diperbarui seiring harmonisasi data.*
 
 ---
 
-**Arumanis**  
+**arumanis**  
 Air Minum & Sanitasi · Kabupaten Cianjur  
 🌐 [arumanis.cianjur.space](https://arumanis.cianjur.space)
 
@@ -142,7 +142,7 @@ Air Minum & Sanitasi · Kabupaten Cianjur
 
 ## Variasi singkat (LinkedIn / media sosial)
 
-> Kabupaten Cianjur kini punya **Arumanis** — platform digital untuk memantau program air minum & sanitasi di 365 desa.
+> Kabupaten Cianjur kini punya **arumanis** — platform digital untuk memantau program air minum & sanitasi di 365 desa.
 >
 > ✅ Dashboard real-time  
 > ✅ Panel Pengawasan lapangan (foto GPS + laporan mingguan)  
@@ -155,5 +155,5 @@ Air Minum & Sanitasi · Kabupaten Cianjur
 
 ## Opsi judul alternatif
 
-1. **Dari Excel Terpisah ke Satu Data: Bagaimana Arumanis Mengubah Cara Kita Memantau Program Air Minum**
+1. **Dari Excel Terpisah ke Satu Data: Bagaimana arumanis Mengubah Cara Kita Memantau Program Air Minum**
 2. **Transparansi Capaian SPM per Desa — Kini Bisa Diakses Publik 24 Jam**

@@ -5,14 +5,14 @@
 
 ## Tujuan
 
-Modul Auth mengelola akses masuk ke aplikasi ARUMANIS. Setiap pengguna harus login dengan email dan password atau melalui Google OAuth.
+Modul Auth mengelola akses masuk ke aplikasi arumanis. Setiap pengguna harus login dengan email dan password atau melalui Google OAuth.
 
 ## Halaman Sign In
 
 ![Placeholder: Screenshot halaman login](docs/assets/screenshots/auth-sign-in.png)
 
 **Elemen Halaman:**
-- Logo/title "ARUMANIS"
+- Logo/title "arumanis"
 - Form email
 - Form password dengan toggle visibility
 - Link "Lupa?" (reset password — hubungi admin)
@@ -74,7 +74,7 @@ Session berlaku selama token valid. Keluar aplikasi:
 
 Panel Pengawasan (`/pengawasan/`) **tidak memiliki form login email/password**. Alurnya:
 
-1. User login di `/sign-in` Arumanis utama
+1. User login di `/sign-in` arumanis utama
 2. `shouldRedirectToPengawasApp(roles)` bernilai true jika role pengawas/konsultan_pengawas **tanpa** role admin atau manager
 3. Browser diarahkan ke `/pengawasan/login?token=...` (`getPengawasAppUrl`)
 4. Panel pengawasan sinkron token via BFF → cookie `pengawas_session`
@@ -82,7 +82,7 @@ Panel Pengawasan (`/pengawasan/`) **tidak memiliki form login email/password**. 
 
 ### Impersonate pengawas (admin)
 
-Admin dapat impersonate user pengawas dari halaman Users. Arumanis membuka `/pengawasan/login?token=...` dengan token impersonate. **Stop Impersonate** mengembalikan sesi admin ke `/dashboard`.
+Admin dapat impersonate user pengawas dari halaman Users. arumanis membuka `/pengawasan/login?token=...` dengan token impersonate. **Stop Impersonate** mengembalikan sesi admin ke `/dashboard`.
 
 ### Tanpa sesi di panel pengawasan
 

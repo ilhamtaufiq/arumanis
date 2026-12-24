@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build APK/AAB Android Arumanis di Ubuntu server (22.04 / 24.04).
+# Build APK/AAB Android arumanis di Ubuntu server (22.04 / 24.04).
 #
 # Yang dilakukan:
 #   1. Pasang dependensi sistem yang belum ada: JDK 21, unzip, curl, Android SDK command-line tools, Bun.

@@ -145,7 +145,7 @@ export async function proxySipdRequest(
     if (!isPublicUpstream) {
       if (!sessionToken) {
         return c.json({
-          message: 'Sesi Arumanis tidak ditemukan. Masuk ulang.',
+          message: 'Sesi arumanis tidak ditemukan. Masuk ulang.',
           code: 'BFF_NO_SESSION',
         }, 401)
       }
@@ -153,7 +153,7 @@ export async function proxySipdRequest(
       const verified = await options.verifySession(sessionToken)
       if (!verified.ok) {
         return c.json({
-          message: 'Sesi Arumanis tidak valid atau kedaluwarsa. Masuk ulang.',
+          message: 'Sesi arumanis tidak valid atau kedaluwarsa. Masuk ulang.',
           code: 'BFF_INVALID_SESSION',
         }, 401)
       }
@@ -170,7 +170,7 @@ export async function proxySipdRequest(
     } catch (error) {
       console.error('[BFF] SIPD_BASE_URL tidak valid:', config.baseUrl, error)
       return c.json({
-        message: 'SIPD_BASE_URL tidak valid di server Arumanis.',
+        message: 'SIPD_BASE_URL tidak valid di server arumanis.',
         code: 'SIPD_INVALID_BASE_URL',
       }, 503)
     }
@@ -186,18 +186,18 @@ export async function proxySipdRequest(
       signal: AbortSignal.timeout(timeoutMs),
     })
 
-    // Sesi Arumanis sudah diverifikasi di atas — 401 dari upstream SIPD bukan sesi user.
+    // Sesi arumanis sudah diverifikasi di atas — 401 dari upstream SIPD bukan sesi user.
     if (response.status === 401) {
       if (!config.serviceToken && isProductionRuntime() && userSessionVerified) {
         return c.json({
-          message: 'SIPD_SERVICE_TOKEN belum dikonfigurasi di server Arumanis (production).',
+          message: 'SIPD_SERVICE_TOKEN belum dikonfigurasi di server arumanis (production).',
           code: 'SIPD_SERVICE_TOKEN_MISSING',
         }, 502)
       }
 
       return c.json({
         message:
-          'Layanan SIPD menolak token upstream. Pastikan SIPD_SERVICE_TOKEN sama di BFF Arumanis dan service SIPD, atau APIAMIS_BASE_URL di SIPD dapat dijangkau.',
+          'Layanan SIPD menolak token upstream. Pastikan SIPD_SERVICE_TOKEN sama di BFF arumanis dan service SIPD, atau APIAMIS_BASE_URL di SIPD dapat dijangkau.',
         code: 'SIPD_UPSTREAM_UNAUTHORIZED',
       }, 502)
     }
@@ -214,7 +214,7 @@ export async function proxySipdRequest(
   } catch (error) {
     console.error('[BFF] SIPD proxy failed:', c.req.path, error)
     return c.json({
-      message: 'Layanan SIPD tidak dapat dihubungi dari server Arumanis.',
+      message: 'Layanan SIPD tidak dapat dihubungi dari server arumanis.',
       code: 'SIPD_UPSTREAM_UNAVAILABLE',
     }, 502)
   }

@@ -5,7 +5,7 @@ describe('seo json-ld builders', () => {
     it('builds organization schema', () => {
         const schema = buildOrganizationJsonLd()
         expect(schema['@type']).toBe('GovernmentOrganization')
-        expect(schema.name).toBe('Arumanis')
+        expect(schema.name).toBe('arumanis')
     })
 
     it('mencantumkan profil sosial media resmi di sameAs', () => {

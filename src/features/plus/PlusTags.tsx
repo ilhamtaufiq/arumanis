@@ -115,7 +115,7 @@ export function PlusTagEditor({
                 </span>
             </h2>
             <p className='plus-hint'>
-                Label bebas untuk mengelompokkan paket, sama seperti di Arumanis klasik. Klik + Tag
+                Label bebas untuk mengelompokkan paket, sama seperti di arumanis klasik. Klik + Tag
                 untuk memilih tag yang ada atau membuat tag baru; perubahan langsung tersimpan.
             </p>
             <PekerjaanTagSelect

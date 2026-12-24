@@ -2,7 +2,7 @@
 
 ## Pendahuluan
 
-ARUMANIS adalah aplikasi web berbasis browser. Untuk mengakses:
+arumanis adalah aplikasi web berbasis browser. Untuk mengakses:
 1. Buka browser (Chrome/Firefox/Edge versi terbaru)
 2. Masukkan URL yang diberikan admin
 3. Halaman **Sign In** akan tampil — masukkan email dan password
@@ -95,7 +95,7 @@ Sidebar adalah menu navigasi utama di sebelah kiri. Terbagi dalam grup:
 ## Header
 
 Header di bagian atas halaman berisi:
-- **Logo/title aplikasi** — Nama "ARUMANIS"
+- **Logo/title aplikasi** — Nama "arumanis"
 - **Fiscal Year Selector** — Pilih tahun anggaran
 - **Theme Toggle** — Mode terang/gelap
 - **User menu** — Nama user, avatar, dropdown (profil, logout)

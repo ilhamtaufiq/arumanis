@@ -1,11 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getTags } from '@/features/pekerjaan/api/tags'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
@@ -13,47 +12,192 @@ import { cn } from '@/lib/utils'
 import { Inbox, Tag as TagIcon } from 'lucide-react'
 import { getDashboardStats } from '../api/dashboard'
 import { useV2Stats } from '../hooks/use-v2-stats'
-import { formatCurrency, formatNumber } from '../lib/format'
+import { formatNumber } from '../lib/format'
+import {
+    badgeSelisih,
+    chipSubKegiatan,
+    formatPersenId,
+    formatRupiahRingkas,
+    hitungSerapan,
+    ringkasanRealisasi,
+    selisihFisikSerapan,
+    urutkanRealisasi,
+    type UrutanRealisasi,
+} from '../lib/sub-kegiatan-realisasi'
 import type { SubKegiatanStat } from '../types'
 
-const BAR_TONES = [
-    '[&_[data-slot=progress-indicator]]:bg-chart-1',
-    '[&_[data-slot=progress-indicator]]:bg-chart-2',
-    '[&_[data-slot=progress-indicator]]:bg-chart-3',
-    '[&_[data-slot=progress-indicator]]:bg-chart-4',
-    '[&_[data-slot=progress-indicator]]:bg-chart-5',
+/** Panel ini memakai font bawaan sistem, bukan font khusus aplikasi. */
+const PANEL_FONT_STYLE: CSSProperties = {
+    fontFamily:
+        'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+}
+
+const URUTAN_OPTIONS: { value: UrutanRealisasi; label: string }[] = [
+    { value: 'perhatian', label: 'Perhatian' },
+    { value: 'serapan', label: 'Serapan' },
+    { value: 'basis', label: 'Nilai kontrak' },
 ]
 
-interface Serapan {
-    /** Persentase SP2D terhadap basis; null bila basis belum ada. */
-    percent: number | null
-    /** Basis pembanding: nilai kontrak bila ada, selain itu pagu. */
-    basis: 'kontrak' | 'pagu' | null
-    basisValue: number
-}
-
-function hitungSerapan(item: SubKegiatanStat): Serapan {
-    const paguRupiah = item.paguM * 1_000_000
-    const basis: Serapan['basis'] = item.kontrakTotal > 0 ? 'kontrak' : paguRupiah > 0 ? 'pagu' : null
-    const basisValue = basis === 'kontrak' ? item.kontrakTotal : paguRupiah
-    if (basis === null) return { percent: null, basis, basisValue: 0 }
-    return { percent: (item.sp2dTotal / basisValue) * 100, basis, basisValue }
-}
-
-function formatPersen(value: number): string {
-    return `${value.toFixed(1)}%`
-}
+const BADGE_TONES = {
+    red: 'bg-red-500/10 text-red-600 dark:text-red-400',
+    amber: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+    green: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+} as const
 
 function clampPersen(value: number): number {
     return Math.min(100, Math.max(0, value))
 }
 
+function BarisBar({
+    label,
+    percentLabel,
+    percent,
+    indicatorClassName,
+    ariaLabel,
+    percentClassName,
+}: {
+    label: string
+    percentLabel: string
+    percent: number | null
+    indicatorClassName: string
+    ariaLabel: string
+    percentClassName?: string
+}) {
+    return (
+        <div>
+            <div className='mb-1 flex items-center justify-between gap-2 text-[11px]'>
+                <span className='leading-none text-muted-foreground'>{label}</span>
+                <span className={cn('leading-none font-medium tabular-nums', percentClassName)}>{percentLabel}</span>
+            </div>
+            {percent !== null ? (
+                <Progress
+                    value={clampPersen(percent)}
+                    className={cn('h-2', indicatorClassName)}
+                    aria-label={ariaLabel}
+                />
+            ) : (
+                <div className='h-2 rounded-full bg-muted' aria-hidden />
+            )}
+        </div>
+    )
+}
+
+function KartuSubKegiatan({ item }: { item: SubKegiatanStat }) {
+    const serapan = hitungSerapan(item)
+    const melebihi = serapan.percent !== null && serapan.percent > 100
+    const gap = selisihFisikSerapan(item, serapan)
+    const badge = badgeSelisih(item, serapan)
+    const chip = chipSubKegiatan(item.name)
+    const basisLabel = serapan.basis === 'pagu' ? 'pagu' : 'kontrak'
+    const sisa = serapan.basisValue - item.sp2dTotal
+
+    return (
+        <section
+            className={cn(
+                'flex h-full min-w-0 flex-col rounded-xl border bg-card p-4',
+                gap !== null && gap >= 10 && 'border-amber-500/70',
+            )}
+        >
+            <div className='mb-2 flex items-center justify-between gap-2'>
+                {chip ? (
+                    <span className='rounded-full bg-orange-500/10 px-2 py-0.5 text-[10px] font-bold tracking-wider text-orange-600 dark:text-orange-400'>
+                        {chip}
+                    </span>
+                ) : (
+                    <span aria-hidden />
+                )}
+                <p className='shrink-0 text-[11px] text-muted-foreground tabular-nums'>
+                    {formatNumber(item.count)} paket
+                    {item.batal > 0 && (
+                        <>
+                            {' · '}
+                            <span className='font-semibold text-red-600 dark:text-red-400'>
+                                {formatNumber(item.batal)} batal
+                            </span>
+                        </>
+                    )}
+                </p>
+            </div>
+
+            <h3 className='line-clamp-2 min-h-10 text-sm leading-snug font-semibold' title={item.name}>
+                {item.name}
+            </h3>
+
+            <div className='mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5'>
+                <span className='text-2xl leading-none font-bold tracking-tight tabular-nums'>
+                    {formatRupiahRingkas(item.sp2dTotal)}
+                </span>
+                <span className='text-[11px] text-muted-foreground tabular-nums'>
+                    {serapan.basis !== null
+                        ? `SP2D dari ${basisLabel} ${formatRupiahRingkas(serapan.basisValue)}`
+                        : 'SP2D · belum ada kontrak/pagu'}
+                </span>
+            </div>
+            <p
+                className={cn(
+                    'mt-1 mb-3 text-[11px] tabular-nums',
+                    melebihi ? 'font-medium text-amber-600 dark:text-amber-400' : 'text-muted-foreground',
+                )}
+            >
+                {serapan.basis === null
+                    ? 'Basis serapan belum tersedia'
+                    : sisa >= 0
+                      ? `Sisa belum terserap ${formatRupiahRingkas(sisa)}`
+                      : `Melebihi ${basisLabel} ${formatRupiahRingkas(Math.abs(sisa))}`}
+            </p>
+
+            <div className='flex flex-col gap-3'>
+                <BarisBar
+                    label={serapan.basis === 'pagu' ? 'Serapan terhadap pagu' : 'Serapan SP2D'}
+                    percentLabel={serapan.percent === null ? 'Belum ada basis' : formatPersenId(serapan.percent)}
+                    percent={serapan.percent}
+                    indicatorClassName='[&_[data-slot=progress-indicator]]:bg-blue-500'
+                    ariaLabel={`Serapan ${item.name}`}
+                    percentClassName={melebihi ? 'text-amber-600 dark:text-amber-400' : undefined}
+                />
+                {item.hasProgress ? (
+                    <BarisBar
+                        label='Progres fisik (estimasi)'
+                        percentLabel={formatPersenId(item.progress)}
+                        percent={item.progress}
+                        indicatorClassName='[&_[data-slot=progress-indicator]]:bg-emerald-500'
+                        ariaLabel={`Progres fisik ${item.name}`}
+                    />
+                ) : null}
+            </div>
+
+            <div className='mt-auto flex flex-wrap items-center gap-1.5 pt-4'>
+                {badge ? (
+                    <span
+                        className={cn(
+                            'inline-flex rounded-full px-2 py-1 text-[11px] leading-none font-semibold',
+                            BADGE_TONES[badge.tone],
+                        )}
+                    >
+                        {badge.label}
+                    </span>
+                ) : (
+                    <span className='text-[11px] text-muted-foreground'>
+                        {item.hasProgress ? 'Selisih fisik belum dapat dihitung' : 'Progres fisik belum tersedia'}
+                    </span>
+                )}
+                {item.belumBerkontrak > 0 && (
+                    <Badge variant='outline' className='px-1.5 py-0 text-[10px] tabular-nums'>
+                        {formatNumber(item.belumBerkontrak)} belum berkontrak
+                    </Badge>
+                )}
+            </div>
+        </section>
+    )
+}
+
 /**
- * Realisasi per sub kegiatan — label + nilai SP2D + bar serapan (SP2D vs basis)
- * + progres fisik estimasi bila tersedia.
+ * Realisasi per sub kegiatan — ringkasan + kartu SP2D vs basis (kontrak/pagu)
+ * + progres fisik estimasi dan selisihnya bila tersedia.
  *
  * Tanpa filter: memakai `items` dari dashboard utama. Dengan filter tag: mengambil
  * ulang `/dashboard/stats?tag_id=…` sehingga angkanya memakai logika backend yang sama.
+ * Ringkasan dan urutan dihitung dari item yang sedang tampil (sesudah filter).
  */
 export function SubKegiatanRealisasi({
     items,
@@ -65,6 +209,7 @@ export function SubKegiatanRealisasi({
     const { tahunAnggaran } = useAppSettingsValues()
     const { canViewStats } = useV2Stats()
     const [tagFilter, setTagFilter] = useState<string>('all')
+    const [urutan, setUrutan] = useState<UrutanRealisasi>('perhatian')
     const tagId = tagFilter === 'all' ? null : Number(tagFilter)
 
     const { data: tagsResponse } = useQuery({
@@ -86,14 +231,22 @@ export function SubKegiatanRealisasi({
         staleTime: 60_000,
     })
 
-    const rows = tagId === null ? items : (taggedStats?.subKegiatanStats ?? [])
+    const rows = useMemo(
+        () => (tagId === null ? items : (taggedStats?.subKegiatanStats ?? [])),
+        [tagId, items, taggedStats],
+    )
     const loadingState = tagId === null ? isLoading : isTaggedLoading
+    const ringkasan = useMemo(() => ringkasanRealisasi(rows), [rows])
+    const sortedRows = useMemo(() => urutkanRealisasi(rows, urutan), [rows, urutan])
 
     const renderHeader = () => (
         <CardHeader className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
             <div className='min-w-0'>
                 <CardTitle className='font-normal'>Realisasi per Sub Kegiatan</CardTitle>
-                <CardDescription>Realisasi SP2D dan serapan terhadap kontrak (atau pagu bila belum berkontrak).</CardDescription>
+                <CardDescription>
+                    Realisasi SP2D dan serapan terhadap kontrak (atau pagu bila belum berkontrak). Diurutkan dari
+                    selisih fisik terhadap SP2D terbesar.
+                </CardDescription>
             </div>
             <div className='flex shrink-0 items-center gap-2'>
                 <TagIcon className='h-4 w-4 text-muted-foreground' aria-hidden />
@@ -116,7 +269,7 @@ export function SubKegiatanRealisasi({
 
     if (loadingState) {
         return (
-            <Card>
+            <Card style={PANEL_FONT_STYLE}>
                 {renderHeader()}
                 <CardContent className='grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3'>
                     {Array.from({ length: 3 }).map((_, i) => (
@@ -133,7 +286,7 @@ export function SubKegiatanRealisasi({
 
     if (tagId !== null && isTaggedError) {
         return (
-            <Card>
+            <Card style={PANEL_FONT_STYLE}>
                 {renderHeader()}
                 <CardContent className='pt-6'>
                     <Empty>
@@ -152,7 +305,7 @@ export function SubKegiatanRealisasi({
 
     if (rows.length === 0) {
         return (
-            <Card>
+            <Card style={PANEL_FONT_STYLE}>
                 {renderHeader()}
                 <CardContent className='pt-6'>
                     <Empty>
@@ -173,113 +326,96 @@ export function SubKegiatanRealisasi({
         )
     }
 
+    const stats = [
+        {
+            label: 'Total SP2D',
+            value: formatRupiahRingkas(ringkasan.totalSp2d),
+            sub:
+                ringkasan.basisLabel !== null
+                    ? `dari ${ringkasan.basisLabel} ${formatRupiahRingkas(ringkasan.totalBasis)}`
+                    : 'belum ada kontrak/pagu',
+        },
+        {
+            label: 'Serapan keseluruhan',
+            value: ringkasan.serapanPercent === null ? '—' : formatPersenId(ringkasan.serapanPercent),
+            sub:
+                ringkasan.basisLabel === null
+                    ? 'basis belum tersedia'
+                    : ringkasan.sisa >= 0
+                      ? `sisa ${formatRupiahRingkas(ringkasan.sisa)}`
+                      : `melebihi basis ${formatRupiahRingkas(Math.abs(ringkasan.sisa))}`,
+        },
+        {
+            label: 'Paket',
+            value: formatNumber(ringkasan.totalPaket),
+            sub: `${formatNumber(ringkasan.jumlahSubKegiatan)} sub kegiatan`,
+        },
+        {
+            label: 'Paket batal',
+            value: formatNumber(ringkasan.totalBatal),
+            sub: `dari ${formatNumber(ringkasan.totalPaket)} paket`,
+        },
+    ]
+
     return (
-        <Card>
+        <Card style={PANEL_FONT_STYLE}>
             {renderHeader()}
 
-            <CardContent className='grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2 xl:grid-cols-3'>
-                {rows.map((item, index) => {
-                    const serapan = hitungSerapan(item)
-                    const melebihi = serapan.percent !== null && serapan.percent > 100
-                    const hasStatusNote = item.batal > 0 || item.belumBerkontrak > 0
+            <CardContent className='flex flex-col gap-4'>
+                <div className='grid grid-cols-2 gap-3 lg:grid-cols-4'>
+                    {stats.map((stat) => (
+                        <div key={stat.label} className='min-w-0 rounded-xl border bg-card px-3 py-2.5'>
+                            <p className='text-[10px] font-semibold tracking-wider text-muted-foreground uppercase'>
+                                {stat.label}
+                            </p>
+                            <p className='mt-0.5 truncate text-lg leading-tight font-bold tracking-tight tabular-nums'>
+                                {stat.value}
+                            </p>
+                            <p className='truncate text-[11px] text-muted-foreground tabular-nums'>{stat.sub}</p>
+                        </div>
+                    ))}
+                </div>
 
-                    return (
-                        <section key={item.name} className='isolate flex min-w-0 gap-2'>
-                            <Separator
-                                orientation='vertical'
-                                className='h-auto border-l border-dashed border-muted-foreground/50 bg-transparent'
-                            />
-                            <div className='flex min-w-0 flex-1 flex-col gap-3'>
-                                <div className='flex min-w-0 items-start justify-between gap-2'>
-                                    <h3
-                                        className='line-clamp-2 min-w-0 text-xs leading-snug text-muted-foreground'
-                                        title={item.name}
-                                    >
-                                        {item.name}
-                                    </h3>
-                                    <Badge variant='secondary' className='shrink-0 px-1.5 py-0 text-[10px] tabular-nums'>
-                                        {formatNumber(item.count)} paket
-                                    </Badge>
-                                </div>
-
-                                <div className='flex flex-col gap-0.5'>
-                                    <div className='font-heading text-lg leading-none tracking-tight tabular-nums'>
-                                        {formatCurrency(item.sp2dTotal)}
-                                    </div>
-                                    <p className='text-[11px] text-muted-foreground tabular-nums'>
-                                        Realisasi SP2D
-                                        {serapan.basis !== null && (
-                                            <>
-                                                {' · '}
-                                                {serapan.basis === 'kontrak' ? 'Kontrak' : 'Pagu'}{' '}
-                                                {formatCurrency(serapan.basisValue)}
-                                            </>
-                                        )}
-                                    </p>
-                                </div>
-
-                                <div className='flex flex-col gap-3'>
-                                    <div>
-                                        <div className='mb-1 flex items-center justify-between gap-2 text-[11px] text-muted-foreground'>
-                                            <span className='leading-none'>
-                                                Serapan {serapan.basis === 'pagu' ? 'terhadap pagu' : 'SP2D'}
-                                            </span>
-                                            <span
-                                                className={cn(
-                                                    'leading-none tabular-nums',
-                                                    melebihi && 'font-medium text-amber-600 dark:text-amber-400',
-                                                )}
-                                            >
-                                                {serapan.percent === null ? 'Belum ada basis' : formatPersen(serapan.percent)}
-                                            </span>
-                                        </div>
-                                        {serapan.percent !== null ? (
-                                            <Progress
-                                                value={clampPersen(serapan.percent)}
-                                                className={cn('h-2', BAR_TONES[index % BAR_TONES.length])}
-                                                aria-label={`Serapan ${item.name}`}
-                                            />
-                                        ) : null}
-                                        {melebihi && (
-                                            <p className='mt-1 text-[10px] text-amber-600 dark:text-amber-400'>
-                                                Realisasi SP2D melampaui nilai kontrak.
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    {item.hasProgress ? (
-                                        <div>
-                                            <div className='mb-1 flex items-center justify-between text-[11px] text-muted-foreground'>
-                                                <span className='leading-none'>Progres fisik (estimasi)</span>
-                                                <span className='leading-none tabular-nums'>{formatPersen(item.progress)}</span>
-                                            </div>
-                                            <Progress
-                                                value={clampPersen(item.progress)}
-                                                className='h-2 [&_[data-slot=progress-indicator]]:bg-emerald-500'
-                                                aria-label={`Progres fisik ${item.name}`}
-                                            />
-                                        </div>
-                                    ) : null}
-                                </div>
-
-                                {hasStatusNote && (
-                                    <div className='flex flex-wrap gap-1.5'>
-                                        {item.batal > 0 && (
-                                            <Badge variant='outline' className='px-1.5 py-0 text-[10px] tabular-nums'>
-                                                {formatNumber(item.batal)} batal
-                                            </Badge>
-                                        )}
-                                        {item.belumBerkontrak > 0 && (
-                                            <Badge variant='outline' className='px-1.5 py-0 text-[10px] tabular-nums'>
-                                                {formatNumber(item.belumBerkontrak)} belum berkontrak
-                                            </Badge>
-                                        )}
-                                    </div>
+                <div className='flex flex-wrap items-center justify-between gap-2'>
+                    <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground'>
+                        <span className='inline-flex items-center gap-1.5'>
+                            <span className='h-2.5 w-2.5 rounded-[3px] bg-blue-500' aria-hidden />
+                            Serapan SP2D
+                        </span>
+                        <span className='inline-flex items-center gap-1.5'>
+                            <span className='h-2.5 w-2.5 rounded-[3px] bg-emerald-500' aria-hidden />
+                            Progres fisik (estimasi)
+                        </span>
+                    </div>
+                    <div
+                        className='inline-flex rounded-lg border bg-muted/50 p-0.5'
+                        role='group'
+                        aria-label='Urutkan sub kegiatan'
+                    >
+                        {URUTAN_OPTIONS.map((option) => (
+                            <button
+                                key={option.value}
+                                type='button'
+                                aria-pressed={urutan === option.value}
+                                onClick={() => setUrutan(option.value)}
+                                className={cn(
+                                    'rounded-md px-2.5 py-1.5 text-[11px] leading-none font-semibold whitespace-nowrap transition-colors',
+                                    urutan === option.value
+                                        ? 'bg-background text-foreground shadow-sm'
+                                        : 'text-muted-foreground hover:text-foreground',
                                 )}
-                            </div>
-                        </section>
-                    )
-                })}
+                            >
+                                {option.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                <div className='grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3'>
+                    {sortedRows.map((item) => (
+                        <KartuSubKegiatan key={item.name} item={item} />
+                    ))}
+                </div>
             </CardContent>
         </Card>
     )

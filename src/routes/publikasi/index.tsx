@@ -8,7 +8,7 @@ export const Route = createFileRoute('/publikasi/')({
 
 function PublikasiRoute() {
   usePageSeo({
-    title: 'Publikasi & Kabar Berita — Arumanis Cianjur',
+    title: 'Publikasi & Kabar Berita — arumanis Cianjur',
     description: 'Berita, artikel, dan informasi publikasi terkait program air minum dan sanitasi di Kabupaten Cianjur.',
     url: typeof window !== 'undefined' ? `${window.location.origin}/publikasi` : undefined,
   })

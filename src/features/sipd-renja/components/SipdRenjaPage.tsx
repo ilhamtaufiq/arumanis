@@ -129,7 +129,7 @@ export default function SipdRenjaPage() {
                     <CardHeader className="pb-3">
                         <CardTitle className="text-base">Status layanan SIPD</CardTitle>
                         <CardDescription>
-                            Arumanis membaca cache SQLite via BFF — tidak memanggil SIPD Kemendagri langsung.
+                            arumanis membaca cache SQLite via BFF — tidak memanggil SIPD Kemendagri langsung.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-wrap items-center gap-2 text-sm">
@@ -153,9 +153,9 @@ export default function SipdRenjaPage() {
                     <Card className="border-destructive/40">
                         <CardContent className="py-4 text-sm text-destructive">
                             {renjaCloudflareError
-                                ? 'Server Arumanis tidak merespons ke Cloudflare (502).'
+                                ? 'Server arumanis tidak merespons ke Cloudflare (502).'
                                 : renjaMissingServiceToken
-                                ? 'SIPD_SERVICE_TOKEN belum dikonfigurasi di server Arumanis.'
+                                ? 'SIPD_SERVICE_TOKEN belum dikonfigurasi di server arumanis.'
                                 : renjaAuthError
                                 ? 'Sesi tidak valid atau akses SIPD ditolak.'
                                 : loadError}
@@ -163,7 +163,7 @@ export default function SipdRenjaPage() {
                                 {renjaCloudflareError || renjaMissingServiceToken ? (
                                     <>
                                         Tambahkan <code className="text-xs">SIPD_SERVICE_TOKEN</code> di Coolify
-                                        runtime env <strong>BFF Arumanis</strong> dan <strong>service SIPD</strong>
+                                        runtime env <strong>BFF arumanis</strong> dan <strong>service SIPD</strong>
                                         (nilai harus sama), plus{' '}
                                         <code className="text-xs">SIPD_BASE_URL=https://sipd-lite.cianjur.space</code>,
                                         lalu redeploy kedua service.
@@ -171,13 +171,13 @@ export default function SipdRenjaPage() {
                                 ) : renjaUpstreamError ? (
                                     <>
                                         Set <code className="text-xs">SIPD_SERVICE_TOKEN</code> yang sama di runtime
-                                        env BFF Arumanis dan service SIPD, lalu redeploy. Pastikan{' '}
+                                        env BFF arumanis dan service SIPD, lalu redeploy. Pastikan{' '}
                                         <code className="text-xs">SIPD_BASE_URL=https://sipd-lite.cianjur.space</code>{' '}
-                                        dan container Arumanis dapat mengakses host tersebut.
+                                        dan container arumanis dapat mengakses host tersebut.
                                     </>
                                 ) : renjaAuthError ? (
                                     <>
-                                        Coba masuk ulang. Pastikan sesi Arumanis masih aktif.
+                                        Coba masuk ulang. Pastikan sesi arumanis masih aktif.
                                     </>
                                 ) : (
                                     <>

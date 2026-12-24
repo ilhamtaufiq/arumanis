@@ -130,7 +130,7 @@ export function ChangelogPage() {
                             <div className="border-b border-border bg-muted/60 px-4 py-3">
                                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                                     <h3 className="text-lg font-bold tracking-tight text-foreground">
-                                        v{release.version}
+                                        {/^\d/.test(release.version) ? `v${release.version}` : release.version}
                                     </h3>
                                     <time className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                                         {release.date}
@@ -141,7 +141,7 @@ export function ChangelogPage() {
                             <div className="grid gap-4 bg-card p-4 sm:grid-cols-3">
                                 <div>
                                     <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                                        Arumanis
+                                        arumanis
                                     </p>
                                     <EntryList entries={release.repos.arumanis} />
                                 </div>

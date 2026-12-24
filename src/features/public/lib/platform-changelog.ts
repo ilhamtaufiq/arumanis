@@ -26,8 +26,8 @@ export type ChangelogRelease = {
     }
 }
 
-export const PLATFORM_VERSION = '0.5.0'
-export const PLATFORM_UPDATED_AT = '1 Juli 2026'
+export const PLATFORM_VERSION = '0.8.0'
+export const PLATFORM_UPDATED_AT = '24 Desember 2026'
 
 export const LINEAGE_ERAS: LineageEra[] = [
     {
@@ -54,18 +54,83 @@ export const LINEAGE_ERAS: LineageEra[] = [
     },
     {
         id: 'platform',
-        name: 'Arumanis Platform — Operasional',
+        name: 'arumanis Platform — Operasional',
         repoUrl: 'https://github.com/ilhamtaufiq/arumanis',
         repoLabel: 'arumanis + apiamis + pengawas',
         period: '2025 — sekarang',
-        architecture: 'SPA React + BFF + Laravel API + app pengawas terpisah',
+        architecture: 'SPA React + BFF Bun/Hono + APIAMIS Rust/Axum + panel pengawas terpisah',
         summary:
-            'Pemisahan frontend/backend, landing publik SPM, SSO pengawasan, ONLYOFFICE, Drive, Puspen, dan integrasi AI.',
+            'Project kolektif dengan sumber terbuka: pemisahan frontend/backend, landing publik, SSO pengawasan dan arsgis, penomoran satu pintu, sinkronisasi SPSE/SIPD, dan ekstraksi dokumen.',
         status: 'active',
     },
 ]
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
+    {
+        version: 'belum dirilis',
+        date: '2026-12-24',
+        summary:
+            'Perubahan yang sudah ter-merge ke main setelah v0.8.0 dan menunggu rilis versi berikutnya. Deploy dilakukan manual, sehingga ketersediaan di produksi dapat berbeda per layanan.',
+        repos: {
+            arumanis: [
+                { scope: 'legal', text: 'Framing project kolektif sumber terbuka diselaraskan di syarat, privasi, README, dan halaman publik', date: '2026-12-24' },
+                { scope: 'kontrak', text: 'Buku kontrak disusun otomatis dari berkas pekerjaan dan generate cover kontrak', date: '2026-12-24' },
+                { scope: 'spse', text: 'Import berkas SPSE massal untuk pekerjaan terpilih dengan pagination', date: '2026-12-24' },
+                { scope: 'sipd', text: 'Klasifikasi Fisik, Konsultan, dan Penunjang beserta menu Penunjang dan realisasi', date: '2026-12-23' },
+                { scope: 'keamanan', text: 'Header keamanan, guard berkas privat, dan perbaikan pratinjau PDF', date: '2026-12-24' },
+                { scope: 'penomoran', text: 'Penomoran satu pintu dengan reset per tahun anggaran', date: '2026-12-17' },
+                { scope: 'ekstrak', text: 'Ekstrak Dokumen terpadu dan import nego/RAB dari hasil pindai', date: '2026-12-15' },
+                { scope: 'plus', text: 'arumanis+ tiga bidang (AMS, PKP, Bangtah) dengan akses sesuai penugasan bidang', date: '2026-12-14' },
+                { scope: 'podcast', text: 'Halaman podcast arumanis dengan feed episode', date: '2026-12-14' },
+            ],
+            apiamis: [
+                { scope: 'keamanan', text: 'Pengerasan otorisasi fail-closed dan guard berkas privat', date: '2026-12-16' },
+                { scope: 'penomoran', text: 'Ledger penomoran satu pintu per tahun anggaran', date: '2026-12-17' },
+                { scope: 'ekstrak', text: 'OCR dan ekstraksi dokumen untuk nego, RAB, dan SPK', date: '2026-12-15' },
+            ],
+            pengawas: [
+                { scope: 'keamanan', text: 'Header keamanan dan foto lapangan dengan URL bertanda tangan', date: '2026-12-20' },
+                { scope: 'lisensi', text: 'Lisensi MIT untuk kode dan panduan kontribusi', date: '2026-12-20' },
+            ],
+        },
+    },
+    {
+        version: '0.8.0',
+        date: '2026-07-18',
+        summary:
+            'KPI Puspen, ekspor pekerjaan dan progress, docs Fumadocs, backup Google Drive, dan inbox WhatsApp. Detail lengkap tersedia di CHANGELOG.md repositori.',
+        repos: {
+            arumanis: [
+                { scope: 'puspen', text: 'Skor KPI pengawas dan podium capaian', date: '2026-07-18' },
+                { scope: 'docs', text: 'Situs dokumentasi Fumadocs dan CMS panduan admin', date: '2026-07-18' },
+                { scope: 'settings', text: 'Backup dan unggah Google Drive dari antarmuka', date: '2026-07-16' },
+            ],
+            apiamis: [
+                { scope: 'api', text: '23 commit sejak v0.7.0 (detail di CHANGELOG.md)', date: '2026-07-18' },
+            ],
+            pengawas: [
+                { scope: 'panel', text: '14 commit sejak v0.7.0 (detail di CHANGELOG.md)', date: '2026-07-18' },
+            ],
+        },
+    },
+    {
+        version: '0.6.0',
+        date: '2026-07-13',
+        summary:
+            'SPM sanitasi, integrasi Instagram, dan penyempurnaan landing publik. Detail lengkap tersedia di CHANGELOG.md repositori.',
+        repos: {
+            arumanis: [
+                { scope: 'spm-sanitasi', text: 'Filter tahun konstruksi dan kelengkapan integrasi per jenis', date: '2026-07-13' },
+                { scope: 'instagram', text: 'Integrasi Meta, lightbox postingan, dan pengelolaan token', date: '2026-07-13' },
+            ],
+            apiamis: [
+                { scope: 'api', text: '36 commit sejak v0.5.0 (detail di CHANGELOG.md)', date: '2026-07-13' },
+            ],
+            pengawas: [
+                { scope: 'panel', text: '28 commit sejak v0.5.0 (detail di CHANGELOG.md)', date: '2026-07-13' },
+            ],
+        },
+    },
     {
         version: '0.5.0',
         date: '2026-07-01',
@@ -112,15 +177,15 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
                 { text: 'Dashboard stats dan pengaturan aplikasi', date: '2025-12' },
             ],
             pengawas: [
-                { text: 'Panel pengawasan dengan SSO dari Arumanis', date: '2026-06' },
-                { text: 'Detail pekerjaan, matrix penerima, dan ekstraksi GPS', date: '2026-06' },
+                { text: 'Panel pengawasan dengan SSO dari arumanis', date: '2025-12' },
+                { text: 'Detail pekerjaan, matrix penerima, dan ekstraksi GPS', date: '2025-12' },
             ],
         },
     },
 ]
 
 export const REPO_LINKS = [
-    { id: 'arumanis', label: 'Arumanis (frontend)', url: 'https://github.com/ilhamtaufiq/arumanis' },
+    { id: 'arumanis', label: 'arumanis (frontend)', url: 'https://github.com/ilhamtaufiq/arumanis' },
     { id: 'apiamis', label: 'APIAMIS (backend)', url: 'https://github.com/ilhamtaufiq/apiamis' },
     { id: 'pengawas', label: 'Pengawas (lapangan)', url: 'https://github.com/ilhamtaufiq/arumanis-pengawasan' },
 ] as const

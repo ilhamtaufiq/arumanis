@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Dokumen Kemanfaatan Inovasi Arumanis (live data)
+ * Dokumen Kemanfaatan Inovasi arumanis (live data)
  * Run: node scripts/fetch-kemanfaatan-live-data.mjs && node scripts/generate-kemanfaatan-inovasi-docx.mjs
  */
 import fs from 'node:fs'
@@ -158,7 +158,7 @@ function kpiRow(item) {
 }
 
 const disclaimer =
-  'Catatan: angka diambil dari API produksi Arumanis per tanggal di bawah. Data masih dalam proses harmonisasi multi-sumber; dipakai sebagai gambaran kondisi terkini, bukan pernyataan final audit.'
+  'Catatan: angka diambil dari API produksi arumanis per tanggal di bawah. Data masih dalam proses harmonisasi multi-sumber; dipakai sebagai gambaran kondisi terkini, bukan pernyataan final audit.'
 
 const doc = new Document({
   styles: buildDocumentStyles(),
@@ -172,7 +172,7 @@ const doc = new Document({
             new Paragraph({
               alignment: AlignmentType.RIGHT,
               spacing: { after: 0 },
-              children: [tr('Kemanfaatan Inovasi Arumanis', { size: SIZE_SMALL, color: '666666' })],
+              children: [tr('Kemanfaatan Inovasi arumanis', { size: SIZE_SMALL, color: '666666' })],
             }),
           ],
         }),
@@ -200,7 +200,7 @@ const doc = new Document({
           alignment: AlignmentType.CENTER,
           spacing: { after: 400, line: 360, lineRule: 'auto' },
           children: [
-            tr('Platform Arumanis — Monitoring SPAM Perdesaan & Sanitasi Air Limbah', {
+            tr('Platform arumanis — Monitoring SPAM Perdesaan & Sanitasi Air Limbah', {
               size: 28,
               color: '2E75B6',
             }),
@@ -214,7 +214,7 @@ const doc = new Document({
 
         h1('1. Ringkasan'),
         p(
-          `Arumanis menggabungkan monitoring konstruksi, capaian Standar Pelayanan Minimum (SPM) air minum dan sanitasi, serta pelaporan lapangan dalam satu platform. Per ${fetched}, sistem mencatat ${fmt(dash.totalPekerjaan)} pekerjaan, ${fmt(spam.total_units)} unit SPAM, ${fmt(san.total_count)} infrastruktur sanitasi, dan ${fmt(spam.total_foto_dokumentasi)} foto dokumentasi terindeks.`,
+          `arumanis menggabungkan monitoring konstruksi, capaian Standar Pelayanan Minimum (SPM) air minum dan sanitasi, serta pelaporan lapangan dalam satu platform. Per ${fetched}, sistem mencatat ${fmt(dash.totalPekerjaan)} pekerjaan, ${fmt(spam.total_units)} unit SPAM, ${fmt(san.total_count)} infrastruktur sanitasi, dan ${fmt(spam.total_foto_dokumentasi)} foto dokumentasi terindeks.`,
         ),
         p(disclaimer, { italics: true, spacing: bodyPara({ after: 280 }).spacing }),
 
@@ -237,7 +237,7 @@ const doc = new Document({
           [4200, CONTENT_W - 4200],
         ),
         p(' ', { spacing: bodyPara({ after: 120 }).spacing }),
-        ...screenshot(IMG_AIR, 'Gambar 1. Ringkasan agregat SPM air minum pada portal Arumanis (live).'),
+        ...screenshot(IMG_AIR, 'Gambar 1. Ringkasan agregat SPM air minum pada portal arumanis (live).'),
         h3('Tren capaian tahunan air minum'),
         tableFromRows(
           ['Tahun', 'Record', 'Unit', 'KK', 'Jiwa', 'SR'],
@@ -264,7 +264,7 @@ const doc = new Document({
           [4200, CONTENT_W - 4200],
         ),
         p(' ', { spacing: bodyPara({ after: 120 }).spacing }),
-        ...screenshot(IMG_SAN, 'Gambar 2. Ringkasan agregat SPM sanitasi pada portal Arumanis (live).'),
+        ...screenshot(IMG_SAN, 'Gambar 2. Ringkasan agregat SPM sanitasi pada portal arumanis (live).'),
 
         h1('4. Kemanfaatan bagi Pengguna Lapangan'),
         p(
@@ -273,10 +273,10 @@ const doc = new Document({
 
         h2('4.1 Pengawas'),
         p(
-          `Setelah login, pengawas diarahkan ke Panel Pengawasan (/pengawasan) atau aplikasi mobile Arumanis Pengawasan. Mereka hanya melihat pekerjaan sesuai assignment user-pekerjaan.`,
+          `Setelah login, pengawas diarahkan ke Panel Pengawasan (/pengawasan) atau aplikasi mobile arumanis Pengawasan. Mereka hanya melihat pekerjaan sesuai assignment user-pekerjaan.`,
         ),
         tableFromRows(
-          ['Aspek', 'Penyajian di Arumanis'],
+          ['Aspek', 'Penyajian di arumanis'],
           [
             ['Dashboard KPI', `Skor rata-rata ${kpiP.aggregate?.avg_score ?? '-'} · ${fmt(kpiP.aggregate?.total_pekerjaan)} pekerjaan · ${fmt(kpiP.aggregate?.total_foto)} foto (${data.tahun})`],
             ['Input lapangan', 'Foto + koordinat GPS, progress fisik/keuangan, tiket'],
@@ -298,7 +298,7 @@ const doc = new Document({
           'Konsultan pengawasan memakai panel yang sama dengan pengawas, tetapi KPI dihitung terpisah (peran konsultan_pengawas). Cakupannya lintas bidang (air minum dan sanitasi, berbagai sumber dana). TFL pada bagian 4.3 adalah varian konsultan yang dipersempit ke Sanitasi DAK saja.',
         ),
         tableFromRows(
-          ['Aspek', 'Penyajian di Arumanis'],
+          ['Aspek', 'Penyajian di arumanis'],
           [
             ['Dashboard KPI', `Skor rata-rata ${kpiK.aggregate?.avg_score ?? '-'} · ${fmt(kpiK.aggregate?.total_pekerjaan)} pekerjaan · ${fmt(kpiK.aggregate?.total_foto)} foto`],
             ['Verifikasi output', 'Review catatan puspen, kelengkapan foto, dan deviasi progress'],
@@ -413,7 +413,7 @@ const doc = new Document({
 
         h1('7. Kesimpulan'),
         p(
-          'Arumanis memberi manfaat operasional nyata: pengawas dan konsultan memperoleh alur input lapangan terstandar, TFL memperoleh peta data integrasi SPM–pekerjaan, dan pimpinan memperoleh ringkasan agregat air minum serta sanitasi yang diperbarui dari data live. Screenshot pada Gambar 1 dan 2 memperlihatkan tampilan aktual di produksi per tanggal pengambilan data.',
+          'arumanis memberi manfaat operasional nyata: pengawas dan konsultan memperoleh alur input lapangan terstandar, TFL memperoleh peta data integrasi SPM–pekerjaan, dan pimpinan memperoleh ringkasan agregat air minum serta sanitasi yang diperbarui dari data live. Screenshot pada Gambar 1 dan 2 memperlihatkan tampilan aktual di produksi per tanggal pengambilan data.',
         ),
         p(disclaimer, { italics: true, spacing: bodyPara({ after: 0 }).spacing }),
       ],

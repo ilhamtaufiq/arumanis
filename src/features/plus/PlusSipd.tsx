@@ -172,7 +172,7 @@ export function PlusSipd({ search }: { search: PlusSipdSearch }) {
                     <h1>Sync SIPD</h1>
                     <p aria-live='polite'>
                         Penganggaran SIPD dari cache layanan SIPD
-                        {tahun ? ` · TA ${tahun}` : ''} · {labelGabunganBidang(akses)}. Arumanis membaca
+                        {tahun ? ` · TA ${tahun}` : ''} · {labelGabunganBidang(akses)}. arumanis membaca
                         cache via BFF, tidak memanggil SIPD Kemendagri langsung; sync manual dilakukan di
                         SIPD Web.
                     </p>

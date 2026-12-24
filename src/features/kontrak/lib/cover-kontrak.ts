@@ -44,3 +44,34 @@ export function pesanCoverKontrak(status: CoverSimpanStatus, totalPekerjaan: num
         pesan: `Cover kontrak dibuat dan disimpan di berkas ${status.tersimpan} pekerjaan (menimpa cover sebelumnya)`,
     }
 }
+
+/** Ringkasan `POST /kontrak/cover/semua`: generate cover semua kontrak satu TA. */
+export interface CoverSemuaRingkasan {
+    tahun: number | null
+    total_kontrak: number
+    berhasil: number
+    sebagian: number
+    gagal: number
+    dilewati_tanpa_pekerjaan: number
+    total_pekerjaan_tersimpan: number
+    errors: Array<{ nama: string; pesan: string }>
+    errors_dipotong: number
+}
+
+/** Pesan toast sesudah generate cover semua kontrak, sesuai ringkasan backend. */
+export function pesanCoverSemua(r: CoverSemuaRingkasan): CoverToast {
+    const dasar = `${r.berhasil} dari ${r.total_kontrak} kontrak berhasil, cover tersimpan di berkas ${r.total_pekerjaan_tersimpan} pekerjaan`
+    const masalah: string[] = []
+    if (r.sebagian > 0) masalah.push(`${r.sebagian} tersimpan sebagian`)
+    if (r.gagal > 0) masalah.push(`${r.gagal} gagal`)
+    if (r.dilewati_tanpa_pekerjaan > 0) {
+        masalah.push(`${r.dilewati_tanpa_pekerjaan} dilewati tanpa pekerjaan`)
+    }
+    if (masalah.length === 0) {
+        return { jenis: 'sukses', pesan: `Cover semua kontrak dibuat: ${dasar} (menimpa cover sebelumnya)` }
+    }
+    return {
+        jenis: 'peringatan',
+        pesan: `Cover semua kontrak selesai: ${dasar}; ${masalah.join(', ')}`,
+    }
+}

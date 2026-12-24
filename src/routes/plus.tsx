@@ -6,7 +6,7 @@ type PlusSearch = { bidang?: string }
 
 /**
  * Rumah `arumanis+`: layout mandiri (tanpa sidebar aplikasi utama),
- * dibuka lewat pemilih tim di sidebar Arumanis.
+ * dibuka lewat pemilih tim di sidebar arumanis.
  * Filter bidang hidup di URL (`?bidang=AMS`) supaya bisa dibagikan dan
  * terbawa antar halaman plus.
  */

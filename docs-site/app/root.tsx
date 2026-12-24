@@ -38,7 +38,7 @@ export function meta() {
     { name: 'theme-color', content: brand.primary },
     { name: 'application-name', content: brand.appName },
     { name: 'author', content: brand.appName },
-    { name: 'keywords', content: 'Arumanis, dokumentasi, air minum, sanitasi, Cianjur, SPSE, pengawas' },
+    { name: 'keywords', content: 'arumanis, dokumentasi, air minum, sanitasi, Cianjur, SPSE, pengawas' },
     { property: 'og:type', content: 'website' },
     { property: 'og:site_name', content: brand.appName },
     { property: 'og:locale', content: 'id_ID' },

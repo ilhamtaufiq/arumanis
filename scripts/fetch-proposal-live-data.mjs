@@ -233,7 +233,7 @@ async function main() {
             latestAchievementYear,
             totalAchievementRecords: spam.achievement_records ?? achievementPerTahun.reduce((s, r) => s + r.records, 0),
             availableKegiatanYears: dashAll.availableYears ?? [],
-            note: 'Rekapitulasi data yang telah dihimpun Arumanis dari impor multi-sumber sejak 2017. Capaian SPAM per tahun dihitung dari record achievement unit.',
+            note: 'Rekapitulasi data yang telah dihimpun arumanis dari impor multi-sumber sejak 2017. Capaian SPAM per tahun dihitung dari record achievement unit.',
         },
     }
 

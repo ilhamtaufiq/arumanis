@@ -50,13 +50,13 @@ export const sidebarData: SidebarData = {
     },
     teams: [
         {
-            name: 'ARUMANIS',
+            name: 'arumanis',
             logo: '/arumanis.svg',
             plan: 'cianjur.space',
             url: '/lounge',
         },
         {
-            name: 'ARUMANIS+',
+            name: 'arumanis+',
             logo: '/arumanis.svg',
             plan: 'e-Monitoring',
             url: '/plus',
@@ -127,7 +127,7 @@ export const sidebarData: SidebarData = {
                     menuKey: 'pekerjaan',
                 },
                 {
-                    title: 'Informasi Arumanis',
+                    title: 'Informasi arumanis',
                     url: '/informasi',
                     icon: Megaphone,
                     menuKey: 'dashboard',

@@ -12,7 +12,7 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     about: 'Tentang kami',
                     signIn: 'Masuk',
                     aspiration: 'Sampaikan aspirasi',
-                    home: 'Arumanis, ke atas halaman',
+                    home: 'arumanis, ke atas halaman',
                     mainNavLabel: 'Navigasi utama',
                     openMenu: 'Buka menu',
                     closeMenu: 'Tutup menu',
@@ -22,18 +22,18 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     titleLine: 'Air Lebih Dekat,',
                     titleLine2: 'Sanitasi Lebih Sehat',
                     description:
-                        'Kolaborasi pemerintah, operator, dan mitra untuk memperluas akses air minum dan sanitasi yang layak, aman, dan berkelanjutan di Kabupaten Cianjur.',
+                        'Project kolektif untuk memperluas akses air minum dan sanitasi yang layak, aman, dan berkelanjutan di Kabupaten Cianjur — mendukung operator dan mitra di lapangan.',
                     ctaProgram: 'Kenali program kami',
                     ctaPublications: 'Lihat publikasi',
                     unofficialNote:
-                        'Arumanis adalah project kolektif dengan sumber terbuka untuk air minum dan sanitasi Kabupaten Cianjur — bukan kanal resmi pemerintah daerah.',
+                        'arumanis adalah project kolektif dengan sumber terbuka untuk air minum dan sanitasi Kabupaten Cianjur — bukan kanal resmi pemerintah daerah.',
                 },
                 collab: {
                     label: 'Untuk kolaborator',
                     titleLead: 'Data untuk',
                     titleTail: 'keputusan yang tepat.',
                     description:
-                        'Dashboard dan modul Arumanis membantu pemerintah, operator, PPTK, pengawas, dan mitra melihat data program secara konsisten—dari rencana sampai hasil di lapangan.',
+                        'Dashboard dan modul arumanis membantu pemerintah, operator, PPTK, pengawas, dan mitra melihat data program secara konsisten—dari rencana sampai hasil di lapangan.',
                     features: [
                         { title: 'Dashboard terpadu', description: 'Ringkasan kegiatan, anggaran, kontrak, output, dan penerima manfaat.' },
                         { title: 'Dokumentasi lapangan', description: 'Foto progress, geo-fence, watermark GPS, berkas, dan checklist.' },
@@ -48,7 +48,7 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     yes: 'YA',
                     notYet: 'BELUM',
                     tabsLabel: 'Contoh alur keputusan',
-                    linkModules: 'Lihat modul Arumanis',
+                    linkModules: 'Lihat modul arumanis',
                     linkAchievements: 'Lihat capaian SPM',
                 },
             },
@@ -103,17 +103,17 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     },
                     {
                         title: 'Latar Belakang',
-                        desc: 'Ringkasan fungsi Arumanis dan tujuannya dalam pengelolaan data infrastruktur air minum dan sanitasi Kabupaten Cianjur.',
+                        desc: 'Ringkasan fungsi arumanis dan tujuannya dalam pengelolaan data infrastruktur air minum dan sanitasi Kabupaten Cianjur.',
                         cta: 'Baca latar belakang',
                         href: '/rancang-bangun-inovasi',
                     },
                 ],
             },
             about: {
-                label: 'Tentang Arumanis',
+                label: 'Tentang arumanis',
                 title: 'Membangun Ekosistem Air Minum dan Sanitasi yang Berkelanjutan.',
                 description:
-                    'Arumanis adalah platform manajemen proyek terintegrasi yang dirancang khusus untuk mendukung Bidang Air Minum dan Sanitasi. Kami percaya bahwa transparansi data dan efisiensi operasional adalah kunci untuk mewujudkan infrastruktur yang lebih baik bagi masyarakat.',
+                    'arumanis adalah platform manajemen proyek terintegrasi yang dirancang khusus untuk mendukung Bidang Air Minum dan Sanitasi. Kami percaya bahwa transparansi data dan efisiensi operasional adalah kunci untuk mewujudkan infrastruktur yang lebih baik bagi masyarakat.',
                 cards: [
                     {
                         label: 'Visi',
@@ -162,7 +162,7 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
             },
             spm: {
                 label: 'Capaian Publik',
-                dataNote: 'Data diperbarui dari basis data Arumanis.',
+                dataNote: 'Data diperbarui dari basis data arumanis.',
                 syncDisclaimer:
                     'Data yang ditampilkan masih dalam tahap sinkronisasi dan belum bersifat final. Nilai capaian masih dapat berubah dan kemungkinan terjadi kesalahan data.',
                 filterAria: 'Filter capaian SPM',
@@ -244,7 +244,7 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                 label: 'Hubungi Kami',
                 title: 'Ada pertanyaan? Kirim pesan kepada kami.',
                 description:
-                    'Isi formulir di bawah untuk pertanyaan, saran, atau laporan terkait layanan air minum dan sanitasi. Pesan Anda akan dikirim ke email resmi tim Arumanis.',
+                    'Isi formulir di bawah untuk pertanyaan, saran, atau laporan terkait layanan air minum dan sanitasi. Pesan Anda akan dikirim ke email resmi tim arumanis.',
                 name: 'Nama lengkap',
                 email: 'Alamat email',
                 phone: 'Nomor telepon',
@@ -272,14 +272,14 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                 instagram: 'Instagram',
                 instagramBidangAms: 'Bidang Air Minum dan Sanitasi',
                 instagramDisperkim: 'Disperkim Cianjur',
-                copyright: '© 2026 Arumanis.',
+                copyright: '© 2026 arumanis.',
                 changelog: 'Riwayat Perubahan',
             },
         },
         legal: {
             back: 'Kembali',
             subtitle: 'Air Minum & Sanitasi Cianjur',
-            footerNote: 'Dokumen hukum Arumanis — gunakan bersama panduan pengguna.',
+            footerNote: 'Dokumen hukum arumanis — gunakan bersama panduan pengguna.',
             terms: 'Syarat & Ketentuan',
             privacy: 'Kebijakan Privasi',
             designBuild: 'Latar Belakang',
@@ -289,25 +289,25 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
             enNotice: '',
         },
         changelog: {
-            seoTitle: 'Riwayat Perubahan — Arumanis',
+            seoTitle: 'Riwayat Perubahan — arumanis',
             seoDescription:
-                'Linimasa evolusi Arumanis dari pilot SandB dan AMS Pro hingga platform operasional. Riwayat rilis versi untuk publik.',
+                'Linimasa evolusi arumanis dari pilot SandB dan AMS Pro hingga platform operasional. Riwayat rilis versi untuk publik.',
             title: 'Riwayat Perubahan',
-            subtitle: 'Evolusi produk dan catatan rilis platform Arumanis',
+            subtitle: 'Evolusi produk dan catatan rilis platform arumanis',
             badge: 'Transparansi Publik',
-            footerNote: 'Riwayat ini melengkapi dokumen inovasi dan panduan pengguna Arumanis.',
+            footerNote: 'Riwayat ini melengkapi dokumen inovasi dan panduan pengguna arumanis.',
             versionNotice:
                 'Versi platform saat ini: {version}. Halaman ini merangkum milestone utama; detail teknis lengkap tersedia di repositori GitHub.',
             lineageTitle: 'Evolusi dari pilot ke platform',
             lineageIntro:
-                'Arumanis berkembang dari beberapa repositori. Setiap era memiliki peran berbeda: validasi domain, prototipe operasional, lalu platform produksi terpisah (frontend, API, pengawas).',
+                'arumanis berkembang dari beberapa repositori. Setiap era memiliki peran berbeda: validasi domain, prototipe operasional, lalu platform produksi terpisah (frontend, API, pengawas).',
             statusActive: 'Aktif',
             statusArchived: 'Diarsipkan',
             eraPeriod: 'Periode',
             eraArchitecture: 'Arsitektur',
             releasesTitle: 'Catatan rilis',
             releasesIntro:
-                'Ringkasan perubahan utama per versi, dikelompokkan menurut komponen platform (Arumanis, APIAMIS, Pengawas).',
+                'Ringkasan perubahan utama per versi, dikelompokkan menurut komponen platform (arumanis, APIAMIS, Pengawas).',
             reposTitle: 'Repositori terkait',
             reposIntro: 'Kode sumber terbuka dan riwayat commit lengkap tersedia di GitHub.',
             enNote:
@@ -356,7 +356,7 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
             },
             infrastructure: {
                 title: 'Komposisi Infrastruktur Sanitasi',
-                subtitle: 'Sebaran jenis infrastruktur yang tercatat di basis data Arumanis',
+                subtitle: 'Sebaran jenis infrastruktur yang tercatat di basis data arumanis',
                 spaldt: 'SPALDT',
                 spalds: 'SPALDS',
                 iplt: 'IPLT',
@@ -440,7 +440,7 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     about: 'About us',
                     signIn: 'Sign In',
                     aspiration: 'Share your feedback',
-                    home: 'Arumanis, back to top',
+                    home: 'arumanis, back to top',
                     mainNavLabel: 'Main navigation',
                     openMenu: 'Open menu',
                     closeMenu: 'Close menu',
@@ -450,18 +450,18 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     titleLine: 'Water Closer to Home,',
                     titleLine2: 'Healthier Sanitation',
                     description:
-                        'Collaboration between government, operators, and partners to expand access to decent, safe, and sustainable drinking water and sanitation in Cianjur Regency.',
+                        'A collective project to expand access to decent, safe, and sustainable drinking water and sanitation in Cianjur Regency — supporting operators and partners in the field.',
                     ctaProgram: 'Explore our program',
                     ctaPublications: 'View publications',
                     unofficialNote:
-                        'Arumanis is a collective open-source project for drinking water and sanitation in Cianjur Regency — not an official channel of the regional government.',
+                        'arumanis is a collective open-source project for drinking water and sanitation in Cianjur Regency — not an official channel of the regional government.',
                 },
                 collab: {
                     label: 'For collaborators',
                     titleLead: 'Data for',
                     titleTail: 'better decisions.',
                     description:
-                        'Arumanis dashboards and modules help government, operators, officials, supervisors, and partners see program data consistently—from planning to results in the field.',
+                        'arumanis dashboards and modules help government, operators, officials, supervisors, and partners see program data consistently—from planning to results in the field.',
                     features: [
                         { title: 'Unified dashboard', description: 'Summary of activities, budgets, contracts, outputs, and beneficiaries.' },
                         { title: 'Field documentation', description: 'Progress photos, geo-fence, GPS watermark, files, and checklists.' },
@@ -476,7 +476,7 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     yes: 'YES',
                     notYet: 'NOT YET',
                     tabsLabel: 'Decision flow examples',
-                    linkModules: 'View Arumanis modules',
+                    linkModules: 'View arumanis modules',
                     linkAchievements: 'View SPM achievements',
                 },
             },
@@ -531,17 +531,17 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                     },
                     {
                         title: 'Background',
-                        desc: 'A summary of Arumanis functions and goals for managing Air Minum dan Sanitasi infrastructure data in Cianjur Regency.',
+                        desc: 'A summary of arumanis functions and goals for managing Air Minum dan Sanitasi infrastructure data in Cianjur Regency.',
                         cta: 'Read background',
                         href: '/rancang-bangun-inovasi',
                     },
                 ],
             },
             about: {
-                label: 'About Arumanis',
+                label: 'About arumanis',
                 title: 'Building a Sustainable Air Minum dan Sanitasi Ecosystem.',
                 description:
-                    'Arumanis is an integrated project management platform built for Bidang Air Minum dan Sanitasi. We believe data transparency and operational efficiency are key to delivering better infrastructure for communities.',
+                    'arumanis is an integrated project management platform built for Bidang Air Minum dan Sanitasi. We believe data transparency and operational efficiency are key to delivering better infrastructure for communities.',
                 cards: [
                     {
                         label: 'Vision',
@@ -590,7 +590,7 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
             },
             spm: {
                 label: 'Public Achievements',
-                dataNote: 'Data is updated from the Arumanis database.',
+                dataNote: 'Data is updated from the arumanis database.',
                 syncDisclaimer:
                     'The data shown is still being synchronized and is not final. Achievement values may change and data errors may still occur.',
                 filterAria: 'SPM achievement filter',
@@ -672,7 +672,7 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                 label: 'Contact Us',
                 title: 'Have a question? Send us a message.',
                 description:
-                    'Fill in the form below for questions, feedback, or reports related to drinking water and sanitation services. Your message will be sent to the official Arumanis team inbox.',
+                    'Fill in the form below for questions, feedback, or reports related to drinking water and sanitation services. Your message will be sent to the official arumanis team inbox.',
                 name: 'Full name',
                 email: 'Email address',
                 phone: 'Phone number',
@@ -700,14 +700,14 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                 instagram: 'Instagram',
                 instagramBidangAms: 'Drinking Water & Sanitation Division',
                 instagramDisperkim: 'Disperkim Cianjur',
-                copyright: '© 2026 Arumanis.',
+                copyright: '© 2026 arumanis.',
                 changelog: 'Changelog',
             },
         },
         legal: {
             back: 'Back',
             subtitle: 'Air Minum & Sanitasi Cianjur',
-            footerNote: 'Arumanis legal documents — use together with the user guide.',
+            footerNote: 'arumanis legal documents — use together with the user guide.',
             terms: 'Terms & Conditions',
             privacy: 'Privacy Policy',
             designBuild: 'Background',
@@ -718,25 +718,25 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
                 'The full legal text below is provided in Indonesian as the authoritative version.',
         },
         changelog: {
-            seoTitle: 'Changelog — Arumanis',
+            seoTitle: 'Changelog — arumanis',
             seoDescription:
-                'Timeline of Arumanis from the SandB pilot and AMS Pro prototype to the operational platform. Public release history.',
+                'Timeline of arumanis from the SandB pilot and AMS Pro prototype to the operational platform. Public release history.',
             title: 'Changelog',
             subtitle: 'Product evolution and platform release notes',
             badge: 'Public transparency',
-            footerNote: 'This history complements Arumanis innovation documents and the user guide.',
+            footerNote: 'This history complements arumanis innovation documents and the user guide.',
             versionNotice:
                 'Current platform version: {version}. This page summarizes major milestones; full technical history is on GitHub.',
             lineageTitle: 'From pilot to platform',
             lineageIntro:
-                'Arumanis evolved across several repositories. Each era served a different role: domain validation, operational prototype, then the production split (frontend, API, field app).',
+                'arumanis evolved across several repositories. Each era served a different role: domain validation, operational prototype, then the production split (frontend, API, field app).',
             statusActive: 'Active',
             statusArchived: 'Archived',
             eraPeriod: 'Period',
             eraArchitecture: 'Architecture',
             releasesTitle: 'Release notes',
             releasesIntro:
-                'Summary of main changes per version, grouped by platform component (Arumanis, APIAMIS, Pengawas).',
+                'Summary of main changes per version, grouped by platform component (arumanis, APIAMIS, Pengawas).',
             reposTitle: 'Related repositories',
             reposIntro: 'Open-source code and full commit history are available on GitHub.',
             enNote:
@@ -785,7 +785,7 @@ export const publicMessages: Record<PublicLocale, PublicMessages> = {
             },
             infrastructure: {
                 title: 'Sanitasi Infrastructure Mix',
-                subtitle: 'Distribution of recorded infrastructure types in the Arumanis database',
+                subtitle: 'Distribution of recorded infrastructure types in the arumanis database',
                 spaldt: 'SPALDT',
                 spalds: 'SPALDS',
                 iplt: 'IPLT',

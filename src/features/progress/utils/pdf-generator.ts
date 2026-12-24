@@ -72,7 +72,7 @@ interface GeneratePdfProps {
     fileName?: string
     /** Logo AMS di kop (default: false) */
     showLogoAms?: boolean
-    /** Logo Arumanis di kop (default: false) */
+    /** Logo arumanis di kop (default: false) */
     showLogoArumanis?: boolean
 }
 

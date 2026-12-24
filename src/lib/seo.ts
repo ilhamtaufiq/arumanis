@@ -179,7 +179,7 @@ export function buildArticleJsonLd(input: {
             : undefined,
         publisher: {
             '@type': 'Organization',
-            name: 'Arumanis',
+            name: 'arumanis',
             logo: {
                 '@type': 'ImageObject',
                 url: 'https://arumanis.cianjur.space/arumanis.svg',
@@ -194,7 +194,7 @@ export function resolvePublicAssetUrl(path: string) {
     return path
 }
 
-/** Akun media sosial resmi Arumanis. Dipakai untuk `sameAs` dan tautan di footer landing. */
+/** Akun media sosial resmi arumanis. Dipakai untuk `sameAs` dan tautan di footer landing. */
 export const SOCIAL_PROFILES = [
     { label: 'Instagram', url: 'https://www.instagram.com/arumanis_space/' },
     { label: 'TikTok', url: 'https://www.tiktok.com/@arumanis_space' },
@@ -205,7 +205,7 @@ export function buildOrganizationJsonLd() {
     return {
         '@context': 'https://schema.org',
         '@type': 'GovernmentOrganization',
-        name: 'Arumanis',
+        name: 'arumanis',
         url: 'https://arumanis.cianjur.space/',
         logo: 'https://arumanis.cianjur.space/arumanis.svg',
         description:

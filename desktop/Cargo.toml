@@ -2,7 +2,7 @@
 name = "arumanis-desktop"
 version = "0.1.0"
 edition = "2021"
-description = "Arumanis versi desktop (GPUI): kerangka dengan login dan daftar pekerjaan dari apiamis"
+description = "arumanis versi desktop (GPUI): kerangka dengan login dan daftar pekerjaan dari apiamis"
 license = "MIT"
 publish = false
 

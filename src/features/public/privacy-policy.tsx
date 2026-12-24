@@ -10,26 +10,42 @@ export function PrivacyPolicy() {
     return (
         <LegalPageLayout
             title='Kebijakan Privasi'
-            subtitle='Cara Arumanis mengumpulkan, menggunakan, dan melindungi data Anda'
+            subtitle='Cara arumanis mengumpulkan, menggunakan, dan melindungi data Anda'
             icon={Shield}
             badge='Perlindungan Data'
             active='privacy'
         >
             <LegalCallout variant='important'>
-                Kebijakan ini berlaku untuk Arumanis utama, Panel Pengawasan, dan
-                layanan terkait yang menggunakan akun terpadu instansi.
+                Kebijakan ini berlaku untuk arumanis utama, Panel Pengawasan, dan
+                layanan terkait yang menggunakan akun terpadu arumanis.
             </LegalCallout>
 
             <LegalSection id='pendahuluan' title='1. Pendahuluan'>
-                <p>
-                    Arumanis (Aplikasi Satu Data Air Minum dan Sanitasi) menghormati
-                    privasi pengguna dan berkomitmen melindungi data pribadi serta data
-                    operasional yang diproses dalam sistem.
+<p>
+                    arumanis adalah project kolektif dengan sumber terbuka untuk
+                    mendukung pemantauan air minum dan sanitasi di Kabupaten Cianjur,
+                    dan bukan kanal resmi Pemerintah Kabupaten Cianjur. Data yang
+                    ditampilkan mengacu pada instansi terkait dan hanya dapat
+                    digunakan sesuai kewenangan, izin, serta tujuan instansi
+                    tersebut. Data yang belum diterbitkan untuk publik tidak
+                    diperkenankan disebarluaskan tanpa izin instansi terkait.
+                    Permintaan informasi publik diajukan melalui{' '}
+                    <a href='https://ppid.cianjurkab.go.id/' className='font-black underline underline-offset-2'>
+                        PPID Kabupaten Cianjur
+                    </a>{' '}
+                    (ppid.cianjurkab.go.id), sedangkan dataset yang telah diterbitkan
+                    untuk publik tersedia melalui{' '}
+                    <a href='https://opendata.cianjurkab.go.id/' className='font-black underline underline-offset-2'>
+                        Open Data Kabupaten Cianjur
+                    </a>{' '}
+                    (opendata.cianjurkab.go.id).
                 </p>
                 <p>
+                    arumanis menghormati privasi pengguna dan berkomitmen melindungi
+                    data pribadi serta data operasional yang diproses dalam sistem.
                     Dokumen ini menjelaskan jenis data yang dikumpulkan, tujuan
-                    pemrosesan, dasar akses, serta hak pengguna sejauh diatur kebijakan
-                    instansi dan peraturan yang berlaku di Indonesia.
+                    pemrosesan, dasar akses, serta hak subjek data sesuai peraturan
+                    perlindungan data pribadi yang berlaku di Indonesia.
                 </p>
             </LegalSection>
 
@@ -40,6 +56,7 @@ export function PrivacyPolicy() {
                         'Data otentikasi: token sesi, riwayat masuk, serta informasi SSO saat dialihkan ke Panel Pengawasan.',
                         'Data lokasi (GPS): koordinat perangkat saat dokumentasi foto atau pelaporan lapangan diaktifkan.',
                         'Data operasional: pekerjaan, kontrak, progress, output, berkas, laporan mingguan, tiket, dan komentar.',
+                        'Data penerima manfaat: identitas dan data kependudukan penerima program yang diinput operator sesuai penugasan, hanya untuk keperluan verifikasi dan pelaporan program.',
                         'Media & dokumen: foto, PDF, spreadsheet, dan berkas lain yang diunggah pengguna.',
                         'Data teknis: jenis perangkat, browser, alamat IP, log aktivitas, dan informasi diagnostik error.',
                         'Data notifikasi: preferensi pemberitahuan, status baca, dan riwayat broadcast sistem.',
@@ -89,9 +106,13 @@ export function PrivacyPolicy() {
 
             <LegalSection id='penyimpanan' title='6. Penyimpanan & Retensi'>
                 <p>
-                    Data disimpan pada infrastruktur yang dikelola atau ditunjuk instansi.
-                    Masa penyimpanan mengikuti kebutuhan operasional, kewajiban arsip,
-                    dan kebijakan retensi internal.
+                    Data disimpan pada infrastruktur arumanis dengan kontrol akses
+                    berbasis peran. Retensi dibedakan menurut kategori data: data
+                    operasional dan data penerima manfaat disimpan mengikuti kewajiban
+                    arsip instansi terkait; data akun disimpan selama akun aktif; log
+                    akses dan data teknis disimpan terbatas untuk keamanan dan audit.
+                    Jangka waktu pasti tiap kategori ditetapkan administrator bersama
+                    instansi terkait.
                 </p>
                 <p>
                     Data yang tidak lagi diperlukan dapat diarsipkan atau dihapus sesuai
@@ -110,21 +131,36 @@ export function PrivacyPolicy() {
                     Tidak ada sistem yang sepenuhnya bebas risiko. Pengguna turut
                     berperan menjaga kerahasiaan kredensial dan perangkat yang digunakan.
                 </p>
+                <p>
+                    Apabila terjadi insiden kebocoran data pribadi, administrator akan
+                    melakukan penanganan dan pemberitahuan kepada subjek data serta
+                    pihak yang berwenang sesuai ketentuan peraturan
+                    perundang-undangan yang berlaku.
+                </p>
             </LegalSection>
 
             <LegalSection id='hak-pengguna' title='8. Hak Pengguna'>
                 <p>
-                    Sesuai kebijakan instansi, pengguna dapat mengajukan permintaan
-                    terkait:
+                    Sesuai peraturan perlindungan data pribadi yang berlaku, subjek
+                    data — termasuk pengguna akun dan penerima manfaat — berhak
+                    mengajukan permintaan terkait:
                 </p>
                 <LegalList
                     items={[
-                        'Akses atau koreksi data profil yang tidak akurat.',
-                        'Penjelasan mengenai pemrosesan data operasional yang menyangkut akun Anda.',
+                        'Akses terhadap data pribadi yang diproses dan penjelasan mengenai pemrosesannya.',
+                        'Koreksi data yang tidak akurat, termasuk data profil akun.',
+                        'Penghapusan data pribadi, sepanjang tidak bertentangan dengan kewajiban arsip dan peraturan yang berlaku.',
+                        'Pembatasan pemrosesan dan keberatan atas pemrosesan data pribadi.',
+                        'Penarikan persetujuan, apabila pemrosesan didasarkan pada persetujuan.',
                         'Pembaruan preferensi notifikasi melalui fitur yang tersedia.',
                         'Pelaporan dugaan penyalahgunaan atau insiden keamanan data.',
                     ]}
                 />
+                <p>
+                    Permintaan diajukan kepada administrator sistem arumanis, yang
+                    akan memverifikasi identitas pemohon dan menindaklanjutinya
+                    bersama instansi terkait sesuai kewenangan atas data tersebut.
+                </p>
             </LegalSection>
 
             <LegalSection id='cookie' title='9. Cookie & Penyimpanan Lokal'>
@@ -146,8 +182,10 @@ export function PrivacyPolicy() {
             <LegalSection id='kontak' title='11. Kontak'>
                 <p>
                     Untuk pertanyaan privasi atau permintaan terkait data pribadi,
-                    hubungi administrator sistem Arumanis melalui unit Bidang Air Minum
-                    dan Sanitasi Kabupaten Cianjur.
+                    hubungi administrator sistem arumanis. Bidang Air Minum dan
+                    Sanitasi Kabupaten Cianjur adalah unit terkait, bukan pemilik
+                    kanal resmi arumanis; permintaan informasi publik diajukan melalui
+                    PPID Kabupaten Cianjur.
                 </p>
                 <p>
                     Lihat juga{' '}

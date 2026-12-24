@@ -1,10 +1,10 @@
-# SOP Penggunaan Arumanis & Panel Pengawasan
+# SOP Penggunaan arumanis & Panel Pengawasan
 
 | Item | Nilai |
 |:-----|:------|
 | **Versi dokumen** | 1.3 |
 | **Tanggal** | 19 Juli 2026 |
-| **Platform** | Arumanis v0.8.0 |
+| **Platform** | arumanis v0.8.0 |
 | **Total SOP** | 65 lembar |
 | **Sumber data** | MySQL lokal `apiamis` (restore) |
 | **Snapshot** | `2026-07-18T19:34:28.784Z` |
@@ -22,7 +22,7 @@
 <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr>
   <td  style="border:1px solid #000;padding:8px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;width:50%">DINAS PEKERJAAN UMUM DAN TATA RUANG<br>KABUPATEN CIANJUR</td>
-  <td  style="border:1px solid #000;padding:8px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;width:50%"><table width="100%" border="0" cellpadding="2"><tr><td align="right" width="42%" style="padding:3px;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Nama SOP</b></td><td style="padding:3px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">: SOP Penggunaan Arumanis &amp; Panel Pengawasan</td></tr></table></td>
+  <td  style="border:1px solid #000;padding:8px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;width:50%"><table width="100%" border="0" cellpadding="2"><tr><td align="right" width="42%" style="padding:3px;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Nama SOP</b></td><td style="padding:3px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">: SOP Penggunaan arumanis &amp; Panel Pengawasan</td></tr></table></td>
 </tr>
 <tr><td  style="border:1px solid #000;padding:8px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">BIDANG AIR MINUM DAN SANITASI</td><td  style="border:1px solid #000;padding:8px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><table width="100%" border="0" cellpadding="2"><tr><td align="right" width="42%" style="padding:3px;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Tgl Pembuatan</b></td><td style="padding:3px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">: 1 Juli 2026</td></tr></table></td></tr>
 <tr>
@@ -34,22 +34,22 @@
 <tr><td  style="border:1px solid #000;padding:8px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;text-align:center;height:90px"><b>Tanda Tangan dan Stempel</b><br><br><br><br><br></td></tr>
 <tr>
   <td  style="border:1px solid #000;padding:8px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nama SOP</td>
-  <td  style="border:1px solid #000;padding:8px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;text-align:center;font-size:12px;font-weight:bold"><b>SOP PENGGUNAAN APLIKASI ARUMANIS<br>DAN PANEL PENGAWASAN</b></td>
+  <td  style="border:1px solid #000;padding:8px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;text-align:center;font-size:12px;font-weight:bold"><b>SOP PENGGUNAAN APLIKASI arumanis<br>DAN PANEL PENGAWASAN</b></td>
 </tr>
 <tr>
   <td colspan="2" style="border:1px solid #000;padding:0;">
     <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
       <tr>
-        <td style="border:1px solid #000;width:50%;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Dasar Hukum</b><br>1. Undang-Undang Nomor 25 Tahun 2009 tentang Pelayanan Publik.<br>2. Peraturan Menteri Dalam Negeri Nomor 57 Tahun 2007 tentang Petunjuk Teknis Penataan Organisasi Perangkat Daerah.<br>3. Peraturan Bupati Cianjur tentang Standar Pelayanan Minimum Air Minum dan Sanitasi.<br>4. Keputusan Kepala Dinas terkait pembentukan SOP operasional sistem informasi ARUMANIS.</td>
-        <td style="border:1px solid #000;width:50%;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Kualifikasi Pelaksana</b><br>1. Memahami tugas dan fungsi Bidang Air Minum dan Sanitasi.<br>2. Memahami alur kerja aplikasi ARUMANIS (www/bun) dan Panel Pengawasan (www/pengawas).<br>3. Admin/Operator: mampu mengelola master data, kontrak, dokumentasi, dan akses.<br>4. Pengawas lapangan (role pengawas / konsultan_pengawas / tfl — setara): mampu mengisi foto ber-GPS, progress, laporan mingguan, dan tiket.</td>
+        <td style="border:1px solid #000;width:50%;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Dasar Hukum</b><br>1. Undang-Undang Nomor 25 Tahun 2009 tentang Pelayanan Publik.<br>2. Peraturan Menteri Dalam Negeri Nomor 57 Tahun 2007 tentang Petunjuk Teknis Penataan Organisasi Perangkat Daerah.<br>3. Peraturan Bupati Cianjur tentang Standar Pelayanan Minimum Air Minum dan Sanitasi.<br>4. Keputusan Kepala Dinas terkait pembentukan SOP operasional sistem informasi arumanis.</td>
+        <td style="border:1px solid #000;width:50%;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Kualifikasi Pelaksana</b><br>1. Memahami tugas dan fungsi Bidang Air Minum dan Sanitasi.<br>2. Memahami alur kerja aplikasi arumanis (www/bun) dan Panel Pengawasan (www/pengawas).<br>3. Admin/Operator: mampu mengelola master data, kontrak, dokumentasi, dan akses.<br>4. Pengawas lapangan (role pengawas / konsultan_pengawas / tfl — setara): mampu mengisi foto ber-GPS, progress, laporan mingguan, dan tiket.</td>
       </tr>
       <tr>
-        <td style="border:1px solid #000;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Keterangan</b><br>1. Bagian A — Integrasi (SOP-01 s/d SOP-06)<br>2. Bagian B — Dashboard &amp; Pelaporan Arumanis (SOP-07 s/d SOP-15)<br>3. Bagian C — Master Data Arumanis (SOP-16 s/d SOP-32)<br>4. Bagian D — Dokumentasi Arumanis (SOP-33 s/d SOP-37)<br>5. Bagian E — Publikasi (SOP-38 s/d SOP-39)<br>6. Bagian F — Akses &amp; Keamanan (SOP-40 s/d SOP-45)<br>7. Bagian G — Pengaturan (SOP-46 s/d SOP-50)<br>8. Bagian H — Puspen (SOP-51 s/d SOP-57)<br>9. Bagian I — Panel Pengawasan (SOP-58 s/d SOP-65)<br>10. Panduan teknis: docs/user-guide/ dan /docs</td>
+        <td style="border:1px solid #000;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Keterangan</b><br>1. Bagian A — Integrasi (SOP-01 s/d SOP-06)<br>2. Bagian B — Dashboard &amp; Pelaporan arumanis (SOP-07 s/d SOP-15)<br>3. Bagian C — Master Data arumanis (SOP-16 s/d SOP-32)<br>4. Bagian D — Dokumentasi arumanis (SOP-33 s/d SOP-37)<br>5. Bagian E — Publikasi (SOP-38 s/d SOP-39)<br>6. Bagian F — Akses &amp; Keamanan (SOP-40 s/d SOP-45)<br>7. Bagian G — Pengaturan (SOP-46 s/d SOP-50)<br>8. Bagian H — Puspen (SOP-51 s/d SOP-57)<br>9. Bagian I — Panel Pengawasan (SOP-58 s/d SOP-65)<br>10. Panduan teknis: docs/user-guide/ dan /docs</td>
         <td style="border:1px solid #000;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Peralatan / Perlengkapan</b><br>1. Perangkat komputer / laptop / tablet.<br>2. Browser Chrome, Firefox, atau Edge versi terbaru.<br>3. Koneksi internet stabil.<br>4. Akun APIAMIS aktif (email &amp; password).<br>5. GPS perangkat (untuk upload foto lapangan).<br>6. ATK (bila mencetak dokumentasi foto PDF).</td>
       </tr>
       <tr>
         <td style="border:1px solid #000;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Peringatan</b><br>1. Setiap pengguna wajib menjaga kerahasiaan akun dan password.<br>2. Data yang diinput harus sesuai kondisi di lapangan; kesalahan menjadi tanggung jawab penginput.<br>3. Foto dokumentasi wajib memuat koordinat GPS dalam batas desa pekerjaan.<br>4. Progress mingguan wajib diisi sebelum batas waktu yang ditetapkan unit.<br>5. Dilarang menambahkan trailer Co-authored-by bot/AI pada commit sistem.</td>
-        <td style="border:1px solid #000;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Pencatatan dan Pendataan</b><br>1. Database APIAMIS lokal (MySQL) — sumber snapshot operasional SOP.<br>2. Audit Trail di modul /audit-logs (Arumanis).<br>3. Berkas digital di modul Berkas &amp; Drive 3-zona.<br>4. Dokumentasi foto slot 0%–100% di Panel Pengawasan.<br>5. Tiket dan notifikasi sebagai jejak tindak lanjut.</td>
+        <td style="border:1px solid #000;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"><b>Pencatatan dan Pendataan</b><br>1. Database APIAMIS lokal (MySQL) — sumber snapshot operasional SOP.<br>2. Audit Trail di modul /audit-logs (arumanis).<br>3. Berkas digital di modul Berkas &amp; Drive 3-zona.<br>4. Dokumentasi foto slot 0%–100% di Panel Pengawasan.<br>5. Tiket dan notifikasi sebagai jejak tindak lanjut.</td>
       </tr>
     </table>
   </td>
@@ -64,7 +64,7 @@
 
 ### Alur Integrasi Sistem
 
-![Alur integrasi Arumanis](sop-flow-png/sop-00-overview-integrasi.png)
+![Alur integrasi arumanis](sop-flow-png/sop-00-overview-integrasi.png)
 
 
 ### Matriks Role
@@ -74,12 +74,12 @@ Kolom **Pelaksana** di lembar SOP memakai label ringkas: **Admin**, **Operator**
 
 | Role (DB) | Kelompok | User | Akses data / fungsi | Aplikasi utama |
 |:----------|:---------|-----:|:--------------------|:---------------|
-| `admin` | Kantor | 7 | Semua data; bypass route/menu; settings, broadcast, IAM, impersonate | Arumanis |
-| `operator` | Kantor | 3 | Hampir semua data di portal; kontrak, register dokumen, import/export | Arumanis |
+| `admin` | Kantor | 7 | Semua data; bypass route/menu; settings, broadcast, IAM, impersonate | arumanis |
+| `operator` | Kantor | 3 | Hampir semua data di portal; kontrak, register dokumen, import/export | arumanis |
 | `pengawas` | Lapangan | 12 | Hanya pekerjaan ter-assign (user_pekerjaan); foto GPS, progress, tiket, laporan | Panel Pengawasan |
 | `konsultan_pengawas` | Lapangan | 7 | Setara pengawas — scope assign; Panel Pengawasan / lapangan | Panel Pengawasan |
 | `tfl` | Lapangan | 0 | Setara pengawas &amp; konsultan_pengawas — scope assign; Panel Pengawasan | Panel Pengawasan |
-| `user` | Terbatas | 14 | Assign dan/atau kegiatan_role; view terbatas (bukan full master data) | Arumanis (terbatas) |
+| `user` | Terbatas | 14 | Assign dan/atau kegiatan_role; view terbatas (bukan full master data) | arumanis (terbatas) |
 
 **Jumlah akun role lapangan (pengawas + konsultan_pengawas + tfl):** 19  
 *(satu user bisa multi-role; angka per baris di atas adalah hitungan unik per role, bukan eksklusif)*
@@ -102,7 +102,7 @@ Kolom **Pelaksana** di lembar SOP memakai label ringkas: **Admin**, **Operator**
 | lili adul | liliadul2009@gmail.com | admin, user |
 | YOGI GINANJAR | ginanjaryogi30@gmail.com | pengawas, user |
 
-> Dual `operator` + role lapangan: di **portal Arumanis** data pekerjaan full (operator); di **Panel Pengawasan** tetap dibatasi assign.
+> Dual `operator` + role lapangan: di **portal arumanis** data pekerjaan full (operator); di **Panel Pengawasan** tetap dibatasi assign.
 
 ### Volume Data Induk
 
@@ -150,13 +150,13 @@ Kolom **Pelaksana** di lembar SOP memakai label ringkas: **Admin**, **Operator**
 | No | Lembar | Judul | Route | Aplikasi |
 |:---|:-------|:------|:------|:---------|
 | — | Halaman Pengesahan | Metadata & pengesahan SOP | — | — |
-| 01 | SOP-01 Login &amp; SSO | AKSES &amp; AUTENTIKASI ARUMANIS / PANEL PENGAWASAN | /sign-in | Keduanya |
+| 01 | SOP-01 Login &amp; SSO | AKSES &amp; AUTENTIKASI arumanis / PANEL PENGAWASAN | /sign-in | Keduanya |
 | 02 | SOP-02 Alur Input Program | ALUR INPUT PROGRAM (KEGIATAN → PEKERJAAN → OUTPUT) | — | www/bun |
 | 03 | SOP-03 Alur Kontrak | ALUR KONTRAK &amp; PENYEDIA | — | www/bun |
 | 04 | SOP-04 Alur Pengawasan | ALUR PEMANTAUAN LAPANGAN | — | www/pengawas |
 | 05 | SOP-05 Penugasan Pengawas | PENUGASAN PENGAWAS | /user-pekerjaan | Keduanya |
 | 06 | SOP-06 Manajemen Akses | MANAJEMEN AKSES (RBAC) | — | www/bun |
-| 07 | SOP-07 Dashboard | DASHBOARD ARUMANIS | /dashboard | www/bun |
+| 07 | SOP-07 Dashboard | DASHBOARD arumanis | /dashboard | www/bun |
 | 08 | SOP-08 Dashboard Eksekutif | DASHBOARD EKSEKUTIF | /executive-dashboard | www/bun |
 | 09 | SOP-09 Rekap Progress | REKAP PROGRESS | /progress_rekap | www/bun |
 | 10 | SOP-10 Buat Laporan (Kantor) | BUAT LAPORAN KANTOR | /buat-laporan | www/bun |
@@ -226,10 +226,10 @@ Kolom **Pelaksana** di lembar SOP memakai label ringkas: **Admin**, **Operator**
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/sign-in</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN I</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
-<tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN AKSES &amp; AUTENTIKASI ARUMANIS / PANEL PENGAWASAN</td></tr>
+<tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN AKSES &amp; AUTENTIKASI arumanis / PANEL PENGAWASAN</td></tr>
 <tr>
   <td style="border:1px solid #000;background:#D9E1F2;font-weight:bold;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">No.</td>
   <td style="border:1px solid #000;background:#D9E1F2;font-weight:bold;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Kegiatan</td>
@@ -241,7 +241,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Pengguna membuka URL Arumanis di browser terbaru.</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Pengguna membuka URL arumanis di browser terbaru.</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Operator</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Browser terbaru</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -308,7 +308,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN II</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN ALUR INPUT PROGRAM (KEGIATAN → PEKERJAAN → OUTPUT)</td></tr>
@@ -381,7 +381,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN III</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN ALUR KONTRAK &amp; PENYEDIA</td></tr>
@@ -445,7 +445,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN IV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN ALUR PEMANTAUAN LAPANGAN</td></tr>
@@ -496,7 +496,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">5.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Sinkron ke Arumanis via APIAMIS.</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Sinkron ke arumanis via APIAMIS.</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Sistem</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">API aktif</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Real-time</td>
@@ -518,7 +518,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/user-pekerjaan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN V</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PENUGASAN PENGAWAS</td></tr>
@@ -582,7 +582,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN VI</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN MANAJEMEN AKSES (RBAC)</td></tr>
@@ -640,10 +640,10 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/dashboard</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN VII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
-<tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN DASHBOARD ARUMANIS</td></tr>
+<tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN DASHBOARD arumanis</td></tr>
 <tr>
   <td style="border:1px solid #000;background:#D9E1F2;font-weight:bold;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">No.</td>
   <td style="border:1px solid #000;background:#D9E1F2;font-weight:bold;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Kegiatan</td>
@@ -707,7 +707,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/executive-dashboard</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN VIII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN DASHBOARD EKSEKUTIF</td></tr>
@@ -774,7 +774,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/progress_rekap</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN IX</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN REKAP PROGRESS</td></tr>
@@ -841,7 +841,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/buat-laporan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN X</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN BUAT LAPORAN KANTOR</td></tr>
@@ -908,7 +908,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/rab-analyzer</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XI</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN ANALISA RAB</td></tr>
@@ -975,7 +975,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/tiket</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN TIKET &amp; LAPORAN KANTOR</td></tr>
@@ -1042,7 +1042,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/kanban</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XIII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN KANBAN TUGAS</td></tr>
@@ -1109,7 +1109,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/notifications</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XIV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PUSAT NOTIFIKASI</td></tr>
@@ -1167,7 +1167,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/chat</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN ASISTEN AI (AMI)</td></tr>
@@ -1225,7 +1225,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/kegiatan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XVI</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PROGRAM KEGIATAN</td></tr>
@@ -1240,7 +1240,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /kegiatan (Kegiatan).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /kegiatan (Kegiatan).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Operator</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Kegiatan</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -1301,7 +1301,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/master-fase</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XVII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN MASTER FASE</td></tr>
@@ -1316,7 +1316,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /master-fase (Master Fase).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /master-fase (Master Fase).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Master Fase</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -1377,7 +1377,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/kecamatan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XVIII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN DATA KECAMATAN</td></tr>
@@ -1392,7 +1392,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /kecamatan (Kecamatan).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /kecamatan (Kecamatan).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Kecamatan</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -1453,7 +1453,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/desa</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XIX</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN DATA DESA</td></tr>
@@ -1468,7 +1468,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /desa (Desa).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /desa (Desa).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Operator</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Desa</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -1529,7 +1529,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/pekerjaan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XX</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PEKERJAAN</td></tr>
@@ -1544,7 +1544,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /pekerjaan (Pekerjaan).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /pekerjaan (Pekerjaan).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Operator</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Pekerjaan</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -1605,7 +1605,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/spam-unit</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXI</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN ASET &amp; CAPAIAN SPAM UNIT</td></tr>
@@ -1620,7 +1620,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /spam-unit (SPAM Unit).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /spam-unit (SPAM Unit).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Operator</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu SPAM Unit</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -1681,7 +1681,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/spm-sanitasi</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN SPM SANITASI</td></tr>
@@ -1696,7 +1696,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /spm-sanitasi (SPM Sanitasi).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /spm-sanitasi (SPM Sanitasi).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Operator</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu SPM Sanitasi</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -1757,7 +1757,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/draft-pekerjaan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXIII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN DRAFT PEKERJAAN</td></tr>
@@ -1815,7 +1815,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/penyedia</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXIV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PENYEDIA / REKANAN</td></tr>
@@ -1830,7 +1830,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /penyedia (Penyedia).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /penyedia (Penyedia).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Operator</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Penyedia</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -1891,7 +1891,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/kontrak</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PENGUELOLAAN KONTRAK</td></tr>
@@ -1906,7 +1906,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /kontrak (Kontrak).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /kontrak (Kontrak).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Operator</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Kontrak</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -1967,7 +1967,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/kontrak-addendums</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXVI</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN ADDENDUM KONTRAK</td></tr>
@@ -1982,7 +1982,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /kontrak-addendums (Addendum).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /kontrak-addendums (Addendum).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Operator</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Addendum</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -2043,7 +2043,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/pekerjaan/register</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXVII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN REGISTER DOKUMEN PEKERJAAN</td></tr>
@@ -2110,7 +2110,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/checklist</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXVIII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN CHECKLIST PEKERJAAN</td></tr>
@@ -2168,7 +2168,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/post-pekerjaan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXIX</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN POST PEKERJAAN / SERAH TERIMA</td></tr>
@@ -2226,7 +2226,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/output</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXX</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN OUTPUT PEKERJAAN</td></tr>
@@ -2241,7 +2241,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /output (Output).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /output (Output).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Operator</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Output</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -2302,7 +2302,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/penerima</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXXI</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PENERIMA MANFAAT</td></tr>
@@ -2317,7 +2317,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /penerima (Penerima).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /penerima (Penerima).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Operator</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Penerima</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -2378,7 +2378,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/pengawas</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXXII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN MASTER PENGAWAS</td></tr>
@@ -2393,7 +2393,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /pengawas (Pengawas).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /pengawas (Pengawas).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Pengawas</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -2454,7 +2454,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/panduan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXXIII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PANDUAN PENGGUNA IN-APP</td></tr>
@@ -2521,7 +2521,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/foto</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXXIV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN FOTO DOKUMENTASI (KANTOR)</td></tr>
@@ -2588,7 +2588,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/map</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXXV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PETA PROGRESS</td></tr>
@@ -2655,7 +2655,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/simulation</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXXVI</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN SIMULASI JARINGAN PIPA</td></tr>
@@ -2722,7 +2722,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/berkas</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXXVII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN BERKAS &amp; DRIVE 3-ZONA</td></tr>
@@ -2789,7 +2789,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/manajemen-publikasi</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXXVIII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN MANAJEMEN PUBLIKASI</td></tr>
@@ -2804,7 +2804,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /manajemen-publikasi (Publikasi).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /manajemen-publikasi (Publikasi).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Publikasi</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -2862,7 +2862,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/manajemen-publikasi/komentar</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XXXIX</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN MODERASI KOMENTAR PUBLIKASI</td></tr>
@@ -2920,7 +2920,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/users</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XL</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PENGELOLAAN USERS</td></tr>
@@ -2935,7 +2935,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /users (Users).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /users (Users).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Users</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -2996,7 +2996,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/roles</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XLI</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PENGELOLAAN ROLES</td></tr>
@@ -3011,7 +3011,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /roles (Roles).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /roles (Roles).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Roles</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -3072,7 +3072,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/permissions</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XLII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PENGELOLAAN PERMISSIONS</td></tr>
@@ -3087,7 +3087,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /permissions (Permissions).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /permissions (Permissions).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Permissions</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -3148,7 +3148,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/route-permissions</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XLIII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN ROUTE PERMISSIONS</td></tr>
@@ -3163,7 +3163,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /route-permissions (Route Permissions).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /route-permissions (Route Permissions).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Route Permissions</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -3224,7 +3224,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/kegiatan-role</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XLIV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN KEGIATAN ROLE</td></tr>
@@ -3239,7 +3239,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /kegiatan-role (Kegiatan Role).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /kegiatan-role (Kegiatan Role).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Kegiatan Role</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -3300,7 +3300,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/menu-permissions</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XLV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN MENU PERMISSIONS</td></tr>
@@ -3315,7 +3315,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /menu-permissions (Menu Permissions).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /menu-permissions (Menu Permissions).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Menu Permissions</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -3376,7 +3376,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/audit-logs</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XLVI</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN AUDIT TRAIL</td></tr>
@@ -3443,7 +3443,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/error-logs</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XLVII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN DEBUG REPORTING</td></tr>
@@ -3510,7 +3510,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/settings</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XLVIII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PENGATURAN APLIKASI</td></tr>
@@ -3525,7 +3525,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login Arumanis → buka /settings (Settings).</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /settings (Settings).</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Settings</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
@@ -3586,7 +3586,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/user-pekerjaan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XLIX</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN ASSIGN PEKERJAAN KE PENGAWAS</td></tr>
@@ -3644,7 +3644,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/notifications/broadcast</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN L</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN BROADCAST NOTIFIKASI</td></tr>
@@ -3702,7 +3702,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/puspen</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LI</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PUSPEN — DASHBOARD KOMANDO</td></tr>
@@ -3766,7 +3766,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/puspen/review-pekerjaan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PUSPEN — REVIEW PEKERJAAN</td></tr>
@@ -3821,7 +3821,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/puspen/progress-fisik</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LIII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PUSPEN — PROGRESS FISIK</td></tr>
@@ -3888,7 +3888,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/puspen/pengawas-kpi</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LIV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PUSPEN — KPI PENGAWAS</td></tr>
@@ -3955,7 +3955,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/puspen/sign-pdf</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PUSPEN — TANDA TANGAN PDF</td></tr>
@@ -4010,7 +4010,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/puspen/organize-pdf</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LVI</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PUSPEN — ORGANIZE PDF</td></tr>
@@ -4077,7 +4077,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/puspen/media-sharing</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LVII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PUSPEN — MEDIA SHARING</td></tr>
@@ -4144,7 +4144,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/pengawasan/</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LVIII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PANEL PENGAWASAN — DASHBOARD</td></tr>
@@ -4199,7 +4199,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/pengawasan/pekerjaan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LIX</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PANEL PENGAWASAN — DAFTAR PEKERJAAN</td></tr>
@@ -4254,7 +4254,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/pengawasan/pekerjaan/:id</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LX</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PANEL PENGAWASAN — DETAIL PEKERJAAN (6 TAB)</td></tr>
@@ -4336,7 +4336,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/pengawasan/buat-laporan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LXI</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PANEL PENGAWASAN — BUAT LAPORAN MINGGUAN</td></tr>
@@ -4369,7 +4369,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 </tr>
 <tr>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">3.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Simpan → sinkron ke APIAMIS/Arumanis.</td>
+  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Simpan → sinkron ke APIAMIS/arumanis.</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Sistem</td>
   <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">API aktif</td>
   <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Real-time</td>
@@ -4400,7 +4400,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/pengawasan/tiket</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LXII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PANEL PENGAWASAN — TIKET KENDALA</td></tr>
@@ -4464,7 +4464,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/pengawasan/notifikasi</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LXIII</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PANEL PENGAWASAN — NOTIFIKASI</td></tr>
@@ -4519,7 +4519,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/pengawasan/profile</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LXIV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PANEL PENGAWASAN — PROFIL PENGAWAS</td></tr>
@@ -4574,7 +4574,7 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengaw
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/pengawasan/panduan</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN LXV</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi ARUMANIS dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
+Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
 </td></tr>
 <tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
 <tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN PANEL PENGAWASAN — PANDUAN IN-APP</td></tr>
