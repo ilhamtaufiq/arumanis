@@ -74,6 +74,7 @@ import { Route as AuthenticatedChecklistRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCatatanRouteImport } from './routes/_authenticated/catatan'
 import { Route as AuthenticatedBukuKontrakRouteImport } from './routes/_authenticated/buku-kontrak'
 import { Route as AuthenticatedAuditLogsRouteImport } from './routes/_authenticated/audit-logs'
+import { Route as AuthenticatedAsistenRouteImport } from './routes/_authenticated/asisten'
 import { Route as PlusPekerjaanIndexRouteImport } from './routes/plus_.pekerjaan.index'
 import { Route as MProyekIndexRouteImport } from './routes/m/proyek/index'
 import { Route as AuthenticatedUsulanKegiatanIndexRouteImport } from './routes/_authenticated/usulan-kegiatan/index'
@@ -521,6 +522,11 @@ const AuthenticatedBukuKontrakRoute =
 const AuthenticatedAuditLogsRoute = AuthenticatedAuditLogsRouteImport.update({
   id: '/audit-logs',
   path: '/audit-logs',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedAsistenRoute = AuthenticatedAsistenRouteImport.update({
+  id: '/asisten',
+  path: '/asisten',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const PlusPekerjaanIndexRoute = PlusPekerjaanIndexRouteImport.update({
@@ -1224,6 +1230,7 @@ export interface FileRoutesByFullPath {
   '/tools': typeof ToolsRoute
   '/tujuan-manfaat-hasil': typeof TujuanManfaatHasilRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/asisten': typeof AuthenticatedAsistenRoute
   '/audit-logs': typeof AuthenticatedAuditLogsRoute
   '/buku-kontrak': typeof AuthenticatedBukuKontrakRoute
   '/catatan': typeof AuthenticatedCatatanRoute
@@ -1405,6 +1412,7 @@ export interface FileRoutesByTo {
   '/tools': typeof ToolsRoute
   '/tujuan-manfaat-hasil': typeof TujuanManfaatHasilRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/asisten': typeof AuthenticatedAsistenRoute
   '/audit-logs': typeof AuthenticatedAuditLogsRoute
   '/buku-kontrak': typeof AuthenticatedBukuKontrakRoute
   '/catatan': typeof AuthenticatedCatatanRoute
@@ -1589,6 +1597,7 @@ export interface FileRoutesById {
   '/tools': typeof ToolsRoute
   '/tujuan-manfaat-hasil': typeof TujuanManfaatHasilRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/_authenticated/asisten': typeof AuthenticatedAsistenRoute
   '/_authenticated/audit-logs': typeof AuthenticatedAuditLogsRoute
   '/_authenticated/buku-kontrak': typeof AuthenticatedBukuKontrakRoute
   '/_authenticated/catatan': typeof AuthenticatedCatatanRoute
@@ -1774,6 +1783,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/tujuan-manfaat-hasil'
     | '/unauthorized'
+    | '/asisten'
     | '/audit-logs'
     | '/buku-kontrak'
     | '/catatan'
@@ -1955,6 +1965,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/tujuan-manfaat-hasil'
     | '/unauthorized'
+    | '/asisten'
     | '/audit-logs'
     | '/buku-kontrak'
     | '/catatan'
@@ -2138,6 +2149,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/tujuan-manfaat-hasil'
     | '/unauthorized'
+    | '/_authenticated/asisten'
     | '/_authenticated/audit-logs'
     | '/_authenticated/buku-kontrak'
     | '/_authenticated/catatan'
@@ -2802,6 +2814,13 @@ declare module '@tanstack/react-router' {
       path: '/audit-logs'
       fullPath: '/audit-logs'
       preLoaderRoute: typeof AuthenticatedAuditLogsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/asisten': {
+      id: '/_authenticated/asisten'
+      path: '/asisten'
+      fullPath: '/asisten'
+      preLoaderRoute: typeof AuthenticatedAsistenRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/plus_/pekerjaan/': {
@@ -3706,6 +3725,7 @@ const AuthenticatedDesaIdRouteWithChildren =
   AuthenticatedDesaIdRoute._addFileChildren(AuthenticatedDesaIdRouteChildren)
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedAsistenRoute: typeof AuthenticatedAsistenRoute
   AuthenticatedAuditLogsRoute: typeof AuthenticatedAuditLogsRoute
   AuthenticatedBukuKontrakRoute: typeof AuthenticatedBukuKontrakRoute
   AuthenticatedCatatanRoute: typeof AuthenticatedCatatanRoute
@@ -3829,6 +3849,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedAsistenRoute: AuthenticatedAsistenRoute,
   AuthenticatedAuditLogsRoute: AuthenticatedAuditLogsRoute,
   AuthenticatedBukuKontrakRoute: AuthenticatedBukuKontrakRoute,
   AuthenticatedCatatanRoute: AuthenticatedCatatanRoute,
