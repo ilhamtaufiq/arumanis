@@ -4,7 +4,10 @@ import { ARU_POSES, nextAruPoseIndex } from "./hero-aru-poses";
 import "./aru.css";
 
 function aruPoseSrc(index: number): string {
-  return `/animations/aru/aru-${ARU_POSES[index].slug}.svg`;
+  // Akhiran -v2: cache-bust. Aset disajikan immutable 1 tahun, jadi potongan
+  // rapi (#439) yang memakai nama file lama tidak pernah sampai ke browser
+  // yang sudah menyimpan aset sebelumnya; URL baru memaksa muat ulang.
+  return `/animations/aru/aru-${ARU_POSES[index].slug}-v2.svg`;
 }
 
 const BURST_ANGLES = [0, 60, 120, 180, 240, 300];
