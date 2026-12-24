@@ -28,3 +28,11 @@ export function nextAruPoseIndex(index: number): number {
   return (index + 1) % ARU_POSES.length;
 }
 
+/** Jeda auto-ganti pose Aru. */
+export const ARU_AUTO_ADVANCE_MS = 7000;
+
+/** Pose awal acak saat Aru pertama muncul (mount/refresh). */
+export function randomAruPoseIndex(random: () => number = Math.random): number {
+  return Math.min(ARU_POSES.length - 1, Math.floor(random() * ARU_POSES.length));
+}
+
