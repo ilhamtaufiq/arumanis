@@ -8,6 +8,8 @@ vi.mock('@/lib/api-client', () => ({
 
 import {
     getKontrakKonsolidasi,
+    getPekerjaanBukuKontrak,
+    labelJumlahBerkasSpk,
     judulKontrakKonsolidasi,
     labelBerkasSpk,
     memuatPekerjaanTerpilih,
@@ -53,6 +55,39 @@ describe('getKontrakKonsolidasi', () => {
         expect(getMock).toHaveBeenCalledWith('/buku-kontrak/konsolidasi', {
             params: { tahun: '2026', search: 'paket a', hanya_spk: 0, limit: 20 },
         })
+    })
+})
+
+describe('getPekerjaanBukuKontrak', () => {
+    beforeEach(() => {
+        getMock.mockReset()
+        getMock.mockResolvedValue({ data: [], meta: { total: 0, terpotong: false } })
+    })
+
+    it('mode Pekerjaan default hanya yang sudah ada berkas SPK, limit awal', async () => {
+        await getPekerjaanBukuKontrak({ tahun: '2026', limit: 10 })
+        expect(getMock).toHaveBeenCalledWith('/buku-kontrak/pekerjaan', {
+            params: { tahun: '2026', search: undefined, hanya_spk: 1, limit: 10 },
+        })
+    })
+
+    it('filter SPK bisa dimatikan, pencarian dan limit cari diteruskan', async () => {
+        getMock.mockResolvedValue({
+            data: [{ id: 3, nama_paket: 'Paket C', kode_rekening: null, jumlah_berkas_spk: 0 }],
+            meta: { total: 80, terpotong: true },
+        })
+        const hasil = await getPekerjaanBukuKontrak({
+            tahun: '2026',
+            search: 'paket c',
+            hanyaSpk: false,
+            limit: 50,
+        })
+        expect(getMock).toHaveBeenCalledWith('/buku-kontrak/pekerjaan', {
+            params: { tahun: '2026', search: 'paket c', hanya_spk: 0, limit: 50 },
+        })
+        expect(hasil.meta.terpotong).toBe(true)
+        expect(labelJumlahBerkasSpk(hasil.data[0].jumlah_berkas_spk)).toBe('Belum ada SPK')
+        expect(labelJumlahBerkasSpk(2)).toBe('Ada SPK · 2 berkas')
     })
 })
 

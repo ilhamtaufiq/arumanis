@@ -1,15 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { BookOpenCheck, Eye, Loader2, PencilLine, RefreshCw } from 'lucide-react'
+import { BookOpenCheck, Eye, Loader2, PencilLine, RefreshCw, Save } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { getBerkasList } from '@/features/berkas/api'
 import type { Berkas } from '@/features/berkas/types'
 import { ekstensiNama, namaUntukKonversi } from '../lib/convert-to-pdf'
-import { namaBerkas, susunOtomatis } from '../lib/susun-otomatis'
+import { labelAsalBerkas, namaBerkas, susunOtomatis } from '../lib/susun-otomatis'
+import type { KonteksKonsolidasi } from '../lib/konsolidasi'
 
 type Props = {
     pekerjaanId: number
+    /**
+     * Bila pekerjaan tujuan dipilih lewat mode Konsolidasi: berkas semua
+     * anggota kontrak dimuat dalam satu susunan yang sama, tidak terpisah
+     * per pekerjaan. Tujuan simpan tetap `pekerjaanId`.
+     */
+    konsolidasi?: KonteksKonsolidasi | null
     /** Sedang mengunduh/mengubah berkas terpilih ke preview halaman. */
     memuatPreview: boolean
     /** Berkas tercentang, sudah urut kategori Cover sampai Uji Kualitas. */
@@ -18,6 +25,10 @@ type Props = {
     onPreviewServer?: (berkas: Berkas[]) => void
     /** Sedang membuat preview gabungan di server. */
     membuatPreviewServer?: boolean
+    /** Buat buku kontrak di server dan langsung simpan, tanpa preview. */
+    onBuatSimpanLangsung?: (berkas: Berkas[]) => void
+    /** Sedang membuat & menyimpan langsung di server. */
+    membuatSimpanLangsung?: boolean
     /**
      * Alasan jalur server tidak bisa dipakai saat ini (mis. ada berkas
      * manual di editor yang tidak ikut susunan server). Null berarti bisa.
@@ -44,10 +55,13 @@ function akanDiubahKePdf(berkas: Berkas): boolean {
  */
 export function PreviewSusunOtomatis({
     pekerjaanId,
+    konsolidasi,
     memuatPreview,
     onMuat,
     onPreviewServer,
     membuatPreviewServer,
+    onBuatSimpanLangsung,
+    membuatSimpanLangsung,
     serverNonaktifAlasan,
     onTidakAda,
     className,
@@ -55,14 +69,24 @@ export function PreviewSusunOtomatis({
     const [terpilih, setTerpilih] = useState<Set<number> | null>(null)
 
     const { data: berkasList, isLoading, isError, refetch, isFetching } = useQuery({
-        queryKey: ['buku-kontrak', 'susun-otomatis', pekerjaanId],
+        queryKey: [
+            'buku-kontrak',
+            'susun-otomatis',
+            konsolidasi ? `kontrak-${konsolidasi.kontrakId}` : pekerjaanId,
+        ],
         queryFn: async () => {
-            // Ambil semua halaman berkas pekerjaan, bukan hanya halaman pertama.
+            // Ambil semua halaman berkas, bukan hanya halaman pertama.
+            // Konsolidasi memakai agregat kontrak (berkas kontrak + semua
+            // pekerjaan anggota, tanpa duplikat dari server).
             const semua: Berkas[] = []
             let page = 1
             let lastPage = 1
             do {
-                const res = await getBerkasList({ pekerjaan_id: pekerjaanId, page, per_page: 100 })
+                const res = await getBerkasList(
+                    konsolidasi
+                        ? { kontrak_id: konsolidasi.kontrakId, page, per_page: 100 }
+                        : { pekerjaan_id: pekerjaanId, page, per_page: 100 },
+                )
                 semua.push(...res.data)
                 lastPage = res.meta?.last_page ?? page
                 page += 1
@@ -71,7 +95,16 @@ export function PreviewSusunOtomatis({
         },
     })
 
-    const susunan = useMemo(() => (berkasList ? susunOtomatis(berkasList) : null), [berkasList])
+    const susunan = useMemo(
+        () =>
+            berkasList
+                ? susunOtomatis(
+                      berkasList,
+                      konsolidasi?.anggota.map((a) => a.id) ?? [],
+                  )
+                : null,
+        [berkasList, konsolidasi],
+    )
 
     // Default semua berkas hasil susunan tercentang.
     useEffect(() => {
@@ -110,8 +143,9 @@ export function PreviewSusunOtomatis({
                         Preview susunan buku kontrak
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                        Berkas pekerjaan dicari otomatis sesuai urutan Cover, SPK, Nego, SPSE, Penawaran, Gambar,
-                        NPHD, Suket Desa, Uji Kualitas. File yang bukan PDF akan diubah dulu ke PDF.
+                        {konsolidasi
+                            ? `Berkas semua pekerjaan anggota konsolidasi (${konsolidasi.anggota.length} paket) langsung digabung dalam satu susunan sesuai urutan Cover, SPK, Nego, SPSE, Penawaran, Gambar, NPHD, Suket Desa, Uji Kualitas, tidak terpisah per pekerjaan. Lepas centang berkas anggota yang tidak perlu ikut. File yang bukan PDF akan diubah dulu ke PDF.`
+                            : 'Berkas pekerjaan dicari otomatis sesuai urutan Cover, SPK, Nego, SPSE, Penawaran, Gambar, NPHD, Suket Desa, Uji Kualitas. File yang bukan PDF akan diubah dulu ke PDF.'}
                     </p>
                 </div>
                 {susunan ? (
@@ -171,7 +205,11 @@ export function PreviewSusunOtomatis({
                                                         <span className="block break-all">{namaBerkas(berkas)}</span>
                                                         <span className="block text-xs text-muted-foreground">
                                                             {berkas.jenis_dokumen}
-                                                            {berkas.mirror ? ' · dari kontrak' : ''}
+                                                            {konsolidasi
+                                                                ? ` · dari ${labelAsalBerkas(berkas, konsolidasi.anggota)}`
+                                                                : berkas.mirror
+                                                                  ? ' · dari kontrak'
+                                                                  : ''}
                                                             {akanDiubahKePdf(berkas) ? ' · akan diubah ke PDF' : ''}
                                                         </span>
                                                     </span>
@@ -181,7 +219,9 @@ export function PreviewSusunOtomatis({
                                     </ul>
                                 ) : (
                                     <p className="mt-1 text-xs text-muted-foreground">
-                                        Tidak ditemukan di berkas pekerjaan.
+                                        {konsolidasi
+                                                ? 'Tidak ditemukan di berkas semua pekerjaan anggota.'
+                                                : 'Tidak ditemukan di berkas pekerjaan.'}
                                     </p>
                                 )}
                             </li>
@@ -194,6 +234,8 @@ export function PreviewSusunOtomatis({
                                 onClick={() => onPreviewServer(berkasTerpilih)}
                                 disabled={
                                     membuatPreviewServer ||
+                                    membuatSimpanLangsung ||
+                                    memuatPreview ||
                                     berkasTerpilih.length === 0 ||
                                     Boolean(serverNonaktifAlasan)
                                 }
@@ -208,10 +250,37 @@ export function PreviewSusunOtomatis({
                                 Preview hasil gabungan di server ({berkasTerpilih.length} berkas)
                             </Button>
                         ) : null}
+                        {onBuatSimpanLangsung ? (
+                            <Button
+                                variant="secondary"
+                                onClick={() => onBuatSimpanLangsung(berkasTerpilih)}
+                                disabled={
+                                    membuatSimpanLangsung ||
+                                    membuatPreviewServer ||
+                                    memuatPreview ||
+                                    berkasTerpilih.length === 0 ||
+                                    Boolean(serverNonaktifAlasan)
+                                }
+                                title={serverNonaktifAlasan ?? undefined}
+                                className="gap-2"
+                            >
+                                {membuatSimpanLangsung ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                    <Save className="h-4 w-4" />
+                                )}
+                                Buat &amp; simpan langsung ({berkasTerpilih.length} berkas)
+                            </Button>
+                        ) : null}
                         <Button
                             variant="outline"
                             onClick={() => onMuat(berkasTerpilih)}
-                            disabled={memuatPreview || berkasTerpilih.length === 0}
+                            disabled={
+                                memuatPreview ||
+                                membuatPreviewServer ||
+                                membuatSimpanLangsung ||
+                                berkasTerpilih.length === 0
+                            }
                             className="gap-2"
                         >
                             {memuatPreview ? (
@@ -223,7 +292,9 @@ export function PreviewSusunOtomatis({
                         </Button>
                         <span className="text-sm text-muted-foreground">
                             Preview server menggabungkan berkas tercentang apa adanya di server,
-                            lalu bisa langsung disimpan dari dialog preview. Editor halaman
+                            lalu bisa disimpan dari dialog preview. Buat &amp; simpan langsung
+                            menggabungkan dan menyimpan ke berkas pekerjaan tanpa preview.
+                            Editor halaman
                             mengunduh berkas ke browser untuk mengatur urutan dan mengeluarkan
                             halaman tertentu.
                         </span>

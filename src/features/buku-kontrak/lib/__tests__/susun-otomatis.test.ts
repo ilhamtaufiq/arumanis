@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import type { Berkas } from '@/features/berkas/types'
-import { KATEGORI_BUKU_KONTRAK, susunOtomatis } from '../susun-otomatis'
+import { KATEGORI_BUKU_KONTRAK, labelAsalBerkas, susunOtomatis } from '../susun-otomatis'
 
-function berkas(id: number, jenis_dokumen: string, original_name?: string): Berkas {
+function berkas(
+    id: number,
+    jenis_dokumen: string,
+    original_name?: string,
+    pekerjaan_id = 1,
+): Berkas {
     return {
         id,
-        pekerjaan_id: 1,
+        pekerjaan_id,
         jenis_dokumen,
         berkas_url: `/storage/${id}/file.pdf`,
         original_name: original_name ?? null,
@@ -142,5 +147,42 @@ describe('susunOtomatis', () => {
         ])
         expect(hasil.kategori.find((k) => k.kunci === 'spk')?.ada).toBe(true)
         expect(hasil.kategori.find((k) => k.kunci === 'cover')?.ada).toBe(false)
+    })
+
+    it('konsolidasi: berkas semua anggota satu susunan, dedupe, urut anggota lalu id', () => {
+        const gambarB = berkas(50, 'Gambar', 'Gambar Paket B.pdf', 12)
+        const hasil = susunOtomatis(
+            [
+                gambarB,
+                berkas(10, 'Gambar', 'Gambar Paket A.pdf', 11),
+                berkas(60, 'SPK', 'SPK Bersama.pdf', 11),
+                // Mirror berkas yang sama muncul lagi dari agregat kontrak.
+                { ...gambarB },
+                berkas(70, 'Cover Kontrak', 'Cover Paket B.pdf', 12),
+                berkas(80, 'Buku Kontrak', 'Buku Kontrak - Paket B.pdf', 12),
+            ],
+            [11, 12],
+        )
+        // Gambar masing-masing pekerjaan tampil bersama di kategori Gambar,
+        // urut anggota (Paket A dulu) walau id Paket B lebih besar/kecil.
+        expect(idKategori(hasil, 'gambar')).toEqual([10, 50])
+        expect(idKategori(hasil, 'spk')).toEqual([60])
+        expect(idKategori(hasil, 'cover')).toEqual([70])
+        expect(hasil.tidakAda).not.toContain('Gambar')
+        expect(hasil.kategori.flatMap((k) => k.berkas.map((b) => b.id))).not.toContain(80)
+    })
+
+    it('label asal berkas menyebut pekerjaan anggota pemiliknya', () => {
+        const anggota = [
+            { id: 11, nama: 'Paket A' },
+            { id: 12, nama: 'Paket B' },
+        ]
+        expect(labelAsalBerkas(berkas(1, 'Gambar', 'g.pdf', 12), anggota)).toBe('Paket B')
+        expect(
+            labelAsalBerkas(
+                { ...berkas(2, 'SPK', 'spk.pdf', 99), kontrak_id: 9, dari_kontrak: true },
+                anggota,
+            ),
+        ).toBe('berkas kontrak bersama')
     })
 })
