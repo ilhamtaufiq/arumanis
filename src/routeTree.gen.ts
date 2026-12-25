@@ -169,6 +169,7 @@ import { Route as AuthenticatedPekerjaanIdIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedKontrakIdIndexRouteImport } from './routes/_authenticated/kontrak/$id/index'
 import { Route as AuthenticatedKontrakAddendumsIdIndexRouteImport } from './routes/_authenticated/kontrak-addendums/$id/index'
 import { Route as AuthenticatedBuatLaporanIdIndexRouteImport } from './routes/_authenticated/buat-laporan/$id/index'
+import { Route as MProyekIdFotoRouteImport } from './routes/m/proyek/$id_.foto'
 import { Route as AuthenticatedUsersIdEditRouteImport } from './routes/_authenticated/users/$id.edit'
 import { Route as AuthenticatedRoutePermissionsIdEditRouteImport } from './routes/_authenticated/route-permissions/$id.edit'
 import { Route as AuthenticatedRolesIdEditRouteImport } from './routes/_authenticated/roles/$id.edit'
@@ -1071,6 +1072,11 @@ const AuthenticatedBuatLaporanIdIndexRoute =
     path: '/buat-laporan/$id/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const MProyekIdFotoRoute = MProyekIdFotoRouteImport.update({
+  id: '/proyek/$id_/foto',
+  path: '/proyek/$id/foto',
+  getParentRoute: () => MRouteRoute,
+} as any)
 const AuthenticatedUsersIdEditRoute =
   AuthenticatedUsersIdEditRouteImport.update({
     id: '/users/$id/edit',
@@ -1378,6 +1384,7 @@ export interface FileRoutesByFullPath {
   '/roles/$id/edit': typeof AuthenticatedRolesIdEditRoute
   '/route-permissions/$id/edit': typeof AuthenticatedRoutePermissionsIdEditRoute
   '/users/$id/edit': typeof AuthenticatedUsersIdEditRoute
+  '/m/proyek/$id/foto': typeof MProyekIdFotoRoute
   '/buat-laporan/$id/': typeof AuthenticatedBuatLaporanIdIndexRoute
   '/kontrak-addendums/$id/': typeof AuthenticatedKontrakAddendumsIdIndexRoute
   '/kontrak/$id/': typeof AuthenticatedKontrakIdIndexRoute
@@ -1558,6 +1565,7 @@ export interface FileRoutesByTo {
   '/roles/$id/edit': typeof AuthenticatedRolesIdEditRoute
   '/route-permissions/$id/edit': typeof AuthenticatedRoutePermissionsIdEditRoute
   '/users/$id/edit': typeof AuthenticatedUsersIdEditRoute
+  '/m/proyek/$id/foto': typeof MProyekIdFotoRoute
   '/buat-laporan/$id': typeof AuthenticatedBuatLaporanIdIndexRoute
   '/kontrak-addendums/$id': typeof AuthenticatedKontrakAddendumsIdIndexRoute
   '/kontrak/$id': typeof AuthenticatedKontrakIdIndexRoute
@@ -1743,6 +1751,7 @@ export interface FileRoutesById {
   '/_authenticated/roles/$id/edit': typeof AuthenticatedRolesIdEditRoute
   '/_authenticated/route-permissions/$id/edit': typeof AuthenticatedRoutePermissionsIdEditRoute
   '/_authenticated/users/$id/edit': typeof AuthenticatedUsersIdEditRoute
+  '/m/proyek/$id_/foto': typeof MProyekIdFotoRoute
   '/_authenticated/buat-laporan/$id/': typeof AuthenticatedBuatLaporanIdIndexRoute
   '/_authenticated/kontrak-addendums/$id/': typeof AuthenticatedKontrakAddendumsIdIndexRoute
   '/_authenticated/kontrak/$id/': typeof AuthenticatedKontrakIdIndexRoute
@@ -1928,6 +1937,7 @@ export interface FileRouteTypes {
     | '/roles/$id/edit'
     | '/route-permissions/$id/edit'
     | '/users/$id/edit'
+    | '/m/proyek/$id/foto'
     | '/buat-laporan/$id/'
     | '/kontrak-addendums/$id/'
     | '/kontrak/$id/'
@@ -2108,6 +2118,7 @@ export interface FileRouteTypes {
     | '/roles/$id/edit'
     | '/route-permissions/$id/edit'
     | '/users/$id/edit'
+    | '/m/proyek/$id/foto'
     | '/buat-laporan/$id'
     | '/kontrak-addendums/$id'
     | '/kontrak/$id'
@@ -2292,6 +2303,7 @@ export interface FileRouteTypes {
     | '/_authenticated/roles/$id/edit'
     | '/_authenticated/route-permissions/$id/edit'
     | '/_authenticated/users/$id/edit'
+    | '/m/proyek/$id_/foto'
     | '/_authenticated/buat-laporan/$id/'
     | '/_authenticated/kontrak-addendums/$id/'
     | '/_authenticated/kontrak/$id/'
@@ -3469,6 +3481,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBuatLaporanIdIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/m/proyek/$id_/foto': {
+      id: '/m/proyek/$id_/foto'
+      path: '/proyek/$id/foto'
+      fullPath: '/m/proyek/$id/foto'
+      preLoaderRoute: typeof MProyekIdFotoRouteImport
+      parentRoute: typeof MRouteRoute
+    }
     '/_authenticated/users/$id/edit': {
       id: '/_authenticated/users/$id/edit'
       path: '/users/$id/edit'
@@ -3636,6 +3655,7 @@ interface MRouteRouteChildren {
   MIndexRoute: typeof MIndexRoute
   MProyekIdRoute: typeof MProyekIdRoute
   MProyekIndexRoute: typeof MProyekIndexRoute
+  MProyekIdFotoRoute: typeof MProyekIdFotoRoute
 }
 
 const MRouteRouteChildren: MRouteRouteChildren = {
@@ -3648,6 +3668,7 @@ const MRouteRouteChildren: MRouteRouteChildren = {
   MIndexRoute: MIndexRoute,
   MProyekIdRoute: MProyekIdRoute,
   MProyekIndexRoute: MProyekIndexRoute,
+  MProyekIdFotoRoute: MProyekIdFotoRoute,
 }
 
 const MRouteRouteWithChildren =

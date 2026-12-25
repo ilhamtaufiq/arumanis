@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCreateFoto, useUpdateFoto } from '@/features/foto/hooks/useFoto';
 import { useOutputList } from '@/features/output/hooks/useOutput';
 import { usePenerimaList } from '@/features/penerima/hooks/usePenerima';
@@ -18,6 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Save, Upload, MapPin, Camera, AlertTriangle } from 'lucide-react';
 import { extractFormattedCoordinates } from '@/lib/image-gps-utils';
+import { formatUkuranBerkas, siapkanFotoUpload } from '@/lib/kompres-foto';
 import { formatKoordinat } from '@/lib/koordinat-utils';
 import { useKoordinatValidation } from '@/hooks/use-koordinat-validation';
 import type { Pekerjaan } from '@/features/pekerjaan/types';
@@ -73,6 +74,15 @@ interface EmbeddedFotoFormProps {
         keterangan?: string;
         unit_index?: string;
     };
+    /**
+     * Kompres foto sebelum upload (maks 1920px, JPEG 0,8) dengan pilihan
+     * foto asli. Dipakai layar mobile /m; default mati agar perilaku
+     * desktop tidak berubah. Koordinat tetap diekstrak dari berkas asli
+     * sebelum kompres (hasil kompres tidak membawa EXIF).
+     */
+    kompresFoto?: boolean;
+    /** Buka kamera belakang langsung di ponsel (capture="environment"). */
+    captureKamera?: boolean;
 }
 
 export default function EmbeddedFotoForm({
@@ -82,6 +92,8 @@ export default function EmbeddedFotoForm({
     foto,
     initialUnitIndex,
     preFill,
+    kompresFoto = false,
+    captureKamera = false,
 }: EmbeddedFotoFormProps) {
     const { data: outputRes, isError: isOutputError } = useOutputList(
         { pekerjaan_id: pekerjaanId, per_page: -1 },
@@ -105,6 +117,14 @@ export default function EmbeddedFotoForm({
     const [file, setFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [unitIndex, setUnitIndex] = useState<string>('');
+    const [fotoAsli, setFotoAsli] = useState<boolean>(false);
+    const [memprosesFoto, setMemprosesFoto] = useState<boolean>(false);
+    const [infoUkuran, setInfoUkuran] = useState<string | null>(null);
+    // Berkas asli pilihan pengguna, untuk beralih kompres <-> foto asli
+    // tanpa memilih ulang; koordinat hasil ekstraksi di-cache per berkas
+    // agar OCR watermark tidak diulang saat beralih.
+    const fileAsliRef = useRef<File | null>(null);
+    const koordinatCacheRef = useRef<{ file: File; koordinat: string | null } | null>(null);
     const geoValidation = useKoordinatValidation(pekerjaanId, koordinat);
 
     const isEditMode = !!foto;
@@ -159,26 +179,74 @@ export default function EmbeddedFotoForm({
         }
     }, [komponenId, selectedOutput?.penerima_is_optional, foto]);
 
+    const ekstrakKoordinat = async (selectedFile: File): Promise<string | null> => {
+        const cache = koordinatCacheRef.current;
+        if (cache && cache.file === selectedFile) return cache.koordinat;
+        const coords = await extractFormattedCoordinates(selectedFile);
+        koordinatCacheRef.current = { file: selectedFile, koordinat: coords };
+        return coords;
+    };
+
+    const prosesBerkas = async (selectedFile: File, kirimAsli: boolean) => {
+        // Pratinjau langsung dari berkas pilihan. Tanpa kompres (desktop)
+        // berkas juga langsung siap kirim seperti semula; dengan kompres
+        // berkas kirim menunggu hasil proses dan tombol kirim dikunci.
+        setPreviewUrl((prev) => {
+            if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+            return URL.createObjectURL(selectedFile);
+        });
+        if (!kompresFoto) {
+            setFile(selectedFile);
+        } else {
+            setMemprosesFoto(true);
+        }
+        const extractionToast = toast.loading(
+            kompresFoto && !kirimAsli
+                ? 'Mengekstrak koordinat lalu mengompres foto...'
+                : 'Mencoba mengekstrak koordinat dari foto...',
+        );
+        try {
+            // Urutan wajib saat kompres: koordinat (EXIF/OCR watermark)
+            // diekstrak dari berkas asli SEBELUM kompres membuang EXIF.
+            // Tanpa kompres (desktop) berkas dikirim apa adanya seperti semula.
+            const hasil = kompresFoto
+                ? await siapkanFotoUpload(selectedFile, { fotoAsli: kirimAsli, ekstrakKoordinat })
+                : { berkas: selectedFile, koordinat: await ekstrakKoordinat(selectedFile), dikompres: false };
+            setFile(hasil.berkas);
+            setInfoUkuran(
+                kompresFoto
+                    ? hasil.dikompres
+                        ? `Ukuran kirim ${formatUkuranBerkas(hasil.berkas.size)} (asli ${formatUkuranBerkas(selectedFile.size)})`
+                        : `Ukuran kirim ${formatUkuranBerkas(hasil.berkas.size)} (foto asli)`
+                    : null,
+            );
+            if (hasil.koordinat) {
+                setKoordinat(hasil.koordinat);
+                toast.success('Koordinat berhasil diekstrak dari foto', { id: extractionToast });
+            } else {
+                toast.info('Tidak ada koordinat yang ditemukan pada foto.', { id: extractionToast });
+            }
+        } catch (err) {
+            console.error('Extraction failed:', err);
+            setFile(selectedFile);
+            toast.error('Gagal mengekstrak koordinat', { id: extractionToast });
+        } finally {
+            setMemprosesFoto(false);
+        }
+    };
+
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
             const selectedFile = e.target.files[0];
-            setFile(selectedFile);
-            setPreviewUrl(URL.createObjectURL(selectedFile));
+            fileAsliRef.current = selectedFile;
+            await prosesBerkas(selectedFile, fotoAsli);
+        }
+    };
 
-            // Extract coordinates from photo
-            const extractionToast = toast.loading('Mencoba mengekstrak koordinat dari foto...');
-            try {
-                const coords = await extractFormattedCoordinates(selectedFile);
-                if (coords) {
-                    setKoordinat(coords);
-                    toast.success('Koordinat berhasil diekstrak dari foto', { id: extractionToast });
-                } else {
-                    toast.info('Tidak ada koordinat yang ditemukan pada foto.', { id: extractionToast });
-                }
-            } catch (err) {
-                console.error('Extraction failed:', err);
-                toast.error('Gagal mengekstrak koordinat', { id: extractionToast });
-            }
+    const handleFotoAsliChange = async (kirimAsli: boolean) => {
+        setFotoAsli(kirimAsli);
+        if (fileAsliRef.current) {
+            await prosesBerkas(fileAsliRef.current, kirimAsli);
         }
     };
 
@@ -208,6 +276,10 @@ export default function EmbeddedFotoForm({
         setFile(null);
         setPreviewUrl(null);
         setUnitIndex('');
+        setFotoAsli(false);
+        setInfoUkuran(null);
+        fileAsliRef.current = null;
+        koordinatCacheRef.current = null;
     };
 
     const requiresUnitIndex = unitCount > 1;
@@ -458,16 +530,36 @@ export default function EmbeddedFotoForm({
                                     type="file"
                                     className="hidden"
                                     accept="image/*"
+                                    capture={captureKamera ? 'environment' : undefined}
                                     onChange={handleFileChange}
                                 />
                             </label>
                         </div>
                     </div>
 
+                    {kompresFoto && (
+                        <div className="space-y-2">
+                            <p className="text-xs text-muted-foreground">
+                                Foto dikompres sebelum dikirim (maks 1920px) agar upload lebih ringan.
+                                Koordinat tetap diambil dari foto asli.
+                                {infoUkuran ? ` ${infoUkuran}.` : ''}
+                            </p>
+                            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+                                <input
+                                    type="checkbox"
+                                    checked={fotoAsli}
+                                    onChange={(e) => void handleFotoAsliChange(e.target.checked)}
+                                    className="h-5 w-5 shrink-0"
+                                />
+                                Kirim foto asli tanpa kompres
+                            </label>
+                        </div>
+                    )}
+
                     <div className="pt-4 flex justify-end">
-                        <Button type="submit" disabled={loading}>
+                        <Button type="submit" disabled={loading || memprosesFoto}>
                             <Save className="mr-2 h-4 w-4" />
-                            {loading ? 'Menyimpan...' : (isEditMode ? 'Simpan Perubahan' : 'Upload Foto')}
+                            {memprosesFoto ? 'Memproses foto...' : loading ? 'Menyimpan...' : (isEditMode ? 'Simpan Perubahan' : 'Upload Foto')}
                         </Button>
                     </div>
                 </form>
