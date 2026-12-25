@@ -245,7 +245,7 @@ export function ProyekDetailScreen({ id }: { id: number }) {
 
             <div className="fixed inset-x-0 z-30 px-4" style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}>
                 <Link
-                    to={'/pekerjaan/$id' as never}
+                    to={'/m/proyek/$id/foto' as never}
                     params={{ id: String(p.id) } as never}
                     className="mx-auto flex h-12 w-full max-w-md items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-primary-foreground shadow-lg shadow-black/15 sm:max-w-xl"
                 >

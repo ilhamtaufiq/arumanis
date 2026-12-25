@@ -3,6 +3,8 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { Link } from '@tanstack/react-router'
 import { Camera, ChevronRight, Loader2, MapPin, Plus, Trash2, X } from 'lucide-react'
 import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
+import { getGPSFromExif } from '@/lib/image-gps-utils'
+import { formatUkuranBerkas, siapkanFotoUpload } from '@/lib/kompres-foto'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { useAuthStore } from '@/stores/auth-stores'
 import { createPostLapangan, deletePostLapangan, getPostLapangan, type PostLapangan } from '../api/lapangan-post'
@@ -148,6 +150,10 @@ function Posting({ onTutup }: { onTutup: () => void }) {
     const [koordinat, setKoordinat] = useState('')
     const [galat, setGalat] = useState<string | null>(null)
     const [mencariGps, setMencariGps] = useState(false)
+    const [fotoAsli, setFotoAsli] = useState(false)
+    const [memprosesFoto, setMemprosesFoto] = useState(false)
+    const [infoUkuran, setInfoUkuran] = useState<string | null>(null)
+    const berkasAsliRef = useRef<File | null>(null)
 
     useEffect(() => {
         if (!berkas) { setPratinjau(null); return }
@@ -166,6 +172,39 @@ function Posting({ onTutup }: { onTutup: () => void }) {
         queryFn: () => getPekerjaan({ search: kataCari, per_page: 6, status: 'active' }),
         enabled: kataCari.length >= 3 && paketId === null,
     })
+
+    // Koordinat EXIF diekstrak dari berkas asli SEBELUM kompres
+    // (hasil kompres tidak membawa EXIF), lalu foto dikompres
+    // kecuali pengguna memilih foto asli.
+    const pilihBerkas = async (dipilih: File | null, kirimAsli: boolean) => {
+        berkasAsliRef.current = dipilih
+        if (!dipilih) {
+            setBerkas(null)
+            setInfoUkuran(null)
+            return
+        }
+        setMemprosesFoto(true)
+        try {
+            const hasil = await siapkanFotoUpload(dipilih, {
+                fotoAsli: kirimAsli,
+                ekstrakKoordinat: getGPSFromExif,
+            })
+            setBerkas(hasil.berkas)
+            if (hasil.koordinat) {
+                setKoordinat((prev) => prev || hasil.koordinat || '')
+            }
+            setInfoUkuran(
+                hasil.dikompres
+                    ? `Ukuran kirim ${formatUkuranBerkas(hasil.berkas.size)} (asli ${formatUkuranBerkas(dipilih.size)})`
+                    : `Ukuran kirim ${formatUkuranBerkas(hasil.berkas.size)} (foto asli)`,
+            )
+        } catch {
+            setBerkas(dipilih)
+            setInfoUkuran(`Ukuran kirim ${formatUkuranBerkas(dipilih.size)} (foto asli)`)
+        } finally {
+            setMemprosesFoto(false)
+        }
+    }
 
     const ambilGps = () => {
         if (!('geolocation' in navigator)) { setGalat('Perangkat ini tidak mendukung lokasi.'); return }
@@ -200,7 +239,7 @@ function Posting({ onTutup }: { onTutup: () => void }) {
         onError: (e: Error) => setGalat(e.message || 'Posting gagal. Coba lagi.'),
     })
 
-    const siap = !!berkas && paketId !== null && !kirim.isPending
+    const siap = !!berkas && paketId !== null && !kirim.isPending && !memprosesFoto
 
     return (
         <div className="m-theme fixed inset-0 z-50 flex flex-col bg-background" role="dialog" aria-modal="true" aria-label="Posting lapangan">
@@ -221,7 +260,24 @@ function Posting({ onTutup }: { onTutup: () => void }) {
                                 <span className="flex flex-col items-center gap-2 text-sm text-muted-foreground"><Camera className="h-8 w-8" aria-hidden />Ambil atau pilih foto</span>
                             )}
                         </button>
-                        <input ref={inputFoto} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => setBerkas(e.target.files?.[0] ?? null)} />
+                        <input ref={inputFoto} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => void pilihBerkas(e.target.files?.[0] ?? null, fotoAsli)} />
+                        <p className="text-xs text-muted-foreground">
+                            Foto dikompres sebelum dikirim (maks 1920px) agar upload lebih ringan.
+                            {infoUkuran ? ` ${infoUkuran}.` : ''}
+                            {memprosesFoto ? ' Memproses foto…' : ''}
+                        </p>
+                        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+                            <input
+                                type="checkbox"
+                                checked={fotoAsli}
+                                onChange={(e) => {
+                                    setFotoAsli(e.target.checked)
+                                    if (berkasAsliRef.current) void pilihBerkas(berkasAsliRef.current, e.target.checked)
+                                }}
+                                className="h-5 w-5 shrink-0"
+                            />
+                            Kirim foto asli tanpa kompres
+                        </label>
                     </section>
 
                     <section className="flex flex-col gap-2">
