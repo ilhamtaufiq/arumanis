@@ -83,6 +83,17 @@ interface EmbeddedFotoFormProps {
     kompresFoto?: boolean;
     /** Buka kamera belakang langsung di ponsel (capture="environment"). */
     captureKamera?: boolean;
+    /**
+     * Antrean upload offline (IndexedDB) untuk foto baru: saat offline
+     * atau kiriman gagal karena jaringan/server, berkas siap kirim
+     * (sudah terkompres bila dipilih) beserta metadata koordinatnya
+     * disimpan di antrean dan dikirim ulang otomatis saat online.
+     * Dipakai layar mobile /m; default mati agar perilaku desktop
+     * tidak berubah. Mode edit tidak diantrekan.
+     */
+    antreanOffline?: boolean;
+    /** Keterangan item antrean yang ditampilkan ke pengguna. */
+    labelAntrean?: string;
 }
 
 export default function EmbeddedFotoForm({
@@ -94,6 +105,8 @@ export default function EmbeddedFotoForm({
     preFill,
     kompresFoto = false,
     captureKamera = false,
+    antreanOffline = false,
+    labelAntrean,
 }: EmbeddedFotoFormProps) {
     const { data: outputRes, isError: isOutputError } = useOutputList(
         { pekerjaan_id: pekerjaanId, per_page: -1 },
@@ -126,6 +139,21 @@ export default function EmbeddedFotoForm({
     const fileAsliRef = useRef<File | null>(null);
     const koordinatCacheRef = useRef<{ file: File; koordinat: string | null } | null>(null);
     const geoValidation = useKoordinatValidation(pekerjaanId, koordinat);
+    const [online, setOnline] = useState<boolean>(true);
+
+    // Deteksi koneksi hanya bila antrean offline aktif (layar mobile).
+    useEffect(() => {
+        if (!antreanOffline) return;
+        const saatOnline = () => setOnline(true);
+        const saatOffline = () => setOnline(false);
+        setOnline(navigator.onLine);
+        window.addEventListener('online', saatOnline);
+        window.addEventListener('offline', saatOffline);
+        return () => {
+            window.removeEventListener('online', saatOnline);
+            window.removeEventListener('offline', saatOffline);
+        };
+    }, [antreanOffline]);
 
     const isEditMode = !!foto;
 
@@ -325,6 +353,45 @@ export default function EmbeddedFotoForm({
 
         const progress = normalizeProgress(keterangan);
 
+        // Field yang sama dengan FormData di bawah, untuk antrean offline.
+        // Berkas yang diantrekan adalah berkas siap kirim (`file`, sudah
+        // terkompres bila dipilih) beserta metadata koordinatnya.
+        const fieldsAntrean: Record<string, string> = {
+            pekerjaan_id: pekerjaanId.toString(),
+            komponen_id: komponenId,
+            keterangan: progress,
+            koordinat,
+        };
+        if (unitIndex) fieldsAntrean.unit_index = unitIndex;
+        if (geoValidation && !geoValidation.loading) {
+            fieldsAntrean.validasi_koordinat = geoValidation.isValid ? '1' : '0';
+            fieldsAntrean.validasi_koordinat_message = geoValidation.message || '';
+        }
+        if (penerimaId) fieldsAntrean.penerima_id = penerimaId;
+
+        const simpanKeAntrean = async (): Promise<boolean> => {
+            if (!file || file.size <= 0) return false;
+            // Impor dinamis agar antrean mobile tidak masuk bundel desktop.
+            const { antreanUpload } = await import('@/features/mobile/lib/antrean-upload');
+            await antreanUpload().tambah({
+                jenis: 'foto-pekerjaan',
+                label: labelAntrean || `Foto pekerjaan #${pekerjaanId}`,
+                berkas: file,
+                namaBerkas: file.name,
+                tipeBerkas: file.type,
+                fields: fieldsAntrean,
+            });
+            toast.success('Foto disimpan di antrean dan akan terkirim otomatis saat online.');
+            resetForm();
+            onSuccess?.();
+            return true;
+        };
+
+        if (antreanOffline && !isEditMode && !online) {
+            await simpanKeAntrean();
+            return;
+        }
+
         try {
             const fileToUpload = file;
 
@@ -370,6 +437,12 @@ export default function EmbeddedFotoForm({
 
             onSuccess?.();
         } catch (error: unknown) {
+            // Gagal karena jaringan/server di layar mobile: simpan ke
+            // antrean untuk dicoba lagi, bukan hilang begitu saja.
+            if (antreanOffline && !isEditMode) {
+                const { layakDiantrekan } = await import('@/features/mobile/lib/antrean-upload');
+                if (layakDiantrekan(error) && (await simpanKeAntrean())) return;
+            }
             console.error('Failed to save foto:', error);
             const message = error instanceof ApiError
                 ? error.message
@@ -556,10 +629,16 @@ export default function EmbeddedFotoForm({
                         </div>
                     )}
 
+                    {antreanOffline && !isEditMode && !online && (
+                        <p role="status" className="rounded-xl border border-border bg-card px-3 py-2.5 text-sm">
+                            Anda sedang offline. Foto akan disimpan di antrean dan terkirim otomatis saat online lagi.
+                        </p>
+                    )}
+
                     <div className="pt-4 flex justify-end">
                         <Button type="submit" disabled={loading || memprosesFoto}>
                             <Save className="mr-2 h-4 w-4" />
-                            {memprosesFoto ? 'Memproses foto...' : loading ? 'Menyimpan...' : (isEditMode ? 'Simpan Perubahan' : 'Upload Foto')}
+                            {memprosesFoto ? 'Memproses foto...' : loading ? 'Menyimpan...' : (isEditMode ? 'Simpan Perubahan' : antreanOffline && !online ? 'Simpan ke antrean' : 'Upload Foto')}
                         </Button>
                     </div>
                 </form>
