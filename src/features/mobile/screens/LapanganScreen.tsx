@@ -11,6 +11,7 @@ import { toast } from 'sonner'
 import { createPostLapangan, deletePostLapangan, getPostLapangan, type PostLapangan } from '../api/lapangan-post'
 import { antreanUpload, layakDiantrekan } from '../lib/antrean-upload'
 import { useOnline } from '../lib/koneksi'
+import { ambilFotoNative, ambilKoordinatNative, apakahNative } from '../lib/native-shell'
 import { MOBILE_CONTAINER_CLASS, MobileContainer } from '../components/MobileShell'
 
 const CAPTION_MAKS = 500
@@ -212,6 +213,20 @@ function Posting({ onTutup }: { onTutup: () => void }) {
     }
 
     const ambilGps = () => {
+        // Di shell Android pakai GPS native; di browser biasa jalur
+        // navigator.geolocation di bawah persis seperti semula.
+        if (apakahNative()) {
+            setMencariGps(true)
+            ambilKoordinatNative()
+                .then(({ latitude, longitude }) => {
+                    setKoordinat(`${latitude.toFixed(6)}, ${longitude.toFixed(6)}`)
+                })
+                .catch((e: unknown) => {
+                    setGalat(e instanceof Error ? e.message : 'Lokasi tidak bisa diambil. Izinkan akses lokasi lalu coba lagi.')
+                })
+                .finally(() => setMencariGps(false))
+            return
+        }
         if (!('geolocation' in navigator)) { setGalat('Perangkat ini tidak mendukung lokasi.'); return }
         setMencariGps(true)
         navigator.geolocation.getCurrentPosition(
@@ -290,7 +305,22 @@ function Posting({ onTutup }: { onTutup: () => void }) {
                 <div className={`${MOBILE_CONTAINER_CLASS} flex flex-col gap-5 px-4 py-4 lg:max-w-2xl 2xl:max-w-3xl`}>
                     <section className="flex flex-col gap-2">
                         <span className="text-sm font-bold">Foto lapangan</span>
-                        <button type="button" onClick={() => inputFoto.current?.click()} className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-card">
+                        <button type="button" onClick={() => {
+                            // Di shell Android kamera native; berkas hasilnya
+                            // masuk jalur yang sama (ekstrak EXIF, kompres,
+                            // antrean offline). Di browser biasa input
+                            // capture seperti semula.
+                            if (apakahNative()) {
+                                ambilFotoNative()
+                                    .then((berkasNative) => {
+                                        if (berkasNative) return pilihBerkas(berkasNative, fotoAsli)
+                                        return undefined
+                                    })
+                                    .catch((e: unknown) => setGalat(e instanceof Error ? e.message : 'Kamera tidak bisa dibuka. Coba lagi.'))
+                            } else {
+                                inputFoto.current?.click()
+                            }
+                        }} className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-card">
                             {pratinjau ? <img src={pratinjau} alt="Pratinjau foto" className="h-full w-full object-cover" /> : (
                                 <span className="flex flex-col items-center gap-2 text-sm text-muted-foreground"><Camera className="h-8 w-8" aria-hidden />Ambil atau pilih foto</span>
                             )}

@@ -6,6 +6,7 @@ import { getNotifications } from '@/features/notifications/api/notifications'
 import { useAuthStore } from '@/stores/auth-stores'
 import { MobileMenu } from './MobileMenu'
 import { StatusKoneksiAntrean } from './StatusKoneksiAntrean'
+import { ShellNative } from './ShellNative'
 
 /**
  * Lebar kolom bersama layar /m: 448px di ponsel, melebar 576px mulai
@@ -131,6 +132,7 @@ export function MobileShell({ children }: { children: ReactNode }) {
     const pakaiNav = !path.startsWith('/m/notifikasi')
     return (
         <div className="m-theme flex min-h-dvh flex-col">
+            <ShellNative />
             {pakaiHeaderGlobal ? <Header onBuka={() => setMenuBuka(true)} /> : null}
             <MobileMenu open={menuBuka} onOpenChange={setMenuBuka} />
             <StatusKoneksiAntrean />

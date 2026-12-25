@@ -23,6 +23,7 @@ import { formatKoordinat } from '@/lib/koordinat-utils';
 import { useKoordinatValidation } from '@/hooks/use-koordinat-validation';
 import type { Pekerjaan } from '@/features/pekerjaan/types';
 import { ApiError } from '@/lib/api-client';
+import { ambilFotoNative, ambilKoordinatNative, apakahNative } from '@/features/mobile/lib/native-shell';
 
 const PROGRESS_OPTIONS = ['0%', '25%', '50%', '75%', '100%'] as const;
 
@@ -279,6 +280,20 @@ export default function EmbeddedFotoForm({
     };
 
     const handleGetLocation = () => {
+        // Di shell Android (layar mobile, captureKamera) pakai GPS
+        // native; di browser biasa dan desktop jalur
+        // navigator.geolocation di bawah persis seperti semula.
+        if (captureKamera && apakahNative()) {
+            ambilKoordinatNative()
+                .then(({ latitude, longitude }) => {
+                    setKoordinat(formatKoordinat(latitude, longitude));
+                    toast.success('Lokasi berhasil didapatkan');
+                })
+                .catch((error: unknown) => {
+                    toast.error(error instanceof Error ? error.message : 'Gagal mendapatkan lokasi. Pastikan GPS aktif.');
+                });
+            return;
+        }
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
@@ -576,6 +591,25 @@ export default function EmbeddedFotoForm({
                         <div className="flex items-center justify-center w-full">
                             <label
                                 htmlFor="embedded-file"
+                                onClick={(e) => {
+                                    // Di shell Android kamera native; berkas
+                                    // hasilnya masuk jalur yang sama (ekstrak
+                                    // koordinat dari asli, kompres, antrean
+                                    // offline). Di browser biasa input
+                                    // capture seperti semula.
+                                    if (captureKamera && apakahNative()) {
+                                        e.preventDefault();
+                                        ambilFotoNative()
+                                            .then(async (berkasNative) => {
+                                                if (!berkasNative) return;
+                                                fileAsliRef.current = berkasNative;
+                                                await prosesBerkas(berkasNative, fotoAsli);
+                                            })
+                                            .catch((error: unknown) => {
+                                                toast.error(error instanceof Error ? error.message : 'Kamera tidak bisa dibuka. Coba lagi.');
+                                            });
+                                    }
+                                }}
                                 className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 dark:hover:bg-gray-800 dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                             >
                                 {previewUrl ? (

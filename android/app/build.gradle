@@ -1,5 +1,29 @@
 apply plugin: 'com.android.application'
 
+// Signing rilis membaca keystore dari luar repo; keystore dan kata
+// sandinya tidak pernah dibuat atau disimpan di repo ini. Siapkan
+// berkas properti di luar repo (mis. ~/.arumanis/keystore.properties)
+// berisi storeFile, storePassword, keyAlias, keyPassword, lalu arahkan
+// lewat properti Gradle -ParumanisKeystoreProperties=/path/ke/berkas
+// atau env ARUMANIS_KEYSTORE_PROPERTIES. Alternatifnya env langsung:
+// ARUMANIS_KEYSTORE_FILE, ARUMANIS_KEYSTORE_PASSWORD,
+// ARUMANIS_KEY_ALIAS, ARUMANIS_KEY_PASSWORD.
+// Tanpa konfigurasi itu build debug tetap jalan dan build release
+// menghasilkan APK/AAB belum ditandatangani.
+def keystoreProperties = new Properties()
+def keystorePropertiesPath = findProperty('arumanisKeystoreProperties') ?: System.getenv('ARUMANIS_KEYSTORE_PROPERTIES')
+if (keystorePropertiesPath) {
+    def keystorePropertiesFile = file(keystorePropertiesPath)
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+    }
+}
+def signingStoreFile = keystoreProperties.getProperty('storeFile') ?: System.getenv('ARUMANIS_KEYSTORE_FILE')
+def signingStorePassword = keystoreProperties.getProperty('storePassword') ?: System.getenv('ARUMANIS_KEYSTORE_PASSWORD')
+def signingKeyAlias = keystoreProperties.getProperty('keyAlias') ?: System.getenv('ARUMANIS_KEY_ALIAS')
+def signingKeyPassword = keystoreProperties.getProperty('keyPassword') ?: System.getenv('ARUMANIS_KEY_PASSWORD')
+def signingSiap = signingStoreFile && signingStorePassword && signingKeyAlias && signingKeyPassword
+
 android {
     namespace = "space.cianjur.arumanis"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,19 +31,54 @@ android {
         applicationId "space.cianjur.arumanis"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // versionName sejalan VERSI_SHELL_MINIMUM di
+        // src/features/mobile/lib/native-shell.ts.
+        versionCode 2
+        versionName "1.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // Rilis arm64 saja (HP Android asli); AAB dibangun dengan
+        // ./gradlew bundleRelease, APK dengan assembleRelease.
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (signingSiap) {
+            release {
+                storeFile file(signingStoreFile)
+                storePassword signingStorePassword
+                keyAlias signingKeyAlias
+                keyPassword signingKeyPassword
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8: minify + shrink resources untuk APK/AAB rilis.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingSiap) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    // AAB: satu berkas untuk semua bahasa/kepadatan layar (aplikasi
+    // dimuat dari server, aset lokal hanya halaman offline).
+    bundle {
+        language {
+            enableSplit = false
+        }
+        density {
+            enableSplit = false
+        }
+        abi {
+            enableSplit = true
         }
     }
 }
