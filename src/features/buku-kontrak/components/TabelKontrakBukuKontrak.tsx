@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { Check, Eye, Loader2, Save, Search, X } from 'lucide-react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import {
+    Check,
+    ChevronLeft,
+    ChevronRight,
+    Eye,
+    Loader2,
+    MoreHorizontal,
+    Save,
+    Search,
+    X,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -27,6 +37,7 @@ import {
     skorKelengkapan,
     type KontrakBukuKontrak,
 } from '../lib/kontrak'
+import { halamanMundur, jendelaNomorHalaman, rentangTampil } from '../lib/paginasi'
 import { formatUkuran } from '../lib/server-preview'
 import { ambilSusunanBawaan } from '../lib/susunan-bawaan'
 
@@ -60,9 +71,8 @@ type Props = {
     ) => Promise<void>
 }
 
-/** Jumlah hasil saat belum mencari, dan saat mencari. */
-const JUMLAH_AWAL = 10
-const JUMLAH_CARI = 50
+/** Pilihan jumlah baris per halaman tabel. */
+const PILIHAN_PER_HALAMAN = [10, 20, 50]
 
 function jadiTerpilih(kontrak: KontrakBukuKontrak): KontrakTerpilih {
     return {
@@ -150,6 +160,9 @@ function StatusBuku({ kontrak }: { kontrak: KontrakBukuKontrak }) {
  * Default hanya kontrak yang sudah ada berkas SPK. Filter hanya yang
  * kumplit dan hanya yang belum ada buku kontrak, ceklis SPK, dan
  * pencarian semuanya dijalankan di server pada tahun anggaran terpilih.
+ * Tabel terpaginasi di server (page/per_page): ganti filter, pencarian,
+ * tahun, atau jumlah per halaman kembali ke halaman pertama, dan data
+ * halaman sebelumnya tetap tampil selama halaman berikutnya dimuat.
  */
 export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props) {
     const { tahunAnggaran } = useAppSettingsValues()
@@ -160,17 +173,24 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
     const [hanyaSpk, setHanyaSpk] = useState(true)
     const [hanyaKumplit, setHanyaKumplit] = useState(false)
     const [hanyaBelumBuku, setHanyaBelumBuku] = useState(false)
+    const [halaman, setHalaman] = useState(1)
+    const [perHalaman, setPerHalaman] = useState(20)
     // Baris yang sedang Generate/Preview, kunci `${id}:${aksi}`.
     const [prosesBaris, setProsesBaris] = useState<Set<string>>(new Set())
 
     // Tahun ikut pengaturan aplikasi begitu sudah termuat.
     useEffect(() => {
         setTahun(String(tahunAktif))
+        setHalaman(1)
     }, [tahunAktif])
 
-    // Tunda pencarian sebentar agar tidak mengirim permintaan setiap ketukan.
+    // Tunda pencarian sebentar agar tidak mengirim permintaan setiap
+    // ketukan; pencarian baru selalu mulai dari halaman pertama.
     useEffect(() => {
-        const t = setTimeout(() => setCari(ketikan.trim()), 300)
+        const t = setTimeout(() => {
+            setCari(ketikan.trim())
+            setHalaman(1)
+        }, 300)
         return () => clearTimeout(t)
     }, [ketikan])
 
@@ -180,7 +200,17 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
     }, [tahunAktif])
 
     const daftar = useQuery({
-        queryKey: ['buku-kontrak', 'kontrak', tahun, cari, hanyaSpk, hanyaKumplit, hanyaBelumBuku],
+        queryKey: [
+            'buku-kontrak',
+            'kontrak',
+            tahun,
+            cari,
+            hanyaSpk,
+            hanyaKumplit,
+            hanyaBelumBuku,
+            halaman,
+            perHalaman,
+        ],
         queryFn: () =>
             getKontrakBukuKontrak({
                 tahun,
@@ -188,11 +218,30 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
                 hanyaSpk,
                 hanyaKumplit,
                 hanyaBelumBuku,
-                limit: cari ? JUMLAH_CARI : JUMLAH_AWAL,
+                page: halaman,
+                perPage: perHalaman,
             }),
+        // Halaman/filter sebelumnya tetap tampil selama data baru
+        // dimuat, tabel tidak berkedip kosong. Invalidate sesudah
+        // Generate/Preview mengenai awalan kunci ini, jadi halaman
+        // yang sama dimuat ulang tanpa lompat halaman.
+        placeholderData: keepPreviousData,
     })
     const hasil = daftar.data?.data ?? []
+    const total = daftar.data?.total ?? 0
+    const totalHalaman = daftar.data?.total_pages ?? 0
+    const { dari, sampai } = rentangTampil(halaman, perHalaman, total)
     const adaFilter = hanyaSpk || hanyaKumplit || hanyaBelumBuku
+
+    // Halaman saat ini bisa hilang bila total menyusut, mis. sesudah
+    // Generate pada filter hanya yang belum ada buku kontrak. Mundur
+    // otomatis ke halaman terakhir yang masih ada; data placeholder
+    // halaman sebelumnya tidak dipakai untuk keputusan ini.
+    useEffect(() => {
+        if (!daftar.data || daftar.isPlaceholderData || daftar.isFetching) return
+        const mundur = halamanMundur(halaman, totalHalaman, total)
+        if (mundur !== null) setHalaman(mundur)
+    }, [daftar.data, daftar.isPlaceholderData, daftar.isFetching, halaman, totalHalaman, total])
 
     /**
      * Generate/Preview satu baris: muat agregat kontrak, susun bawaan
@@ -241,7 +290,7 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
                     <input
                         type="checkbox"
                         checked={hanyaSpk}
-                        onChange={(e) => setHanyaSpk(e.target.checked)}
+                        onChange={(e) => { setHanyaSpk(e.target.checked); setHalaman(1) }}
                     />
                     Hanya yang sudah ada berkas SPK
                 </label>
@@ -249,7 +298,7 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
                     <input
                         type="checkbox"
                         checked={hanyaKumplit}
-                        onChange={(e) => setHanyaKumplit(e.target.checked)}
+                        onChange={(e) => { setHanyaKumplit(e.target.checked); setHalaman(1) }}
                     />
                     Hanya yang kumplit (9/9)
                 </label>
@@ -257,7 +306,7 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
                     <input
                         type="checkbox"
                         checked={hanyaBelumBuku}
-                        onChange={(e) => setHanyaBelumBuku(e.target.checked)}
+                        onChange={(e) => { setHanyaBelumBuku(e.target.checked); setHalaman(1) }}
                     />
                     Hanya yang belum ada buku kontrak
                 </label>
@@ -266,7 +315,7 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
             <div className="flex flex-col gap-2 sm:flex-row">
                 <select
                     value={tahun}
-                    onChange={(e) => setTahun(e.target.value)}
+                    onChange={(e) => { setTahun(e.target.value); setHalaman(1) }}
                     className="h-9 rounded-md border bg-background px-3 text-sm sm:w-32"
                     aria-label="Tahun anggaran"
                 >
@@ -299,7 +348,12 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
                 </p>
             ) : null}
 
-            <div className="max-h-[36rem] overflow-auto rounded-md border">
+            <div
+                className={`max-h-[36rem] overflow-auto rounded-md border transition-opacity ${
+                    daftar.isFetching && hasil.length > 0 ? 'opacity-60' : ''
+                }`}
+                aria-busy={daftar.isFetching}
+            >
                 <Table>
                     <TableHeader className="sticky top-0 z-10 bg-background">
                         <TableRow>
@@ -474,16 +528,89 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
                     </TableBody>
                 </Table>
             </div>
-            {daftar.data?.meta.terpotong ? (
-                <p className="text-xs text-muted-foreground">
-                    Menampilkan {hasil.length} dari {daftar.data.meta.total} kontrak. Ketik untuk
-                    mempersempit pencarian di TA {tahun}.
-                </p>
-            ) : !cari && hasil.length >= JUMLAH_AWAL ? (
-                <p className="text-xs text-muted-foreground">
-                    Menampilkan {JUMLAH_AWAL} kontrak pertama. Ketik untuk mencari di semua
-                    kontrak TA {tahun}.
-                </p>
+            {daftar.data ? (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <p className="text-sm text-muted-foreground" aria-live="polite">
+                        Menampilkan {dari}–{sampai} dari {total} kontrak
+                        {daftar.isFetching ? (
+                            <span className="ml-2 inline-flex items-center gap-1">
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                                Memuat...
+                            </span>
+                        ) : null}
+                    </p>
+                    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                        Per halaman
+                        <select
+                            value={perHalaman}
+                            onChange={(e) => {
+                                setPerHalaman(Number(e.target.value))
+                                setHalaman(1)
+                            }}
+                            className="h-9 rounded-md border bg-background px-2 text-sm text-foreground"
+                            aria-label="Jumlah kontrak per halaman"
+                        >
+                            {PILIHAN_PER_HALAMAN.map((n) => (
+                                <option key={n} value={n}>
+                                    {n}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <nav
+                        aria-label="Paginasi tabel kontrak"
+                        className="flex flex-wrap items-center gap-1 sm:ml-auto"
+                    >
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="gap-1"
+                            disabled={halaman <= 1}
+                            onClick={() => setHalaman((h) => Math.max(1, h - 1))}
+                            aria-label="Halaman sebelumnya"
+                        >
+                            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                            <span className="hidden sm:inline">Sebelumnya</span>
+                        </Button>
+                        {jendelaNomorHalaman(halaman, totalHalaman).map((nomor, i) =>
+                            nomor === 'elipsis' ? (
+                                <span
+                                    key={`elipsis-${i}`}
+                                    className="flex h-9 w-7 items-center justify-center text-muted-foreground"
+                                    aria-hidden="true"
+                                >
+                                    <MoreHorizontal className="h-4 w-4" />
+                                </span>
+                            ) : (
+                                <Button
+                                    key={nomor}
+                                    type="button"
+                                    variant={nomor === halaman ? 'default' : 'outline'}
+                                    size="sm"
+                                    className="min-w-9 px-2"
+                                    aria-current={nomor === halaman ? 'page' : undefined}
+                                    aria-label={`Halaman ${nomor}`}
+                                    onClick={() => setHalaman(nomor)}
+                                >
+                                    {nomor}
+                                </Button>
+                            ),
+                        )}
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="gap-1"
+                            disabled={totalHalaman < 1 || halaman >= totalHalaman}
+                            onClick={() => setHalaman((h) => Math.min(totalHalaman, h + 1))}
+                            aria-label="Halaman selanjutnya"
+                        >
+                            <span className="hidden sm:inline">Selanjutnya</span>
+                            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                    </nav>
+                </div>
             ) : null}
         </div>
     )

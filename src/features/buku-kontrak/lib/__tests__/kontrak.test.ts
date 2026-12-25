@@ -15,6 +15,7 @@ import {
     labelJumlahBerkasSpk,
     namaFileBukuKontrak,
     namaPekerjaanAnggota,
+    normalisasiDaftarKontrak,
     ringkasanAnggota,
     skorKelengkapan,
     type KontrakBukuKontrak,
@@ -61,12 +62,15 @@ describe('getKontrakBukuKontrak', () => {
         getMock.mockReset()
         getMock.mockResolvedValue({
             data: [],
-            meta: { total: 0, limit: 50, hanya_spk: true, terpotong: false },
+            total: 0,
+            page: 1,
+            per_page: 20,
+            total_pages: 0,
         })
     })
 
     it('memakai endpoint kontrak, default hanya yang sudah ada berkas SPK', async () => {
-        await getKontrakBukuKontrak({ tahun: '2026', limit: 10 })
+        await getKontrakBukuKontrak({ tahun: '2026' })
         expect(getMock).toHaveBeenCalledWith('/buku-kontrak/kontrak', {
             params: {
                 tahun: '2026',
@@ -74,7 +78,8 @@ describe('getKontrakBukuKontrak', () => {
                 hanya_spk: 1,
                 hanya_kumplit: undefined,
                 hanya_belum_buku: undefined,
-                limit: 10,
+                page: 1,
+                per_page: 20,
             },
         })
     })
@@ -86,7 +91,8 @@ describe('getKontrakBukuKontrak', () => {
             hanyaSpk: true,
             hanyaKumplit: true,
             hanyaBelumBuku: true,
-            limit: 50,
+            page: 3,
+            perPage: 50,
         })
         expect(getMock).toHaveBeenCalledWith('/buku-kontrak/kontrak', {
             params: {
@@ -95,13 +101,14 @@ describe('getKontrakBukuKontrak', () => {
                 hanya_spk: 1,
                 hanya_kumplit: 1,
                 hanya_belum_buku: 1,
-                limit: 50,
+                page: 3,
+                per_page: 50,
             },
         })
     })
 
     it('filter SPK bisa dimatikan dan pencarian diteruskan', async () => {
-        await getKontrakBukuKontrak({ tahun: '2026', search: 'paket a', hanyaSpk: false, limit: 50 })
+        await getKontrakBukuKontrak({ tahun: '2026', search: 'paket a', hanyaSpk: false, page: 2, perPage: 10 })
         expect(getMock).toHaveBeenCalledWith('/buku-kontrak/kontrak', {
             params: {
                 tahun: '2026',
@@ -109,9 +116,33 @@ describe('getKontrakBukuKontrak', () => {
                 hanya_spk: 0,
                 hanya_kumplit: undefined,
                 hanya_belum_buku: undefined,
-                limit: 50,
+                page: 2,
+                per_page: 10,
             },
         })
+    })
+})
+
+describe('normalisasiDaftarKontrak', () => {
+    it('paginasi tingkat atas diteruskan apa adanya', () => {
+        const hasil = normalisasiDaftarKontrak(
+            { data: [], total: 137, page: 2, per_page: 20, total_pages: 7 },
+            { tahun: '2026', page: 2, perPage: 20 },
+        )
+        expect(hasil).toEqual({ data: [], total: 137, page: 2, per_page: 20, total_pages: 7 })
+    })
+
+    it('paginasi di dalam meta diterima dan total_pages dihitung bila belum ada', () => {
+        const hasil = normalisasiDaftarKontrak(
+            { data: [], meta: { total: 137, limit: 20 } },
+            { tahun: '2026', page: 2, perPage: 20 },
+        )
+        expect(hasil).toEqual({ data: [], total: 137, page: 2, per_page: 20, total_pages: 7 })
+    })
+
+    it('respons tanpa keterangan paginasi memakai parameter permintaan', () => {
+        const hasil = normalisasiDaftarKontrak({ data: [] }, { tahun: '2026' })
+        expect(hasil).toEqual({ data: [], total: 0, page: 1, per_page: 20, total_pages: 0 })
     })
 })
 
