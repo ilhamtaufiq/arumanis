@@ -48,7 +48,14 @@ export function ProgresFotoScreen({ id }: { id: number }) {
             </header>
             <MobileContainer as='main' className='flex flex-col gap-4 px-4 pb-8 pt-4'>
                 {namaPaket ? <h1 className="m-display text-xl font-bold leading-snug tracking-tight">{namaPaket}</h1> : null}
-                <EmbeddedFotoForm pekerjaanId={id} kompresFoto captureKamera onSuccess={selesai} />
+                <EmbeddedFotoForm
+                    pekerjaanId={id}
+                    kompresFoto
+                    captureKamera
+                    antreanOffline
+                    labelAntrean={namaPaket ? `Foto pekerjaan — ${namaPaket}` : `Foto pekerjaan #${id}`}
+                    onSuccess={selesai}
+                />
             </MobileContainer>
         </>
     )

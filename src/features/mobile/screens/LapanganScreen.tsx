@@ -7,7 +7,10 @@ import { getGPSFromExif } from '@/lib/image-gps-utils'
 import { formatUkuranBerkas, siapkanFotoUpload } from '@/lib/kompres-foto'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { useAuthStore } from '@/stores/auth-stores'
+import { toast } from 'sonner'
 import { createPostLapangan, deletePostLapangan, getPostLapangan, type PostLapangan } from '../api/lapangan-post'
+import { antreanUpload, layakDiantrekan } from '../lib/antrean-upload'
+import { useOnline } from '../lib/koneksi'
 import { MOBILE_CONTAINER_CLASS, MobileContainer } from '../components/MobileShell'
 
 const CAPTION_MAKS = 500
@@ -153,6 +156,8 @@ function Posting({ onTutup }: { onTutup: () => void }) {
     const [fotoAsli, setFotoAsli] = useState(false)
     const [memprosesFoto, setMemprosesFoto] = useState(false)
     const [infoUkuran, setInfoUkuran] = useState<string | null>(null)
+    const [mengirim, setMengirim] = useState(false)
+    const online = useOnline()
     const berkasAsliRef = useRef<File | null>(null)
 
     useEffect(() => {
@@ -222,32 +227,62 @@ function Posting({ onTutup }: { onTutup: () => void }) {
         )
     }
 
-    const kirim = useMutation({
-        mutationFn: async () => {
-            if (!berkas || paketId === null) throw new Error('Pilih foto dan paket terlebih dahulu.')
+    // Berkas yang dikirim/diantrekan adalah berkas siap kirim di state
+    // `berkas` (sudah terkompres bila dipilih) beserta koordinatnya.
+    const simpanKeAntrean = async () => {
+        if (!berkas || paketId === null) return
+        const fields: Record<string, string> = { pekerjaan_id: String(paketId) }
+        if (caption.trim()) fields.caption = caption.trim()
+        if (koordinat) fields.koordinat = koordinat
+        await antreanUpload().tambah({
+            jenis: 'lapangan',
+            label: `Posting Lapangan — ${paketNama || `Pekerjaan #${paketId}`}`,
+            berkas,
+            namaBerkas: berkas.name,
+            tipeBerkas: berkas.type,
+            fields,
+        })
+        toast.success('Posting disimpan di antrean dan akan terkirim otomatis saat online.')
+        onTutup()
+    }
+
+    const kirimPosting = async () => {
+        if (!berkas || paketId === null || mengirim) return
+        setGalat(null)
+        if (!online) {
+            await simpanKeAntrean()
+            return
+        }
+        setMengirim(true)
+        try {
             const fd = new FormData()
             fd.append('file', berkas)
             fd.append('pekerjaan_id', String(paketId))
             if (caption.trim()) fd.append('caption', caption.trim())
             if (koordinat) fd.append('koordinat', koordinat)
-            return createPostLapangan(fd)
-        },
-        onSuccess: () => {
+            await createPostLapangan(fd)
             void qc.invalidateQueries({ queryKey: ['mobile-lapangan-post'] })
             onTutup()
-        },
-        onError: (e: Error) => setGalat(e.message || 'Posting gagal. Coba lagi.'),
-    })
+        } catch (e) {
+            if (layakDiantrekan(e)) {
+                await simpanKeAntrean()
+            } else {
+                setGalat(e instanceof Error ? e.message : 'Posting gagal. Coba lagi.')
+            }
+        } finally {
+            setMengirim(false)
+        }
+    }
 
-    const siap = !!berkas && paketId !== null && !kirim.isPending && !memprosesFoto
+    const siap = !!berkas && paketId !== null && !mengirim && !memprosesFoto
 
     return (
         <div className="m-theme fixed inset-0 z-50 flex flex-col bg-background" role="dialog" aria-modal="true" aria-label="Posting lapangan">
             <div className="flex items-center justify-between border-b border-border px-3 pb-3" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
                 <button type="button" onClick={onTutup} aria-label="Tutup" className="grid h-11 w-11 place-items-center rounded-full active:bg-muted"><X className="h-5 w-5" /></button>
                 <span className="m-display text-base font-bold">Posting lapangan</span>
-                <button type="button" disabled={!siap} onClick={() => { setGalat(null); kirim.mutate() }} className="h-10 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-40">
-                    {kirim.isPending ? 'Mengirim…' : 'Bagikan'}
+                <button type="button" disabled={!siap} onClick={() => void kirimPosting()} className="h-10 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-40">
+                    {mengirim ? 'Mengirim…' : online ? 'Bagikan' : 'Simpan ke antrean'}
                 </button>
             </div>
 
@@ -317,6 +352,11 @@ function Posting({ onTutup }: { onTutup: () => void }) {
                         </button>
                     </section>
 
+                    {!online ? (
+                        <p role="status" className="rounded-xl border border-border bg-card px-3 py-2.5 text-sm">
+                            Anda sedang offline. Posting akan disimpan di antrean dan terkirim otomatis saat online lagi.
+                        </p>
+                    ) : null}
                     {galat ? <p role="alert" className="text-sm text-error">{galat}</p> : null}
                 </div>
             </div>
