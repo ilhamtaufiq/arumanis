@@ -62,16 +62,37 @@ export type KontrakBukuKontrak = {
     buku_kontrak: StatusBukuKontrak
 }
 
+/**
+ * Satu halaman daftar kontrak buku kontrak dari apiamis. `total`
+ * adalah total kontrak yang cocok dengan filter pada semua halaman;
+ * `total_pages` jumlah halamannya pada `per_page` baris per halaman.
+ */
 export type DaftarKontrakBukuKontrak = {
     data: KontrakBukuKontrak[]
-    meta: {
-        total: number
-        limit: number
-        hanya_spk: boolean
-        hanya_kumplit?: boolean
-        hanya_belum_buku?: boolean
-        /** Total hasil melebihi yang dikembalikan; persempit pencarian. */
-        terpotong: boolean
+    total: number
+    page: number
+    per_page: number
+    total_pages: number
+}
+
+/**
+ * Bentuk mentah respons server sebelum dinormalisasi. Paginasi bisa
+ * datang di tingkat atas (`total`/`page`/`per_page`/`total_pages`)
+ * atau di dalam `meta` seperti respons lama (`meta.total`/`meta.limit`),
+ * jadi keduanya diterima dan diseragamkan di sini.
+ */
+type DaftarKontrakMentah = {
+    data: KontrakBukuKontrak[]
+    total?: number
+    page?: number
+    per_page?: number
+    total_pages?: number
+    meta?: {
+        total?: number
+        limit?: number
+        page?: number
+        per_page?: number
+        total_pages?: number
     }
 }
 
@@ -84,14 +105,34 @@ export type ParamsKontrakBukuKontrak = {
     hanyaKumplit?: boolean
     /** Hanya kontrak yang belum ada buku kontrak shared-nya. Default false. */
     hanyaBelumBuku?: boolean
-    limit?: number
+    /** Halaman yang diminta, mulai 1. Default 1. */
+    page?: number
+    /** Baris per halaman, maks 100 di server. Default 20. */
+    perPage?: number
 }
 
-/** Ambil daftar kontrak buku kontrak dari apiamis (admin, sama seperti endpoint buku kontrak lain). */
+/** Seragamkan respons daftar kontrak menjadi bentuk paginasi di atas. */
+export function normalisasiDaftarKontrak(
+    mentah: DaftarKontrakMentah,
+    params: ParamsKontrakBukuKontrak,
+): DaftarKontrakBukuKontrak {
+    const data = mentah.data ?? []
+    const perPage =
+        mentah.per_page ?? mentah.meta?.per_page ?? mentah.meta?.limit ?? params.perPage ?? 20
+    const total = mentah.total ?? mentah.meta?.total ?? data.length
+    const page = mentah.page ?? mentah.meta?.page ?? params.page ?? 1
+    const totalPages =
+        mentah.total_pages ??
+        mentah.meta?.total_pages ??
+        (total > 0 && perPage > 0 ? Math.ceil(total / perPage) : 0)
+    return { data, total, page, per_page: perPage, total_pages: totalPages }
+}
+
+/** Ambil satu halaman daftar kontrak buku kontrak dari apiamis (admin, sama seperti endpoint buku kontrak lain). */
 export async function getKontrakBukuKontrak(
     params: ParamsKontrakBukuKontrak,
 ): Promise<DaftarKontrakBukuKontrak> {
-    return api.get<DaftarKontrakBukuKontrak>('/buku-kontrak/kontrak', {
+    const mentah = await api.get<DaftarKontrakMentah>('/buku-kontrak/kontrak', {
         params: {
             tahun: params.tahun,
             search: params.search || undefined,
@@ -100,9 +141,11 @@ export async function getKontrakBukuKontrak(
             // dengan pencarian dan ceklis SPK.
             hanya_kumplit: params.hanyaKumplit ? 1 : undefined,
             hanya_belum_buku: params.hanyaBelumBuku ? 1 : undefined,
-            limit: params.limit,
+            page: params.page ?? 1,
+            per_page: params.perPage ?? 20,
         },
     })
+    return normalisasiDaftarKontrak(mentah, params)
 }
 
 /** Judul satu kontrak: nomor SPK, lalu kode paket/RUP, lalu id. */
