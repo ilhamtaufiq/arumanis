@@ -11,6 +11,7 @@ export type PeringatanBerkas = {
 /** Preview hasil gabungan server-side yang menunggu disimpan. */
 export type PreviewServer = {
     token: string
+    kontrak_id: number | null
     pekerjaan_id: number
     halaman: number
     ukuran: number
@@ -19,17 +20,17 @@ export type PreviewServer = {
 }
 
 /**
- * Minta server menggabungkan berkas pekerjaan sesuai urutan id yang
+ * Minta server menggabungkan berkas kontrak sesuai urutan id yang
  * dikirim (semua halaman). Browser tidak mengunduh berkas sumber dan
  * tidak mengunggah hasil gabungan; yang dikirim hanya daftar susunannya.
  * Berkas yang gagal konversi/gabung kembali sebagai `warnings`.
  */
 export async function buatPreviewServer(
-    pekerjaanId: number,
+    kontrakId: number,
     berkasIds: number[],
 ): Promise<PreviewServer> {
     const res = await api.post<{ data: PreviewServer }>('/buku-kontrak/preview', {
-        pekerjaan_id: pekerjaanId,
+        kontrak_id: kontrakId,
         items: berkasIds.map((berkas_id) => ({ berkas_id, halaman: null })),
     })
     return res.data
@@ -51,28 +52,31 @@ export type HasilBuatSimpanLangsung = {
 }
 
 /**
- * Buat buku kontrak di server dan langsung simpan ke berkas pekerjaan,
- * tanpa preview. Susunan yang dikirim sama seperti preview server
+ * Buat buku kontrak di server dan langsung simpan shared untuk kontrak
+ * ini, tanpa preview. Susunan yang dikirim sama seperti preview server
  * (berkas tercentang urut kategori, semua halaman); server menggabung,
- * mengompres, lalu menyimpan. Berkas yang gagal kembali sebagai
- * `warnings` dan tidak ikut tersimpan.
+ * mengompres, lalu menyimpan menimpa buku kontrak shared lama kontrak
+ * yang sama. Berkas yang gagal kembali sebagai `warnings` dan tidak
+ * ikut tersimpan.
  */
 export async function buatSimpanLangsungServer(
-    pekerjaanId: number,
+    kontrakId: number,
     berkasIds: number[],
     namaFile: string,
 ): Promise<HasilBuatSimpanLangsung> {
     return api.post<HasilBuatSimpanLangsung>('/buku-kontrak/buat-simpan', {
-        pekerjaan_id: pekerjaanId,
+        kontrak_id: kontrakId,
         items: berkasIds.map((berkas_id) => ({ berkas_id, halaman: null })),
         nama_file: namaFile,
     })
 }
 
 /**
- * Simpan preview server jadi berkas pekerjaan. Server mempromosikan file
- * preview apa adanya (sudah terkompres), jadi yang tersimpan persis yang
- * di-preview. Token sekali pakai dan kedaluwarsa sekitar 60 menit.
+ * Simpan preview server jadi berkas shared kontrak tujuan token itu.
+ * Server mempromosikan file preview apa adanya (sudah terkompres), jadi
+ * yang tersimpan persis yang di-preview, menimpa buku kontrak shared
+ * lama kontrak yang sama. Token sekali pakai dan kedaluwarsa sekitar
+ * 60 menit.
  */
 export async function simpanPreviewServer(
     token: string,

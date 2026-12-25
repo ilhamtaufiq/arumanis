@@ -24,7 +24,8 @@ describe('preview buku kontrak server-side', () => {
         postMock.mockResolvedValue({
             data: {
                 token: 'tok',
-                pekerjaan_id: 42,
+                kontrak_id: 42,
+                pekerjaan_id: 7,
                 halaman: 12,
                 ukuran: 1234,
                 warnings: [],
@@ -34,7 +35,7 @@ describe('preview buku kontrak server-side', () => {
         const hasil = await buatPreviewServer(42, [5, 9, 3])
         expect(hasil.token).toBe('tok')
         expect(postMock).toHaveBeenCalledWith('/buku-kontrak/preview', {
-            pekerjaan_id: 42,
+            kontrak_id: 42,
             items: [
                 { berkas_id: 5, halaman: null },
                 { berkas_id: 9, halaman: null },
@@ -75,7 +76,7 @@ describe('preview buku kontrak server-side', () => {
         expect(hasil.warnings).toHaveLength(1)
         expect(hasil.warnings[0].nama).toBe('nego.xlsx')
         expect(postMock).toHaveBeenCalledWith('/buku-kontrak/buat-simpan', {
-            pekerjaan_id: 42,
+            kontrak_id: 42,
             items: [
                 { berkas_id: 5, halaman: null },
                 { berkas_id: 9, halaman: null },

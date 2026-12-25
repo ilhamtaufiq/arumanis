@@ -22,7 +22,8 @@ describe('simpanBukuKontrak', () => {
         expect(postMock).toHaveBeenCalledTimes(1)
         const [endpoint, fd] = postMock.mock.calls[0] as [string, FormData]
         expect(endpoint).toBe('/buku-kontrak/simpan')
-        expect(fd.get('pekerjaan_id')).toBe('42')
+        expect(fd.get('kontrak_id')).toBe('42')
+        expect(fd.get('pekerjaan_id')).toBeNull()
         expect(fd.get('file')).toBe(file)
         // Jenis dokumen ditetapkan server.
         expect(fd.get('jenis_dokumen')).toBeNull()

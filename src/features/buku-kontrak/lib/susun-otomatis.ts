@@ -1,7 +1,7 @@
 import type { Berkas } from '@/features/berkas/types'
 
 /**
- * Susunan otomatis buku kontrak dari berkas pekerjaan.
+ * Susunan otomatis buku kontrak dari berkas kontrak dan anggotanya.
  *
  * Urutan kategori tetap: Cover, SPK, Nego, SPSE, Penawaran, Gambar, NPHD,
  * Suket Desa, Uji Kualitas. Pencocokan dua tahap agar tipe berkas
@@ -19,7 +19,7 @@ import type { Berkas } from '@/features/berkas/types'
  * Berkas hasil gabungan lama (jenis "Buku Kontrak") tidak ikut lagi.
  * Semua file dalam satu kategori ikut dan satu berkas hanya masuk satu
  * kategori. Berkas ganda (id sama, mis. mirror kontrak) diambil sekali.
- * Urutan dalam kategori: urutan pekerjaan anggota konsolidasi bila
+ * Urutan dalam kategori: urutan pekerjaan anggota kontrak bila
  * diberikan, lalu id menaik (urutan masuk berkas).
  */
 
@@ -88,7 +88,7 @@ export function namaBerkas(berkas: Berkas): string {
     return berkas.original_name || berkas.file_name || `berkas_${berkas.id}`
 }
 
-/** Nama pekerjaan asal berkas, untuk label susunan gabungan konsolidasi. */
+/** Nama pekerjaan asal berkas, untuk label susunan gabungan kontrak. */
 export function labelAsalBerkas(
     berkas: Berkas,
     anggota: { id: number; nama: string }[],
@@ -102,7 +102,7 @@ export function labelAsalBerkas(
 
 /**
  * Susun berkas ke sembilan kategori buku kontrak. `urutanPekerjaanIds`
- * adalah urutan anggota konsolidasi; berkas dari pekerjaan yang lebih
+ * adalah urutan anggota kontrak; berkas dari pekerjaan yang lebih
  * awal tampil lebih dulu dalam kategorinya.
  */
 export function susunOtomatis(

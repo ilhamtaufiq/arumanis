@@ -7,16 +7,11 @@ import { getBerkasList } from '@/features/berkas/api'
 import type { Berkas } from '@/features/berkas/types'
 import { ekstensiNama, namaUntukKonversi } from '../lib/convert-to-pdf'
 import { labelAsalBerkas, namaBerkas, susunOtomatis } from '../lib/susun-otomatis'
-import type { KonteksKonsolidasi } from '../lib/konsolidasi'
 
 type Props = {
-    pekerjaanId: number
-    /**
-     * Bila pekerjaan tujuan dipilih lewat mode Konsolidasi: berkas semua
-     * anggota kontrak dimuat dalam satu susunan yang sama, tidak terpisah
-     * per pekerjaan. Tujuan simpan tetap `pekerjaanId`.
-     */
-    konsolidasi?: KonteksKonsolidasi | null
+    kontrakId: number
+    /** Pekerjaan anggota kontrak, untuk urutan dan label asal berkas. */
+    anggota: { id: number; nama: string }[]
     /** Sedang mengunduh/mengubah berkas terpilih ke preview halaman. */
     memuatPreview: boolean
     /** Berkas tercentang, sudah urut kategori Cover sampai Uji Kualitas. */
@@ -46,16 +41,16 @@ function akanDiubahKePdf(berkas: Berkas): boolean {
 }
 
 /**
- * Preview susunan buku kontrak: berkas pekerjaan dicari otomatis sesuai
+ * Preview susunan buku kontrak: berkas kontrak dan anggotanya dicari otomatis sesuai
  * urutan Cover, SPK, Nego, SPSE, Penawaran, Gambar, NPHD, Suket Desa,
  * Uji Kualitas. Keterangan tiap kategori ada atau tidak ada, file bisa
  * dicentang/dilepas, lalu dimuat ke preview halaman untuk digabung jadi
- * satu PDF. Pasang dengan `key={pekerjaanId}` agar pilihan reset saat
- * pekerjaan berganti.
+ * satu PDF. Pasang dengan `key={kontrakId}` agar pilihan reset saat
+ * kontrak berganti.
  */
 export function PreviewSusunOtomatis({
-    pekerjaanId,
-    konsolidasi,
+    kontrakId,
+    anggota,
     memuatPreview,
     onMuat,
     onPreviewServer,
@@ -69,24 +64,16 @@ export function PreviewSusunOtomatis({
     const [terpilih, setTerpilih] = useState<Set<number> | null>(null)
 
     const { data: berkasList, isLoading, isError, refetch, isFetching } = useQuery({
-        queryKey: [
-            'buku-kontrak',
-            'susun-otomatis',
-            konsolidasi ? `kontrak-${konsolidasi.kontrakId}` : pekerjaanId,
-        ],
+        queryKey: ['buku-kontrak', 'susun-otomatis', `kontrak-${kontrakId}`],
         queryFn: async () => {
             // Ambil semua halaman berkas, bukan hanya halaman pertama.
-            // Konsolidasi memakai agregat kontrak (berkas kontrak + semua
-            // pekerjaan anggota, tanpa duplikat dari server).
+            // Agregat kontrak: berkas shared kontrak + berkas semua
+            // pekerjaan anggota, tanpa duplikat dari server.
             const semua: Berkas[] = []
             let page = 1
             let lastPage = 1
             do {
-                const res = await getBerkasList(
-                    konsolidasi
-                        ? { kontrak_id: konsolidasi.kontrakId, page, per_page: 100 }
-                        : { pekerjaan_id: pekerjaanId, page, per_page: 100 },
-                )
+                const res = await getBerkasList({ kontrak_id: kontrakId, page, per_page: 100 })
                 semua.push(...res.data)
                 lastPage = res.meta?.last_page ?? page
                 page += 1
@@ -97,13 +84,8 @@ export function PreviewSusunOtomatis({
 
     const susunan = useMemo(
         () =>
-            berkasList
-                ? susunOtomatis(
-                      berkasList,
-                      konsolidasi?.anggota.map((a) => a.id) ?? [],
-                  )
-                : null,
-        [berkasList, konsolidasi],
+            berkasList ? susunOtomatis(berkasList, anggota.map((a) => a.id)) : null,
+        [berkasList, anggota],
     )
 
     // Default semua berkas hasil susunan tercentang.
@@ -143,9 +125,11 @@ export function PreviewSusunOtomatis({
                         Preview susunan buku kontrak
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                        {konsolidasi
-                            ? `Berkas semua pekerjaan anggota konsolidasi (${konsolidasi.anggota.length} paket) langsung digabung dalam satu susunan sesuai urutan Cover, SPK, Nego, SPSE, Penawaran, Gambar, NPHD, Suket Desa, Uji Kualitas, tidak terpisah per pekerjaan. Lepas centang berkas anggota yang tidak perlu ikut. File yang bukan PDF akan diubah dulu ke PDF.`
-                            : 'Berkas pekerjaan dicari otomatis sesuai urutan Cover, SPK, Nego, SPSE, Penawaran, Gambar, NPHD, Suket Desa, Uji Kualitas. File yang bukan PDF akan diubah dulu ke PDF.'}
+                        Berkas kontrak dan semua pekerjaan anggota ({anggota.length} paket)
+                        langsung digabung dalam satu susunan sesuai urutan Cover, SPK, Nego, SPSE,
+                        Penawaran, Gambar, NPHD, Suket Desa, Uji Kualitas, tidak terpisah per
+                        pekerjaan. Lepas centang berkas yang tidak perlu ikut. File yang bukan PDF
+                        akan diubah dulu ke PDF.
                     </p>
                 </div>
                 {susunan ? (
@@ -157,11 +141,11 @@ export function PreviewSusunOtomatis({
 
             {isLoading ? (
                 <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" /> Mencari berkas pekerjaan...
+                    <Loader2 className="h-4 w-4 animate-spin" /> Mencari berkas kontrak...
                 </div>
             ) : isError ? (
                 <div className="mt-4 flex flex-wrap items-center gap-3">
-                    <p className="text-sm text-destructive">Gagal memuat berkas pekerjaan.</p>
+                    <p className="text-sm text-destructive">Gagal memuat berkas kontrak.</p>
                     <Button variant="outline" size="sm" onClick={() => void refetch()} disabled={isFetching}>
                         <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
                         Coba lagi
@@ -205,11 +189,7 @@ export function PreviewSusunOtomatis({
                                                         <span className="block break-all">{namaBerkas(berkas)}</span>
                                                         <span className="block text-xs text-muted-foreground">
                                                             {berkas.jenis_dokumen}
-                                                            {konsolidasi
-                                                                ? ` · dari ${labelAsalBerkas(berkas, konsolidasi.anggota)}`
-                                                                : berkas.mirror
-                                                                  ? ' · dari kontrak'
-                                                                  : ''}
+                                                            {` · dari ${labelAsalBerkas(berkas, anggota)}`}
                                                             {akanDiubahKePdf(berkas) ? ' · akan diubah ke PDF' : ''}
                                                         </span>
                                                     </span>
@@ -219,9 +199,8 @@ export function PreviewSusunOtomatis({
                                     </ul>
                                 ) : (
                                     <p className="mt-1 text-xs text-muted-foreground">
-                                        {konsolidasi
-                                                ? 'Tidak ditemukan di berkas semua pekerjaan anggota.'
-                                                : 'Tidak ditemukan di berkas pekerjaan.'}
+                                        Tidak ditemukan di berkas kontrak dan semua pekerjaan
+                                        anggota.
                                     </p>
                                 )}
                             </li>
@@ -293,7 +272,7 @@ export function PreviewSusunOtomatis({
                         <span className="text-sm text-muted-foreground">
                             Preview server menggabungkan berkas tercentang apa adanya di server,
                             lalu bisa disimpan dari dialog preview. Buat &amp; simpan langsung
-                            menggabungkan dan menyimpan ke berkas pekerjaan tanpa preview.
+                            menggabungkan dan menyimpan shared untuk kontrak ini tanpa preview.
                             Editor halaman
                             mengunduh berkas ke browser untuk mengatur urutan dan mengeluarkan
                             halaman tertentu.
