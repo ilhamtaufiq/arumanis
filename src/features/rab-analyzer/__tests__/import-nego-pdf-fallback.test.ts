@@ -5,9 +5,14 @@ vi.mock('@/lib/api-client', () => ({
     ApiError: class ApiError extends Error {},
 }))
 
+vi.mock('../lib/load-pdfjs', () => ({
+    loadPdfJs: vi.fn(),
+}))
+
 import api from '@/lib/api-client'
 import { ekstrakPdfServer } from '../api/ekstrak-pdf'
-import { hasMeaningfulTextLines, normalizeOcrLines } from '../lib/ocr-pdf'
+import { loadPdfJs } from '../lib/load-pdfjs'
+import { hasMeaningfulTextLines, normalizeOcrLines, ocrPdfLines } from '../lib/ocr-pdf'
 import {
     parseNegoPdfFile,
     parseNegoPdfLines,
@@ -265,6 +270,22 @@ describe('parseNegoPdfFile fallback', () => {
         expect(result.warnings?.join(' ')).toMatch(/Model VLM gagal.*lanjut ke OCR/)
     })
 
+    it('PDF scan: VLM kena 429 sampai pengulangan habis, import jatuh ke OCR server', async () => {
+        const ocr = vi.fn(async () => ({ lines: LINES_ITEM, pageCount: 1, pagesProcessed: 1 }))
+        const result = await parseNegoPdfFile(PDF_BYTES, {
+            ekstrakServer: async () => null,
+            ekstrakPdfjs: async () => [],
+            scanVlm: async () => {
+                throw new Error('Batas permintaan model tercapai (429). Tunggu sebentar lalu coba lagi.')
+            },
+            ocr,
+        })
+        expect(ocr).toHaveBeenCalledTimes(1)
+        expect(result.sumber).toBe('ocr')
+        expect(result.items).toHaveLength(3)
+        expect(result.warnings?.join(' ')).toMatch(/429.*lanjut ke OCR/)
+    })
+
     it('PDF scan: VLM 0 item lanjut OCR; keduanya 0 item mengembalikan teks mentah', async () => {
         const dariOcr = await parseNegoPdfFile(PDF_BYTES, {
             ekstrakServer: async () => null,
@@ -291,5 +312,87 @@ describe('parseNegoPdfFile fallback', () => {
         expect(kosong.items).toHaveLength(0)
         expect(kosong.raw).toContain('Baris keterangan tambahan')
         expect(kosong.warnings?.length).toBeGreaterThan(0)
+    })
+})
+
+describe('ocrPdfLines lewat server', () => {
+    const post = vi.mocked(api.post)
+    const muatPdfJs = vi.mocked(loadPdfJs)
+
+    function siapkanPdf(jumlahHalaman: number) {
+        const halaman = () => ({
+            getViewport: ({ scale }: { scale: number }) => ({ width: 100 * scale, height: 140 * scale }),
+            render: () => ({ promise: Promise.resolve() }),
+            cleanup: vi.fn(),
+        })
+        muatPdfJs.mockResolvedValue({
+            getDocument: () => ({
+                promise: Promise.resolve({
+                    numPages: jumlahHalaman,
+                    getPage: async () => halaman(),
+                }),
+                destroy: async () => undefined,
+            }),
+        } as any)
+        return vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+            if (tag !== 'canvas') throw new Error(`elemen tak terduga: ${tag}`)
+            const canvas: any = {
+                width: 0,
+                height: 0,
+                getContext: () => ({ fillStyle: '', fillRect: vi.fn() }),
+                toBlob: (callback: (blob: Blob | null) => void) =>
+                    callback(new Blob(['png'], { type: 'image/png' })),
+            }
+            return canvas
+        })
+    }
+
+    it('render per halaman lalu satu batch mode dokumen psm 3, teks urut halaman', async () => {
+        const buatElemen = siapkanPdf(2)
+        post.mockReset()
+        post.mockResolvedValueOnce({
+            mode: 'dokumen',
+            hasil: [
+                { teks: 'Total  Rp1.500.000,00', ms: 10 },
+                { teks: 'Baris halaman dua', ms: 11 },
+            ],
+            ms: 21,
+        })
+        const status: string[] = []
+        try {
+            const hasil = await ocrPdfLines(PDF_BYTES, (pesan) => status.push(pesan))
+            expect(hasil).toEqual({
+                lines: ['Total 1.500.000,00', 'Baris halaman dua'],
+                pageCount: 2,
+                pagesProcessed: 2,
+            })
+        } finally {
+            buatElemen.mockRestore()
+        }
+        expect(status).toEqual([
+            'PDF hasil scan, merender halaman 1 dari 2…',
+            'PDF hasil scan, merender halaman 2 dari 2…',
+            'PDF hasil scan, OCR 2 halaman di server…',
+        ])
+        expect(post).toHaveBeenCalledTimes(1)
+        const [endpoint, body] = post.mock.calls[0]!
+        expect(endpoint).toBe('/ocr/tesseract')
+        const form = body as FormData
+        expect(form.get('mode')).toBe('dokumen')
+        expect(form.getAll('psm')).toEqual(['3', '3'])
+        expect(form.getAll('file')).toHaveLength(2)
+    })
+
+    it('error server diteruskan sebagai error OCR server yang jelas', async () => {
+        const buatElemen = siapkanPdf(1)
+        post.mockReset()
+        post.mockRejectedValueOnce(new Error('OCR sibuk, coba lagi'))
+        try {
+            await expect(ocrPdfLines(PDF_BYTES)).rejects.toThrow(
+                'OCR di server gagal: OCR sibuk, coba lagi',
+            )
+        } finally {
+            buatElemen.mockRestore()
+        }
     })
 })

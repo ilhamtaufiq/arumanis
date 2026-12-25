@@ -3,7 +3,7 @@
  * Alur ekstraksi teks (fallback berurutan, lihat parseNegoPdfFile):
  *   1. prasasti di backend apiamis (POST /rab/ekstrak-pdf)
  *   2. pdfjs-dist di browser
- *   3. OCR tesseract.js, hanya bila tidak ada text layer berarti (PDF scan)
+ *   3. OCR tesseract di server, hanya bila tidak ada text layer berarti (PDF scan)
  * Baris teks dari sumber mana pun diparse parser yang sama ke item progress.
  *
  * Format baris tipikal:
@@ -383,7 +383,7 @@ export type ParseNegoPdfFileOptions = {
     ocr?: typeof ocrPdfLines
     /**
      * Jalur PDF scan lewat model VLM (render halaman, alur Ekstrak terpadu).
-     * Dicoba sebelum OCR tesseract; kegagalan/0 item lanjut ke OCR dengan
+     * Dicoba sebelum OCR tesseract di server; kegagalan/0 item lanjut ke OCR dengan
      * peringatan, bukan diam-diam. Tanpa hook ini perilaku lama dipertahankan.
      */
     scanVlm?: (file: File, onStatus?: (pesan: string) => void) => Promise<NegoPdfHasilScan>
@@ -400,7 +400,7 @@ export type ParseNegoPdfFileOptions = {
  *    Baris berarti → parse (0 item berarti format tak dikenal, tanpa OCR).
  * 3. Tidak ada baris teks berarti dari keduanya (PDF scan) → render +
  *    model VLM (bila hook scanVlm diberikan, alur Ekstrak terpadu), lalu
- *    OCR tesseract maks 10 halaman pertama bila VLM gagal/0 item.
+ *    OCR tesseract di server maks 10 halaman pertama bila VLM gagal/0 item.
  *
  * Hasil 0 item dikembalikan apa adanya (sumber + warnings membedakan
  * "OCR jalan tapi tak ada item" dari "teks terbaca, format tak dikenal");

@@ -15,9 +15,11 @@ import { ApiError } from '@/lib/api-client'
 import type { OcrResult } from '../api'
 import {
     ekstrakDokumenTerpadu,
+    ekstrakPdfLewatVlm,
     gabungHasilVlm,
     jenisBerkas,
     VLM_MAX_HALAMAN,
+    VLM_PARALEL_HALAMAN,
     type DepsEkstrakTerpadu,
 } from '../lib/ekstrak-terpadu'
 
@@ -156,12 +158,13 @@ describe('ekstrakDokumenTerpadu', () => {
         expect(hasil.raw).toBe('teks scan')
     })
 
-    it('429 di tengah jalan mengembalikan hasil parsial + peringatan', async () => {
+    it('429 yang tetap gagal setelah diulang mengembalikan hasil parsial + peringatan', async () => {
         const gambar = [1, 2, 3].map((i) => new File(['x'], `halaman-${i}.png`, { type: 'image/png' }))
         let panggilan = 0
         const deps: DepsEkstrakTerpadu = {
             ekstrakServer: vi.fn(async () => ({ lines: [], pageCount: 3, empty: true })),
             renderPdf: vi.fn(async () => ({ gambar, totalHalaman: 3 })),
+            jedaUlang429Ms: 0,
             ekstrakVlm: vi.fn(async () => {
                 panggilan += 1
                 if (panggilan > 1) throw new ApiError('Too Many Requests', 429)
@@ -172,6 +175,8 @@ describe('ekstrakDokumenTerpadu', () => {
         expect(hasil.raw).toBe('halaman satu')
         expect(hasil.halamanDiproses).toBe(1)
         expect(hasil.peringatan.some((p) => p.includes('429'))).toBe(true)
+        // 3 halaman putaran paralel + 2 halaman 429 diulang sekali sekuensial
+        expect(panggilan).toBe(5)
     })
 
     it('429 halaman pertama dilempar sebagai error berbahasa jelas', async () => {
@@ -190,5 +195,118 @@ describe('ekstrakDokumenTerpadu', () => {
             ekstrakDokumenTerpadu(new File(['x'], 'a.docx', { type: 'application/msword' }), 'teks', deps),
         ).rejects.toThrow(/tidak didukung/)
         expect(deps.ekstrakVlm).not.toHaveBeenCalled()
+    })
+})
+
+describe('ekstrakPdfLewatVlm paralel', () => {
+    const gambarHalaman = (jumlah: number) =>
+        Array.from({ length: jumlah }, (_, i) =>
+            new File(['x'], `halaman-${i + 1}.png`, { type: 'image/png' }))
+
+    it('konkurensi tidak pernah lebih dari 2 dan urutan hasil urut dokumen', async () => {
+        const gambar = gambarHalaman(5)
+        let aktif = 0
+        let aktifMaks = 0
+        const mulai: string[] = []
+        const selesai = new Map<string, (hasil: OcrResult) => void>()
+        const ekstrakVlm = vi.fn((berkas: File) => {
+            aktif += 1
+            aktifMaks = Math.max(aktifMaks, aktif)
+            mulai.push(berkas.name)
+            return new Promise<OcrResult>((resolve) => {
+                selesai.set(berkas.name, (hasil) => {
+                    aktif -= 1
+                    resolve(hasil)
+                })
+            })
+        })
+        const status: string[] = []
+        const janji = ekstrakPdfLewatVlm(
+            berkasPdf(),
+            'teks',
+            {
+                renderPdf: vi.fn(async () => ({ gambar, totalHalaman: 5 })),
+                ekstrakVlm,
+            },
+            (pesan) => status.push(pesan),
+        )
+        const lepas = async (nama: string) => {
+            // Beri kesempatan pekerja menarik halaman berikutnya.
+            await new Promise((resolve) => setTimeout(resolve, 0))
+            selesai.get(nama)?.(hasilVlm({ raw: `isi ${nama}` }))
+            await new Promise((resolve) => setTimeout(resolve, 0))
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        expect(VLM_PARALEL_HALAMAN).toBe(2)
+        expect(mulai).toEqual(['halaman-1.png', 'halaman-2.png'])
+        expect(aktif).toBe(2)
+
+        // Selesai tidak berurutan: halaman 2 dulu, lalu 4, 1, 5, 3.
+        await lepas('halaman-2.png')
+        expect(mulai).toEqual(['halaman-1.png', 'halaman-2.png', 'halaman-3.png'])
+        await lepas('halaman-1.png')
+        await lepas('halaman-4.png')
+        await lepas('halaman-5.png')
+        await lepas('halaman-3.png')
+
+        const hasil = await janji
+        expect(aktifMaks).toBe(2)
+        expect(hasil.halamanDiproses).toBe(5)
+        expect(hasil.raw).toBe(
+            [1, 2, 3, 4, 5].map((i) => `isi halaman-${i}.png`).join('\n'),
+        )
+        expect(status).toContain('Membaca halaman 1 dari 5 dengan model…')
+        expect(status).toContain('Halaman 5 dari 5 selesai dibaca model…')
+    })
+
+    it('halaman kena 429 diulang sekali sekuensial dan import tetap utuh', async () => {
+        const gambar = gambarHalaman(3)
+        const panggilan: string[] = []
+        let halamanDuaGagal = false
+        const ekstrakVlm = vi.fn(async (berkas: File) => {
+            panggilan.push(berkas.name)
+            if (berkas.name === 'halaman-2.png' && !halamanDuaGagal) {
+                halamanDuaGagal = true
+                throw new ApiError('Too Many Requests', 429)
+            }
+            return hasilVlm({ raw: `isi ${berkas.name}` })
+        })
+        const status: string[] = []
+        const hasil = await ekstrakPdfLewatVlm(
+            berkasPdf(),
+            'teks',
+            {
+                renderPdf: vi.fn(async () => ({ gambar, totalHalaman: 3 })),
+                ekstrakVlm,
+                jedaUlang429Ms: 0,
+            },
+            (pesan) => status.push(pesan),
+        )
+        expect(hasil.halamanDiproses).toBe(3)
+        expect(hasil.raw).toBe(
+            [1, 2, 3].map((i) => `isi halaman-${i}.png`).join('\n'),
+        )
+        expect(hasil.peringatan).toEqual([])
+        // Pengulangan halaman 2 terjadi setelah putaran paralel selesai.
+        expect(panggilan.at(-1)).toBe('halaman-2.png')
+        expect(panggilan.filter((nama) => nama === 'halaman-2.png')).toHaveLength(2)
+        expect(status).toContain('Model sibuk, mengulang halaman 2 dari 3…')
+    })
+
+    it('semua halaman 429 dan pengulangan tetap 429: error dilempar untuk fallback pemanggil', async () => {
+        const gambar = gambarHalaman(2)
+        const ekstrakVlm = vi.fn(async () => {
+            throw new ApiError('Too Many Requests', 429)
+        })
+        await expect(
+            ekstrakPdfLewatVlm(berkasPdf(), 'nego', {
+                renderPdf: vi.fn(async () => ({ gambar, totalHalaman: 2 })),
+                ekstrakVlm,
+                jedaUlang429Ms: 0,
+            }),
+        ).rejects.toThrow(/429/)
+        // 2 halaman putaran paralel + masing-masing diulang sekali
+        expect(ekstrakVlm).toHaveBeenCalledTimes(4)
     })
 })
