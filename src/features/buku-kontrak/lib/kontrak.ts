@@ -1,17 +1,49 @@
 import api from '@/lib/api-client'
 
 /**
- * Kontrak untuk picker buku kontrak: semua kontrak yang punya minimal
+ * Kontrak untuk tabel buku kontrak: semua kontrak yang punya minimal
  * satu pekerjaan anggota (termasuk satu pekerjaan), beserta jumlah
- * berkas SPK-nya. Berkas SPK dihitung server dari berkas shared kontrak
- * maupun berkas pekerjaan anggotanya. Buku kontrak disusun dari berkas
- * kontrak + semua anggota dan disimpan shared satu file untuk kontrak
- * ini, bukan per paket pekerjaan.
+ * berkas SPK-nya, kelengkapan sembilan kategori buku kontrak, dan
+ * status buku kontrak shared yang sudah tersimpan. Berkas SPK dan
+ * kelengkapan dihitung server dari berkas shared kontrak maupun berkas
+ * pekerjaan anggotanya. Buku kontrak disusun dari berkas kontrak +
+ * semua anggota dan disimpan shared satu file untuk kontrak ini,
+ * bukan per paket pekerjaan.
  */
 export type PekerjaanAnggota = {
     id: number
     nama_paket: string | null
     kode_rekening: string | null
+}
+
+/** Satu kategori kelengkapan buku kontrak, urutan Cover sampai Uji Kualitas. */
+export type KategoriKelengkapan = {
+    /** Kunci kategori server: cover, spk, nego, spse, penawaran, gambar, nphd, suket_desa, uji_kualitas. */
+    kunci: string
+    label: string
+    /** Jumlah berkas kategori ini di agregat kontrak + anggota. */
+    jumlah: number
+    ada: boolean
+}
+
+export type KelengkapanBukuKontrak = {
+    /** Jumlah kategori yang ada berkasnya. */
+    skor: number
+    total: number
+    kategori: KategoriKelengkapan[]
+}
+
+/**
+ * Buku kontrak shared yang sudah tersimpan untuk kontrak ini. Hanya
+ * berkas shared (kontrak_id terisi) yang dihitung; buku kontrak lama
+ * per pekerjaan tidak dianggap ada. Belum ada berarti `ada` false dan
+ * field lain null.
+ */
+export type StatusBukuKontrak = {
+    ada: boolean
+    berkas_id: number | null
+    tanggal: string | null
+    ukuran_byte: number | null
 }
 
 export type KontrakBukuKontrak = {
@@ -26,6 +58,8 @@ export type KontrakBukuKontrak = {
     jumlah_berkas_spk: number
     ada_berkas_spk: boolean
     pekerjaans: PekerjaanAnggota[]
+    kelengkapan: KelengkapanBukuKontrak
+    buku_kontrak: StatusBukuKontrak
 }
 
 export type DaftarKontrakBukuKontrak = {
@@ -34,6 +68,8 @@ export type DaftarKontrakBukuKontrak = {
         total: number
         limit: number
         hanya_spk: boolean
+        hanya_kumplit?: boolean
+        hanya_belum_buku?: boolean
         /** Total hasil melebihi yang dikembalikan; persempit pencarian. */
         terpotong: boolean
     }
@@ -44,6 +80,10 @@ export type ParamsKontrakBukuKontrak = {
     search?: string
     /** Default true: hanya kontrak yang sudah ada berkas SPK. */
     hanyaSpk?: boolean
+    /** Hanya kontrak kumplit sembilan kategori. Default false. */
+    hanyaKumplit?: boolean
+    /** Hanya kontrak yang belum ada buku kontrak shared-nya. Default false. */
+    hanyaBelumBuku?: boolean
     limit?: number
 }
 
@@ -56,6 +96,10 @@ export async function getKontrakBukuKontrak(
             tahun: params.tahun,
             search: params.search || undefined,
             hanya_spk: params.hanyaSpk === false ? 0 : 1,
+            // Filter baru hanya dikirim saat aktif, digabung server
+            // dengan pencarian dan ceklis SPK.
+            hanya_kumplit: params.hanyaKumplit ? 1 : undefined,
+            hanya_belum_buku: params.hanyaBelumBuku ? 1 : undefined,
             limit: params.limit,
         },
     })
@@ -82,6 +126,54 @@ export function labelBerkasSpk(kontrak: KontrakBukuKontrak): string {
 /** Nama tampil pekerjaan anggota; paket tanpa nama tetap ditampilkan. */
 export function namaPekerjaanAnggota(pekerjaan: PekerjaanAnggota): string {
     return pekerjaan.nama_paket?.trim() || `Pekerjaan #${pekerjaan.id}`
+}
+
+/**
+ * Nama anggota ringkas untuk kolom tabel: nama pertama sampai batas,
+ * sisanya disebut jumlahnya. Nama lengkap tetap ada di susunan detail
+ * saat baris diklik.
+ */
+export function ringkasanAnggota(kontrak: KontrakBukuKontrak, maks = 2): string {
+    const nama = kontrak.pekerjaans.map(namaPekerjaanAnggota)
+    if (nama.length <= maks) return nama.join('; ')
+    return `${nama.slice(0, maks).join('; ')}; +${nama.length - maks} paket lainnya`
+}
+
+/**
+ * Skor kelengkapan untuk ditampilkan, mis. 7 dari 9. Dihitung ulang
+ * dari kategori bila server belum mengirim skor/total (apiamis lama),
+ * supaya tabel tidak kosong saat urutan deploy terbalik.
+ */
+export function skorKelengkapan(kontrak: KontrakBukuKontrak): { skor: number; total: number } {
+    const kategori = kontrak.kelengkapan?.kategori ?? []
+    return {
+        skor: kontrak.kelengkapan?.skor ?? kategori.filter((k) => k.ada).length,
+        total: kontrak.kelengkapan?.total ?? (kategori.length || 9),
+    }
+}
+
+/** Label kategori yang belum ada berkasnya, sesuai urutan kategori. */
+export function kategoriBelumAda(kontrak: KontrakBukuKontrak): string[] {
+    return (kontrak.kelengkapan?.kategori ?? []).filter((k) => !k.ada).map((k) => k.label)
+}
+
+/**
+ * Tanggal buku kontrak tersimpan untuk ditampilkan, mis. `25 Des 2026`.
+ * Bagian tanggal diambil apa adanya dari server (tanpa geser zona
+ * waktu); format yang tidak dikenal ditampilkan apa adanya.
+ */
+export function formatTanggalBukuKontrak(tanggal: string | null | undefined): string | null {
+    if (!tanggal) return null
+    const cocok = tanggal.match(/^(\d{4})-(\d{2})-(\d{2})/)
+    if (!cocok) return tanggal
+    const d = new Date(Date.UTC(Number(cocok[1]), Number(cocok[2]) - 1, Number(cocok[3])))
+    if (Number.isNaN(d.getTime())) return tanggal
+    return d.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+    })
 }
 
 /**
