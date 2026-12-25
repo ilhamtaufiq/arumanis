@@ -1,0 +1,1176 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import {
+    ArrowLeft,
+    Camera,
+    Check,
+    ChevronDown,
+    ChevronUp,
+    Download,
+    FileDown,
+    ImagePlus,
+    Loader2,
+    RefreshCw,
+    RotateCw,
+    SwitchCamera,
+    Trash2,
+    TriangleAlert,
+    X,
+    Zap,
+    ZapOff,
+} from 'lucide-react'
+import { useOnline } from '../../lib/koneksi'
+import { ambilFotoNative, apakahNative } from '../../lib/native-shell'
+import { GalatScanError, prosesHalamanScan } from '../lib/api-scan'
+import {
+    deteksiQuad,
+    dimensiGambar,
+    gerakSudut,
+    kompresBerkasScan,
+    kompresSumberScan,
+    putarJpeg90,
+    selisihSidik,
+    warpLokal,
+} from '../lib/scan-canvas'
+import {
+    buatPdfJpeg,
+    evaluasiJepretOtomatis,
+    halamanBerikutUntukProses,
+    jedaRetry429,
+    LABEL_MODE,
+    LABEL_STATUS,
+    namaPdfScan,
+    STATUS_JEPRET_AWAL,
+    sudutInset,
+    urutkanSudut,
+    type EmpatSudut,
+    type ModeScan,
+    type StatusHalaman,
+    type StatusJepretOtomatis,
+} from '../lib/scan-logika'
+
+interface Halaman {
+    id: string
+    /** Foto jepretan terkompres, disimpan di memori sesi untuk kirim ulang. */
+    sumber: Blob
+    sumberUrl: string
+    hasil: Blob | null
+    hasilUrl: string | null
+    status: StatusHalaman
+    aktif: boolean
+    mode: ModeScan
+    sumberHasil: 'server' | 'lokal' | null
+    totalMs: number | null
+    pesanGalat: string | null
+    tawarkanLokal: boolean
+    /** Sudut dari detektor canvas saat jepret, untuk koreksi manual. */
+    sudutAwal: EmpatSudut | null
+    /** Corners yang dikirim ulang sesudah koreksi manual. */
+    cornersKirim: EmpatSudut | null
+    percobaan429: number
+    cobaLagiPada?: number
+}
+
+let nomorHalaman = 0
+function idBaru(): string {
+    nomorHalaman += 1
+    return `halaman-${Date.now()}-${nomorHalaman}`
+}
+
+const MODES: ModeScan[] = ['warna', 'abu', 'hitam-putih']
+
+/**
+ * Scan dokumen layar penuh (/m/scan): kamera belakang + garis tepi
+ * live, jepret manual/otomatis anti-duplikat, kompres langsung di
+ * browser, proses server per halaman di latar belakang (maks 3
+ * bersamaan) selagi pengguna lanjut, koreksi 4 sudut, fallback hasil
+ * lokal berlabel, dan Selesai menjadi PDF unduhan lokal.
+ * State halaman hanya sesi ini (memori).
+ */
+export function ScanScreen() {
+    const navigate = useNavigate()
+    const online = useOnline()
+    const [halaman, setHalaman] = useState<Halaman[]>([])
+    const [mode, setMode] = useState<ModeScan>('warna')
+    const [otomatis, setOtomatis] = useState(true)
+    const [terkunci, setTerkunci] = useState(false)
+    const [terdeteksi, setTerdeteksi] = useState(false)
+    const [quadLive, setQuadLive] = useState<EmpatSudut | null>(null)
+    const [kameraGalat, setKameraGalat] = useState<string | null>(null)
+    const [senter, setSenter] = useState(false)
+    const [senterTersedia, setSenterTersedia] = useState(false)
+    const [menghadapBelakang, setMenghadapBelakang] = useState(true)
+    const [tampilHalaman, setTampilHalaman] = useState(false)
+    const [pratinjauId, setPratinjauId] = useState<string | null>(null)
+    const [sudutId, setSudutId] = useState<string | null>(null)
+    const [sudahUnduhPdf, setSudahUnduhPdf] = useState(false)
+    const [membuatPdf, setMembuatPdf] = useState(false)
+    const [dimensiVideo, setDimensiVideo] = useState<{ lebar: number; tinggi: number } | null>(null)
+    const [pesan, setPesan] = useState<string | null>(null)
+
+    const videoRef = useRef<HTMLVideoElement | null>(null)
+    const streamRef = useRef<MediaStream | null>(null)
+    const canvasDeteksiRef = useRef<HTMLCanvasElement | null>(null)
+    const halamanRef = useRef<Halaman[]>([])
+    halamanRef.current = halaman
+    const modeRef = useRef(mode)
+    modeRef.current = mode
+    const otomatisRef = useRef(otomatis)
+    otomatisRef.current = otomatis
+    const statusJepretRef = useRef<StatusJepretOtomatis>(STATUS_JEPRET_AWAL)
+    const quadRef = useRef<EmpatSudut | null>(null)
+    const stabilSejakRef = useRef<number | null>(null)
+    const sidikJepretRef = useRef<Uint8Array | null>(null)
+    const sidikTerakhirRef = useRef<Uint8Array | null>(null)
+    const fotoUlangIdRef = useRef<string | null>(null)
+    const jepretSibukRef = useRef(false)
+    const inputBerkasRef = useRef<HTMLInputElement | null>(null)
+
+    const ubahHalaman = useCallback((id: string, ubah: Partial<Halaman>) => {
+        setHalaman((daftar) => daftar.map((h) => (h.id === id ? { ...h, ...ubah } : h)))
+    }, [])
+
+    /* ---------- antrean proses server ---------- */
+
+    const jalankanAntrean = useCallback(() => {
+        const ids = halamanBerikutUntukProses(halamanRef.current, Date.now())
+        for (const id of ids) {
+            void prosesSatu(id)
+        }
+        // prosesSatu stabil lewat ref di bawah
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    const prosesSatu = useCallback(
+        async (id: string) => {
+            const awal = halamanRef.current.find((h) => h.id === id)
+            if (!awal || awal.aktif) return
+            ubahHalaman(id, { aktif: true, status: 'memproses' })
+            try {
+                const hasil = await prosesHalamanScan(
+                    awal.sumber,
+                    awal.mode,
+                    awal.cornersKirim ?? undefined,
+                )
+                const lama = halamanRef.current.find((h) => h.id === id)
+                if (lama?.hasilUrl) URL.revokeObjectURL(lama.hasilUrl)
+                ubahHalaman(id, {
+                    aktif: false,
+                    status: 'selesai',
+                    hasil: hasil.jpeg,
+                    hasilUrl: URL.createObjectURL(hasil.jpeg),
+                    sumberHasil: 'server',
+                    totalMs: hasil.totalMs,
+                    pesanGalat: null,
+                    tawarkanLokal: false,
+                    percobaan429: 0,
+                    sudutAwal: hasil.sudut ?? awal.sudutAwal,
+                })
+                setSudahUnduhPdf(false)
+            } catch (e) {
+                const galat = e instanceof GalatScanError ? e : null
+                const jenis = galat?.galat.jenis
+                if (jenis === 'rate-limit') {
+                    const percobaan = awal.percobaan429 + 1
+                    const jeda = jedaRetry429(percobaan)
+                    if (jeda !== null) {
+                        ubahHalaman(id, {
+                            aktif: false,
+                            status: 'mengunggah',
+                            percobaan429: percobaan,
+                            cobaLagiPada: Date.now() + jeda,
+                            pesanGalat: galat?.galat.pesan ?? null,
+                        })
+                        window.setTimeout(() => jalankanAntrean(), jeda + 50)
+                        return
+                    }
+                }
+                ubahHalaman(id, {
+                    aktif: false,
+                    status: jenis === 'dokumen-tidak-terdeteksi' ? 'perlu-sudut' : 'gagal',
+                    pesanGalat: galat?.galat.pesan ?? 'Halaman gagal diproses. Coba lagi.',
+                    tawarkanLokal: galat?.galat.tawarkanLokal ?? true,
+                    percobaan429: 0,
+                })
+            } finally {
+                // Beri ruang halaman berikutnya dalam antrean.
+                window.setTimeout(() => jalankanAntrean(), 0)
+            }
+        },
+        [jalankanAntrean, ubahHalaman],
+    )
+    const prosesSatuRef = useRef(prosesSatu)
+    prosesSatuRef.current = prosesSatu
+
+    const antrekan = useCallback(
+        (id: string, ubah: Partial<Halaman> = {}) => {
+            ubahHalaman(id, {
+                status: 'mengunggah',
+                pesanGalat: null,
+                cobaLagiPada: undefined,
+                ...ubah,
+            })
+            window.setTimeout(() => {
+                const ids = halamanBerikutUntukProses(halamanRef.current, Date.now())
+                for (const berikutnya of ids) void prosesSatuRef.current(berikutnya)
+            }, 0)
+        },
+        [ubahHalaman],
+    )
+
+    /* ---------- tambah halaman ---------- */
+
+    const tambahHalaman = useCallback(
+        (sumber: Blob, sudutAwal: EmpatSudut | null) => {
+            const gantiId = fotoUlangIdRef.current
+            fotoUlangIdRef.current = null
+            if (gantiId && halamanRef.current.some((h) => h.id === gantiId)) {
+                const lama = halamanRef.current.find((h) => h.id === gantiId)
+                if (lama) {
+                    URL.revokeObjectURL(lama.sumberUrl)
+                    if (lama.hasilUrl) URL.revokeObjectURL(lama.hasilUrl)
+                }
+                ubahHalaman(gantiId, {
+                    sumber,
+                    sumberUrl: URL.createObjectURL(sumber),
+                    hasil: null,
+                    hasilUrl: null,
+                    mode: modeRef.current,
+                    sumberHasil: null,
+                    totalMs: null,
+                    sudutAwal,
+                    cornersKirim: null,
+                    percobaan429: 0,
+                })
+                antrekan(gantiId)
+                return
+            }
+            const halamanBaru: Halaman = {
+                id: idBaru(),
+                sumber,
+                sumberUrl: URL.createObjectURL(sumber),
+                hasil: null,
+                hasilUrl: null,
+                status: 'mengunggah',
+                aktif: false,
+                mode: modeRef.current,
+                sumberHasil: null,
+                totalMs: null,
+                pesanGalat: null,
+                tawarkanLokal: false,
+                sudutAwal,
+                cornersKirim: null,
+                percobaan429: 0,
+            }
+            setHalaman((daftar) => [...daftar, halamanBaru])
+            setSudahUnduhPdf(false)
+            window.setTimeout(() => {
+                const ids = halamanBerikutUntukProses(halamanRef.current, Date.now())
+                for (const berikutnya of ids) void prosesSatuRef.current(berikutnya)
+            }, 0)
+        },
+        [antrekan, ubahHalaman],
+    )
+
+    const jepret = useCallback(async () => {
+        const video = videoRef.current
+        if (!video || video.videoWidth === 0 || jepretSibukRef.current) return
+        jepretSibukRef.current = true
+        try {
+            const sudut = quadRef.current
+            const blob = await kompresSumberScan(video, video.videoWidth, video.videoHeight)
+            sidikJepretRef.current = sidikTerakhirRef.current
+            statusJepretRef.current = { terkunci: true, hilangSejak: null }
+            setTerkunci(true)
+            tambahHalaman(blob, sudut)
+        } catch {
+            setPesan('Jepretan gagal diolah. Coba lagi.')
+        } finally {
+            jepretSibukRef.current = false
+        }
+    }, [tambahHalaman])
+    const jepretRef = useRef(jepret)
+    jepretRef.current = jepret
+
+    /* ---------- kamera + detektor live ---------- */
+
+    useEffect(() => {
+        let berhenti = false
+        let wakeLock: { release: () => Promise<void> } | null = null
+        const mulai = async () => {
+            if (!navigator.mediaDevices?.getUserMedia) {
+                setKameraGalat('Kamera langsung tidak tersedia di browser ini. Ambil foto lewat tombol pilih foto.')
+                return
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: menghadapBelakang ? { ideal: 'environment' } : { ideal: 'user' },
+                        width: { ideal: 2560 },
+                        height: { ideal: 1440 },
+                    },
+                    audio: false,
+                })
+                if (berhenti) {
+                    stream.getTracks().forEach((t) => t.stop())
+                    return
+                }
+                streamRef.current = stream
+                setKameraGalat(null)
+                setSenter(false)
+                const track = stream.getVideoTracks()[0]
+                const kemampuan = (track?.getCapabilities?.() ?? {}) as { torch?: boolean }
+                setSenterTersedia(Boolean(kemampuan.torch))
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream
+                    await videoRef.current.play().catch(() => undefined)
+                }
+            } catch {
+                if (!berhenti) {
+                    setKameraGalat(
+                        'Kamera tidak bisa dibuka atau izin ditolak. Izinkan akses kamera, atau ambil foto lewat tombol pilih foto.',
+                    )
+                }
+            }
+        }
+        void mulai()
+        const nav = navigator as Navigator & {
+            wakeLock?: { request: (jenis: string) => Promise<{ release: () => Promise<void> }> }
+        }
+        nav.wakeLock
+            ?.request('screen')
+            .then((kunci) => {
+                wakeLock = kunci
+            })
+            .catch(() => undefined)
+        return () => {
+            berhenti = true
+            streamRef.current?.getTracks().forEach((t) => t.stop())
+            streamRef.current = null
+            void wakeLock?.release().catch(() => undefined)
+        }
+    }, [menghadapBelakang])
+
+    useEffect(() => {
+        if (!canvasDeteksiRef.current) canvasDeteksiRef.current = document.createElement('canvas')
+        const timer = window.setInterval(() => {
+            const video = videoRef.current
+            if (!video || video.videoWidth === 0 || tampilHalaman) return
+            const hasil = deteksiQuad(
+                video,
+                video.videoWidth,
+                video.videoHeight,
+                canvasDeteksiRef.current as HTMLCanvasElement,
+            )
+            if (!hasil) return
+            sidikTerakhirRef.current = hasil.sidik
+            const sekarang = Date.now()
+            const quad = hasil.sudut
+            if (quad && gerakSudut(quadRef.current, quad) < 0.012) {
+                if (stabilSejakRef.current === null) stabilSejakRef.current = sekarang
+            } else {
+                stabilSejakRef.current = quad ? sekarang : null
+            }
+            quadRef.current = quad
+            setQuadLive(quad)
+            setTerdeteksi(Boolean(quad))
+            if (otomatisRef.current) {
+                const evaluasi = evaluasiJepretOtomatis(statusJepretRef.current, {
+                    sekarang,
+                    adaQuad: Boolean(quad),
+                    stabilMs: stabilSejakRef.current ? sekarang - stabilSejakRef.current : 0,
+                    berubahSignifikan: selisihSidik(sidikJepretRef.current, hasil.sidik) > 18,
+                })
+                statusJepretRef.current = evaluasi.status
+                setTerkunci(evaluasi.status.terkunci)
+                if (evaluasi.jepret) void jepretRef.current()
+            }
+        }, 140)
+        return () => window.clearInterval(timer)
+    }, [tampilHalaman])
+
+    const alihkanSenter = async () => {
+        const track = streamRef.current?.getVideoTracks()[0]
+        if (!track) return
+        try {
+            await track.applyConstraints({
+                advanced: [{ torch: !senter } as MediaTrackConstraintSet],
+            })
+            setSenter(!senter)
+        } catch {
+            setSenterTersedia(false)
+        }
+    }
+
+    /* ---------- berkas / kamera native ---------- */
+
+    const terimaBerkas = async (daftar: FileList | null) => {
+        if (!daftar) return
+        for (const file of Array.from(daftar)) {
+            if (!file.type.startsWith('image/')) continue
+            try {
+                const blob = await kompresBerkasScan(file)
+                tambahHalaman(blob, null)
+            } catch {
+                setPesan('Salah satu foto tidak bisa dibaca.')
+            }
+        }
+    }
+
+    const jepretNative = async () => {
+        try {
+            const file = await ambilFotoNative()
+            if (!file) return
+            const blob = await kompresBerkasScan(file)
+            tambahHalaman(blob, null)
+        } catch (e) {
+            setPesan(e instanceof Error ? e.message : 'Kamera tidak bisa dibuka. Coba lagi.')
+        }
+    }
+
+    /* ---------- kelola halaman ---------- */
+
+    const hapusHalaman = (id: string) => {
+        const target = halamanRef.current.find((h) => h.id === id)
+        if (target) {
+            URL.revokeObjectURL(target.sumberUrl)
+            if (target.hasilUrl) URL.revokeObjectURL(target.hasilUrl)
+        }
+        setHalaman((daftar) => daftar.filter((h) => h.id !== id))
+        if (pratinjauId === id) setPratinjauId(null)
+    }
+
+    const pindahHalaman = (id: string, arah: -1 | 1) => {
+        setHalaman((daftar) => {
+            const indeks = daftar.findIndex((h) => h.id === id)
+            const tujuan = indeks + arah
+            if (indeks < 0 || tujuan < 0 || tujuan >= daftar.length) return daftar
+            const salinan = [...daftar]
+            ;[salinan[indeks], salinan[tujuan]] = [salinan[tujuan], salinan[indeks]]
+            return salinan
+        })
+    }
+
+    const putarHalaman = async (h: Halaman) => {
+        try {
+            const sumberBaru = await putarJpeg90(h.sumber)
+            const hasilBaru = h.hasil ? await putarJpeg90(h.hasil) : null
+            URL.revokeObjectURL(h.sumberUrl)
+            if (h.hasilUrl) URL.revokeObjectURL(h.hasilUrl)
+            ubahHalaman(h.id, {
+                sumber: sumberBaru,
+                sumberUrl: URL.createObjectURL(sumberBaru),
+                hasil: hasilBaru,
+                hasilUrl: hasilBaru ? URL.createObjectURL(hasilBaru) : null,
+                sudutAwal: null,
+                cornersKirim: null,
+            })
+            setSudahUnduhPdf(false)
+        } catch {
+            setPesan('Halaman gagal diputar.')
+        }
+    }
+
+    const gantiModeHalaman = (h: Halaman, modeBaru: ModeScan) => {
+        if (modeBaru === h.mode && h.status === 'selesai') return
+        antrekan(h.id, { mode: modeBaru, percobaan429: 0 })
+    }
+
+    const pakaiHasilLokal = async (h: Halaman, sudut?: EmpatSudut) => {
+        try {
+            const blob = await warpLokal(h.sumber, sudut ?? h.sudutAwal ?? sudutInset(), h.mode)
+            if (h.hasilUrl) URL.revokeObjectURL(h.hasilUrl)
+            ubahHalaman(h.id, {
+                status: 'selesai',
+                hasil: blob,
+                hasilUrl: URL.createObjectURL(blob),
+                sumberHasil: 'lokal',
+                totalMs: null,
+                pesanGalat: null,
+                tawarkanLokal: false,
+            })
+            setSudahUnduhPdf(false)
+            setSudutId(null)
+        } catch {
+            setPesan('Hasil lokal gagal dibuat. Coba atur sudut lagi.')
+        }
+    }
+
+    const unduhJpg = (h: Halaman, nomor: number) => {
+        if (!h.hasilUrl) return
+        const a = document.createElement('a')
+        a.href = h.hasilUrl
+        a.download = `scan-arumanis-halaman-${nomor}.jpg`
+        a.click()
+    }
+
+    /* ---------- selesai PDF ---------- */
+
+    const selesaiPdf = async () => {
+        const siap = halaman.filter((h) => h.status === 'selesai' && h.hasil)
+        const belum = halaman.length - siap.length
+        if (siap.length === 0) {
+            setPesan('Belum ada halaman selesai untuk dijadikan PDF.')
+            return
+        }
+        if (belum > 0) {
+            const lanjut = window.confirm(
+                `${belum} halaman belum selesai atau gagal dan tidak ikut PDF. Lanjut membuat PDF dari ${siap.length} halaman selesai?`,
+            )
+            if (!lanjut) return
+        }
+        setMembuatPdf(true)
+        try {
+            const halamanPdf = []
+            for (const h of siap) {
+                const hasil = h.hasil as Blob
+                const dimensi = await dimensiGambar(hasil)
+                halamanPdf.push({
+                    jpeg: new Uint8Array(await hasil.arrayBuffer()),
+                    lebarPx: dimensi.lebar,
+                    tinggiPx: dimensi.tinggi,
+                })
+            }
+            const pdf = buatPdfJpeg(halamanPdf)
+            const url = URL.createObjectURL(new Blob([pdf.buffer as ArrayBuffer], { type: 'application/pdf' }))
+            const a = document.createElement('a')
+            a.href = url
+            a.download = namaPdfScan(new Date())
+            a.click()
+            window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
+            setSudahUnduhPdf(true)
+            setPesan('PDF terunduh. Halaman scan hanya tersimpan di sesi ini.')
+        } catch {
+            setPesan('PDF gagal dibuat. Coba lagi.')
+        } finally {
+            setMembuatPdf(false)
+        }
+    }
+
+    /* ---------- keluar ---------- */
+
+    useEffect(() => {
+        if (halaman.length === 0 || sudahUnduhPdf) return
+        const sebelumKeluar = (e: BeforeUnloadEvent) => {
+            e.preventDefault()
+        }
+        window.addEventListener('beforeunload', sebelumKeluar)
+        return () => window.removeEventListener('beforeunload', sebelumKeluar)
+    }, [halaman.length, sudahUnduhPdf])
+
+    const keluar = () => {
+        if (halaman.length > 0 && !sudahUnduhPdf) {
+            const lanjut = window.confirm(
+                'Halaman scan belum diunduh sebagai PDF dan hanya ada di sesi ini. Keluar sekarang?',
+            )
+            if (!lanjut) return
+        }
+        void navigate({ to: '/m' as never })
+    }
+
+    const jumlahSelesai = halaman.filter((h) => h.status === 'selesai').length
+    const pratinjau = halaman.find((h) => h.id === pratinjauId) ?? null
+    const halamanSudut = halaman.find((h) => h.id === sudutId) ?? null
+
+    return (
+        <div className="fixed inset-0 z-50 flex flex-col bg-black text-white" style={{ overscrollBehavior: 'none' }}>
+            {/* Bilah atas */}
+            <div
+                className="flex items-center gap-2 px-3 pb-2"
+                style={{ paddingTop: 'calc(0.5rem + env(safe-area-inset-top))' }}
+            >
+                <button
+                    type="button"
+                    onClick={keluar}
+                    aria-label="Kembali ke Beranda"
+                    className="grid h-11 w-11 place-items-center rounded-full bg-white/15 active:bg-white/25"
+                >
+                    <ArrowLeft className="h-5 w-5" aria-hidden />
+                </button>
+                <div className="min-w-0 flex-1">
+                    <h1 className="truncate text-base font-bold">Scan dokumen</h1>
+                    <p className="truncate text-xs text-white/70">
+                        {halaman.length === 0
+                            ? 'arumanis · hasil bersih hanya kertas'
+                            : `${jumlahSelesai} dari ${halaman.length} halaman selesai`}
+                        {!online ? ' · sedang offline' : ''}
+                    </p>
+                </div>
+                {senterTersedia ? (
+                    <button
+                        type="button"
+                        onClick={() => void alihkanSenter()}
+                        aria-label={senter ? 'Matikan senter' : 'Nyalakan senter'}
+                        aria-pressed={senter}
+                        className={`grid h-11 w-11 place-items-center rounded-full ${senter ? 'bg-amber-300 text-black' : 'bg-white/15 active:bg-white/25'}`}
+                    >
+                        {senter ? <Zap className="h-5 w-5" aria-hidden /> : <ZapOff className="h-5 w-5" aria-hidden />}
+                    </button>
+                ) : null}
+                <button
+                    type="button"
+                    onClick={() => setMenghadapBelakang((v) => !v)}
+                    aria-label="Ganti kamera"
+                    className="grid h-11 w-11 place-items-center rounded-full bg-white/15 active:bg-white/25"
+                >
+                    <SwitchCamera className="h-5 w-5" aria-hidden />
+                </button>
+            </div>
+
+            {/* Mode + jepret otomatis */}
+            <div className="flex flex-wrap items-center gap-2 px-3 pb-2">
+                <div className="flex rounded-full bg-white/15 p-1" role="group" aria-label="Mode hasil">
+                    {MODES.map((m) => (
+                        <button
+                            key={m}
+                            type="button"
+                            onClick={() => setMode(m)}
+                            aria-pressed={mode === m}
+                            className={`min-h-9 rounded-full px-3 text-xs font-semibold ${mode === m ? 'bg-white text-black' : 'text-white/85'}`}
+                        >
+                            {LABEL_MODE[m]}
+                        </button>
+                    ))}
+                </div>
+                <button
+                    type="button"
+                    onClick={() => setOtomatis((v) => !v)}
+                    aria-pressed={otomatis}
+                    className={`min-h-9 rounded-full px-3 text-xs font-semibold ${otomatis ? 'bg-emerald-400 text-black' : 'bg-white/15 text-white/85'}`}
+                >
+                    Jepret otomatis {otomatis ? 'aktif' : 'mati'}
+                </button>
+            </div>
+
+            {pesan ? (
+                <div className="mx-3 mb-2 flex items-start gap-2 rounded-xl bg-white/15 px-3 py-2 text-sm">
+                    <p className="flex-1">{pesan}</p>
+                    <button type="button" onClick={() => setPesan(null)} aria-label="Tutup pesan" className="grid h-7 w-7 place-items-center">
+                        <X className="h-4 w-4" aria-hidden />
+                    </button>
+                </div>
+            ) : null}
+
+            {tampilHalaman ? (
+                <DaftarHalaman
+                    halaman={halaman}
+                    onTutup={() => setTampilHalaman(false)}
+                    onPratinjau={setPratinjauId}
+                    onPindah={pindahHalaman}
+                    onHapus={hapusHalaman}
+                    onPutar={(h) => void putarHalaman(h)}
+                    onUnduh={unduhJpg}
+                    onCobaLagi={(h) => antrekan(h.id, { percobaan429: 0, cornersKirim: h.cornersKirim })}
+                    onSudut={setSudutId}
+                    onLokal={(h) => void pakaiHasilLokal(h)}
+                    onMode={gantiModeHalaman}
+                    onFotoUlang={(h) => {
+                        fotoUlangIdRef.current = h.id
+                        setTampilHalaman(false)
+                        setPesan('Jepret ulang untuk mengganti halaman ini.')
+                    }}
+                />
+            ) : (
+                <>
+                    {/* Kamera */}
+                    <div className="relative min-h-0 flex-1 overflow-hidden bg-neutral-900">
+                        <video
+                            ref={videoRef}
+                            playsInline
+                            muted
+                            onLoadedMetadata={(e) =>
+                                setDimensiVideo({ lebar: e.currentTarget.videoWidth, tinggi: e.currentTarget.videoHeight })
+                            }
+                            className="absolute inset-0 h-full w-full object-cover"
+                        />
+                        {quadLive && dimensiVideo ? (
+                            <svg
+                                className="pointer-events-none absolute inset-0 h-full w-full"
+                                viewBox={`0 0 ${dimensiVideo.lebar} ${dimensiVideo.tinggi}`}
+                                preserveAspectRatio="xMidYMid slice"
+                                aria-hidden
+                            >
+                                <polygon
+                                    points={quadLive
+                                        .map((t) => `${t.x * dimensiVideo.lebar},${t.y * dimensiVideo.tinggi}`)
+                                        .join(' ')}
+                                    fill="rgba(52,211,153,0.15)"
+                                    stroke="#34d399"
+                                    strokeWidth={Math.max(3, dimensiVideo.lebar / 220)}
+                                    strokeLinejoin="round"
+                                />
+                            </svg>
+                        ) : null}
+                        <p
+                            className={`absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ${
+                                terkunci && otomatis
+                                    ? 'bg-amber-300 text-black'
+                                    : terdeteksi
+                                      ? 'bg-emerald-400 text-black'
+                                      : 'bg-black/60 text-white'
+                            }`}
+                            role="status"
+                        >
+                            {kameraGalat
+                                ? 'Kamera tidak tersedia'
+                                : terkunci && otomatis
+                                  ? 'Menunggu halaman berikutnya…'
+                                  : terdeteksi
+                                    ? 'Dokumen terdeteksi'
+                                    : 'Arahkan kamera ke kertas'}
+                        </p>
+                        {kameraGalat ? (
+                            <div className="absolute inset-x-4 top-1/3 rounded-2xl bg-black/75 p-4 text-center">
+                                <TriangleAlert className="mx-auto h-6 w-6 text-amber-300" aria-hidden />
+                                <p className="mt-2 text-sm">{kameraGalat}</p>
+                                <button
+                                    type="button"
+                                    onClick={() => inputBerkasRef.current?.click()}
+                                    className="mt-3 min-h-11 rounded-full bg-white px-4 text-sm font-bold text-black"
+                                >
+                                    Ambil foto
+                                </button>
+                                {apakahNative() ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => void jepretNative()}
+                                        className="ml-2 mt-3 min-h-11 rounded-full bg-white/20 px-4 text-sm font-bold"
+                                    >
+                                        Kamera aplikasi
+                                    </button>
+                                ) : null}
+                            </div>
+                        ) : null}
+                    </div>
+
+                    {/* Strip halaman + kontrol jepret */}
+                    <div
+                        className="px-3 pt-2"
+                        style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
+                    >
+                        {halaman.length > 0 ? (
+                            <div className="mb-2 flex gap-2 overflow-x-auto pb-1" aria-label="Halaman yang sudah dijepret">
+                                {halaman.map((h, i) => (
+                                    <button
+                                        key={h.id}
+                                        type="button"
+                                        onClick={() => setPratinjauId(h.id)}
+                                        className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-white/15"
+                                        aria-label={`Halaman ${i + 1}: ${LABEL_STATUS[h.status]}`}
+                                    >
+                                        <img src={h.hasilUrl ?? h.sumberUrl} alt="" className="h-full w-full object-cover" />
+                                        <span
+                                            className={`absolute inset-x-0 bottom-0 px-0.5 text-[9px] font-bold leading-4 ${
+                                                h.status === 'selesai'
+                                                    ? 'bg-emerald-500/90'
+                                                    : h.status === 'gagal' || h.status === 'perlu-sudut'
+                                                      ? 'bg-red-500/90'
+                                                      : 'bg-black/70'
+                                            }`}
+                                        >
+                                            {i + 1} · {h.status === 'selesai' ? (h.sumberHasil === 'lokal' ? 'lokal' : 'server') : LABEL_STATUS[h.status]}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        ) : null}
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="flex gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => inputBerkasRef.current?.click()}
+                                    aria-label="Ambil banyak foto sekaligus"
+                                    className="grid h-12 w-12 place-items-center rounded-full bg-white/15 active:bg-white/25"
+                                >
+                                    <ImagePlus className="h-5 w-5" aria-hidden />
+                                </button>
+                                {apakahNative() ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => void jepretNative()}
+                                        aria-label="Jepret dengan kamera aplikasi"
+                                        className="grid h-12 w-12 place-items-center rounded-full bg-white/15 active:bg-white/25"
+                                    >
+                                        <Camera className="h-5 w-5" aria-hidden />
+                                    </button>
+                                ) : null}
+                                <button
+                                    type="button"
+                                    onClick={() => setTampilHalaman(true)}
+                                    className="min-h-12 rounded-full bg-white/15 px-3 text-sm font-semibold active:bg-white/25"
+                                >
+                                    Halaman ({halaman.length})
+                                </button>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => void jepret()}
+                                disabled={Boolean(kameraGalat)}
+                                aria-label="Jepret halaman"
+                                className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full border-4 border-white bg-white/25 active:bg-white disabled:opacity-40"
+                            >
+                                <span className="h-14 w-14 rounded-full bg-white" aria-hidden />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => void selesaiPdf()}
+                                disabled={halaman.length === 0 || membuatPdf}
+                                className="flex min-h-12 items-center gap-1.5 rounded-full bg-emerald-400 px-4 text-sm font-bold text-black disabled:opacity-40"
+                            >
+                                {membuatPdf ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileDown className="h-4 w-4" aria-hidden />}
+                                Selesai
+                            </button>
+                        </div>
+                        <p className="mt-2 text-center text-[11px] text-white/60">
+                            Jepret berlanjut tanpa menunggu; halaman diproses di latar belakang. Unduh PDF sebelum keluar.
+                        </p>
+                    </div>
+                </>
+            )}
+
+            <input
+                ref={inputBerkasRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                multiple
+                className="hidden"
+                aria-label="Pilih foto dokumen"
+                onChange={(e) => {
+                    void terimaBerkas(e.target.files)
+                    e.target.value = ''
+                }}
+            />
+
+            {pratinjau ? (
+                <PratinjauHalaman
+                    halaman={pratinjau}
+                    nomor={halaman.findIndex((h) => h.id === pratinjau.id) + 1}
+                    onTutup={() => setPratinjauId(null)}
+                    onPutar={() => void putarHalaman(pratinjau)}
+                    onUnduh={() => unduhJpg(pratinjau, halaman.findIndex((h) => h.id === pratinjau.id) + 1)}
+                    onMode={(m) => gantiModeHalaman(pratinjau, m)}
+                    onSudut={() => setSudutId(pratinjau.id)}
+                    onLokal={() => void pakaiHasilLokal(pratinjau)}
+                    onCobaLagi={() => antrekan(pratinjau.id, { percobaan429: 0 })}
+                />
+            ) : null}
+
+            {halamanSudut ? (
+                <KoreksiSudut
+                    halaman={halamanSudut}
+                    onTutup={() => setSudutId(null)}
+                    onPakaiSudut={(sudut) => {
+                        setSudutId(null)
+                        antrekan(halamanSudut.id, { cornersKirim: sudut, percobaan429: 0 })
+                    }}
+                    onPakaiLokal={(sudut) => void pakaiHasilLokal(halamanSudut, sudut)}
+                />
+            ) : null}
+        </div>
+    )
+}
+
+function keteranganHalaman(h: Halaman): string {
+    if (h.status === 'selesai') {
+        if (h.sumberHasil === 'lokal') return 'Selesai · hasil lokal'
+        return h.totalMs !== null
+            ? `Selesai · server ${(h.totalMs / 1000).toFixed(1).replace('.', ',')} dtk`
+            : 'Selesai · server'
+    }
+    return LABEL_STATUS[h.status]
+}
+
+function DaftarHalaman(props: {
+    halaman: Halaman[]
+    onTutup: () => void
+    onPratinjau: (id: string) => void
+    onPindah: (id: string, arah: -1 | 1) => void
+    onHapus: (id: string) => void
+    onPutar: (h: Halaman) => void
+    onUnduh: (h: Halaman, nomor: number) => void
+    onCobaLagi: (h: Halaman) => void
+    onSudut: (id: string) => void
+    onLokal: (h: Halaman) => void
+    onMode: (h: Halaman, m: ModeScan) => void
+    onFotoUlang: (h: Halaman) => void
+}) {
+    return (
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
+            <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-base font-bold">Halaman ({props.halaman.length})</h2>
+                <button type="button" onClick={props.onTutup} className="min-h-11 rounded-full bg-white/15 px-4 text-sm font-semibold">
+                    Kembali ke kamera
+                </button>
+            </div>
+            {props.halaman.length === 0 ? (
+                <p className="rounded-2xl bg-white/10 p-4 text-sm text-white/80">Belum ada halaman. Jepret kertas pertama dari kamera.</p>
+            ) : (
+                <ul className="flex flex-col gap-3">
+                    {props.halaman.map((h, i) => (
+                        <li key={h.id} className="rounded-2xl bg-white/10 p-3">
+                            <div className="flex gap-3">
+                                <button type="button" onClick={() => props.onPratinjau(h.id)} className="shrink-0" aria-label={`Pratinjau halaman ${i + 1}`}>
+                                    <img src={h.hasilUrl ?? h.sumberUrl} alt="" className="h-28 w-20 rounded-lg bg-white object-cover" />
+                                </button>
+                                <div className="min-w-0 flex-1">
+                                    <p className="font-bold">Halaman {i + 1}</p>
+                                    <p className="text-sm text-white/80" role="status">
+                                        {h.aktif || h.status === 'mengunggah' || h.status === 'memproses' ? (
+                                            <Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" aria-hidden />
+                                        ) : null}
+                                        {keteranganHalaman(h)} · {LABEL_MODE[h.mode]}
+                                    </p>
+                                    {h.pesanGalat ? <p className="mt-1 text-sm text-red-300">{h.pesanGalat}</p> : null}
+                                    <div className="mt-2 flex flex-wrap gap-1.5">
+                                        {MODES.map((m) => (
+                                            <button
+                                                key={m}
+                                                type="button"
+                                                onClick={() => props.onMode(h, m)}
+                                                aria-pressed={h.mode === m}
+                                                className={`min-h-9 rounded-full px-2.5 text-xs font-semibold ${h.mode === m ? 'bg-white text-black' : 'bg-white/15'}`}
+                                            >
+                                                {LABEL_MODE[m]}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                                <TombolKecil label="Naik" onClick={() => props.onPindah(h.id, -1)} disabled={i === 0}>
+                                    <ChevronUp className="h-4 w-4" aria-hidden />
+                                </TombolKecil>
+                                <TombolKecil label="Turun" onClick={() => props.onPindah(h.id, 1)} disabled={i === props.halaman.length - 1}>
+                                    <ChevronDown className="h-4 w-4" aria-hidden />
+                                </TombolKecil>
+                                <TombolKecil label="Putar 90°" onClick={() => props.onPutar(h)}>
+                                    <RotateCw className="h-4 w-4" aria-hidden />
+                                </TombolKecil>
+                                <TombolKecil label="Foto ulang" onClick={() => props.onFotoUlang(h)}>
+                                    <Camera className="h-4 w-4" aria-hidden />
+                                </TombolKecil>
+                                {h.hasil ? (
+                                    <TombolKecil label="Unduh JPG" onClick={() => props.onUnduh(h, i + 1)}>
+                                        <Download className="h-4 w-4" aria-hidden />
+                                    </TombolKecil>
+                                ) : null}
+                                {h.status === 'perlu-sudut' || h.status === 'gagal' ? (
+                                    <>
+                                        <TombolKecil label="Atur sudut" onClick={() => props.onSudut(h.id)}>
+                                            <Check className="h-4 w-4" aria-hidden />
+                                        </TombolKecil>
+                                        <TombolKecil label="Coba server lagi" onClick={() => props.onCobaLagi(h)}>
+                                            <RefreshCw className="h-4 w-4" aria-hidden />
+                                        </TombolKecil>
+                                        {h.tawarkanLokal ? (
+                                            <TombolKecil label="Pakai hasil lokal" onClick={() => props.onLokal(h)}>
+                                                <Check className="h-4 w-4" aria-hidden />
+                                            </TombolKecil>
+                                        ) : null}
+                                    </>
+                                ) : null}
+                                {h.status === 'selesai' && h.sumberHasil === 'lokal' ? (
+                                    <TombolKecil label="Coba server lagi" onClick={() => props.onCobaLagi(h)}>
+                                        <RefreshCw className="h-4 w-4" aria-hidden />
+                                    </TombolKecil>
+                                ) : null}
+                                <TombolKecil label="Hapus" onClick={() => props.onHapus(h.id)}>
+                                    <Trash2 className="h-4 w-4" aria-hidden />
+                                </TombolKecil>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    )
+}
+
+function TombolKecil(props: {
+    label: string
+    onClick: () => void
+    disabled?: boolean
+    children: React.ReactNode
+}) {
+    return (
+        <button
+            type="button"
+            onClick={props.onClick}
+            disabled={props.disabled}
+            className="flex min-h-10 items-center gap-1 rounded-full bg-white/15 px-3 text-xs font-semibold active:bg-white/25 disabled:opacity-35"
+        >
+            {props.children}
+            {props.label}
+        </button>
+    )
+}
+
+function PratinjauHalaman(props: {
+    halaman: Halaman
+    nomor: number
+    onTutup: () => void
+    onPutar: () => void
+    onUnduh: () => void
+    onMode: (m: ModeScan) => void
+    onSudut: () => void
+    onLokal: () => void
+    onCobaLagi: () => void
+}) {
+    const h = props.halaman
+    return (
+        <div className="absolute inset-0 z-10 flex flex-col bg-black/95" role="dialog" aria-label={`Pratinjau halaman ${props.nomor}`}>
+            <div className="flex items-center gap-2 px-3 py-3" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
+                <div className="flex-1">
+                    <p className="font-bold">Halaman {props.nomor}</p>
+                    <p className="text-xs text-white/70">{keteranganHalaman(h)} · {LABEL_MODE[h.mode]}</p>
+                </div>
+                <button type="button" onClick={props.onTutup} aria-label="Tutup pratinjau" className="grid h-11 w-11 place-items-center rounded-full bg-white/15">
+                    <X className="h-5 w-5" aria-hidden />
+                </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto px-3">
+                <img src={h.hasilUrl ?? h.sumberUrl} alt={`Hasil scan halaman ${props.nomor}`} className="mx-auto max-h-full rounded-lg bg-white object-contain" />
+                {h.pesanGalat ? <p className="mt-2 text-center text-sm text-red-300">{h.pesanGalat}</p> : null}
+            </div>
+            <div className="flex flex-wrap justify-center gap-1.5 px-3 py-3" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
+                {MODES.map((m) => (
+                    <TombolKecil key={m} label={LABEL_MODE[m]} onClick={() => props.onMode(m)}>
+                        {h.mode === m ? <Check className="h-4 w-4" aria-hidden /> : null}
+                    </TombolKecil>
+                ))}
+                <TombolKecil label="Putar 90°" onClick={props.onPutar}>
+                    <RotateCw className="h-4 w-4" aria-hidden />
+                </TombolKecil>
+                {h.hasil ? (
+                    <TombolKecil label="Unduh JPG" onClick={props.onUnduh}>
+                        <Download className="h-4 w-4" aria-hidden />
+                    </TombolKecil>
+                ) : null}
+                {h.status === 'perlu-sudut' || h.status === 'gagal' ? (
+                    <>
+                        <TombolKecil label="Atur sudut" onClick={props.onSudut}>
+                            <Check className="h-4 w-4" aria-hidden />
+                        </TombolKecil>
+                        <TombolKecil label="Coba server lagi" onClick={props.onCobaLagi}>
+                            <RefreshCw className="h-4 w-4" aria-hidden />
+                        </TombolKecil>
+                        {h.tawarkanLokal ? (
+                            <TombolKecil label="Pakai hasil lokal" onClick={props.onLokal}>
+                                <Check className="h-4 w-4" aria-hidden />
+                            </TombolKecil>
+                        ) : null}
+                    </>
+                ) : null}
+                {h.status === 'selesai' && h.sumberHasil === 'lokal' ? (
+                    <TombolKecil label="Coba server lagi" onClick={props.onCobaLagi}>
+                        <RefreshCw className="h-4 w-4" aria-hidden />
+                    </TombolKecil>
+                ) : null}
+            </div>
+        </div>
+    )
+}
+
+/** Koreksi 4 sudut seret di atas foto jepretan. */
+function KoreksiSudut(props: {
+    halaman: Halaman
+    onTutup: () => void
+    onPakaiSudut: (sudut: EmpatSudut) => void
+    onPakaiLokal: (sudut: EmpatSudut) => void
+}) {
+    const [sudut, setSudut] = useState<EmpatSudut>(
+        () => props.halaman.sudutAwal ?? props.halaman.cornersKirim ?? sudutInset(),
+    )
+    const wadahRef = useRef<HTMLDivElement | null>(null)
+    const seretRef = useRef<number | null>(null)
+
+    const posisiDariPointer = (e: React.PointerEvent) => {
+        const rect = wadahRef.current?.getBoundingClientRect()
+        if (!rect) return null
+        return {
+            x: Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)),
+            y: Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height)),
+        }
+    }
+
+    return (
+        <div className="absolute inset-0 z-20 flex flex-col bg-black/95" role="dialog" aria-label="Atur empat sudut kertas">
+            <div className="px-3 py-3" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
+                <p className="font-bold">Atur empat sudut kertas</p>
+                <p className="text-xs text-white/70">Seret titik ke sudut kertas, lalu pakai sudut ini.</p>
+            </div>
+            <div className="flex min-h-0 flex-1 items-center justify-center px-3">
+                <div
+                    ref={wadahRef}
+                    className="relative max-h-full touch-none select-none"
+                    onPointerMove={(e) => {
+                        if (seretRef.current === null) return
+                        const pos = posisiDariPointer(e)
+                        if (!pos) return
+                        const indeks = seretRef.current
+                        setSudut((lama) => {
+                            const salinan = [...lama] as EmpatSudut
+                            salinan[indeks] = pos
+                            return salinan
+                        })
+                    }}
+                    onPointerUp={() => {
+                        seretRef.current = null
+                    }}
+                    onPointerCancel={() => {
+                        seretRef.current = null
+                    }}
+                >
+                    <img src={props.halaman.sumberUrl} alt="Foto jepretan untuk koreksi sudut" className="max-h-[62dvh] w-auto rounded-lg" draggable={false} />
+                    <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+                        <polygon
+                            points={sudut.map((t) => `${t.x * 100},${t.y * 100}`).join(' ')}
+                            fill="rgba(52,211,153,0.18)"
+                            stroke="#34d399"
+                            strokeWidth={0.7}
+                            strokeLinejoin="round"
+                        />
+                    </svg>
+                    {sudut.map((t, i) => (
+                        <button
+                            key={i}
+                            type="button"
+                            aria-label={`Sudut ${i + 1}`}
+                            className="absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 touch-none place-items-center rounded-full"
+                            style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%` }}
+                            onPointerDown={(e) => {
+                                seretRef.current = i
+                                e.currentTarget.setPointerCapture(e.pointerId)
+                            }}
+                        >
+                            <span className="h-6 w-6 rounded-full border-[3px] border-emerald-300 bg-black/50" aria-hidden />
+                        </button>
+                    ))}
+                </div>
+            </div>
+            <div
+                className="flex flex-wrap justify-center gap-2 px-3 py-3"
+                style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
+            >
+                <button type="button" onClick={props.onTutup} className="min-h-12 rounded-full bg-white/15 px-4 text-sm font-semibold">
+                    Batal
+                </button>
+                <button
+                    type="button"
+                    onClick={() => props.onPakaiLokal(urutkanSudut(sudut))}
+                    className="min-h-12 rounded-full bg-white/15 px-4 text-sm font-semibold"
+                >
+                    Pakai hasil lokal
+                </button>
+                <button
+                    type="button"
+                    onClick={() => props.onPakaiSudut(urutkanSudut(sudut))}
+                    className="min-h-12 rounded-full bg-emerald-400 px-5 text-sm font-bold text-black"
+                >
+                    Pakai sudut ini
+                </button>
+            </div>
+        </div>
+    )
+}

@@ -49,6 +49,7 @@ import { Route as PlusKeuanganRouteImport } from './routes/plus_.keuangan'
 import { Route as PlusChecklistRouteImport } from './routes/plus_.checklist'
 import { Route as PlusButuhTindakanRouteImport } from './routes/plus_.butuh-tindakan'
 import { Route as PlusBukuKontrakRouteImport } from './routes/plus_.buku-kontrak'
+import { Route as MScanRouteImport } from './routes/m/scan'
 import { Route as MProgresRouteImport } from './routes/m/progres'
 import { Route as MProfilRouteImport } from './routes/m/profil'
 import { Route as MNotifikasiRouteImport } from './routes/m/notifikasi'
@@ -389,6 +390,11 @@ const PlusBukuKontrakRoute = PlusBukuKontrakRouteImport.update({
   id: '/plus_/buku-kontrak',
   path: '/plus/buku-kontrak',
   getParentRoute: () => rootRouteImport,
+} as any)
+const MScanRoute = MScanRouteImport.update({
+  id: '/scan',
+  path: '/scan',
+  getParentRoute: () => MRouteRoute,
 } as any)
 const MProgresRoute = MProgresRouteImport.update({
   id: '/progres',
@@ -1241,6 +1247,7 @@ export interface FileRoutesByFullPath {
   '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
+  '/m/scan': typeof MScanRoute
   '/plus/buku-kontrak': typeof PlusBukuKontrakRoute
   '/plus/butuh-tindakan': typeof PlusButuhTindakanRoute
   '/plus/checklist': typeof PlusChecklistRoute
@@ -1420,6 +1427,7 @@ export interface FileRoutesByTo {
   '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
+  '/m/scan': typeof MScanRoute
   '/plus/buku-kontrak': typeof PlusBukuKontrakRoute
   '/plus/butuh-tindakan': typeof PlusButuhTindakanRoute
   '/plus/checklist': typeof PlusChecklistRoute
@@ -1604,6 +1612,7 @@ export interface FileRoutesById {
   '/m/notifikasi': typeof MNotifikasiRoute
   '/m/profil': typeof MProfilRoute
   '/m/progres': typeof MProgresRoute
+  '/m/scan': typeof MScanRoute
   '/plus_/buku-kontrak': typeof PlusBukuKontrakRoute
   '/plus_/butuh-tindakan': typeof PlusButuhTindakanRoute
   '/plus_/checklist': typeof PlusChecklistRoute
@@ -1788,6 +1797,7 @@ export interface FileRouteTypes {
     | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
+    | '/m/scan'
     | '/plus/buku-kontrak'
     | '/plus/butuh-tindakan'
     | '/plus/checklist'
@@ -1967,6 +1977,7 @@ export interface FileRouteTypes {
     | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
+    | '/m/scan'
     | '/plus/buku-kontrak'
     | '/plus/butuh-tindakan'
     | '/plus/checklist'
@@ -2150,6 +2161,7 @@ export interface FileRouteTypes {
     | '/m/notifikasi'
     | '/m/profil'
     | '/m/progres'
+    | '/m/scan'
     | '/plus_/buku-kontrak'
     | '/plus_/butuh-tindakan'
     | '/plus_/checklist'
@@ -2615,6 +2627,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/plus/buku-kontrak'
       preLoaderRoute: typeof PlusBukuKontrakRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/m/scan': {
+      id: '/m/scan'
+      path: '/scan'
+      fullPath: '/m/scan'
+      preLoaderRoute: typeof MScanRouteImport
+      parentRoute: typeof MRouteRoute
     }
     '/m/progres': {
       id: '/m/progres'
@@ -3612,6 +3631,7 @@ interface MRouteRouteChildren {
   MNotifikasiRoute: typeof MNotifikasiRoute
   MProfilRoute: typeof MProfilRoute
   MProgresRoute: typeof MProgresRoute
+  MScanRoute: typeof MScanRoute
   MIndexRoute: typeof MIndexRoute
   MProyekIdRoute: typeof MProyekIdRoute
   MProyekIndexRoute: typeof MProyekIndexRoute
@@ -3624,6 +3644,7 @@ const MRouteRouteChildren: MRouteRouteChildren = {
   MNotifikasiRoute: MNotifikasiRoute,
   MProfilRoute: MProfilRoute,
   MProgresRoute: MProgresRoute,
+  MScanRoute: MScanRoute,
   MIndexRoute: MIndexRoute,
   MProyekIdRoute: MProyekIdRoute,
   MProyekIndexRoute: MProyekIndexRoute,

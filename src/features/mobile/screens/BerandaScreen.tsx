@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ArrowDown, CheckCircle2, ChevronRight, Search } from 'lucide-react'
+import { ArrowDown, CheckCircle2, ChevronRight, ScanLine, Search } from 'lucide-react'
 import { getDashboardStats } from '@/features/dashboard/api/dashboard'
 import { formatCurrency, formatNumber } from '@/features/dashboard/lib/format'
 import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
@@ -60,6 +60,20 @@ export function BerandaScreen() {
             >
                 <Search className="h-5 w-5 shrink-0" aria-hidden />
                 <span className="text-sm">Cari paket, desa, unit…</span>
+            </Link>
+
+            <Link
+                to={'/m/scan' as never}
+                className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-3 transition-colors hover:border-primary"
+            >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+                    <ScanLine className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold">Scan dokumen</span>
+                    <span className="block text-xs text-muted-foreground">Jepret berlanjut, hasil bersih jadi PDF</span>
+                </span>
+                <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
 
             <section aria-label="Ringkasan paket" className="grid grid-cols-2 gap-3">

@@ -126,15 +126,17 @@ export function MobileShell({ children }: { children: ReactNode }) {
     const [menuBuka, setMenuBuka] = useState(false)
     const path = useLocation({ select: (l) => l.pathname })
     // Pencarian punya header kontekstual sendiri (seperti desain Stitch).
-    const layarKontekstual = path.startsWith('/m/cari') || path.startsWith('/m/notifikasi') || /^\/m\/proyek\/[^/]+/.test(path)
+    // Scan dokumen layar penuh: tanpa header, navigasi bawah, dan padding.
+    const layarPenuh = path.startsWith('/m/scan')
+    const layarKontekstual = layarPenuh || path.startsWith('/m/cari') || path.startsWith('/m/notifikasi') || /^\/m\/proyek\/[^/]+/.test(path)
     const pakaiHeaderGlobal = !layarKontekstual
-    const pakaiNav = !path.startsWith('/m/notifikasi')
+    const pakaiNav = !layarPenuh && !path.startsWith('/m/notifikasi')
     return (
         <div className="m-theme flex min-h-dvh flex-col">
             <ShellNative />
             {pakaiHeaderGlobal ? <Header onBuka={() => setMenuBuka(true)} /> : null}
             <MobileMenu open={menuBuka} onOpenChange={setMenuBuka} />
-            <StatusKoneksiAntrean />
+            {layarPenuh ? null : <StatusKoneksiAntrean />}
             <div
                 className={pakaiNav ? 'flex-1' : 'flex-1 pb-6'}
                 style={pakaiNav ? { paddingBottom: 'calc(7rem + env(safe-area-inset-bottom))' } : undefined}
