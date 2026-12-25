@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>arumanis — tidak ada koneksi</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f8fafc; color: #0f172a; padding: 24px; box-sizing: border-box;
+  }
+  main { max-width: 22rem; text-align: center; }
+  h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+  p { margin: 0 0 1.25rem; line-height: 1.5; color: #475569; }
+  button {
+    font: inherit; font-weight: 700; border: 0; border-radius: 999px;
+    padding: 0.75rem 1.75rem; background: #af2800; color: #fff; cursor: pointer;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0f1419; color: #f1f5f9; }
+    p { color: #94a3b8; }
+    button { background: #ff7854; color: #2b0600; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tidak ada koneksi</h1>
+  <p>Server arumanis tidak bisa dijangkau. Periksa koneksi internet Anda, lalu coba lagi. Foto yang sudah masuk antrean upload tetap tersimpan di HP dan terkirim otomatis saat online.</p>
+  <button type="button" id="coba-lagi">Coba lagi</button>
+</main>
+<script>
+  var tujuan = 'https://arumanis.cianjur.space/m';
+  document.getElementById('coba-lagi').addEventListener('click', function () {
+    window.location.replace(tujuan);
+  });
+  window.addEventListener('online', function () {
+    window.location.replace(tujuan);
+  });
+</script>
+</body>
+</html>

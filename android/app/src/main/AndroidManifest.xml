@@ -38,4 +38,13 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Kamera native untuk foto pekerjaan dan posting Lapangan. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- GPS native untuk koordinat foto pekerjaan dan posting Lapangan. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Aplikasi tetap bisa dipasang di perangkat tanpa kamera/GPS. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 </manifest>
