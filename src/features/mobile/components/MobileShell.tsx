@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
-import { Bell, Camera, Coffee, Briefcase, Home, Menu, UserRound, type LucideIcon } from 'lucide-react'
+import { Bell, Coffee, Briefcase, Home, Menu, UserRound, type LucideIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { getNotifications } from '@/features/notifications/api/notifications'
 import { useAuthStore } from '@/stores/auth-stores'
@@ -13,7 +13,7 @@ import { ShellNative } from './ShellNative'
  * sm (tablet kecil) agar tidak terkunci sempit. Dipakai header, nav
  * bawah, dan semua layar termasuk lounge. Padding bawah halaman
  * satu sumber di MobileShell; layar tidak menambah pb besar sendiri
- * (kecuali ruang tombol melayang, lihat ProyekDetail/Lapangan).
+ * (kecuali ruang tombol melayang, lihat ProyekDetail).
  */
 export const MOBILE_CONTAINER_CLASS = 'mx-auto w-full max-w-md sm:max-w-xl'
 
@@ -35,7 +35,6 @@ const TABS: Tab[] = [
     { to: '/m', label: 'Beranda', icon: Home, aktifJika: (p) => p === '/m' || p === '/m/' },
     { to: '/m/proyek', label: 'Pekerjaan', icon: Briefcase, aktifJika: (p) => p.startsWith('/m/proyek') || p.startsWith('/m/cari') },
     { to: '/m/lounge', label: 'Lounge', icon: Coffee, aktifJika: (p) => p.startsWith('/m/lounge') },
-    { to: '/m/lapangan', label: 'Lapangan', icon: Camera, aktifJika: (p) => p.startsWith('/m/lapangan') },
     { to: '/m/profil', label: 'Profil', icon: UserRound, aktifJika: (p) => p.startsWith('/m/profil') },
 ]
 

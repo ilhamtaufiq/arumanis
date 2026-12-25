@@ -8,9 +8,9 @@ import {
     type ItemAntreanBaru,
 } from '../lib/antrean-upload'
 
-function itemBaru(label = 'Posting Lapangan — Paket A'): ItemAntreanBaru {
+function itemBaru(label = 'Foto Pekerjaan — Paket A'): ItemAntreanBaru {
     return {
-        jenis: 'lapangan',
+        jenis: 'foto-pekerjaan',
         label,
         berkas: new Blob(['isi-foto'], { type: 'image/jpeg' }),
         namaBerkas: 'foto.jpg',

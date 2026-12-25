@@ -1,10 +1,9 @@
 import { ApiError } from '@/lib/api-client.types'
 import { createFoto } from '@/features/foto/api'
-import { createPostLapangan } from '../api/lapangan-post'
 
 /**
- * Antrean upload persisten untuk layar /m (posting Lapangan dan foto
- * pekerjaan). Item disimpan di IndexedDB beserta berkas siap kirim
+ * Antrean upload persisten untuk layar /m (foto pekerjaan). Item
+ * disimpan di IndexedDB beserta berkas siap kirim
  * (sudah terkompres bila pengguna memilih kompres) dan metadata
  * koordinatnya, jadi antrean selamat dari tutup aplikasi / muat ulang.
  *
@@ -19,7 +18,7 @@ import { createPostLapangan } from '../api/lapangan-post'
  *   tombol Kirim ulang atau Hapus.
  */
 
-export type JenisAntrean = 'lapangan' | 'foto-pekerjaan'
+export type JenisAntrean = 'foto-pekerjaan'
 export type StatusAntrean = 'menunggu' | 'mengirim' | 'gagal'
 
 export interface ItemAntrean {
@@ -253,11 +252,13 @@ export async function kirimItemAntrean(item: ItemAntrean): Promise<void> {
         fd.append(kunci, nilai)
     }
     fd.append('file', new File([item.berkas], item.namaBerkas, { type: item.tipeBerkas }))
-    if (item.jenis === 'lapangan') {
-        await createPostLapangan(fd)
-    } else {
-        await createFoto(fd)
+    // Item antrean lama dari fitur yang sudah dihapus tidak boleh
+    // terkirim ke endpoint foto; gagalkan dengan pesan jelas agar
+    // pengguna menghapusnya dari antrean.
+    if (item.jenis !== 'foto-pekerjaan') {
+        throw new Error('Item antrean ini berasal dari fitur yang sudah dihapus. Hapus item ini dari antrean.')
     }
+    await createFoto(fd)
 }
 
 /**
