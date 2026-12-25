@@ -33,7 +33,7 @@ import {
     type PeringatanBerkas,
 } from '../lib/server-preview'
 import { BerkasPdfPicker } from './BerkasPdfPicker'
-import { PekerjaanPicker, type PekerjaanTerpilih } from './PekerjaanPicker'
+import { KontrakPicker, type KontrakTerpilih } from './KontrakPicker'
 import { PreviewGabunganDialog } from './PreviewGabunganDialog'
 import { PreviewSusunOtomatis } from './PreviewSusunOtomatis'
 
@@ -51,7 +51,7 @@ export default function BukuKontrakPage() {
     const [dipilih, setDipilih] = useState<Pilihan | null>(null)
     const [pratinjau, setPratinjau] = useState<string | null>(null)
     const [pratinjauMemuat, setPratinjauMemuat] = useState(false)
-    const [pekerjaan, setPekerjaan] = useState<PekerjaanTerpilih | null>(null)
+    const [kontrak, setKontrak] = useState<KontrakTerpilih | null>(null)
     const [membaca, setMembaca] = useState(false)
     const [menyimpan, setMenyimpan] = useState(false)
     const [pickerOpen, setPickerOpen] = useState(false)
@@ -153,7 +153,7 @@ export default function BukuKontrakPage() {
 
     /**
      * Tambahkan file ke daftar sumber. Setiap file diubah dulu ke PDF: PDF dipakai apa adanya,
-     * gambar, spreadsheet, dan dokumen ikut dikonversi. Dipakai untuk upload dan berkas pekerjaan.
+     * gambar, spreadsheet, dan dokumen ikut dikonversi. Dipakai untuk upload dan berkas kontrak.
      */
     const tambahFile = async (daftar: File[]) => {
         setMembaca(true)
@@ -187,7 +187,7 @@ export default function BukuKontrakPage() {
         if (inputRef.current) inputRef.current.value = ''
     }
 
-    /** Unduh berkas dari berkas pekerjaan ke memori, lalu tambahkan seperti upload biasa. */
+    /** Unduh berkas dari berkas kontrak ke memori, lalu tambahkan seperti upload biasa. */
     const ambilDariBerkas = async (pilih: Berkas[]) => {
         setMembaca(true)
         const files: File[] = []
@@ -208,9 +208,9 @@ export default function BukuKontrakPage() {
         await tambahFile(files)
     }
 
-    /** Ganti pekerjaan: sumber otomatis pekerjaan lama dibuang, manual tetap. */
-    const handlePekerjaanChange = (baru: PekerjaanTerpilih) => {
-        if (pekerjaan && pekerjaan.id !== baru.id && sumberOtomatisIds.current.size > 0) {
+    /** Ganti kontrak: sumber otomatis kontrak lama dibuang, manual tetap. */
+    const handleKontrakChange = (baru: KontrakTerpilih) => {
+        if (kontrak && kontrak.id !== baru.id && sumberOtomatisIds.current.size > 0) {
             const otomatis = sumberOtomatisIds.current
             setSumber((s) => s.filter((x) => !otomatis.has(x.id)))
             setDikecualikan((d) => new Set([...d].filter((k) => !otomatis.has(k.split(':')[0]))))
@@ -218,7 +218,7 @@ export default function BukuKontrakPage() {
             sumberOtomatisIds.current = new Set()
         }
         setKategoriTidakAda([])
-        setPekerjaan(baru)
+        setKontrak(baru)
     }
 
     /**
@@ -321,7 +321,7 @@ export default function BukuKontrakPage() {
 
     /** Gabungkan berkas tercentang di server dan tampilkan preview-nya. */
     const buatPreviewServer = async (pilih: Berkas[]) => {
-        if (!pekerjaan || pilih.length === 0) return
+        if (!kontrak || pilih.length === 0) return
         if (adaSumberManual) {
             toast.error(serverNonaktifAlasan ?? 'Preview server tidak bisa dipakai.')
             return
@@ -329,7 +329,7 @@ export default function BukuKontrakPage() {
         setMembuatPreviewServer(true)
         try {
             const preview = await buatPreviewServerApi(
-                pekerjaan.id,
+                kontrak.id,
                 pilih.map((b) => b.id),
             )
             const blob = await ambilPdfPreviewServer(preview.token)
@@ -355,7 +355,7 @@ export default function BukuKontrakPage() {
 
     /** Buat buku kontrak di server dan langsung simpan, tanpa preview. */
     const buatSimpanLangsung = async (pilih: Berkas[]) => {
-        if (!pekerjaan || pilih.length === 0) return
+        if (!kontrak || pilih.length === 0) return
         if (adaSumberManual) {
             toast.error(serverNonaktifAlasan ?? 'Jalur server tidak bisa dipakai.')
             return
@@ -363,16 +363,16 @@ export default function BukuKontrakPage() {
         setMembuatSimpanLangsung(true)
         try {
             const hasil = await buatSimpanLangsungServer(
-                pekerjaan.id,
+                kontrak.id,
                 pilih.map((b) => b.id),
-                `Buku Kontrak - ${pekerjaan.nama}.pdf`,
+                kontrak.namaFile,
             )
             await queryClient.invalidateQueries({ queryKey: ['berkas'] })
             await queryClient.invalidateQueries({
                 queryKey: ['buku-kontrak', 'susun-otomatis'],
             })
             toast.success(
-                `Buku kontrak (${hasil.halaman} halaman, ${formatUkuran(hasil.ukuran)}) disimpan di berkas pekerjaan.${
+                `Buku kontrak (${hasil.halaman} halaman, ${formatUkuran(hasil.ukuran)}) disimpan shared untuk kontrak ini.${
                     kategoriTidakAda.length > 0
                         ? ` Belum ada: ${kategoriTidakAda.join(', ')}.`
                         : ''
@@ -398,13 +398,13 @@ export default function BukuKontrakPage() {
         }
     }
 
-    /** Simpan preview server apa adanya jadi berkas pekerjaan. */
+    /** Simpan preview server apa adanya jadi berkas shared kontrak. */
     const simpanDariPreviewServer = async () => {
-        if (!pekerjaan || !previewGabungan?.token) return
+        if (!kontrak || !previewGabungan?.token) return
         const { token, halaman, warnings } = previewGabungan
         setMenyimpan(true)
         try {
-            await simpanPreviewServer(token, `Buku Kontrak - ${pekerjaan.nama}.pdf`)
+            await simpanPreviewServer(token, kontrak.namaFile)
             await queryClient.invalidateQueries({ queryKey: ['berkas'] })
             await queryClient.invalidateQueries({
                 queryKey: ['buku-kontrak', 'susun-otomatis'],
@@ -421,7 +421,7 @@ export default function BukuKontrakPage() {
                 .filter(Boolean)
                 .join(' ')
             toast.success(
-                `Buku kontrak (${halaman} halaman) disimpan di berkas pekerjaan.${catatan ? ` ${catatan}` : ''}`,
+                `Buku kontrak (${halaman} halaman) disimpan shared untuk kontrak ini.${catatan ? ` ${catatan}` : ''}`,
             )
         } catch (error) {
             toast.error(getApiErrorMessage(error, 'Gagal menyimpan buku kontrak'))
@@ -431,8 +431,8 @@ export default function BukuKontrakPage() {
     }
 
     const handleSimpan = async () => {
-        if (!pekerjaan) {
-            toast.error('Pilih pekerjaan tujuan dulu.')
+        if (!kontrak) {
+            toast.error('Pilih kontrak dulu.')
             return
         }
         const { pilihan, total } = pilihanTerpilih()
@@ -444,16 +444,16 @@ export default function BukuKontrakPage() {
         setMenyimpan(true)
         try {
             const bytes = await gabungkanPdf(sumber, pilihan)
-            const file = new File([new Blob([bytes], { type: 'application/pdf' })], `Buku Kontrak - ${pekerjaan.nama}.pdf`, {
+            const file = new File([new Blob([bytes], { type: 'application/pdf' })], kontrak.namaFile, {
                 type: 'application/pdf',
             })
             // Endpoint khusus buku kontrak: tanpa batas ukuran upload.
-            await simpanBukuKontrak(pekerjaan.id, file)
+            await simpanBukuKontrak(kontrak.id, file)
             await queryClient.invalidateQueries({ queryKey: ['berkas'] })
             toast.success(
                 kategoriTidakAda.length > 0
-                    ? `Buku kontrak (${total} halaman) disimpan di berkas pekerjaan. Belum ada: ${kategoriTidakAda.join(', ')}.`
-                    : `Buku kontrak (${total} halaman) disimpan di berkas pekerjaan.`,
+                    ? `Buku kontrak (${total} halaman) disimpan shared untuk kontrak ini. Belum ada: ${kategoriTidakAda.join(', ')}.`
+                    : `Buku kontrak (${total} halaman) disimpan shared untuk kontrak ini.`,
             )
         } catch (error) {
             toast.error(getApiErrorMessage(error, 'Gagal menyimpan buku kontrak'))
@@ -474,22 +474,22 @@ export default function BukuKontrakPage() {
                         Buku Kontrak
                     </h1>
                     <p className="text-muted-foreground text-sm md:text-base">
-                        Pilih pekerjaan, berkasnya dicari otomatis sesuai urutan buku kontrak untuk di-preview, lalu
-                        digabung jadi satu PDF dan disimpan sebagai berkas pekerjaan. Upload dan pilih berkas manual
-                        tetap bisa.
+                        Pilih kontrak, berkas kontrak dan semua pekerjaan anggotanya dicari otomatis sesuai urutan
+                        buku kontrak untuk di-preview, lalu digabung jadi satu PDF dan disimpan shared satu file
+                        untuk kontrak itu. Upload dan pilih berkas manual tetap bisa.
                     </p>
                 </div>
 
                 <div className="space-y-2">
-                    <p className="text-sm font-medium">Pekerjaan tujuan</p>
-                    <PekerjaanPicker value={pekerjaan} onChange={handlePekerjaanChange} />
+                    <p className="text-sm font-medium">Kontrak</p>
+                    <KontrakPicker value={kontrak} onChange={handleKontrakChange} />
                 </div>
 
-                {pekerjaan ? (
+                {kontrak ? (
                     <PreviewSusunOtomatis
-                        key={`${pekerjaan.id}-${pekerjaan.konsolidasi?.kontrakId ?? 0}`}
-                        pekerjaanId={pekerjaan.id}
-                        konsolidasi={pekerjaan.konsolidasi ?? null}
+                        key={kontrak.id}
+                        kontrakId={kontrak.id}
+                        anggota={kontrak.anggota}
                         memuatPreview={membaca}
                         onMuat={(pilih) => void muatOtomatis(pilih)}
                         onPreviewServer={(pilih) => void buatPreviewServer(pilih)}
@@ -511,11 +511,11 @@ export default function BukuKontrakPage() {
                         variant="outline"
                         className="gap-2"
                         onClick={() => setPickerOpen(true)}
-                        disabled={membaca || pekerjaan === null}
-                        title={pekerjaan === null ? 'Pilih pekerjaan tujuan dulu' : undefined}
+                        disabled={membaca || kontrak === null}
+                        title={kontrak === null ? 'Pilih kontrak dulu' : undefined}
                     >
                         <FolderOpen className="h-4 w-4" />
-                        Pilih dari berkas pekerjaan
+                        Pilih dari berkas kontrak
                     </Button>
                     <input
                         ref={inputRef}
@@ -533,7 +533,7 @@ export default function BukuKontrakPage() {
                 {sumber.length === 0 ? (
                     <p className="rounded-lg border border-dashed p-10 text-center text-muted-foreground">
                         Belum ada berkas di preview. Muat dari preview susunan di atas, upload file, atau pilih dari
-                        berkas pekerjaan untuk mulai.
+                        berkas kontrak untuk mulai.
                     </p>
                 ) : (
                     <div className="flex h-[75vh] min-h-[480px] flex-col overflow-hidden rounded-lg border md:flex-row">
@@ -670,7 +670,7 @@ export default function BukuKontrakPage() {
             <BerkasPdfPicker
                 open={pickerOpen}
                 onOpenChange={setPickerOpen}
-                pekerjaanId={pekerjaan?.id ?? null}
+                kontrakId={kontrak?.id ?? null}
                 onPilih={(pilih) => void ambilDariBerkas(pilih)}
             />
 

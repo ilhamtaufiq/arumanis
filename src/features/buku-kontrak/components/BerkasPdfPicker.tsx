@@ -17,32 +17,36 @@ import { didukung, didukungMime, namaUntukKonversi } from '../lib/convert-to-pdf
 type Props = {
     open: boolean
     onOpenChange: (open: boolean) => void
-    pekerjaanId: number | null
+    kontrakId: number | null
     onPilih: (berkas: Berkas[]) => void
 }
 
 const namaBerkas = (b: Berkas) => b.original_name || b.file_name || `berkas_${b.id}`
 
-/** Pilih satu atau lebih berkas PDF dari pekerjaan yang dipilih, untuk dimasukkan ke buku kontrak. */
-export function BerkasPdfPicker({ open, onOpenChange, pekerjaanId, onPilih }: Props) {
+/** Pilih satu atau lebih berkas dari kontrak terpilih (shared + semua anggota), untuk dimasukkan ke buku kontrak. */
+export function BerkasPdfPicker({ open, onOpenChange, kontrakId, onPilih }: Props) {
     const [terpilih, setTerpilih] = useState<Set<number>>(new Set())
 
     const { data: berkasList = [], isLoading, isError } = useQuery({
-        queryKey: ['buku-kontrak', 'berkas', pekerjaanId],
+        queryKey: ['buku-kontrak', 'berkas', `kontrak-${kontrakId}`],
         queryFn: async () => {
-            // Ambil semua halaman berkas pekerjaan, bukan hanya halaman pertama.
+            // Ambil semua halaman berkas kontrak, bukan hanya halaman pertama.
             const semua: Berkas[] = []
             let page = 1
             let lastPage = 1
             do {
-                const res = await getBerkasList({ pekerjaan_id: pekerjaanId ?? undefined, page })
+                const res = await getBerkasList({
+                    kontrak_id: kontrakId ?? undefined,
+                    page,
+                    per_page: 100,
+                })
                 semua.push(...res.data)
                 lastPage = res.meta?.last_page ?? page
                 page += 1
             } while (page <= lastPage)
             return semua
         },
-        enabled: open && pekerjaanId !== null,
+        enabled: open && kontrakId !== null,
     })
 
     // Semua format yang bisa diubah ke PDF: PDF, gambar, spreadsheet, dan dokumen.
@@ -71,23 +75,23 @@ export function BerkasPdfPicker({ open, onOpenChange, pekerjaanId, onPilih }: Pr
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-[560px]">
                 <DialogHeader>
-                    <DialogTitle>Ambil PDF dari berkas pekerjaan</DialogTitle>
+                    <DialogTitle>Ambil berkas dari kontrak</DialogTitle>
                     <DialogDescription>
                         PDF, gambar, Excel, dan dokumen ditampilkan. Format selain PDF akan diubah otomatis.
                     </DialogDescription>
                 </DialogHeader>
 
                 <div className="min-h-0 flex-1 space-y-2 overflow-y-auto py-2">
-                    {pekerjaanId === null ? (
-                        <p className="text-sm text-muted-foreground">Pilih pekerjaan tujuan dulu.</p>
+                    {kontrakId === null ? (
+                        <p className="text-sm text-muted-foreground">Pilih kontrak dulu.</p>
                     ) : isLoading ? (
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <Loader2 className="h-4 w-4 animate-spin" /> Memuat berkas...
                         </div>
                     ) : isError ? (
-                        <p className="text-sm text-destructive">Gagal memuat berkas pekerjaan.</p>
+                        <p className="text-sm text-destructive">Gagal memuat berkas kontrak.</p>
                     ) : pdf.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">Pekerjaan ini belum punya berkas PDF.</p>
+                        <p className="text-sm text-muted-foreground">Kontrak ini belum punya berkas yang bisa dipakai.</p>
                     ) : (
                         pdf.map((b) => (
                             <label key={b.id} className="flex cursor-pointer items-start gap-3 rounded-md border p-3">
