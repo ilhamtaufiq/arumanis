@@ -1,8 +1,9 @@
 /**
- * Status simpan cover kontrak ke berkas pekerjaan, dibaca dari header
- * respons `POST /kontrak/{id}/cover`:
- * - `x-cover-berkas-tersimpan: <n>` jumlah pekerjaan yang berkasnya tersimpan
- * - `x-cover-berkas-gagal: 1` bila simpan gagal atau hanya sebagian
+ * Status simpan cover kontrak sebagai satu file bersama terikat kontrak,
+ * dibaca dari header respons `POST /kontrak/{id}/cover`:
+ * - `x-cover-berkas-tersimpan: <n>` jumlah pekerjaan anggota yang kini
+ *   ter-cover file bersama itu (tampil di berkas tiap anggota)
+ * - `x-cover-berkas-gagal: 1` bila simpan gagal
  *
  * Backend lama (belum deploy) tidak mengirim header ini; `tersimpan`
  * menjadi `null` supaya frontend tidak mengklaim jumlah yang tidak diketahui.
@@ -36,12 +37,12 @@ export function pesanCoverKontrak(status: CoverSimpanStatus, totalPekerjaan: num
     if (status.gagal || status.tersimpan < totalPekerjaan) {
         return {
             jenis: 'peringatan',
-            pesan: `Cover kontrak dibuat dan diunduh, tetapi hanya tersimpan di berkas ${status.tersimpan} dari ${totalPekerjaan} pekerjaan`,
+            pesan: `Cover kontrak dibuat dan diunduh, tetapi hanya tampil di berkas ${status.tersimpan} dari ${totalPekerjaan} pekerjaan`,
         }
     }
     return {
         jenis: 'sukses',
-        pesan: `Cover kontrak dibuat dan disimpan di berkas ${status.tersimpan} pekerjaan (menimpa cover sebelumnya)`,
+        pesan: `Cover kontrak dibuat sebagai satu file bersama dan tampil di berkas ${status.tersimpan} pekerjaan (menimpa cover sebelumnya)`,
     }
 }
 
@@ -60,9 +61,9 @@ export interface CoverSemuaRingkasan {
 
 /** Pesan toast sesudah generate cover semua kontrak, sesuai ringkasan backend. */
 export function pesanCoverSemua(r: CoverSemuaRingkasan): CoverToast {
-    const dasar = `${r.berhasil} dari ${r.total_kontrak} kontrak berhasil, cover tersimpan di berkas ${r.total_pekerjaan_tersimpan} pekerjaan`
+    const dasar = `${r.berhasil} dari ${r.total_kontrak} kontrak berhasil, cover bersama tampil di berkas ${r.total_pekerjaan_tersimpan} pekerjaan`
     const masalah: string[] = []
-    if (r.sebagian > 0) masalah.push(`${r.sebagian} tersimpan sebagian`)
+    if (r.sebagian > 0) masalah.push(`${r.sebagian} hanya sebagian`)
     if (r.gagal > 0) masalah.push(`${r.gagal} gagal`)
     if (r.dilewati_tanpa_pekerjaan > 0) {
         masalah.push(`${r.dilewati_tanpa_pekerjaan} dilewati tanpa pekerjaan`)

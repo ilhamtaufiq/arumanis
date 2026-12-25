@@ -279,8 +279,9 @@ export const previewKontrakRingkasan = async (id: number, params: KontrakRingkas
 export type KontrakCoverResult = CoverSimpanStatus & { blob: Blob };
 
 /**
- * Buat cover kontrak dan simpan sebagai berkas `Cover Kontrak` di setiap
- * pekerjaan kontrak (menimpa cover sebelumnya). Status simpan dibaca dari
+ * Buat cover kontrak dan simpan sebagai satu berkas `Cover Kontrak` bersama
+ * terikat kontrak (menimpa cover sebelumnya, tampil di berkas tiap anggota).
+ * Status simpan dibaca dari
  * header respons; `tersimpan` null bila backend belum mengirim header itu.
  */
 export const generateKontrakCover = async (id: number): Promise<KontrakCoverResult> => {
@@ -294,15 +295,15 @@ export const generateKontrakCover = async (id: number): Promise<KontrakCoverResu
     return { blob, ...status };
 };
 
-/** Buat cover kontrak dan simpan sebagai berkas `Cover Kontrak` di setiap pekerjaan kontrak. */
+/** Buat cover kontrak dan simpan sebagai satu berkas `Cover Kontrak` bersama terikat kontrak. */
 export const exportKontrakCover = async (id: number) => {
     const { blob } = await generateKontrakCover(id);
     return blob;
 };
 
 /**
- * Generate cover semua kontrak tahun anggaran tersebut dan simpan ke berkas
- * setiap pekerjaan kontrak, menimpa cover lama. Tanpa unduhan; respons
+ * Generate cover semua kontrak tahun anggaran tersebut dan simpan sebagai
+ * satu berkas bersama per kontrak, menimpa cover lama. Tanpa unduhan; respons
  * ringkasan jumlah berhasil/sebagian/gagal/dilewati beserta daftar error.
  */
 export const generateCoverSemuaKontrak = async (tahun?: string) => {
