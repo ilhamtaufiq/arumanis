@@ -1,13 +1,13 @@
 /**
  * Render halaman PDF menjadi gambar PNG untuk dikirim ke VLM
  * (jalur PDF hasil scan pada Ekstrak Dokumen terpadu).
- * Pola render sama dengan OCR tesseract di rab-analyzer/lib/ocr-pdf.ts,
+ * Pola render sama dengan OCR tesseract server di rab-analyzer/lib/ocr-pdf.ts,
  * tapi hasil akhirnya berkas gambar, bukan teks.
  */
 
 import { loadPdfJs } from '@/features/rab-analyzer/lib/load-pdfjs'
 
-/** Skala render halaman; sama dengan OCR tesseract (~180 dpi untuk A4). */
+/** Skala render halaman; sama dengan OCR tesseract server (~180 dpi untuk A4). */
 const RENDER_SCALE = 2.5
 
 export type RenderPdfHasil = {

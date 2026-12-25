@@ -123,7 +123,6 @@ Lisensi berikut tidak berupa lisensi permisif standar (MIT, Apache-2.0, BSD, ISC
 | styled-components | 6.4.3 | MIT | https://styled-components.com |
 | tailwind-merge | 2.6.1 | MIT | https://github.com/dcastil/tailwind-merge |
 | tailwindcss | 4.1.17 | MIT | https://tailwindcss.com |
-| tesseract.js | 7.0.0 | Apache-2.0 | https://github.com/naptha/tesseract.js |
 | three | 0.182.0 | MIT | https://threejs.org/ |
 | xlsx | 0.18.5 | Apache-2.0 | https://sheetjs.com/ |
 | zod | 3.25.76 | MIT | https://zod.dev |

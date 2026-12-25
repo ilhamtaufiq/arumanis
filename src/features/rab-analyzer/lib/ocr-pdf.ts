@@ -1,10 +1,12 @@
 /**
  * OCR PDF hasil scan (tanpa text layer) untuk import Hasil Nego.
- * Halaman dirender pdfjs ke canvas, lalu dibaca tesseract.js (ind+eng).
+ * Halaman dirender pdfjs ke canvas di browser, lalu PNG-nya dikirim satu
+ * batch ke OCR tesseract di server apiamis (mode dokumen, ind+eng).
  * Hanya dipanggil bila ekstraksi teks (prasasti/pdfjs) tidak menghasilkan
  * baris berarti — lihat alur fallback di parse-nego-pdf.ts.
  */
 
+import { ocrTesseract, type OcrTesseractResult } from '@/features/ocr/api'
 import { loadPdfJs } from './load-pdfjs'
 
 /** Batas halaman yang di-OCR; selebihnya dilewati dengan peringatan ke pemanggil. */
@@ -66,10 +68,26 @@ export type OcrPdfResult = {
     pagesProcessed: number
 }
 
+function canvasKePngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+            if (!blob) {
+                reject(new Error('Gagal mengubah halaman PDF menjadi gambar untuk OCR'))
+                return
+            }
+            resolve(blob)
+        }, 'image/png')
+    })
+}
+
 /**
  * OCR halaman PDF (maks OCR_MAX_PAGES halaman pertama).
- * `onStatus` dipanggil per halaman, mis. "PDF hasil scan, OCR halaman 2 dari 5…".
- * Melempar error bila PDF tidak bisa dibuka/dirender atau OCR gagal total;
+ * Halaman dirender di browser, lalu dikirim satu permintaan batch ke server;
+ * `onStatus` dipanggil per halaman saat render, lalu sekali saat OCR di
+ * server, mis. "PDF hasil scan, merender halaman 2 dari 5…" kemudian
+ * "PDF hasil scan, OCR 5 halaman di server…".
+ * Melempar error bila PDF tidak bisa dibuka/dirender atau OCR server gagal
+ * (429/503/422 diteruskan dalam pesan error, error asli di `cause`);
  * pemanggil membedakan itu dari OCR jalan tapi tidak ada item terparse.
  */
 export async function ocrPdfLines(
@@ -80,41 +98,55 @@ export async function ocrPdfLines(
     // Salin buffer: pdf.js mengambil alih (detach) data yang diberikan.
     const bytes = data instanceof Uint8Array ? data.slice() : new Uint8Array(data.slice(0))
     const tugas = pdfjsLib.getDocument({ data: bytes, useSystemFonts: true })
-    const doc = await tugas.promise
-    const pageCount = doc.numPages
-    const pagesProcessed = Math.min(pageCount, OCR_MAX_PAGES)
-
-    // Dynamic import: tesseract.js hanya diunduh saat OCR benar-benar dipakai,
-    // pola yang sama dengan src/lib/image-gps-utils.ts.
-    const { createWorker, PSM } = await import('tesseract.js')
-    const worker = await createWorker('ind+eng')
     try {
-        await worker.setParameters({ tessedit_pageseg_mode: PSM.AUTO })
-        const lines: string[] = []
+        const doc = await tugas.promise
+        const pageCount = doc.numPages
+        const pagesProcessed = Math.min(pageCount, OCR_MAX_PAGES)
+
+        const gambar: Blob[] = []
         for (let p = 1; p <= pagesProcessed; p += 1) {
-            onStatus?.(`PDF hasil scan, OCR halaman ${p} dari ${pagesProcessed}…`)
+            onStatus?.(`PDF hasil scan, merender halaman ${p} dari ${pagesProcessed}…`)
             const page = await doc.getPage(p)
-            const viewport = page.getViewport({ scale: OCR_RENDER_SCALE })
-            const canvas = document.createElement('canvas')
-            canvas.width = Math.ceil(viewport.width)
-            canvas.height = Math.ceil(viewport.height)
-            const ctx = canvas.getContext('2d')
-            if (!ctx) throw new Error('Canvas tidak tersedia untuk OCR')
-            // Latar putih: halaman scan bisa transparan di area kosong.
-            ctx.fillStyle = '#ffffff'
-            ctx.fillRect(0, 0, canvas.width, canvas.height)
-            await page.render({ canvas, canvasContext: ctx, viewport }).promise
-            const { data: hasil } = await worker.recognize(canvas)
-            lines.push(...hasil.text.split(/\r?\n/))
-            page.cleanup()
+            try {
+                const viewport = page.getViewport({ scale: OCR_RENDER_SCALE })
+                const canvas = document.createElement('canvas')
+                canvas.width = Math.ceil(viewport.width)
+                canvas.height = Math.ceil(viewport.height)
+                const ctx = canvas.getContext('2d')
+                if (!ctx) throw new Error('Canvas tidak tersedia untuk OCR')
+                // Latar putih: halaman scan bisa transparan di area kosong.
+                ctx.fillStyle = '#ffffff'
+                ctx.fillRect(0, 0, canvas.width, canvas.height)
+                await page.render({ canvas, canvasContext: ctx, viewport }).promise
+                gambar.push(await canvasKePngBlob(canvas))
+            } finally {
+                page.cleanup()
+            }
         }
+
+        if (gambar.length === 0) {
+            return { lines: [], pageCount, pagesProcessed }
+        }
+        onStatus?.(`PDF hasil scan, OCR ${pagesProcessed} halaman di server…`)
+        let hasilServer: OcrTesseractResult
+        try {
+            hasilServer = await ocrTesseract(
+                gambar,
+                'dokumen',
+                gambar.map(() => '3' as const),
+            )
+        } catch (err) {
+            const pesan = err instanceof Error && err.message ? err.message : 'server tidak menjawab'
+            throw new Error(`OCR di server gagal: ${pesan}`, { cause: err })
+        }
+        if (!Array.isArray(hasilServer?.hasil) || hasilServer.hasil.length !== gambar.length) {
+            throw new Error(
+                `Respons OCR server tidak lengkap: ${hasilServer?.hasil?.length ?? 0} hasil untuk ${gambar.length} halaman`,
+            )
+        }
+        const lines = hasilServer.hasil.flatMap((item) => (item.teks ?? '').split(/\r?\n/))
         return { lines: normalizeOcrLines(lines), pageCount, pagesProcessed }
     } finally {
-        try {
-            await worker.terminate()
-        } catch {
-            // abaikan kegagalan terminate
-        }
         await tugas.destroy().catch(() => undefined)
     }
 }

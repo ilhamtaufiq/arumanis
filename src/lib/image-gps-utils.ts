@@ -1,5 +1,5 @@
 import exifr from 'exifr'
-import type { PSM, Worker } from 'tesseract.js'
+import { ocrTesseract, type PsmOcrTesseract } from '@/features/ocr/api'
 import { correctIndonesiaCoordSigns, formatKoordinat, parseKoordinatLoose } from '@/lib/koordinat-utils'
 
 const OCR_MAX_WIDTH = 1800
@@ -359,72 +359,109 @@ export function parseCoordinatesFromText(text: string): string | null {
     return null
 }
 
-async function recognizeText(
-    worker: Worker,
-    source: OcrSource,
-    pageSegMode: PSM,
-): Promise<string> {
-    await worker.setParameters({
-        tessedit_pageseg_mode: pageSegMode,
+/**
+ * Urutan psm 13 attempt OCR watermark, sejajar daftar sumber di
+ * getGPSFromOCR: bottomRight single-block, bottomRight sparse,
+ * bottomRight threshold-invert, bottomRight threshold, bottom
+ * threshold-invert, bottom threshold, bottom single-block, bottom sparse,
+ * bottom auto, base threshold-invert, base threshold, top, berkas asli auto.
+ * 6 = single block, 11 = sparse text, 3 = auto.
+ */
+export const OCR_WATERMARK_PSMS: readonly PsmOcrTesseract[] = [
+    '6',
+    '11',
+    '6',
+    '6',
+    '6',
+    '6',
+    '6',
+    '11',
+    '3',
+    '6',
+    '6',
+    '6',
+    '3',
+]
+
+type OcrAttempt = { source: OcrSource; psm: PsmOcrTesseract }
+
+function canvasKePngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+            if (!blob) {
+                reject(new Error('Gagal mengubah crop watermark menjadi gambar untuk OCR'))
+                return
+            }
+            resolve(blob)
+        }, 'image/png')
     })
-    const { data: { text } } = await worker.recognize(source)
-    return text ?? ''
 }
 
-async function runOcrAttempts(worker: Worker, sources: Array<{ source: OcrSource; psm: PSM }>): Promise<string | null> {
-    for (const attempt of sources) {
+async function runOcrAttempts(attempts: OcrAttempt[]): Promise<string | null> {
+    const berkas: Blob[] = []
+    const psms: PsmOcrTesseract[] = []
+    for (const attempt of attempts) {
         try {
-            const text = await recognizeText(worker, attempt.source, attempt.psm)
-            const coords = parseCoordinatesFromText(text)
-            if (coords) return coords
+            berkas.push(
+                attempt.source instanceof File
+                    ? attempt.source
+                    : await canvasKePngBlob(attempt.source),
+            )
+            psms.push(attempt.psm)
         } catch (err) {
             console.warn('OCR attempt failed:', err)
         }
+    }
+    if (berkas.length === 0) return null
+
+    // Satu permintaan batch ke server; hasil urut sama dengan attempt,
+    // koordinat valid pertama yang menang seperti urutan attempt lama.
+    const { hasil } = await ocrTesseract(berkas, 'watermark', psms)
+    if (!Array.isArray(hasil)) {
+        throw new Error('Respons OCR server tidak lengkap')
+    }
+    for (const item of hasil) {
+        const coords = parseCoordinatesFromText(item?.teks ?? '')
+        if (coords) return coords
     }
     return null
 }
 
 export async function getGPSFromOCR(file: File): Promise<string | null> {
-    let worker: Worker | null = null
     try {
-        // Dynamic import: tesseract.js (~1MB+) hanya diunduh saat OCR benar-benar dipakai,
-        // tidak ikut main bundle (dipakai ChatFotoUpload/FotoForm/EmbeddedFotoForm).
-        const { createWorker, PSM } = await import('tesseract.js')
-        worker = await createWorker('eng')
         const baseCanvas = await fileToCanvas(file)
 
         const bottomCrop = cropRegion(baseCanvas, 'bottom', 0.45)
         const bottomRightCrop = cropBottomRight(baseCanvas)
         const topCrop = cropRegion(baseCanvas, 'top', 0.18)
 
-        const attempts: Array<{ source: OcrSource; psm: PSM }> = [
-            { source: bottomRightCrop, psm: PSM.SINGLE_BLOCK },
-            { source: bottomRightCrop, psm: PSM.SPARSE_TEXT },
-            { source: preprocessCanvas(bottomRightCrop, 'threshold-invert'), psm: PSM.SINGLE_BLOCK },
-            { source: preprocessCanvas(bottomRightCrop, 'threshold'), psm: PSM.SINGLE_BLOCK },
-            { source: preprocessCanvas(bottomCrop, 'threshold-invert'), psm: PSM.SINGLE_BLOCK },
-            { source: preprocessCanvas(bottomCrop, 'threshold'), psm: PSM.SINGLE_BLOCK },
-            { source: bottomCrop, psm: PSM.SINGLE_BLOCK },
-            { source: bottomCrop, psm: PSM.SPARSE_TEXT },
-            { source: bottomCrop, psm: PSM.AUTO },
-            { source: preprocessCanvas(baseCanvas, 'threshold-invert'), psm: PSM.SINGLE_BLOCK },
-            { source: preprocessCanvas(baseCanvas, 'threshold'), psm: PSM.SINGLE_BLOCK },
-            { source: topCrop, psm: PSM.SINGLE_BLOCK },
-            { source: file, psm: PSM.AUTO },
+        const sources: OcrSource[] = [
+            bottomRightCrop,
+            bottomRightCrop,
+            preprocessCanvas(bottomRightCrop, 'threshold-invert'),
+            preprocessCanvas(bottomRightCrop, 'threshold'),
+            preprocessCanvas(bottomCrop, 'threshold-invert'),
+            preprocessCanvas(bottomCrop, 'threshold'),
+            bottomCrop,
+            bottomCrop,
+            bottomCrop,
+            preprocessCanvas(baseCanvas, 'threshold-invert'),
+            preprocessCanvas(baseCanvas, 'threshold'),
+            topCrop,
+            file,
         ]
+        const attempts: OcrAttempt[] = sources.map((source, index) => ({
+            source,
+            psm: OCR_WATERMARK_PSMS[index] ?? '6',
+        }))
 
-        return await runOcrAttempts(worker, attempts)
+        return await runOcrAttempts(attempts)
     } catch (err) {
+        // Kegagalan OCR server (429/503/422/jaringan) tidak boleh menggagalkan
+        // form foto: sama seperti kegagalan OCR browser sebelumnya, kembalikan
+        // null supaya koordinat diisi manual.
         console.error('OCR Error:', err)
         return null
-    } finally {
-        if (worker) {
-            try {
-                await worker.terminate()
-            } catch {
-                // ignore
-            }
-        }
     }
 }
 

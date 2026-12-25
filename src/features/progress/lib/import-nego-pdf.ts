@@ -1,7 +1,7 @@
 /**
  * Import PDF Hasil Nego ke Buat Laporan memakai pipeline Ekstrak Dokumen
  * terpadu terbaru: PDF digital lewat prasasti, fallback text layer pdfjs,
- * PDF scan dirender lalu dibaca model VLM, dan OCR tesseract sebagai
+ * PDF scan dirender lalu dibaca model VLM, dan OCR tesseract di server sebagai
  * cadangan terakhir. Parser itemnya satu: parse-nego-pdf (harga kolom
  * kanan Negosiasi), sama dengan fitur Ekstrak.
  */

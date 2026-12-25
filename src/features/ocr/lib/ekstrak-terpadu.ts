@@ -10,8 +10,9 @@
  *   jenis spk ditampilkan sebagai teks (field terstruktur hanya dari VLM,
  *   atas permintaan eksplisit pengguna lewat ekstrakPdfLewatVlm).
  * - PDF tanpa text layer berarti (scan) atau prasasti gagal → halaman
- *   dirender pdfjs ke PNG (maks VLM_MAX_HALAMAN) lalu dikirim per halaman
- *   ke VLM secara berurutan dan hasilnya digabung.
+ *   dirender pdfjs ke PNG (maks VLM_MAX_HALAMAN) lalu dikirim ke VLM
+ *   paralel maks VLM_PARALEL_HALAMAN halaman bersamaan dan hasilnya
+ *   digabung urut halaman.
  *
  * Prasasti tidak dicabut: PDF digital tidak pernah dikirim ke VLM kecuali
  * pengguna memintanya untuk field SPK.
@@ -26,10 +27,22 @@ import {
     type NegoPdfParseResult,
 } from '@/features/rab-analyzer/lib/parse-nego-pdf'
 import { ekstrakOcr, type JenisOcr, type OcrResult } from '../api'
+import { mapParalelTerbatas } from './paralel-terbatas'
 import { renderPdfHalamanKeGambar } from './render-pdf'
 
 /** Batas halaman PDF scan yang dikirim ke VLM; selebihnya dilewati dengan peringatan. */
 export const VLM_MAX_HALAMAN = 5
+
+/**
+ * Halaman scan yang dikirim ke VLM bersamaan. Sama dengan batas konkurensi
+ * global apiamis (2), jadi satu import bisa memakai kedua slot dan pengguna
+ * lain dapat kena 429 selama import berjalan; halaman yang kena 429 diulang
+ * sekali secara sekuensial, lihat ekstrakPdfLewatVlm.
+ */
+export const VLM_PARALEL_HALAMAN = 2
+
+/** Jeda sebelum mengulang halaman yang kena 429, memberi slot model lepas. */
+const VLM_JEDA_ULANG_429_MS = 2000
 
 export type JalurEkstrak = 'prasasti' | 'vlm-gambar' | 'vlm-render-pdf'
 
@@ -60,6 +73,8 @@ export type DepsEkstrakTerpadu = {
     ekstrakServer?: typeof ekstrakPdfServer
     ekstrakVlm?: typeof ekstrakOcr
     renderPdf?: typeof renderPdfHalamanKeGambar
+    /** Injeksi untuk test; jeda ulang halaman kena 429 (default 2000 ms) */
+    jedaUlang429Ms?: number
 }
 
 /** Klasifikasi berkas dari mime, fallback ekstensi (mime kadang kosong). */
@@ -108,6 +123,14 @@ function pesanErrorVlm(error: unknown): string {
     return getApiErrorMessage(error, 'Gagal memproses dokumen')
 }
 
+function adalah429(error: unknown): boolean {
+    return error instanceof ApiError && error.status === 429
+}
+
+function tunda(ms: number): Promise<void> {
+    return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve()
+}
+
 function parseNegoDariRaw(raw: string): NegoPdfParseResult {
     return parseNegoPdfLinesDetailed(normalizeOcrLines(raw.split(/\r?\n/)))
 }
@@ -119,10 +142,20 @@ function peringatanNegoKosong(nego: NegoPdfParseResult): string[] {
 }
 
 /**
- * Jalur VLM untuk PDF: render maks VLM_MAX_HALAMAN halaman pertama,
- * kirim berurutan (model lokal + rate limit backend), gabung hasil.
- * Kegagalan di tengah jalan mengembalikan hasil parsial + peringatan;
- * kegagalan halaman pertama dilempar sebagai error.
+ * Jalur VLM untuk PDF: render maks VLM_MAX_HALAMAN halaman pertama, kirim
+ * paralel maks VLM_PARALEL_HALAMAN halaman bersamaan (sesuai batas
+ * konkurensi global apiamis), gabung hasil urut halaman berapa pun urutan
+ * selesainya. Dipakai bersama alur Ekstrak Dokumen scan dan import Hasil
+ * Nego scan.
+ *
+ * Halaman yang kena 429 (slot konkurensi sedang dipakai pengguna lain)
+ * tidak langsung gagal: setelah putaran paralel selesai, halaman itu
+ * diulang sekali secara sekuensial setelah jeda singkat. Bila pengulangan
+ * tetap gagal dan tidak ada halaman yang terbaca sama sekali, error
+ * dilempar — pada import nego pemanggil lalu jatuh ke fallback OCR
+ * tesseract server, pada Ekstrak Dokumen error ditampilkan apa adanya.
+ * Kegagalan non-429 menghentikan pengiriman halaman baru; hasil parsial
+ * halaman yang terbaca dikembalikan dengan peringatan.
  */
 export async function ekstrakPdfLewatVlm(
     file: File,
@@ -133,6 +166,7 @@ export async function ekstrakPdfLewatVlm(
     const mulai = performance.now()
     const renderPdf = deps.renderPdf ?? renderPdfHalamanKeGambar
     const ekstrakVlm = deps.ekstrakVlm ?? ekstrakOcr
+    const jedaUlang429Ms = deps.jedaUlang429Ms ?? VLM_JEDA_ULANG_429_MS
 
     onStatus?.('PDF tidak punya teks digital, merender halaman…')
     const { gambar, totalHalaman } = await renderPdf(file, VLM_MAX_HALAMAN, onStatus)
@@ -144,22 +178,85 @@ export async function ekstrakPdfLewatVlm(
         )
     }
 
-    const hasilPerHalaman: OcrResult[] = []
-    for (let i = 0; i < gambar.length; i += 1) {
-        onStatus?.(`Membaca halaman ${i + 1} dari ${gambar.length} dengan model…`)
-        try {
-            hasilPerHalaman.push(await ekstrakVlm(gambar[i], jenis))
-        } catch (error) {
-            if (hasilPerHalaman.length === 0) {
-                throw new Error(pesanErrorVlm(error), { cause: error })
-            }
-            peringatan.push(
-                `Halaman ${i + 1}–${gambar.length} tidak terbaca: ${pesanErrorVlm(error)} Hasil di bawah hanya dari ${hasilPerHalaman.length} halaman pertama.`,
-            )
-            break
+    if (gambar.length === 0) {
+        const negoKosong = jenis === 'nego' ? parseNegoDariRaw('') : null
+        if (negoKosong) peringatan.push(...peringatanNegoKosong(negoKosong))
+        return {
+            jenis,
+            jalur: 'vlm-render-pdf',
+            fields: null,
+            raw: '',
+            lines: null,
+            nego: negoKosong,
+            terpotong: false,
+            peringatan,
+            ms: performance.now() - mulai,
+            halamanDiproses: 0,
+            totalHalaman,
         }
     }
 
+    const hasilPutaran = await mapParalelTerbatas(
+        gambar,
+        VLM_PARALEL_HALAMAN,
+        async (berkas, index) => {
+            onStatus?.(`Membaca halaman ${index + 1} dari ${gambar.length} dengan model…`)
+            const hasil = await ekstrakVlm(berkas, jenis)
+            onStatus?.(`Halaman ${index + 1} dari ${gambar.length} selesai dibaca model…`)
+            return hasil
+        },
+        // 429 bukan kegagalan model: halaman lain tetap jalan, halaman ini
+        // diulang sekuensial di bawah. Error lain menghentikan halaman baru.
+        { berhentiBilaError: (error) => !adalah429(error) },
+    )
+
+    const terbaca = new Map<number, OcrResult>()
+    const gagal: Array<{ index: number; error: unknown }> = []
+    const ulang429: number[] = []
+    const dilewati: number[] = []
+    hasilPutaran.forEach((hasil, index) => {
+        if (hasil.status === 'fulfilled') {
+            terbaca.set(index, hasil.value)
+        } else if (hasil.status === 'rejected' && adalah429(hasil.reason)) {
+            ulang429.push(index)
+        } else if (hasil.status === 'rejected') {
+            gagal.push({ index, error: hasil.reason })
+        } else {
+            dilewati.push(index)
+        }
+    })
+
+    for (const index of ulang429) {
+        onStatus?.(`Model sibuk, mengulang halaman ${index + 1} dari ${gambar.length}…`)
+        await tunda(jedaUlang429Ms)
+        try {
+            terbaca.set(index, await ekstrakVlm(gambar[index] as File, jenis))
+            onStatus?.(`Halaman ${index + 1} dari ${gambar.length} selesai dibaca model…`)
+        } catch (error) {
+            gagal.push({ index, error })
+        }
+    }
+
+    if (terbaca.size === 0) {
+        const pertama = gagal.sort((a, b) => a.index - b.index)[0]
+        if (pertama) {
+            throw new Error(pesanErrorVlm(pertama.error), { cause: pertama.error })
+        }
+        throw new Error('Tidak ada halaman yang terbaca model')
+    }
+
+    const tidakTerbaca = [...gagal.map((g) => g.index), ...dilewati].sort((a, b) => a - b)
+    if (tidakTerbaca.length > 0) {
+        const pertama = gagal.sort((a, b) => a.index - b.index)[0]
+        const daftar = tidakTerbaca.map((index) => index + 1).join(', ')
+        peringatan.push(
+            `Halaman ${daftar} tidak terbaca: ${pertama ? pesanErrorVlm(pertama.error) : 'pengiriman dihentikan'} Hasil di bawah hanya dari ${terbaca.size} halaman yang terbaca.`,
+        )
+    }
+
+    const hasilPerHalaman = [...terbaca.entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([, hasil]) => hasil)
     const gabungan = gabungHasilVlm(hasilPerHalaman)
     const nego = jenis === 'nego' ? parseNegoDariRaw(gabungan.raw) : null
     if (nego) peringatan.push(...peringatanNegoKosong(nego))
