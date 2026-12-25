@@ -37,17 +37,17 @@ describe('parseCoverSimpanHeaders', () => {
 })
 
 describe('pesanCoverKontrak', () => {
-    it('tersimpan di semua pekerjaan: sukses dan menyebut menimpa cover sebelumnya', () => {
+    it('tampil di semua pekerjaan: sukses, satu file bersama, menimpa cover sebelumnya', () => {
         expect(pesanCoverKontrak({ tersimpan: 3, gagal: false }, 3)).toEqual({
             jenis: 'sukses',
-            pesan: 'Cover kontrak dibuat dan disimpan di berkas 3 pekerjaan (menimpa cover sebelumnya)',
+            pesan: 'Cover kontrak dibuat sebagai satu file bersama dan tampil di berkas 3 pekerjaan (menimpa cover sebelumnya)',
         })
     })
 
-    it('tersimpan sebagian: peringatan dengan jumlah tersimpan dari total', () => {
+    it('hanya sebagian: peringatan dengan jumlah tampil dari total', () => {
         expect(pesanCoverKontrak({ tersimpan: 1, gagal: true }, 3)).toEqual({
             jenis: 'peringatan',
-            pesan: 'Cover kontrak dibuat dan diunduh, tetapi hanya tersimpan di berkas 1 dari 3 pekerjaan',
+            pesan: 'Cover kontrak dibuat dan diunduh, tetapi hanya tampil di berkas 1 dari 3 pekerjaan',
         })
     })
 
@@ -98,7 +98,7 @@ describe('pesanCoverSemua', () => {
         })
         expect(pesan.jenis).toBe('peringatan')
         expect(pesan.pesan).toContain('7 dari 10 kontrak berhasil')
-        expect(pesan.pesan).toContain('1 tersimpan sebagian')
+        expect(pesan.pesan).toContain('1 hanya sebagian')
         expect(pesan.pesan).toContain('1 gagal')
         expect(pesan.pesan).toContain('1 dilewati tanpa pekerjaan')
     })

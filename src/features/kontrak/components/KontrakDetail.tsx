@@ -620,7 +620,7 @@ export default function KontrakDetail() {
                                             <Download className="w-4 h-4 opacity-50" />
                                         </Button>
                                         <p className="px-1 text-xs text-muted-foreground">
-                                            Cover tersimpan di berkas tiap pekerjaan kontrak dan menimpa cover sebelumnya.
+                                            Cover disimpan sebagai satu file bersama kontrak, tampil di berkas tiap pekerjaan anggota, dan menimpa cover sebelumnya. Kontrak konsolidasi menyebut semua paket anggotanya.
                                         </p>
                                     </>
                                 )}

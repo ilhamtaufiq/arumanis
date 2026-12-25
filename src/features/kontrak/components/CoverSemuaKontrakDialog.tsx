@@ -77,9 +77,11 @@ export function CoverSemuaKontrakDialog({
                 {fase !== 'hasil' ? (
                     <div className="space-y-2 text-sm text-muted-foreground">
                         <p>
-                            Cover setiap kontrak dibuat lalu disimpan sebagai berkas{' '}
-                            <span className="font-medium text-foreground">Cover Kontrak</span> di
-                            berkas tiap pekerjaan kontrak tersebut.
+                            Cover setiap kontrak dibuat lalu disimpan sebagai satu berkas{' '}
+                            <span className="font-medium text-foreground">Cover Kontrak</span>{' '}
+                            bersama untuk kontrak tersebut, tampil di halaman kontrak dan di
+                            berkas tiap pekerjaan anggotanya. Cover kontrak konsolidasi menyebut
+                            semua paket anggotanya.
                         </p>
                         <p>
                             Bila berkas cover sudah ada, isinya ditimpa dengan yang terbaru, tidak
@@ -103,13 +105,13 @@ export function CoverSemuaKontrakDialog({
                                 <p className="text-lg font-semibold">{hasil.berhasil}</p>
                             </div>
                             <div className="rounded-md border p-3">
-                                <p className="text-muted-foreground">Berkas pekerjaan</p>
+                                <p className="text-muted-foreground">Pekerjaan ter-cover</p>
                                 <p className="text-lg font-semibold">
                                     {hasil.total_pekerjaan_tersimpan}
                                 </p>
                             </div>
                             <div className="rounded-md border p-3">
-                                <p className="text-muted-foreground">Tersimpan sebagian</p>
+                                <p className="text-muted-foreground">Hanya sebagian</p>
                                 <p className="text-lg font-semibold">{hasil.sebagian}</p>
                             </div>
                             <div className="rounded-md border p-3">
@@ -128,7 +130,7 @@ export function CoverSemuaKontrakDialog({
                             <div className="space-y-2">
                                 <p className="flex items-center gap-2 text-sm font-medium">
                                     <AlertTriangle className="h-4 w-4 text-amber-600" />
-                                    Kontrak yang gagal atau tersimpan sebagian
+                                    Kontrak yang gagal atau hanya sebagian
                                 </p>
                                 <ul className="max-h-48 space-y-2 overflow-y-auto rounded-md border p-3 text-sm">
                                     {hasil.errors.map((e, i) => (
