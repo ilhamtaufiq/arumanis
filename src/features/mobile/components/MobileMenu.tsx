@@ -1,5 +1,5 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import { Briefcase, Camera, Coffee, Home, TrendingUp, UserRound, type LucideIcon } from 'lucide-react'
+import { Briefcase, Coffee, Home, TrendingUp, UserRound, type LucideIcon } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 
 type Item = { to: string; label: string; icon: LucideIcon; aktifJika: (path: string) => boolean }
@@ -9,7 +9,6 @@ const MENU: Item[] = [
     { to: '/m/proyek', label: 'Pekerjaan', icon: Briefcase, aktifJika: (p) => p.startsWith('/m/proyek') || p.startsWith('/m/cari') },
     { to: '/m/lounge', label: 'Lounge', icon: Coffee, aktifJika: (p) => p.startsWith('/m/lounge') },
     { to: '/m/progres', label: 'Progres Fisik', icon: TrendingUp, aktifJika: (p) => p.startsWith('/m/progres') },
-    { to: '/m/lapangan', label: 'Lapangan', icon: Camera, aktifJika: (p) => p.startsWith('/m/lapangan') },
     { to: '/m/profil', label: 'Profil', icon: UserRound, aktifJika: (p) => p.startsWith('/m/profil') },
 ]
 

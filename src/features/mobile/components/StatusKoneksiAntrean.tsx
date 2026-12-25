@@ -31,7 +31,6 @@ export function StatusKoneksiAntrean() {
         })
         const berhentiSukses = antrean.saatSukses((item) => {
             toast.success(`Terkirim dari antrean: ${item.label}`)
-            void qc.invalidateQueries({ queryKey: ['mobile-lapangan-post'] })
             void qc.invalidateQueries({ queryKey: ['mobile-proyek-detail'] })
             void qc.invalidateQueries({ queryKey: ['foto'] })
         })
@@ -63,8 +62,8 @@ export function StatusKoneksiAntrean() {
                 >
                     <CloudOff className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                     <span>
-                        <strong>Anda sedang offline.</strong> Posting Lapangan dan foto pekerjaan
-                        yang disimpan akan masuk antrean dan terkirim otomatis saat online lagi.
+                        <strong>Anda sedang offline.</strong> Foto pekerjaan yang disimpan akan
+                        masuk antrean dan terkirim otomatis saat online lagi.
                     </span>
                 </p>
             ) : null}
