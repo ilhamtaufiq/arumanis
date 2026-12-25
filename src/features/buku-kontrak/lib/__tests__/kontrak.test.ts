@@ -7,12 +7,16 @@ vi.mock('@/lib/api-client', () => ({
 }))
 
 import {
+    formatTanggalBukuKontrak,
     getKontrakBukuKontrak,
     judulKontrak,
+    kategoriBelumAda,
     labelBerkasSpk,
     labelJumlahBerkasSpk,
     namaFileBukuKontrak,
     namaPekerjaanAnggota,
+    ringkasanAnggota,
+    skorKelengkapan,
     type KontrakBukuKontrak,
 } from '../kontrak'
 
@@ -32,6 +36,22 @@ function kontrak(sebagian: Partial<KontrakBukuKontrak> = {}): KontrakBukuKontrak
             { id: 12, nama_paket: 'Paket B', kode_rekening: null },
             { id: 13, nama_paket: null, kode_rekening: null },
         ],
+        kelengkapan: {
+            skor: 7,
+            total: 9,
+            kategori: [
+                { kunci: 'cover', label: 'Cover', jumlah: 1, ada: true },
+                { kunci: 'spk', label: 'SPK', jumlah: 1, ada: true },
+                { kunci: 'nego', label: 'Nego', jumlah: 1, ada: true },
+                { kunci: 'spse', label: 'SPSE', jumlah: 2, ada: true },
+                { kunci: 'penawaran', label: 'Penawaran', jumlah: 1, ada: true },
+                { kunci: 'gambar', label: 'Gambar', jumlah: 3, ada: true },
+                { kunci: 'nphd', label: 'NPHD', jumlah: 0, ada: false },
+                { kunci: 'suket_desa', label: 'Suket Desa', jumlah: 1, ada: true },
+                { kunci: 'uji_kualitas', label: 'Uji Kualitas', jumlah: 0, ada: false },
+            ],
+        },
+        buku_kontrak: { ada: false, berkas_id: null, tanggal: null, ukuran_byte: null },
         ...sebagian,
     }
 }
@@ -48,14 +68,49 @@ describe('getKontrakBukuKontrak', () => {
     it('memakai endpoint kontrak, default hanya yang sudah ada berkas SPK', async () => {
         await getKontrakBukuKontrak({ tahun: '2026', limit: 10 })
         expect(getMock).toHaveBeenCalledWith('/buku-kontrak/kontrak', {
-            params: { tahun: '2026', search: undefined, hanya_spk: 1, limit: 10 },
+            params: {
+                tahun: '2026',
+                search: undefined,
+                hanya_spk: 1,
+                hanya_kumplit: undefined,
+                hanya_belum_buku: undefined,
+                limit: 10,
+            },
+        })
+    })
+
+    it('filter hanya kumplit dan hanya belum buku dikirim saat aktif, gabung filter lain', async () => {
+        await getKontrakBukuKontrak({
+            tahun: '2026',
+            search: 'paket a',
+            hanyaSpk: true,
+            hanyaKumplit: true,
+            hanyaBelumBuku: true,
+            limit: 50,
+        })
+        expect(getMock).toHaveBeenCalledWith('/buku-kontrak/kontrak', {
+            params: {
+                tahun: '2026',
+                search: 'paket a',
+                hanya_spk: 1,
+                hanya_kumplit: 1,
+                hanya_belum_buku: 1,
+                limit: 50,
+            },
         })
     })
 
     it('filter SPK bisa dimatikan dan pencarian diteruskan', async () => {
         await getKontrakBukuKontrak({ tahun: '2026', search: 'paket a', hanyaSpk: false, limit: 50 })
         expect(getMock).toHaveBeenCalledWith('/buku-kontrak/kontrak', {
-            params: { tahun: '2026', search: 'paket a', hanya_spk: 0, limit: 50 },
+            params: {
+                tahun: '2026',
+                search: 'paket a',
+                hanya_spk: 0,
+                hanya_kumplit: undefined,
+                hanya_belum_buku: undefined,
+                limit: 50,
+            },
         })
     })
 })
@@ -97,5 +152,33 @@ describe('label kontrak buku kontrak', () => {
         expect(namaFileBukuKontrak(kontrak({ spk: null }))).toBe(
             'Buku Kontrak - Kode paket 100123456.pdf',
         )
+    })
+})
+
+describe('kelengkapan dan status buku kontrak tabel', () => {
+    it('skor dan kategori belum ada mengikuti kelengkapan server', () => {
+        const k = kontrak()
+        expect(skorKelengkapan(k)).toEqual({ skor: 7, total: 9 })
+        expect(kategoriBelumAda(k)).toEqual(['NPHD', 'Uji Kualitas'])
+    })
+
+    it('ringkasan anggota menyebut nama awal dan sisa paketnya', () => {
+        expect(ringkasanAnggota(kontrak())).toBe('Paket A; Paket B; +1 paket lainnya')
+        expect(ringkasanAnggota(kontrak(), 1)).toBe('Paket A; +2 paket lainnya')
+        expect(
+            ringkasanAnggota(
+                kontrak({
+                    jumlah_paket: 1,
+                    pekerjaans: [{ id: 11, nama_paket: 'Paket A', kode_rekening: null }],
+                }),
+            ),
+        ).toBe('Paket A')
+    })
+
+    it('tanggal buku kontrak ditampilkan ringkas tanpa geser hari', () => {
+        expect(formatTanggalBukuKontrak('2026-12-25')).toBe('25 Des 2026')
+        expect(formatTanggalBukuKontrak('2026-01-01T23:30:00+07:00')).toBe('1 Jan 2026')
+        expect(formatTanggalBukuKontrak(null)).toBeNull()
+        expect(formatTanggalBukuKontrak('belum tercatat')).toBe('belum tercatat')
     })
 })

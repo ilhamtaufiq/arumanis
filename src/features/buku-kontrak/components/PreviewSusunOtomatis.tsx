@@ -3,10 +3,10 @@ import { useQuery } from '@tanstack/react-query'
 import { BookOpenCheck, Eye, Loader2, PencilLine, RefreshCw, Save } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { getBerkasList } from '@/features/berkas/api'
 import type { Berkas } from '@/features/berkas/types'
 import { ekstensiNama, namaUntukKonversi } from '../lib/convert-to-pdf'
 import { labelAsalBerkas, namaBerkas, susunOtomatis } from '../lib/susun-otomatis'
+import { ambilBerkasKontrak } from '../lib/susunan-bawaan'
 
 type Props = {
     kontrakId: number
@@ -65,21 +65,9 @@ export function PreviewSusunOtomatis({
 
     const { data: berkasList, isLoading, isError, refetch, isFetching } = useQuery({
         queryKey: ['buku-kontrak', 'susun-otomatis', `kontrak-${kontrakId}`],
-        queryFn: async () => {
-            // Ambil semua halaman berkas, bukan hanya halaman pertama.
-            // Agregat kontrak: berkas shared kontrak + berkas semua
-            // pekerjaan anggota, tanpa duplikat dari server.
-            const semua: Berkas[] = []
-            let page = 1
-            let lastPage = 1
-            do {
-                const res = await getBerkasList({ kontrak_id: kontrakId, page, per_page: 100 })
-                semua.push(...res.data)
-                lastPage = res.meta?.last_page ?? page
-                page += 1
-            } while (page <= lastPage)
-            return semua
-        },
+        // Agregat kontrak semua halaman; sama dengan susunan bawaan
+        // tombol Generate/Preview per baris tabel.
+        queryFn: () => ambilBerkasKontrak(kontrakId),
     })
 
     const susunan = useMemo(

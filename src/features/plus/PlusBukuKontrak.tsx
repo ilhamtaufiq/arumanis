@@ -42,9 +42,10 @@ import { BerkasPdfPicker } from '@/features/buku-kontrak/components/BerkasPdfPic
 import { PreviewGabunganDialog } from '@/features/buku-kontrak/components/PreviewGabunganDialog'
 import { PreviewSusunOtomatis } from '@/features/buku-kontrak/components/PreviewSusunOtomatis'
 import {
-    KontrakPicker,
+    TabelKontrakBukuKontrak,
+    type AksiBarisBukuKontrak,
     type KontrakTerpilih,
-} from '@/features/buku-kontrak/components/KontrakPicker'
+} from '@/features/buku-kontrak/components/TabelKontrakBukuKontrak'
 import { PlusShell } from '@/features/plus/plus-shell'
 import { useAksesBidang } from '@/features/plus/use-akses-bidang'
 import { angka, useJudulPlus } from '@/features/plus/format'
@@ -96,6 +97,11 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
         ukuran?: number
         warnings?: PeringatanBerkas[]
         token?: string
+        /** Kontrak tujuan preview server; dari panel detail atau baris tabel. */
+        kontrakId?: number
+        namaFile?: string
+        judul?: string
+        tidakAda?: string[]
     } | null>(null)
     const [membuatPreviewServer, setMembuatPreviewServer] = useState(false)
     const [membuatSimpanLangsung, setMembuatSimpanLangsung] = useState(false)
@@ -388,19 +394,28 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
         ? 'Jalur server nonaktif: ada berkas manual di editor halaman yang tidak ikut susunan otomatis. Hapus berkas manual itu, atau gabungkan lewat editor halaman (browser).'
         : null
 
+    /** Segarkan tabel kontrak agar status buku kontrak baris berubah. */
+    const segarkanTabelKontrak = () =>
+        queryClient.invalidateQueries({ queryKey: ['buku-kontrak', 'kontrak'] })
+
+    /**
+     * Target jalur server: panel detail kontrak terpilih, atau satu
+     * baris tabel (Generate/Preview per kontrak). Baris tabel tidak
+     * terpengaruh berkas manual di editor halaman.
+     */
+    type TargetServer = { kontrak: KontrakTerpilih; tidakAda: string[]; dariBaris?: boolean }
+
     /** Gabungkan berkas tercentang di server dan tampilkan preview-nya. */
-    const buatPreviewServer = async (pilih: Berkas[]) => {
-        if (!kontrak || pilih.length === 0) return
-        if (adaSumberManual) {
+    const buatPreviewServer = async (berkasIds: number[], target?: TargetServer) => {
+        const tujuan = target ?? (kontrak ? { kontrak, tidakAda: kategoriTidakAda } : null)
+        if (!tujuan || berkasIds.length === 0) return
+        if (!target?.dariBaris && adaSumberManual) {
             toast.error(serverNonaktifAlasan ?? 'Preview server tidak bisa dipakai.')
             return
         }
         setMembuatPreviewServer(true)
         try {
-            const preview = await buatPreviewServerApi(
-                kontrak.id,
-                pilih.map((b) => b.id),
-            )
+            const preview = await buatPreviewServerApi(tujuan.kontrak.id, berkasIds)
             const blob = await ambilPdfPreviewServer(preview.token)
             if (previewGabunganUrl.current) URL.revokeObjectURL(previewGabunganUrl.current)
             const url = URL.createObjectURL(blob)
@@ -411,6 +426,10 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                 ukuran: preview.ukuran,
                 warnings: preview.warnings,
                 token: preview.token,
+                kontrakId: tujuan.kontrak.id,
+                namaFile: tujuan.kontrak.namaFile,
+                judul: tujuan.kontrak.judul,
+                tidakAda: tujuan.tidakAda,
             })
         } catch (error) {
             toast.error(
@@ -423,27 +442,29 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
 
 
     /** Buat buku kontrak di server dan langsung simpan, tanpa preview. */
-    const buatSimpanLangsung = async (pilih: Berkas[]) => {
-        if (!kontrak || pilih.length === 0) return
-        if (adaSumberManual) {
+    const buatSimpanLangsung = async (berkasIds: number[], target?: TargetServer) => {
+        const tujuan = target ?? (kontrak ? { kontrak, tidakAda: kategoriTidakAda } : null)
+        if (!tujuan || berkasIds.length === 0) return
+        if (!target?.dariBaris && adaSumberManual) {
             toast.error(serverNonaktifAlasan ?? 'Jalur server tidak bisa dipakai.')
             return
         }
         setMembuatSimpanLangsung(true)
         try {
             const hasil = await buatSimpanLangsungServer(
-                kontrak.id,
-                pilih.map((b) => b.id),
-                kontrak.namaFile,
+                tujuan.kontrak.id,
+                berkasIds,
+                tujuan.kontrak.namaFile,
             )
             await queryClient.invalidateQueries({ queryKey: ['berkas'] })
             await queryClient.invalidateQueries({
                 queryKey: ['buku-kontrak', 'susun-otomatis'],
             })
+            await segarkanTabelKontrak()
             toast.success(
-                `Buku kontrak (${hasil.halaman} halaman, ${formatUkuran(hasil.ukuran)}) disimpan shared untuk kontrak ini.${
-                    kategoriTidakAda.length > 0
-                        ? ` Belum ada: ${kategoriTidakAda.join(', ')}.`
+                `Buku kontrak ${tujuan.kontrak.judul} (${hasil.halaman} halaman, ${formatUkuran(hasil.ukuran)}) disimpan shared satu file untuk kontrak itu.${
+                    tujuan.tidakAda.length > 0
+                        ? ` Belum ada: ${tujuan.tidakAda.join(', ')}.`
                         : ''
                 }`,
             )
@@ -467,22 +488,36 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
         }
     }
 
+    /** Generate/Preview satu baris tabel dari susunan bawaan kontrak itu. */
+    const aksiBarisTabel = async (
+        aksi: AksiBarisBukuKontrak,
+        terpilih: KontrakTerpilih,
+        berkasIds: number[],
+        tidakAda: string[],
+    ) => {
+        const target: TargetServer = { kontrak: terpilih, tidakAda, dariBaris: true }
+        if (aksi === 'generate') await buatSimpanLangsung(berkasIds, target)
+        else await buatPreviewServer(berkasIds, target)
+    }
+
     /** Simpan preview server apa adanya jadi berkas shared kontrak. */
     const simpanDariPreviewServer = async () => {
-        if (!kontrak || !previewGabungan?.token) return
+        if (!previewGabungan?.token) return
         const { token, halaman, warnings } = previewGabungan
+        const namaFile = previewGabungan.namaFile ?? kontrak?.namaFile
+        if (!namaFile) return
+        const tidakAda = previewGabungan.tidakAda ?? kategoriTidakAda
         setMenyimpan(true)
         try {
-            await simpanPreviewServer(token, kontrak.namaFile)
+            await simpanPreviewServer(token, namaFile)
             await queryClient.invalidateQueries({ queryKey: ['berkas'] })
             await queryClient.invalidateQueries({
                 queryKey: ['buku-kontrak', 'susun-otomatis'],
             })
+            await segarkanTabelKontrak()
             tutupPreviewGabungan()
             const catatan = [
-                kategoriTidakAda.length > 0
-                    ? `Belum ada: ${kategoriTidakAda.join(', ')}.`
-                    : '',
+                tidakAda.length > 0 ? `Belum ada: ${tidakAda.join(', ')}.` : '',
                 warnings && warnings.length > 0
                     ? `${warnings.length} berkas tidak ikut tergabung.`
                     : '',
@@ -490,7 +525,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                 .filter(Boolean)
                 .join(' ')
             toast.success(
-                `Buku kontrak (${halaman} halaman) disimpan shared untuk kontrak ini.${catatan ? ` ${catatan}` : ''}`,
+                `Buku kontrak${previewGabungan.judul ? ` ${previewGabungan.judul}` : ''} (${halaman} halaman) disimpan shared satu file untuk kontrak itu.${catatan ? ` ${catatan}` : ''}`,
             )
         } catch (error) {
             toast.error(getApiErrorMessage(error, 'Gagal menyimpan buku kontrak'))
@@ -520,6 +555,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
             // Endpoint khusus buku kontrak: tanpa batas ukuran upload.
             await simpanBukuKontrak(kontrak.id, file)
             await queryClient.invalidateQueries({ queryKey: ['berkas'] })
+            await segarkanTabelKontrak()
             toast.success(
                 kategoriTidakAda.length > 0
                     ? `Buku kontrak (${total} halaman) disimpan shared untuk kontrak ini. Belum ada: ${kategoriTidakAda.join(', ')}.`
@@ -559,9 +595,11 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                         <BookOpen size={24} aria-hidden='true' /> Buku Kontrak
                     </h1>
                     <p>
-                        Pilih kontrak, berkas kontrak dan semua pekerjaan anggotanya dicari otomatis
-                        sesuai urutan buku kontrak untuk di-preview, lalu digabung jadi satu PDF dan
-                        disimpan shared satu file untuk kontrak itu. Khusus admin, seluruh bidang.
+                        Tabel kontrak beserta kelengkapan sembilan kategori dan status buku
+                        kontraknya. Generate atau Preview langsung per baris dari susunan bawaan,
+                        atau klik baris untuk membuka susunan detail. Hasilnya digabung jadi satu
+                        PDF dan disimpan shared satu file untuk kontrak itu. Khusus admin, seluruh
+                        bidang.
                     </p>
                 </div>
             </header>
@@ -576,7 +614,11 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                         </p>
                     </div>
                 </div>
-                <KontrakPicker value={kontrak} onChange={handleKontrakChange} />
+                <TabelKontrakBukuKontrak
+                    value={kontrak}
+                    onChange={handleKontrakChange}
+                    onAksiBaris={aksiBarisTabel}
+                />
                 <div className='plus-aksi-bawah' style={{ marginTop: 16 }}>
                     <button
                         type='button'
@@ -629,9 +671,9 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                         anggota={kontrak.anggota}
                         memuatPreview={membaca}
                         onMuat={(pilih) => void muatOtomatis(pilih)}
-                        onPreviewServer={(pilih) => void buatPreviewServer(pilih)}
+                        onPreviewServer={(pilih) => void buatPreviewServer(pilih.map((b) => b.id))}
                         membuatPreviewServer={membuatPreviewServer}
-                        onBuatSimpanLangsung={(pilih) => void buatSimpanLangsung(pilih)}
+                        onBuatSimpanLangsung={(pilih) => void buatSimpanLangsung(pilih.map((b) => b.id))}
                         membuatSimpanLangsung={membuatSimpanLangsung}
                         serverNonaktifAlasan={serverNonaktifAlasan}
                         onTidakAda={setKategoriTidakAda}
