@@ -346,6 +346,10 @@ export function ScanScreen() {
     /* ---------- kamera + detektor live ---------- */
 
     useEffect(() => {
+        // Scanner native ML Kit yang memegang kamera; kamera web tidak
+        // dinyalakan sama sekali agar tidak rebutan dan tidak muncul
+        // overlay play di belakang scanner.
+        if (scanNativeAda) return
         let berhenti = false
         let wakeLock: { release: () => Promise<void> } | null = null
         const mulai = async () => {
@@ -417,9 +421,10 @@ export function ScanScreen() {
             streamRef.current = null
             void wakeLock?.release().catch(() => undefined)
         }
-    }, [menghadapBelakang])
+    }, [menghadapBelakang, scanNativeAda])
 
     useEffect(() => {
+        if (scanNativeAda) return
         if (!canvasDeteksiRef.current) canvasDeteksiRef.current = document.createElement('canvas')
         const timer = window.setInterval(() => {
             const video = videoRef.current
@@ -464,7 +469,7 @@ export function ScanScreen() {
             }
         }, 90)
         return () => window.clearInterval(timer)
-    }, [tampilHalaman])
+    }, [tampilHalaman, scanNativeAda])
 
     // Garis sudut mengejar sasaran detektor per frame (lerp), jadi
     // menempel ke kertas dengan halus seperti Adobe Scan, tidak
@@ -963,14 +968,31 @@ export function ScanScreen() {
                         {/* Overlay bawah: strip mode + kontrol di atas video */}
                         <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/55 to-transparent pt-10">
                     {scanNativeAda ? (
-                        <button
-                            type="button"
-                            onClick={() => void scanNative()}
-                            className="mx-auto mb-1 flex min-h-11 items-center gap-1.5 rounded-full bg-[#1a73e8] px-4 text-sm font-bold text-white"
-                        >
-                            <ScanLine className="h-4 w-4" aria-hidden /> Scan dokumen (ML Kit)
-                        </button>
+                        <div className="px-6 pb-2 pt-16 text-center">
+                            <p className="text-sm text-white/80">
+                                {halaman.length === 0
+                                    ? 'Scanner dokumen Google siap. Ketuk tombol di bawah untuk mulai.'
+                                    : `${halaman.length} halaman terkumpul. Scan lagi atau ketuk thumbnail untuk hasil.`}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => void scanNative()}
+                                className="mx-auto mt-4 flex min-h-14 items-center gap-2 rounded-full bg-[#1a73e8] px-7 text-base font-bold text-white"
+                            >
+                                <ScanLine className="h-5 w-5" aria-hidden /> Scan dokumen
+                            </button>
+                            {halaman.length > 0 ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setTampilHalaman(true)}
+                                    className="mx-auto mt-3 flex min-h-11 items-center rounded-full bg-white/15 px-5 text-sm font-semibold text-white"
+                                >
+                                    Lihat {halaman.length} halaman
+                                </button>
+                            ) : null}
+                        </div>
                     ) : null}
+                    {!scanNativeAda ? <>
                     {/* Strip mode hasil: yang aktif biru, bisa digeser/diketuk */}
                     <div
                         className="flex items-center justify-center gap-7 overflow-x-auto px-4 py-3"
@@ -1086,6 +1108,7 @@ export function ScanScreen() {
                             </button>
                         ) : null}
                     </div>
+                    </> : null}
                         </div>
                     </div>
                 </>
@@ -1182,6 +1205,7 @@ export function ScanScreen() {
                     onScanLain={() => {
                         setPratinjauId(null)
                         setTampilHalaman(false)
+                        if (scanNativeAda) void scanNative()
                     }}
                     onSimpan={() => {
                         setPratinjauId(null)
@@ -1338,7 +1362,7 @@ function TombolKecil(props: {
             type="button"
             onClick={props.onClick}
             disabled={props.disabled}
-            className="flex min-h-10 items-center gap-1 rounded-full bg-white/15 px-3 text-xs font-semibold active:bg-white/25 disabled:opacity-35"
+            className="flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white/15 px-3 text-xs font-semibold active:bg-white/25 disabled:opacity-35"
         >
             {props.children}
             {props.label}
