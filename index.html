@@ -126,6 +126,19 @@
 
       function hardReload() {
         var url = new URL(window.location.href);
+        // Samakan dengan buildRecoveryUrl di src/lib/app-cache.ts: di
+        // shell Capacitor, pemulihan dari rute dalam /m diarahkan ke
+        // /m (URL awal shell). Muat ulang main-frame ke rute dalam
+        // bisa gagal di WebView dan jatuh ke halaman offline shell.
+        var native = false;
+        try {
+          native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+        } catch (e) { /* abaikan */ }
+        if (native && url.pathname.indexOf('/m/') === 0 && url.pathname !== '/m/') {
+          url.pathname = '/m';
+          url.search = '';
+          url.hash = '';
+        }
         url.searchParams.set('_cb', Date.now().toString(36));
         url.searchParams.delete('_reload');
         window.location.replace(url.toString());

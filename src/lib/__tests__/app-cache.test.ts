@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+    buildRecoveryUrl,
     clearReloadPendingOnBoot,
     hasNewBuildAvailable,
     isAssetLoadError,
@@ -106,6 +107,26 @@ describe('app-cache', () => {
 
         expect(sessionStorage.getItem(RELOAD_PENDING_KEY)).toBeNull()
         expect(sessionStorage.getItem(RELOAD_ATTEMPT_KEY)).toBe('2')
+    })
+
+    it('mengarahkan pemulihan reload shell native dari rute dalam /m ke /m', () => {
+        // Muat ulang main-frame ke rute dalam bisa jatuh ke halaman
+        // offline shell Capacitor; /m adalah URL awal shell.
+        expect(buildRecoveryUrl('https://arumanis.cianjur.space/m/proyek', true, 'abc'))
+            .toBe('https://arumanis.cianjur.space/m?_cb=abc')
+        expect(buildRecoveryUrl('https://arumanis.cianjur.space/m/lounge?x=1#y', true, 'abc'))
+            .toBe('https://arumanis.cianjur.space/m?_cb=abc')
+        expect(buildRecoveryUrl('https://arumanis.cianjur.space/m/proyek/123', true, 'abc'))
+            .toBe('https://arumanis.cianjur.space/m?_cb=abc')
+    })
+
+    it('mempertahankan URL saat ini di browser biasa dan di beranda /m', () => {
+        expect(buildRecoveryUrl('https://arumanis.cianjur.space/m/proyek', false, 'abc'))
+            .toBe('https://arumanis.cianjur.space/m/proyek?_cb=abc')
+        expect(buildRecoveryUrl('https://arumanis.cianjur.space/m', true, 'abc'))
+            .toBe('https://arumanis.cianjur.space/m?_cb=abc')
+        expect(buildRecoveryUrl('https://arumanis.cianjur.space/dashboard?_reload=1', true, 'abc'))
+            .toBe('https://arumanis.cianjur.space/dashboard?_cb=abc')
     })
 
     it('rejects placeholder build ids', () => {
