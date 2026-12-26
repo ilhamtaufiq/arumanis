@@ -25,7 +25,7 @@ import { getApiErrorMessage } from '@/lib/api-error-message'
 import { simpanScanKeServer } from '@/features/doc-scan/api'
 import { judulDefaultScan, normalkanJudulScan } from '@/features/doc-scan/lib/doc-scan-logika'
 import { useOnline } from '../../lib/koneksi'
-import { ambilFotoNative, apakahNative, kameraNativeTersedia } from '../../lib/native-shell'
+import { ambilFotoNative, apakahNative, izinKameraNative, kameraNativeTersedia } from '../../lib/native-shell'
 import { GalatScanError, prosesHalamanScan } from '../lib/api-scan'
 import {
     deteksiQuad,
@@ -324,6 +324,12 @@ export function ScanScreen() {
                 return
             }
             try {
+                // Di shell Android, izin runtime kamera harus diberikan
+                // dulu lewat plugin; getUserMedia WebView gagal tanpanya.
+                const izinDiberikan = await izinKameraNative()
+                if (!izinDiberikan) {
+                    throw new Error('Izin kamera ditolak')
+                }
                 let stream: MediaStream
                 try {
                     stream = await navigator.mediaDevices.getUserMedia({
@@ -353,12 +359,14 @@ export function ScanScreen() {
                     videoRef.current.srcObject = stream
                     await videoRef.current.play().catch(() => undefined)
                 }
-            } catch {
+            } catch (galat) {
                 if (!berhenti) {
+                    const namaGalat = galat instanceof Error ? galat.name : ''
+                    const rincian = namaGalat && namaGalat !== 'Error' ? ` (${namaGalat})` : ''
                     setKameraGalat(
                         apakahNative()
-                            ? 'Kamera langsung tidak bisa dibuka di aplikasi ini. Ambil foto dokumen lewat tombol Ambil foto — hasilnya tetap diproses server.'
-                            : 'Kamera tidak bisa dibuka atau izin ditolak. Izinkan akses kamera, atau ambil foto lewat tombol Ambil foto.',
+                            ? `Kamera langsung tidak bisa dibuka di aplikasi ini${rincian}. Izinkan akses kamera untuk aplikasi arumanis di pengaturan HP, atau ambil foto dokumen lewat tombol Ambil foto — hasilnya tetap diproses server.`
+                            : `Kamera tidak bisa dibuka atau izin ditolak${rincian}. Izinkan akses kamera, atau ambil foto lewat tombol Ambil foto.`,
                     )
                 }
             }
