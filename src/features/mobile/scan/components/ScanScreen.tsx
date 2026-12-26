@@ -308,10 +308,11 @@ export function ScanScreen() {
             sidikJepretRef.current = sidikTerakhirRef.current
             statusJepretRef.current = { terkunci: true, hilangSejak: null }
             setTerkunci(true)
-            tambahHalaman(blob, sudut)
-            // Alur Adobe Scan: jepret berhasil langsung ke hasil,
-            // tambah halaman dari sana untuk scan berikutnya.
+            const id = tambahHalaman(blob, sudut)
+            // Alur Adobe Scan: scan -> terdeteksi -> hasil (opsi)
+            // -> simpan / scan halaman lain.
             setTampilHalaman(true)
+            setPratinjauId(id)
         } catch {
             setPesan('Jepretan gagal diolah. Coba lagi.')
         } finally {
@@ -507,8 +508,9 @@ export function ScanScreen() {
             if (!file.type.startsWith('image/')) continue
             try {
                 const blob = await kompresBerkasScan(file)
-                tambahHalaman(blob, null)
+                const id = tambahHalaman(blob, null)
                 setTampilHalaman(true)
+                setPratinjauId(id)
             } catch {
                 setPesan('Salah satu foto tidak bisa dibaca.')
             }
@@ -520,8 +522,9 @@ export function ScanScreen() {
             const file = await ambilFotoNative()
             if (!file) return
             const blob = await kompresBerkasScan(file)
-            tambahHalaman(blob, null)
+            const id = tambahHalaman(blob, null)
             setTampilHalaman(true)
+            setPratinjauId(id)
         } catch (e) {
             // ambilFotoNative sudah berbahasa Indonesia; galat lain
             // (mis. kompres) jangan ditampilkan mentah ke pengguna.
@@ -1157,6 +1160,15 @@ export function ScanScreen() {
                     onSudut={() => setSudutId(pratinjau.id)}
                     onLokal={() => void pakaiHasilLokal(pratinjau)}
                     onCobaLagi={() => antrekan(pratinjau.id, { percobaan429: 0 })}
+                    onScanLain={() => {
+                        setPratinjauId(null)
+                        setTampilHalaman(false)
+                    }}
+                    onSimpan={() => {
+                        setPratinjauId(null)
+                        setTampilHalaman(false)
+                        bukaDialogSimpan()
+                    }}
                 />
             ) : null}
 
@@ -1320,6 +1332,8 @@ function PratinjauHalaman(props: {
     onSudut: () => void
     onLokal: () => void
     onCobaLagi: () => void
+    onScanLain: () => void
+    onSimpan: () => void
 }) {
     const h = props.halaman
     return (
@@ -1336,6 +1350,19 @@ function PratinjauHalaman(props: {
             <div className="min-h-0 flex-1 overflow-auto px-3">
                 <img src={h.hasilUrl ?? h.sumberUrl} alt={`Hasil scan halaman ${props.nomor}`} className="mx-auto max-h-full rounded-lg bg-white object-contain" />
                 {h.pesanGalat ? <p className="mt-2 text-center text-sm text-red-300">{h.pesanGalat}</p> : null}
+            </div>
+            <div className="flex gap-2 px-3 pt-1">
+                <button type="button" onClick={props.onScanLain} className="min-h-12 flex-1 rounded-full bg-white px-4 text-sm font-bold text-black">
+                    Scan halaman lain
+                </button>
+                <button
+                    type="button"
+                    onClick={props.onSimpan}
+                    disabled={h.status !== 'selesai'}
+                    className="min-h-12 flex-1 rounded-full bg-emerald-400 px-4 text-sm font-bold text-black disabled:opacity-40"
+                >
+                    {h.status === 'selesai' ? 'Simpan ke server' : 'Memproses…'}
+                </button>
             </div>
             <div className="flex flex-wrap justify-center gap-1.5 px-3 py-3" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
                 {MODES.map((m) => (
