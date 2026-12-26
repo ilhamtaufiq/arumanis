@@ -1,5 +1,5 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import { Briefcase, ChevronRight, Coffee, Home, TrendingUp, UserRound, type LucideIcon } from 'lucide-react'
+import { Briefcase, ChevronRight, Coffee, Home, ScanLine, TrendingUp, UserRound, type LucideIcon } from 'lucide-react'
 import { UserAvatar } from '@/components/shared/UserAvatar'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useAuthStore } from '@/stores/auth-stores'
@@ -12,6 +12,7 @@ const MENU: Item[] = [
     { to: '/m/proyek', label: 'Pekerjaan', sub: 'Semua paket AMS', icon: Briefcase, aktifJika: (p) => p.startsWith('/m/proyek') || p.startsWith('/m/cari') },
     { to: '/m/lounge', label: 'Lounge', sub: 'Obrolan & pengumuman', icon: Coffee, aktifJika: (p) => p.startsWith('/m/lounge') },
     { to: '/m/progres', label: 'Progres Fisik', sub: 'Rencana vs realisasi', icon: TrendingUp, aktifJika: (p) => p.startsWith('/m/progres') },
+    { to: '/m/scan', label: 'Scan dokumen', sub: 'Jepret berlanjut, hasil bersih jadi PDF', icon: ScanLine, aktifJika: (p) => p.startsWith('/m/scan') },
     { to: '/m/profil', label: 'Profil', sub: 'Akun & pengaturan', icon: UserRound, aktifJika: (p) => p.startsWith('/m/profil') },
 ]
 
