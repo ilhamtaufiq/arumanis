@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { Save, Upload, Image, FileImage, Calendar, Layout, BarChart3, Eye, EyeOff, Construction, FileText, Lock, } from 'lucide-react';
+import { Save, Upload, Image, FileImage, Calendar, Layout, BarChart3, Eye, EyeOff, Construction, FileText, Lock, Smartphone, } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { parseBypassEmails } from '../lib/maintenance';
 import { getApiErrorMessage } from '@/lib/api-error-message';
@@ -47,6 +47,7 @@ export default function AppSettingsForm() {
     // PIN baru saja: kosong berarti tidak diubah. Nilai PIN yang tersimpan ada di server, tidak di browser.
     const [penerimaPin, setPenerimaPin] = useState('');
     const [showPin, setShowPin] = useState(false);
+    const [mobileApkUrl, setMobileApkUrl] = useState('');
 
     const mailDraftRef = useRef<MailSettingsDraft | null>(null);
     const handleMailDraftChange = useCallback((draft: MailSettingsDraft) => {
@@ -64,6 +65,7 @@ export default function AppSettingsForm() {
     useEffect(() => {
         if (data?.data) {
             setAppName(getSettingValue(data.data, 'app_name'));
+            setMobileApkUrl(getSettingValue(data.data, 'mobile_apk_url'));
             setAppDescription(getSettingValue(data.data, 'app_description'));
             const tahun = getSettingValue(data.data, 'tahun_anggaran');
             if (tahun) setTahunAnggaran(tahun);
@@ -158,6 +160,20 @@ export default function AppSettingsForm() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
+        const trimmedMobileApkUrl = mobileApkUrl.trim();
+        if (trimmedMobileApkUrl) {
+            let validApkUrl = false;
+            try {
+                validApkUrl = new URL(trimmedMobileApkUrl).protocol === 'https:';
+            } catch {
+                validApkUrl = false;
+            }
+            if (!validApkUrl) {
+                toast.error('URL APK Android harus berupa URL https yang valid, atau kosongkan.');
+                return;
+            }
+        }
+
         const payload: AppSettingsFormData = {
             app_name: appName,
             app_description: appDescription,
@@ -172,6 +188,7 @@ export default function AppSettingsForm() {
             maintenance_bypass_emails: maintenanceBypassEmails.trim() || 'ilhamtaufiq@gmail.com',
             // Hanya dikirim bila admin mengetik PIN baru; kalau kosong, PIN di server tidak disentuh.
             penerima_pin: penerimaPin.trim() || undefined,
+            mobile_apk_url: trimmedMobileApkUrl,
             logo: logoFile || undefined,
             favicon: faviconFile || undefined,
             login_cover: loginCoverFile || undefined,
@@ -305,6 +322,30 @@ export default function AppSettingsForm() {
                             Tahun ini akan digunakan sebagai filter default di seluruh aplikasi. Mengganti tahun
                             anggaran membuat deret nomor surat/register mulai lagi dari 1, dan tahun lama terkunci
                             untuk nomor baru.
+                        </p>
+                    </div>
+
+                    {/* Aplikasi Mobile */}
+                    <div className="space-y-2 pt-4 border-t">
+                        <Label htmlFor="mobile_apk_url" className="flex items-center gap-2">
+                            <Smartphone className="h-4 w-4" />
+                            URL APK Android
+                        </Label>
+                        <Input
+                            id="mobile_apk_url"
+                            type="url"
+                            inputMode="url"
+                            value={mobileApkUrl}
+                            onChange={(e) => setMobileApkUrl(e.target.value)}
+                            placeholder="https://…/arumanis.apk"
+                            autoComplete="off"
+                        />
+                        <p className="text-sm text-muted-foreground">
+                            Cadangan tombol unduh di halaman{' '}
+                            <code className="rounded bg-muted px-1 text-xs">/mobile</code>.
+                            Sumber utamanya rilis terbaru GitHub Release repo arumanis;
+                            URL ini hanya dipakai bila rilis GitHub tidak tersedia.
+                            Kosongkan bila tidak perlu.
                         </p>
                     </div>
 

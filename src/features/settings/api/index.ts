@@ -65,6 +65,8 @@ export interface AppSettingsFormData {
     bmd_pengelola_pangkat?: string;
     bmd_pengelola_jabatan?: string;
     penerima_pin?: string;
+    /** URL APK Android cadangan untuk halaman /mobile (utama: GitHub Release) */
+    mobile_apk_url?: string;
     kontrak_template_spk?: File;
     kontrak_template_ringkasan?: File;
     kontrak_template_bap?: File;
@@ -474,6 +476,9 @@ export const updateAppSettings = async (data: AppSettingsFormData): Promise<AppS
     }
     if (data.penerima_pin !== undefined) {
         formData.append('penerima_pin', data.penerima_pin);
+    }
+    if (data.mobile_apk_url !== undefined) {
+        formData.append('mobile_apk_url', data.mobile_apk_url);
     }
     if (data.kontrak_template_spk) {
         formData.append('kontrak_template_spk', data.kontrak_template_spk);
