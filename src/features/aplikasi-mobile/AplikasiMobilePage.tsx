@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router'
 import {
     ArrowLeft,
     BarChart3,
-    Bell,
     Briefcase,
     Camera,
     CloudUpload,
@@ -71,63 +70,20 @@ const INSTALL_STEPS = [
 
 function PhoneMockup() {
     return (
-        <div className='relative mx-auto w-full max-w-[320px]'>
-            <div
-                aria-hidden='true'
-                className='overflow-hidden rounded-[2.2rem] border border-foreground/10 bg-card shadow-2xl'
-            >
-                <div className='bg-gradient-to-br from-pink-500 via-fuchsia-600 to-violet-700 px-5 pb-6 pt-5 text-white'>
-                    <div className='flex items-center justify-between'>
-                        <span className='font-display text-lg'>arumanis</span>
-                        <Bell className='h-5 w-5' />
-                    </div>
-                    <p className='mt-5 text-sm text-white/85'>Selamat pagi,</p>
-                    <p className='text-base font-semibold'>Petugas Lapangan</p>
-                </div>
-                <div className='space-y-4 px-5 py-5'>
-                    <div className='rounded-2xl border border-foreground/10 p-4'>
-                        <div className='flex items-center justify-between text-sm'>
-                            <span className='text-muted-foreground'>Progres fisik</span>
-                            <span className='font-semibold'>68%</span>
-                        </div>
-                        <div className='mt-2 h-2 rounded-full bg-muted'>
-                            <div className='h-2 w-[68%] rounded-full bg-[#ff5a1f]' />
-                        </div>
-                        <div className='mt-4 flex items-center justify-between text-sm'>
-                            <span className='text-muted-foreground'>Progres keuangan</span>
-                            <span className='font-semibold'>54%</span>
-                        </div>
-                        <div className='mt-2 h-2 rounded-full bg-muted'>
-                            <div className='h-2 w-[54%] rounded-full bg-violet-600' />
-                        </div>
-                    </div>
-                    <div className='grid grid-cols-3 gap-3 text-center text-xs text-muted-foreground'>
-                        {[
-                            { icon: Briefcase, label: 'Pekerjaan' },
-                            { icon: Camera, label: 'Foto' },
-                            { icon: ScanLine, label: 'Scan' },
-                        ].map((item) => (
-                            <div
-                                key={item.label}
-                                className='rounded-2xl border border-foreground/10 px-2 py-3'
-                            >
-                                <item.icon className='mx-auto h-5 w-5 text-primary' />
-                                <span className='mt-1 block'>{item.label}</span>
-                            </div>
-                        ))}
-                    </div>
-                    <div className='mx-auto flex w-fit items-center gap-5 rounded-full bg-neutral-900 px-5 py-2.5 text-white'>
-                        <BarChart3 className='h-5 w-5' />
-                        <Briefcase className='h-5 w-5 opacity-60' />
-                        <MessagesSquare className='h-5 w-5 opacity-60' />
-                        <Bell className='h-5 w-5 opacity-60' />
-                    </div>
-                </div>
-            </div>
-            <p className='mt-3 text-center text-xs text-muted-foreground'>
+        <figure className='relative mx-auto w-full max-w-[360px]'>
+            <img
+                src='/mockup-mobile-beranda.webp'
+                alt='Mockup dua ponsel menampilkan aplikasi arumanis mobile: Beranda progres di depan dan Detail pekerjaan di belakang, dengan data contoh'
+                width={1024}
+                height={1320}
+                className='h-auto w-full'
+                loading='eager'
+                decoding='async'
+            />
+            <figcaption className='mt-3 text-center text-xs text-muted-foreground'>
                 Tampilan contoh dengan data ilustrasi.
-            </p>
-        </div>
+            </figcaption>
+        </figure>
     )
 }
 
