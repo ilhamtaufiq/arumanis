@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Download, Loader2, ScanLine, Plus, Trash2, TriangleAlert } from 'lucide-react'
+import { Download, Eye, Loader2, ScanLine, Plus, Trash2, TriangleAlert, X } from 'lucide-react'
 
 import { getApiErrorMessage } from '@/lib/api-error-message'
 import PageContainer from '@/components/layout/page-container'
@@ -24,6 +24,7 @@ import {
     TableRow,
 } from '@/components/ui/table'
 import {
+    ambilPdfScanTersimpan,
     daftarScanTersimpan,
     hapusScanTersimpan,
     unduhScanTersimpan,
@@ -43,6 +44,25 @@ export default function DocScanPage() {
     const [hapusTarget, setHapusTarget] = useState<ScanTersimpan | null>(null)
     const [menghapus, setMenghapus] = useState(false)
     const [galatHapus, setGalatHapus] = useState<string | null>(null)
+    const [pratinjau, setPratinjau] = useState<{ scan: ScanTersimpan; url: string } | null>(null)
+    const [memuatPratinjau, setMemuatPratinjau] = useState<number | null>(null)
+
+    const bukaPratinjau = async (scan: ScanTersimpan) => {
+        setMemuatPratinjau(scan.id)
+        try {
+            const blob = await ambilPdfScanTersimpan(scan.id)
+            setPratinjau({ scan, url: URL.createObjectURL(blob) })
+        } catch (e) {
+            setGalat(getApiErrorMessage(e, 'Pratinjau hasil scan gagal dimuat.'))
+        } finally {
+            setMemuatPratinjau(null)
+        }
+    }
+
+    const tutupPratinjau = () => {
+        if (pratinjau) URL.revokeObjectURL(pratinjau.url)
+        setPratinjau(null)
+    }
 
     const muat = useCallback(async () => {
         setMemuat(true)
@@ -77,6 +97,10 @@ export default function DocScanPage() {
 
     const aksi = (scan: ScanTersimpan) => (
         <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" size="sm" disabled={memuatPratinjau === scan.id} onClick={() => void bukaPratinjau(scan)}>
+                {memuatPratinjau === scan.id ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden /> : <Eye className="mr-1.5 h-4 w-4" aria-hidden />}
+                Pratinjau
+            </Button>
             <Button type="button" variant="outline" size="sm" onClick={() => unduhScanTersimpan(scan)}>
                 <Download className="mr-1.5 h-4 w-4" aria-hidden />
                 Unduh PDF
@@ -202,6 +226,21 @@ export default function DocScanPage() {
                     </>
                 )}
             </div>
+
+            {pratinjau ? (
+                <div className="fixed inset-0 z-50 flex flex-col bg-black/90" role="dialog" aria-modal="true" aria-label={`Pratinjau ${pratinjau.scan.judul}`}>
+                    <div className="flex items-center gap-2 px-4 py-3 text-white">
+                        <p className="min-w-0 flex-1 truncate font-medium">{pratinjau.scan.judul}</p>
+                        <Button type="button" variant="outline" size="sm" onClick={() => unduhScanTersimpan(pratinjau.scan)}>
+                            <Download className="mr-1.5 h-4 w-4" aria-hidden /> Unduh PDF
+                        </Button>
+                        <button type="button" onClick={tutupPratinjau} aria-label="Tutup pratinjau" className="grid h-10 w-10 place-items-center rounded-full bg-white/10">
+                            <X className="h-5 w-5" aria-hidden />
+                        </button>
+                    </div>
+                    <iframe src={pratinjau.url} title={`Pratinjau ${pratinjau.scan.judul}`} className="min-h-0 flex-1 bg-white" />
+                </div>
+            ) : null}
 
             <AlertDialog
                 open={hapusTarget !== null}
