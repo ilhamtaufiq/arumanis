@@ -27,15 +27,29 @@ export function apakahNative(): boolean {
     return Capacitor.isNativePlatform()
 }
 
+export type NamaPluginNative = 'App' | 'StatusBar' | 'Geolocation' | 'Camera'
+
 /**
- * True hanya bila plugin Camera benar-benar terpasang di APK yang
- * sedang berjalan. APK lama bisa memuat frontend baru dari server
- * tanpa plugin native-nya; memanggil plugin yang tidak ada melempar
- * galat mentah Capacitor ("plugin is not implemented"), jadi tombol
- * kamera native hanya boleh ditawarkan bila fungsi ini true.
+ * True hanya bila plugin benar-benar terpasang di APK yang sedang
+ * berjalan. APK lama bisa memuat frontend baru dari server tanpa
+ * plugin native-nya; memanggil plugin yang tidak ada melempar galat
+ * mentah Capacitor ("plugin is not implemented") yang menjadi
+ * unhandled rejection dan masuk log error pengguna. Semua pemanggilan
+ * plugin wajib dijaga fungsi ini dulu, lalu jatuh ke jalur web atau
+ * diam saja bila plugin tidak ada.
  */
+export function pluginNativeTersedia(nama: NamaPluginNative): boolean {
+    return apakahNative() && Capacitor.isPluginAvailable(nama)
+}
+
+/** Plugin Camera terpasang di APK; tombol kamera native hanya bila true. */
 export function kameraNativeTersedia(): boolean {
-    return apakahNative() && Capacitor.isPluginAvailable('Camera')
+    return pluginNativeTersedia('Camera')
+}
+
+/** Plugin Geolocation terpasang di APK; selain itu pakai navigator.geolocation. */
+export function geolocationNativeTersedia(): boolean {
+    return pluginNativeTersedia('Geolocation')
 }
 
 /** Bandingkan versi "1.10.0" secara numerik per segmen; segmen hilang = 0. */
@@ -135,11 +149,31 @@ export async function ambilFotoNative(): Promise<File | null> {
  * Ambil koordinat GPS native. Melempar Error berbahasa Indonesia bila
  * izin lokasi ditolak atau posisi tidak didapat.
  */
+const PESAN_LOKASI_TIDAK_TERSEDIA =
+    'GPS aplikasi belum tersedia di versi aplikasi ini. Perbarui aplikasi arumanis lalu coba lagi.'
+const PESAN_IZIN_LOKASI =
+    'Izin lokasi ditolak. Izinkan akses lokasi untuk aplikasi arumanis di pengaturan HP, lalu coba lagi.'
+
 export async function ambilKoordinatNative(): Promise<{ latitude: number; longitude: number }> {
+    // Jangan panggil plugin yang tidak terpasang di APK lama; pemanggil
+    // yang bisa jatuh ke navigator.geolocation menjaga dengan
+    // geolocationNativeTersedia() sebelum sampai sini.
+    if (!geolocationNativeTersedia()) {
+        throw new Error(PESAN_LOKASI_TIDAK_TERSEDIA)
+    }
     const { Geolocation } = await import('@capacitor/geolocation')
-    const izin = await Geolocation.requestPermissions({ permissions: ['location'] })
+    let izin
+    try {
+        izin = await Geolocation.requestPermissions({ permissions: ['location'] })
+    } catch (galat) {
+        if (jenisGalatNative(galat) === 'tidak-tersedia') {
+            throw new Error(PESAN_LOKASI_TIDAK_TERSEDIA)
+        }
+        if (jenisGalatNative(galat) === 'izin') throw new Error(PESAN_IZIN_LOKASI)
+        throw new Error('Lokasi tidak bisa diambil. Pastikan GPS aktif lalu coba lagi.')
+    }
     if (izin.location !== 'granted') {
-        throw new Error('Izin lokasi ditolak. Izinkan akses lokasi untuk aplikasi arumanis di pengaturan HP, lalu coba lagi.')
+        throw new Error(PESAN_IZIN_LOKASI)
     }
     try {
         const posisi = await Geolocation.getCurrentPosition({
@@ -148,9 +182,10 @@ export async function ambilKoordinatNative(): Promise<{ latitude: number; longit
         })
         return { latitude: posisi.coords.latitude, longitude: posisi.coords.longitude }
     } catch (galat) {
-        if (jenisGalatNative(galat) === 'izin') {
-            throw new Error('Izin lokasi ditolak. Izinkan akses lokasi untuk aplikasi arumanis di pengaturan HP, lalu coba lagi.')
+        if (jenisGalatNative(galat) === 'tidak-tersedia') {
+            throw new Error(PESAN_LOKASI_TIDAK_TERSEDIA)
         }
+        if (jenisGalatNative(galat) === 'izin') throw new Error(PESAN_IZIN_LOKASI)
         throw new Error('Lokasi tidak bisa diambil. Pastikan GPS aktif lalu coba lagi.')
     }
 }

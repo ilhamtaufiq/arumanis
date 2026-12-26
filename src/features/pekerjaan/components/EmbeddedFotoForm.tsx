@@ -23,7 +23,7 @@ import { formatKoordinat } from '@/lib/koordinat-utils';
 import { useKoordinatValidation } from '@/hooks/use-koordinat-validation';
 import type { Pekerjaan } from '@/features/pekerjaan/types';
 import { ApiError } from '@/lib/api-client';
-import { ambilFotoNative, ambilKoordinatNative, apakahNative } from '@/features/mobile/lib/native-shell';
+import { ambilFotoNative, ambilKoordinatNative, geolocationNativeTersedia, kameraNativeTersedia } from '@/features/mobile/lib/native-shell';
 
 const PROGRESS_OPTIONS = ['0%', '25%', '50%', '75%', '100%'] as const;
 
@@ -281,9 +281,10 @@ export default function EmbeddedFotoForm({
 
     const handleGetLocation = () => {
         // Di shell Android (layar mobile, captureKamera) pakai GPS
-        // native; di browser biasa dan desktop jalur
-        // navigator.geolocation di bawah persis seperti semula.
-        if (captureKamera && apakahNative()) {
+        // native bila pluginnya terpasang; di APK lama tanpa plugin,
+        // browser biasa, dan desktop jalur navigator.geolocation di
+        // bawah persis seperti semula.
+        if (captureKamera && geolocationNativeTersedia()) {
             ambilKoordinatNative()
                 .then(({ latitude, longitude }) => {
                     setKoordinat(formatKoordinat(latitude, longitude));
@@ -592,12 +593,14 @@ export default function EmbeddedFotoForm({
                             <label
                                 htmlFor="embedded-file"
                                 onClick={(e) => {
-                                    // Di shell Android kamera native; berkas
-                                    // hasilnya masuk jalur yang sama (ekstrak
+                                    // Di shell Android kamera native bila
+                                    // pluginnya terpasang; berkas hasilnya
+                                    // masuk jalur yang sama (ekstrak
                                     // koordinat dari asli, kompres, antrean
-                                    // offline). Di browser biasa input
-                                    // capture seperti semula.
-                                    if (captureKamera && apakahNative()) {
+                                    // offline). Di APK lama tanpa plugin
+                                    // dan browser biasa input capture
+                                    // seperti semula.
+                                    if (captureKamera && kameraNativeTersedia()) {
                                         e.preventDefault();
                                         ambilFotoNative()
                                             .then(async (berkasNative) => {

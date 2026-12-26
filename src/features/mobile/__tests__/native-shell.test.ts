@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
     VERSI_SHELL_MINIMUM,
+    ambilKoordinatNative,
     bandingVersi,
+    geolocationNativeTersedia,
     jenisGalatNative,
     kameraNativeTersedia,
+    pluginNativeTersedia,
     shellPerluDiperbarui,
 } from '../lib/native-shell'
 
@@ -44,5 +47,27 @@ describe('jenisGalatNative', () => {
 describe('kameraNativeTersedia', () => {
     it('false di luar shell native (browser/test)', () => {
         expect(kameraNativeTersedia()).toBe(false)
+    })
+})
+
+describe('pluginNativeTersedia', () => {
+    it('semua plugin false di luar shell native, jadi tidak ada yang dipanggil', () => {
+        expect(pluginNativeTersedia('App')).toBe(false)
+        expect(pluginNativeTersedia('StatusBar')).toBe(false)
+        expect(pluginNativeTersedia('Geolocation')).toBe(false)
+        expect(pluginNativeTersedia('Camera')).toBe(false)
+        expect(geolocationNativeTersedia()).toBe(false)
+    })
+
+    it('galat plugin tidak terimplementasi terklasifikasi tidak-tersedia untuk semua plugin', () => {
+        expect(jenisGalatNative(new Error('"App" plugin is not implemented on android'))).toBe('tidak-tersedia')
+        expect(jenisGalatNative(new Error('"Geolocation" plugin is not implemented on android'))).toBe('tidak-tersedia')
+        expect(jenisGalatNative(new Error('"StatusBar" plugin is not implemented on android'))).toBe('tidak-tersedia')
+    })
+})
+
+describe('ambilKoordinatNative', () => {
+    it('menolak berbahasa Indonesia tanpa memanggil plugin bila tidak tersedia', async () => {
+        await expect(ambilKoordinatNative()).rejects.toThrow(/belum tersedia di versi aplikasi ini/)
     })
 })
