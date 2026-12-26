@@ -1,15 +1,16 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { formatNumber } from '@/features/dashboard/lib/format'
-import { cn } from '@/lib/utils'
 import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
-import { DeviasiBadge, Kartu, Lokasi, ProgressBar } from '../components/mobile-ui'
+import { ChipFilter, DeviasiBadge, Kartu, Lokasi, ProgressBar } from '../components/mobile-ui'
+import { statusPaket } from '../lib/ringkasan-paket'
 import { MobileContainer } from '../components/MobileShell'
 import { persen } from '../lib/format'
 
-type Kelompok = 'semua' | 'tertinggal' | 'sesuai' | 'selesai'
+export type KelompokProgres = 'semua' | 'tertinggal' | 'sesuai' | 'selesai'
+type Kelompok = KelompokProgres
 
 const CHIP: { value: Kelompok; label: string }[] = [
     { value: 'semua', label: 'Semua' },
@@ -19,9 +20,12 @@ const CHIP: { value: Kelompok; label: string }[] = [
 ]
 
 /** Progres pekerjaan: fisik vs rencana, deviasi, dan keuangan. Data dari daftar pekerjaan yang sudah ada. */
-export function ProgresScreen() {
+export function ProgresScreen({ filterAwal }: { filterAwal?: KelompokProgres }) {
     const { tahunAnggaran } = useAppSettingsValues()
-    const [kelompok, setKelompok] = useState<Kelompok>('semua')
+    const [kelompok, setKelompok] = useState<Kelompok>(filterAwal ?? 'semua')
+    useEffect(() => {
+        if (filterAwal) setKelompok(filterAwal)
+    }, [filterAwal])
 
     const daftar = useInfiniteQuery({
         queryKey: ['mobile-progres', tahunAnggaran],
@@ -53,33 +57,34 @@ export function ProgresScreen() {
             .sort((a, b) => a.deviasi - b.deviasi)
     }, [daftar.data])
 
-    const tertinggal = semua.filter((p) => p.deviasi < 0).length
-    const sesuai = semua.filter((p) => p.deviasi >= 0 && p.fisik < 100).length
-    const selesai = semua.filter((p) => p.fisik >= 100).length
+    const tertinggal = semua.filter((p) => statusPaket(p) === 'tertinggal').length
+    const sesuai = semua.filter((p) => statusPaket(p) === 'sesuai').length
+    const selesai = semua.filter((p) => statusPaket(p) === 'selesai').length
     const rataFisik = semua.length ? semua.reduce((a, p) => a + p.fisik, 0) / semua.length : 0
     const tampil = semua.filter((p) => {
-        if (kelompok === 'tertinggal') return p.deviasi < 0
-        if (kelompok === 'sesuai') return p.deviasi >= 0 && p.fisik < 100
-        if (kelompok === 'selesai') return p.fisik >= 100
+        if (kelompok !== 'semua') return statusPaket(p) === kelompok
         return true
     })
 
     return (
         <MobileContainer as='main' className='flex flex-col gap-5 px-4 pt-3'>
-            <h1 className="m-display text-3xl font-bold tracking-tight">Progres Fisik</h1>
+            <div>
+                <h1 className="m-display text-[32px] font-extrabold tracking-tight">Progres Fisik</h1>
+                <p className="mt-1 text-sm text-muted-foreground">Rencana vs realisasi · deviasi dari selisih realisasi terhadap rencana saat ini</p>
+            </div>
 
             <section aria-label="Ringkasan progres" className="grid grid-cols-3 gap-2">
                 <Kartu className="flex flex-col gap-1 p-3">
                     <span className="text-[11px] font-bold text-muted-foreground">Rata-rata</span>
-                    <span className="m-display text-lg font-bold tabular-nums">{persen(rataFisik)}</span>
+                    <span className="m-display text-xl font-extrabold tabular-nums">{persen(rataFisik)}</span>
                 </Kartu>
                 <Kartu className="flex flex-col gap-1 p-3">
                     <span className="text-[11px] font-bold text-muted-foreground">Tertinggal</span>
-                    <span className="m-display text-lg font-bold tabular-nums text-error">{formatNumber(tertinggal)}</span>
+                    <span className="m-display text-xl font-extrabold tabular-nums text-error">{formatNumber(tertinggal)}</span>
                 </Kartu>
                 <Kartu className="flex flex-col gap-1 p-3">
                     <span className="text-[11px] font-bold text-muted-foreground">Selesai</span>
-                    <span className="m-display text-lg font-bold tabular-nums text-success">{formatNumber(selesai)}</span>
+                    <span className="m-display text-xl font-extrabold tabular-nums text-success">{formatNumber(selesai)}</span>
                 </Kartu>
             </section>
 
@@ -88,20 +93,10 @@ export function ProgresScreen() {
                     const n = c.value === 'semua' ? semua.length : c.value === 'tertinggal' ? tertinggal : c.value === 'sesuai' ? sesuai : selesai
                     const aktif = kelompok === c.value
                     return (
-                        <button
-                            key={c.value}
-                            type="button"
-                            role="tab"
-                            aria-selected={aktif}
-                            onClick={() => setKelompok(c.value)}
-                            className={cn(
-                                'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors',
-                                aktif ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground',
-                            )}
-                        >
+                        <ChipFilter key={c.value} aktif={aktif} onClick={() => setKelompok(c.value)}>
                             {c.label}
                             <span className="tabular-nums opacity-80">{formatNumber(n)}</span>
-                        </button>
+                        </ChipFilter>
                     )
                 })}
             </div>
@@ -109,12 +104,12 @@ export function ProgresScreen() {
             {daftar.isLoading ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">Memuat progres…</p>
             ) : daftar.isError ? (
-                <div className="flex flex-col items-center gap-2 rounded-xl border border-border p-4 text-center">
+                <div className="flex flex-col items-center gap-2 rounded-[26px] bg-card p-5 shadow-[0_3px_12px_rgba(20,20,20,0.06)] text-center">
                     <p className="text-sm text-error">Progres gagal dimuat.</p>
-                    <button type="button" onClick={() => void daftar.refetch()} className="rounded-full border px-4 py-1.5 text-sm">Coba lagi</button>
+                    <button type="button" onClick={() => void daftar.refetch()} className="min-h-11 rounded-full bg-muted px-5 text-sm font-semibold">Coba lagi</button>
                 </div>
             ) : tampil.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Tidak ada pekerjaan di kelompok ini.</p>
+                <p className="rounded-[26px] bg-card p-6 shadow-[0_3px_12px_rgba(20,20,20,0.06)] text-center text-sm text-muted-foreground">Tidak ada pekerjaan di kelompok ini.</p>
             ) : (
                 <ul className="flex flex-col gap-3">
                     {tampil.map((p) => {
@@ -137,7 +132,7 @@ export function ProgresScreen() {
                                         </div>
                                         <div className="flex flex-col gap-1.5">
                                             <div className="flex items-end justify-between">
-                                                <span className="m-display text-xl font-bold tabular-nums">Fisik {persen(p.fisik)}</span>
+                                                <span className="m-display text-2xl font-extrabold tabular-nums">Fisik {persen(p.fisik)}</span>
                                                 <span className="text-sm text-muted-foreground tabular-nums">rencana {persen(p.rencana)}</span>
                                             </div>
                                             <ProgressBar fisik={p.fisik} rencana={p.rencana} tertinggal={merah} />
@@ -155,7 +150,7 @@ export function ProgresScreen() {
             )}
 
             {daftar.hasNextPage ? (
-                <button type="button" onClick={() => void daftar.fetchNextPage()} disabled={daftar.isFetchingNextPage} className="h-11 rounded-full border border-border bg-card text-sm font-semibold disabled:opacity-60">
+                <button type="button" onClick={() => void daftar.fetchNextPage()} disabled={daftar.isFetchingNextPage} className="min-h-12 rounded-full bg-card text-sm font-bold shadow-[0_3px_12px_rgba(20,20,20,0.06)] disabled:opacity-60">
                     {daftar.isFetchingNextPage ? 'Memuat…' : 'Muat lebih banyak'}
                 </button>
             ) : null}

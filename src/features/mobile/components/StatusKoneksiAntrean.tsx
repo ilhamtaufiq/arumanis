@@ -58,7 +58,7 @@ export function StatusKoneksiAntrean() {
             {!online ? (
                 <p
                     role="status"
-                    className="flex items-start gap-2 rounded-xl border border-border bg-card px-3 py-2.5 text-sm"
+                    className="flex items-start gap-2 rounded-[22px] bg-card px-4 py-3 text-sm shadow-[0_3px_12px_rgba(20,20,20,0.06)]"
                 >
                     <CloudOff className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                     <span>
@@ -69,9 +69,9 @@ export function StatusKoneksiAntrean() {
             ) : null}
 
             {items.length > 0 ? (
-                <section aria-label="Antrean upload" className="rounded-xl border border-border bg-card px-3 py-2.5">
+                <section aria-label="Antrean upload" className="rounded-[22px] bg-card px-4 py-3 shadow-[0_3px_12px_rgba(20,20,20,0.06)]">
                     <h2 className="flex items-center gap-2 text-sm font-bold">
-                        <UploadCloud className="h-4 w-4 shrink-0" aria-hidden />
+                        <UploadCloud className="h-4 w-4 shrink-0 text-primary" aria-hidden />
                         Antrean upload ({items.length})
                     </h2>
                     <ul className="mt-2 flex flex-col divide-y divide-border">
@@ -90,7 +90,7 @@ export function StatusKoneksiAntrean() {
                                             type="button"
                                             disabled={!online || item.status === 'mengirim'}
                                             onClick={() => void antreanUpload().kirimUlang(item.id)}
-                                            className="flex h-9 items-center gap-1 rounded-full border border-border px-3 text-xs font-semibold disabled:opacity-40"
+                                            className="flex min-h-10 items-center gap-1 rounded-full bg-primary-container px-3.5 text-xs font-bold text-on-primary-container disabled:opacity-40"
                                         >
                                             {item.status === 'mengirim' ? (
                                                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />

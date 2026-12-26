@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
-import { Bell, Coffee, Briefcase, Home, Menu, UserRound, type LucideIcon } from 'lucide-react'
+import { Bell, Coffee, Briefcase, Home, UserRound, type LucideIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
+import { UserAvatar } from '@/components/shared/UserAvatar'
 import { getNotifications } from '@/features/notifications/api/notifications'
 import { useAuthStore } from '@/stores/auth-stores'
 import { MobileMenu } from './MobileMenu'
@@ -38,51 +39,61 @@ const TABS: Tab[] = [
     { to: '/m/profil', label: 'Profil', icon: UserRound, aktifJika: (p) => p.startsWith('/m/profil') },
 ]
 
-/** Header kaca: merek ringkas, tombol notifikasi, dan avatar. */
+/**
+ * Header layar utama: pil logo arumanis di kiri atas adalah tombol
+ * sidebar (tidak ada ikon hamburger), lonceng dan avatar di kanan.
+ */
 function Header({ onBuka }: { onBuka: () => void }) {
-    const nama = useAuthStore((s) => s.auth.user?.name)
-    const inisial = (nama ?? 'A').trim().charAt(0).toUpperCase()
+    const user = useAuthStore((s) => s.auth.user)
     const jumlah = useQuery({
         queryKey: ['mobile-notif-jumlah'],
         queryFn: () => getNotifications(true),
         staleTime: 60_000,
         refetchInterval: 120_000,
     })
-    const belumDibaca = (jumlah.data?.unread_count ?? 0) > 0
+    const belumDibaca = jumlah.data?.unread_count ?? 0
     return (
         <header
-            className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70"
+            className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70"
             style={{ paddingTop: 'env(safe-area-inset-top)' }}
         >
-            <div className={`${MOBILE_CONTAINER_CLASS} flex h-16 items-center justify-between px-4`}>
-                <div className="flex items-center gap-1">
-                    <button
-                        type="button"
-                        onClick={onBuka}
-                        aria-label="Buka menu"
-                        className="grid h-10 w-10 place-items-center rounded-full bg-muted/70 text-foreground transition-colors active:bg-muted"
-                    >
-                        <Menu className="h-[18px] w-[18px]" aria-hidden />
-                    </button>
-                    <Link to={'/m' as never} aria-label="arumanis Cianjur Space" className="flex items-center">
-                        <img src="/logo-arumanis-cianjur-space.png" alt="arumanis Cianjur Space" className="h-14 w-14 object-contain" />
-                    </Link>
-                </div>
-                <div className="flex items-center gap-2">
+            <div className={`${MOBILE_CONTAINER_CLASS} flex h-[72px] items-center justify-between px-4`}>
+                <button
+                    type="button"
+                    onClick={onBuka}
+                    aria-label="Buka menu arumanis"
+                    className="flex min-h-12 items-center gap-1.5 rounded-full bg-card py-1 pl-1.5 pr-5 shadow-[0_3px_12px_rgba(20,20,20,0.08)] transition-colors active:bg-muted"
+                >
+                    <img src="/logo-arumanis-cianjur-space.png" alt="" aria-hidden className="h-10 w-10 object-contain" />
+                    <span className="m-display text-xl font-extrabold tracking-tight">arumanis</span>
+                </button>
+                <div className="flex items-center gap-2.5">
                     <Link
                         to={'/m/notifikasi' as never}
-                        aria-label={belumDibaca ? 'Notifikasi, ada yang belum dibaca' : 'Notifikasi'}
-                        className="relative grid h-10 w-10 place-items-center rounded-full bg-muted/70 text-foreground transition-colors active:bg-muted"
+                        aria-label={belumDibaca > 0 ? `Notifikasi, ${belumDibaca} belum dibaca` : 'Notifikasi'}
+                        className="relative grid h-12 w-12 place-items-center rounded-full bg-card text-foreground shadow-[0_3px_12px_rgba(20,20,20,0.08)] transition-colors active:bg-muted"
                     >
-                        <Bell className="h-[18px] w-[18px]" aria-hidden />
-                        {belumDibaca ? <span aria-hidden className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-brand ring-2 ring-background" /> : null}
+                        <Bell className="h-5 w-5" aria-hidden />
+                        {belumDibaca > 0 ? (
+                            <span
+                                aria-hidden
+                                className="absolute -right-0.5 -top-0.5 grid min-h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold tabular-nums text-primary-foreground ring-2 ring-background"
+                            >
+                                {belumDibaca > 99 ? '99+' : belumDibaca}
+                            </span>
+                        ) : null}
                     </Link>
-                    <Link
-                        to={'/m/profil' as never}
-                        aria-label="Akun"
-                        className="grid h-10 w-10 place-items-center rounded-full bg-primary/15 text-sm font-bold text-primary ring-2 ring-background"
-                    >
-                        {inisial}
+                    <Link to={'/m/profil' as never} aria-label="Profil" className="shrink-0">
+                        <UserAvatar
+                            className="m-grad-bg h-12 w-12 text-white shadow-[0_3px_12px_rgba(20,20,20,0.12)]"
+                            fallbackClassName="m-grad-bg text-base font-bold text-white"
+                            avatar={user?.avatar}
+                            avatarUrl={user?.avatar_url}
+                            gender={user?.gender}
+                            name={user?.name}
+                            email={user?.email}
+                            id={user?.id}
+                        />
                     </Link>
                 </div>
             </div>
@@ -90,7 +101,11 @@ function Header({ onBuka }: { onBuka: () => void }) {
     )
 }
 
-/** Navigasi bawah berbentuk pil mengambang. Tab aktif menyala dengan latar dan label. */
+/**
+ * Navigasi bawah gaya referensi: pil melayang hitam pekat, ikon saja
+ * tanpa label. Tab aktif lingkaran oranye penuh berikon putih di
+ * tengah kolomnya; tiap tab punya aria-label.
+ */
 function BottomNav() {
     const path = useLocation({ select: (l) => l.pathname })
     return (
@@ -100,9 +115,9 @@ function BottomNav() {
             style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
         >
             {/* grid-cols-4: empat tab sama lebar (1fr), pusat tiap tab
-                presisi merata; pill aktif mengisi kolomnya sendiri
-                sehingga tidak menggeser posisi tab lain. */}
-            <ul className={`${MOBILE_CONTAINER_CLASS} grid grid-cols-4 rounded-full border bg-background/85 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl`}>
+                presisi merata; lingkaran aktif berukuran tetap di
+                tengah kolomnya sehingga tidak menggeser tab lain. */}
+            <ul className={`${MOBILE_CONTAINER_CLASS} m-nav-bg grid grid-cols-4 rounded-full p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.28)]`}>
                 {TABS.map((t) => {
                     const aktif = t.aktifJika(path)
                     const Icon = t.icon
@@ -110,11 +125,17 @@ function BottomNav() {
                         <li key={t.to}>
                             <Link
                                 to={t.to as never}
+                                aria-label={t.label}
                                 aria-current={aktif ? 'page' : undefined}
-                                className={`flex h-12 w-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] transition-colors ${aktif ? 'bg-primary-container font-bold text-primary' : 'font-medium text-muted-foreground'}`}
+                                className="flex h-12 w-full items-center justify-center rounded-full"
                             >
-                                <Icon className={`h-[19px] w-[19px] ${aktif ? 'stroke-[2.4]' : ''}`} aria-hidden />
-                                {t.label}
+                                <span
+                                    className={`grid h-12 w-12 place-items-center rounded-full transition-colors ${
+                                        aktif ? 'bg-primary text-white' : 'text-white/70'
+                                    }`}
+                                >
+                                    <Icon className={`h-[22px] w-[22px] ${aktif ? 'stroke-[2.4]' : ''}`} aria-hidden />
+                                </span>
                             </Link>
                         </li>
                     )
@@ -124,18 +145,20 @@ function BottomNav() {
     )
 }
 
-/** Kerangka layar mobile: header kaca, konten, dan navigasi bawah pil. */
+/** Kerangka layar mobile: header pil logo, konten, dan navigasi bawah pil hitam. */
 export function MobileShell({ children }: { children: ReactNode }) {
     const [menuBuka, setMenuBuka] = useState(false)
     const path = useLocation({ select: (l) => l.pathname })
-    // Pencarian punya header kontekstual sendiri (seperti desain Stitch).
-    // Scan dokumen layar penuh: tanpa header, navigasi bawah, dan padding.
+    // Pencarian punya header kontekstual sendiri.
+    // Scan dokumen layar penuh: tanpa header, navigasi bawah, dan
+    // padding, serta token lama (.m-scan) karena halaman itu tidak
+    // ikut redesain.
     const layarPenuh = path.startsWith('/m/scan')
     const layarKontekstual = layarPenuh || path.startsWith('/m/cari') || path.startsWith('/m/notifikasi') || /^\/m\/proyek\/[^/]+/.test(path)
     const pakaiHeaderGlobal = !layarKontekstual
     const pakaiNav = !layarPenuh && !path.startsWith('/m/notifikasi')
     return (
-        <div className="m-theme flex min-h-dvh flex-col">
+        <div className={`m-theme flex min-h-dvh flex-col ${layarPenuh ? 'm-scan' : ''}`}>
             <ShellNative />
             {pakaiHeaderGlobal ? <Header onBuka={() => setMenuBuka(true)} /> : null}
             <MobileMenu open={menuBuka} onOpenChange={setMenuBuka} />
