@@ -126,6 +126,25 @@ const PESAN_IZIN_KAMERA =
  * pengguna membatalkan. Melempar Error berbahasa Indonesia bila izin
  * kamera ditolak atau kamera gagal.
  */
+/**
+ * Minta izin kamera Android lewat plugin sebelum getUserMedia di WebView.
+ * WebView hanya meneruskan permintaan izin web ke Android bila izin
+ * runtime aplikasi sudah diberikan; tanpa langkah ini kamera langsung
+ * scan dokumen gagal dibuka di HP asli walau plugin Camera terpasang.
+ * Mengembalikan true bila izin diberikan. Di luar shell native atau
+ * plugin tidak ada, mengembalikan true supaya jalur web tidak berubah.
+ */
+export async function izinKameraNative(): Promise<boolean> {
+    if (!kameraNativeTersedia()) return true
+    try {
+        const { Camera } = await import('@capacitor/camera')
+        const izin = await Camera.requestPermissions({ permissions: ['camera'] })
+        return izin.camera === 'granted' || izin.camera === 'limited'
+    } catch {
+        return false
+    }
+}
+
 export async function ambilFotoNative(): Promise<File | null> {
     // Jangan panggil plugin yang tidak terpasang di APK: galat mentahnya
     // tidak boleh sampai ke pengguna.
