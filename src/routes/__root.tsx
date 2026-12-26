@@ -6,6 +6,7 @@ import { NotFoundPage, ServerErrorPage } from '@/components/errors/error-page'
 import { ThemeProvider } from '@/context/theme-provider'
 import { RoutePermissionProvider } from '@/context/route-permission-context'
 import { useAppSettingsEffect } from '@/hooks/use-app-settings'
+import { usePresenceHeartbeat } from '@/features/lounge/hooks/usePresenceHeartbeat'
 import { isMaintenanceExemptPath } from '@/features/settings/lib/maintenance'
 import { shouldBlockForMaintenance } from '@/lib/maintenance-session'
 import { handleStaleAppError, isAssetLoadError, RELOAD_RECOVERY_TIMEOUT_MS } from '@/lib/app-cache'
@@ -75,6 +76,10 @@ function RootComponent() {
 
     // Disable app-settings fetch on landing page for instant loading
     useAppSettingsEffect({ enabled: !isLandingRoute && !isMaintenanceRoute })
+
+    // Presence Lounge: heartbeat app-wide selama pengguna login (klasik,
+    // arumanis+, dan mobile /m), digerbang status login di dalam hook.
+    usePresenceHeartbeat()
 
     // Only hold shell if not landing page and not exempt
     const holdForMaintenanceCheck =

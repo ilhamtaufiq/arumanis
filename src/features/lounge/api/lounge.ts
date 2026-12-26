@@ -320,3 +320,71 @@ export const getLoungeEvents = (since: number, wait = 20, signal?: AbortSignal) 
         params: { since, wait },
         signal,
     })
+
+// ─── Presence: online dan terakhir terlihat ──────────────────────────────────
+
+/**
+ * Satu pengguna pada daftar presence. Tanpa email/telepon, sesuai kontrak
+ * backend. `is_online` dihitung server (heartbeat terakhir dalam 2 menit).
+ */
+export interface PresenceUser {
+    id: number
+    name: string
+    avatar: string | null
+    role: string | null
+    /** ISO UTC waktu heartbeat terakhir. */
+    last_seen_at: string
+    is_online: boolean
+    is_me: boolean
+}
+
+export interface PresenceResponse {
+    /** Paling baru terlihat dulu, maks 100 baris dari server. */
+    data: PresenceUser[]
+    /** Jumlah pengguna online saat ini (seluruhnya, bukan hanya `data`). */
+    online_count: number
+}
+
+/**
+ * Heartbeat presence: memberi tahu server pengguna sedang membuka arumanis.
+ * Tanpa keterangan halaman/aktivitas apa pun. Server membatasi penulisan
+ * paling sering sekitar 30 detik sekali per pengguna.
+ */
+export const sendPresenceHeartbeat = () =>
+    api.post<{ data: { last_seen_at: string | null; is_online: boolean } }>(
+        '/lounge/presence',
+        {},
+    )
+
+/** Daftar online/terakhir terlihat; amplop respons dinormalisasi di sini. */
+export async function getPresence(): Promise<PresenceResponse> {
+    const res = await api.get<unknown>('/lounge/presence')
+    const isi = (res ?? {}) as { data?: unknown; online_count?: unknown }
+    const daftar = Array.isArray(isi.data) ? isi.data : []
+    const data = daftar
+        .filter(
+            (u): u is Record<string, unknown> =>
+                Boolean(u) &&
+                typeof u === 'object' &&
+                typeof (u as { id?: unknown }).id === 'number' &&
+                typeof (u as { name?: unknown }).name === 'string' &&
+                typeof (u as { last_seen_at?: unknown }).last_seen_at ===
+                    'string',
+        )
+        .map((u) => ({
+            id: u.id as number,
+            name: u.name as string,
+            avatar: typeof u.avatar === 'string' ? u.avatar : null,
+            role: typeof u.role === 'string' ? u.role : null,
+            last_seen_at: u.last_seen_at as string,
+            is_online: u.is_online === true,
+            is_me: u.is_me === true,
+        }))
+    const onlineCount = Number(isi.online_count)
+    return {
+        data,
+        online_count: Number.isFinite(onlineCount)
+            ? onlineCount
+            : data.filter((u) => u.is_online).length,
+    }
+}

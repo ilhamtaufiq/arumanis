@@ -15,6 +15,7 @@ export const loungeKeys = {
         ['lounge-counts', type, ids.join(',')] as string[],
     comments: (type: CommentableType, id: number) =>
         ['lounge-comment', type, id] as string[],
+    presence: ['lounge-presence'] as string[],
 } as const
 
 /** True untuk semua query milik fitur Lounge. */
