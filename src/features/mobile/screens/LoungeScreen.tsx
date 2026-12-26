@@ -7,7 +7,7 @@ import { MobileContainer } from '../components/MobileShell'
  */
 export function LoungeScreen() {
     return (
-        <MobileContainer className='px-4 pt-2'>
+        <MobileContainer className='m-lounge px-4 pt-2'>
             <LoungeContent />
         </MobileContainer>
     )

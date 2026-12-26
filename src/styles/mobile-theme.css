@@ -1,10 +1,96 @@
 /*
- * Tema mobile /m (desain Stitch "arumanis Cianjur Space").
+ * Tema mobile /m (redesain 2026-12-26, arah referensi @ronasit_ui):
+ * terang abu sangat muda, kartu putih membulat besar, teks hitam,
+ * aksen oranye terang #ff5a1f dominan, pink-ungu arumanis sekunder.
  * Token dilingkup di .m-theme agar tampilan desktop tidak ikut berubah.
- * Kelas .m-theme dipasang di akar layar mobile, termasuk elemen yang dirender lewat portal.
+ * Kelas .m-theme dipasang di akar layar mobile, termasuk elemen yang
+ * dirender lewat portal. Mode gelap turunan arah yang sama, mengikuti
+ * kelas .dark dari ThemeProvider aplikasi (pilihan bertahan di cookie).
+ *
+ * Halaman /m/scan TIDAK ikut redesain: MobileShell memasang kelas
+ * tambahan .m-scan di rute itu, yang mengembalikan token lama persis
+ * seperti sebelum redesain.
  */
 
 .m-theme {
+    --background: #f2f2f0;
+    --foreground: #111111;
+    --card: #ffffff;
+    --card-foreground: #111111;
+    --popover: #ffffff;
+    --popover-foreground: #111111;
+    --primary: #ff5a1f;
+    --primary-foreground: #ffffff;
+    --secondary: #efefec;
+    --secondary-foreground: #111111;
+    --muted: #efefec;
+    --muted-foreground: #6d6d6d;
+    --accent: #ffe9df;
+    --accent-foreground: #111111;
+    --destructive: #e0263c;
+    --destructive-foreground: #ffffff;
+    --border: #e7e7e3;
+    --input: #e2e2df;
+    --ring: #ff5a1f;
+    --brand: #ff5a1f;
+    --primary-container: #ffe9df;
+    --on-primary-container: #8a2a05;
+    --success: #159a5c;
+    --success-container: #dcf3e6;
+    --on-success-container: #0b5c34;
+    --error-container: #ffe1e5;
+    --on-error-container: #8f1224;
+    --surface-low: #efefec;
+    --surface-high: #e7e7e3;
+    --m-nav: #0a0a0a;
+    --m-cta: #111111;
+    --m-grad: linear-gradient(120deg, #ec4899, #8b5cf6);
+    --m-grad-oranye: linear-gradient(120deg, #ff5a1f, #ec4899, #8b5cf6);
+    /* Sudut membulat besar khas redesain: rounded-lg/xl di dalam /m
+       ikut membesar, desktop tidak berubah. */
+    --radius: 1.375rem;
+
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: 'Lato', ui-sans-serif, system-ui, sans-serif;
+}
+
+.dark .m-theme {
+    --background: #101011;
+    --foreground: #fafafa;
+    --card: #1c1c1e;
+    --card-foreground: #fafafa;
+    --popover: #232326;
+    --popover-foreground: #fafafa;
+    --primary: #ff5a1f;
+    --primary-foreground: #ffffff;
+    --secondary: #28282b;
+    --secondary-foreground: #fafafa;
+    --muted: #232326;
+    --muted-foreground: #a6a6a3;
+    --accent: #3d2012;
+    --accent-foreground: #fafafa;
+    --destructive: #fb7185;
+    --destructive-foreground: #3d1626;
+    --border: #2f2f32;
+    --input: #2f2f32;
+    --ring: #ff7a3d;
+    --brand: #ff7a3d;
+    --primary-container: #3d2012;
+    --on-primary-container: #ffb38a;
+    --success: #34d399;
+    --success-container: #123528;
+    --on-success-container: #a7f3d0;
+    --error-container: #3d1626;
+    --on-error-container: #fecdd3;
+    --surface-low: #1c1c1e;
+    --surface-high: #28282b;
+    --m-nav: #000000;
+    --m-cta: #000000;
+}
+
+/* Token lama khusus halaman /m/scan (tidak ikut redesain). */
+.m-theme.m-scan {
     --background: #f8fafc;
     --foreground: #0f172a;
     --card: #ffffff;
@@ -34,13 +120,10 @@
     --on-error-container: #7f1d1d;
     --surface-low: #f1f5f9;
     --surface-high: #e2e8f0;
-
-    background-color: var(--background);
-    color: var(--foreground);
-    font-family: 'Lato', ui-sans-serif, system-ui, sans-serif;
+    --radius: 0.625rem;
 }
 
-.dark .m-theme {
+.dark .m-theme.m-scan {
     --background: #0f1419;
     --foreground: #f1f5f9;
     --card: #161d24;
@@ -81,6 +164,87 @@
     font-family: 'Source Code Pro', ui-monospace, monospace;
 }
 
+/* Navigasi bawah & CTA hitam pekat gaya referensi. */
+.m-theme .m-nav-bg {
+    background-color: var(--m-nav);
+}
+
+.m-theme .m-cta-bg {
+    background-color: var(--m-cta);
+}
+
+/* Gradien pink-ungu arumanis (aksen sekunder): teks dan latar avatar. */
+.m-theme .m-grad-text {
+    background: var(--m-grad-oranye);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.m-theme .m-grad-bg {
+    background: var(--m-grad);
+}
+
+/* Bar serapan keuangan: gradien oranye ke pink. */
+.m-theme .m-bar-grad {
+    background: linear-gradient(90deg, #ff5a1f, #ec4899);
+}
+
+/*
+ * Layar Masuk (/masuk): form dipakai bersama web (UserAuthForm), jadi
+ * gaya onboarding referensi diterapkan lewat lingkup .m-masuk saja —
+ * logika dan cara masuk (Google + email) tidak berubah.
+ */
+.m-theme.m-masuk input {
+    height: 3.25rem;
+    border-radius: 1rem;
+    background-color: var(--muted);
+    border-color: transparent;
+    padding-inline: 1rem;
+}
+
+.m-theme.m-masuk form button[type='submit'] {
+    position: relative;
+    height: 3.75rem;
+    border-radius: 999px;
+    background-color: #111111;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    justify-content: center;
+}
+
+.dark .m-theme.m-masuk form button[type='submit'] {
+    background-color: #000000;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.m-theme.m-masuk form button[type='submit'] svg {
+    display: none;
+}
+
+.m-theme.m-masuk form button[type='submit']::after {
+    content: '→';
+    position: absolute;
+    right: 0.375rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+    background-color: #ff5a1f;
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+/* Tombol Google di kartu masuk. */
+.m-theme.m-masuk button:not([type='submit']) {
+    border-radius: 999px;
+}
+
 @theme inline {
     --color-brand: var(--brand);
     --color-primary-container: var(--primary-container);
@@ -93,4 +257,21 @@
     --color-on-error-container: var(--on-error-container);
     --color-surface-low: var(--surface-low);
     --color-surface-high: var(--surface-high);
+}
+
+/*
+ * Lounge /m: isi sama dengan web (LoungeContent), gaya redesain lewat
+ * token .m-theme plus penyesuaian terlingkup .m-lounge saja.
+ */
+.m-theme .m-lounge [data-slot='card'] {
+    border-color: transparent;
+    border-radius: 26px;
+    box-shadow: 0 3px 12px rgb(20 20 20 / 0.06);
+}
+
+.m-theme .m-lounge h1 {
+    font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
 }

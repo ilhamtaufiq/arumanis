@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Search } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { formatCurrency, formatNumber } from '@/features/dashboard/lib/format'
 import { getPekerjaan } from '@/features/pekerjaan/api/pekerjaan'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
-import { DeviasiBadge, Kartu, Lokasi, ProgressBar } from '../components/mobile-ui'
+import { ChipFilter, DeviasiBadge, Kartu, Lokasi, ProgressBar } from '../components/mobile-ui'
 import { MobileContainer } from '../components/MobileShell'
 import { persen } from '../lib/format'
 
@@ -60,20 +59,22 @@ export function ProyekScreen() {
 
     return (
         <MobileContainer as='main' className='flex flex-col gap-4 px-4 pt-3'>
-            <div className="flex items-end justify-between gap-2">
-                <h1 className="m-display text-3xl font-bold tracking-tight">Pekerjaan</h1>
-                <span className="pb-1 text-sm text-muted-foreground tabular-nums">{formatNumber(total)} paket</span>
+            <div>
+                <h1 className="m-display text-[32px] font-extrabold tracking-tight">Pekerjaan</h1>
+                <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+                    {formatNumber(total)} paket {status === 'active' ? 'aktif' : status === 'canceled' ? 'dibatalkan' : ''} Bidang Air Minum dan Sanitasi
+                </p>
             </div>
 
             <label className="relative block">
                 <span className="sr-only">Cari paket pekerjaan</span>
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-primary" aria-hidden />
                 <input
                     type="search"
                     value={kueri}
                     onChange={(e) => setKueri(e.target.value)}
                     placeholder="Cari nama paket atau desa…"
-                    className="h-12 w-full rounded-xl border border-border bg-card pl-12 pr-4 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring/30"
+                    className="h-14 w-full rounded-full bg-card pl-12 pr-5 text-[15px] shadow-[0_3px_12px_rgba(20,20,20,0.06)] outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/40"
                 />
             </label>
 
@@ -81,20 +82,10 @@ export function ProyekScreen() {
                 {STATUS_CHIP.map((c) => {
                     const aktif = status === c.value
                     return (
-                        <button
-                            key={c.value}
-                            type="button"
-                            role="tab"
-                            aria-selected={aktif}
-                            onClick={() => setStatus(c.value)}
-                            className={cn(
-                                'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors',
-                                aktif ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground',
-                            )}
-                        >
+                        <ChipFilter key={c.value} aktif={aktif} onClick={() => setStatus(c.value)}>
                             {c.label}
                             {aktif && !daftar.isLoading ? <span className="tabular-nums opacity-80">{formatNumber(total)}</span> : null}
-                        </button>
+                        </ChipFilter>
                     )
                 })}
             </div>
@@ -102,12 +93,12 @@ export function ProyekScreen() {
             {daftar.isLoading ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">Memuat paket…</p>
             ) : daftar.isError ? (
-                <div className="flex flex-col items-center gap-2 rounded-xl border border-border p-4 text-center">
+                <div className="flex flex-col items-center gap-2 rounded-[26px] bg-card p-5 shadow-[0_3px_12px_rgba(20,20,20,0.06)] text-center">
                     <p className="text-sm text-error">Daftar pekerjaan gagal dimuat.</p>
-                    <button type="button" onClick={() => void daftar.refetch()} className="rounded-full border px-4 py-1.5 text-sm">Coba lagi</button>
+                    <button type="button" onClick={() => void daftar.refetch()} className="min-h-11 rounded-full bg-muted px-5 text-sm font-semibold">Coba lagi</button>
                 </div>
             ) : semua.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                <p className="rounded-[26px] bg-card p-6 shadow-[0_3px_12px_rgba(20,20,20,0.06)] text-center text-sm text-muted-foreground">
                     {kueriTertunda ? `Tidak ada paket yang cocok dengan “${kueriTertunda}”.` : 'Belum ada paket untuk filter ini.'}
                 </p>
             ) : (
@@ -142,7 +133,7 @@ export function ProyekScreen() {
                                         </div>
                                         <div className="flex flex-col gap-1.5">
                                             <div className="flex items-end justify-between">
-                                                <span className="m-display text-2xl font-bold tabular-nums">Fisik {persen(fisik)}</span>
+                                                <span className="m-display text-2xl font-extrabold tabular-nums">Fisik {persen(fisik)}</span>
                                                 <span className="text-sm text-muted-foreground tabular-nums">Rencana {persen(rencana)}</span>
                                             </div>
                                             <ProgressBar fisik={fisik} rencana={rencana} tertinggal={tertinggal} />
@@ -164,7 +155,7 @@ export function ProyekScreen() {
                     type="button"
                     onClick={() => void daftar.fetchNextPage()}
                     disabled={daftar.isFetchingNextPage}
-                    className="h-11 rounded-full border border-border bg-card text-sm font-semibold disabled:opacity-60"
+                    className="min-h-12 rounded-full bg-card text-sm font-bold shadow-[0_3px_12px_rgba(20,20,20,0.06)] disabled:opacity-60"
                 >
                     {daftar.isFetchingNextPage ? 'Memuat paket lainnya…' : `Muat lebih banyak (${semua.length} dari ${formatNumber(total)})`}
                 </button>

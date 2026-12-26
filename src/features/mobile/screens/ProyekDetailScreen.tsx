@@ -82,7 +82,7 @@ export function ProyekDetailScreen({ id }: { id: number }) {
         return (
             <div className="flex flex-col items-center gap-3 p-6 text-center">
                 <p className="text-sm text-error">Detail paket tidak bisa dimuat.</p>
-                <Link to={'/m/proyek' as never} className="rounded-full border px-4 py-1.5 text-sm">Kembali ke pekerjaan</Link>
+                <Link to={'/m/proyek' as never} className="min-h-11 rounded-full bg-card px-5 py-2.5 text-sm font-semibold shadow-[0_3px_12px_rgba(20,20,20,0.06)]">Kembali ke pekerjaan</Link>
             </div>
         )
     }
@@ -101,13 +101,13 @@ export function ProyekDetailScreen({ id }: { id: number }) {
 
     return (
         <>
-            <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+            <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
                 <div className={`${MOBILE_CONTAINER_CLASS} flex h-16 items-center justify-between gap-2 px-3`}>
                     <div className="flex min-w-0 items-center gap-1">
-                        <Link to={'/m/proyek' as never} aria-label="Kembali ke Pekerjaan" className="grid h-11 w-11 shrink-0 place-items-center rounded-full active:bg-muted">
+                        <Link to={'/m/proyek' as never} aria-label="Kembali ke Pekerjaan" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card shadow-[0_3px_12px_rgba(20,20,20,0.08)] active:bg-muted">
                             <ArrowLeft className="h-5 w-5" aria-hidden />
                         </Link>
-                        <span className="truncate text-sm font-bold">Detail pekerjaan</span>
+                        <span className="m-display truncate text-lg font-extrabold tracking-tight">Detail pekerjaan</span>
                     </div>
                     <DeviasiBadge deviasi={deviasi} />
                 </div>
@@ -123,10 +123,10 @@ export function ProyekDetailScreen({ id }: { id: number }) {
             <MobileContainer as='main' className='flex flex-col gap-5 px-4 pb-20 pt-4'>
                 <section aria-label="Informasi paket" className="flex flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-success-container px-2.5 py-0.5 text-xs font-bold text-on-success-container">Aktif</span>
-                        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold text-muted-foreground">TA {tahunAnggaran || '–'}</span>
+                        <span className="rounded-full bg-success-container px-3 py-1 text-xs font-bold text-on-success-container">Aktif</span>
+                        <span className="rounded-full bg-card px-3 py-1 text-xs font-bold text-muted-foreground shadow-[0_3px_12px_rgba(20,20,20,0.06)]">TA {tahunAnggaran || '–'}</span>
                     </div>
-                    <h1 className="m-display text-2xl font-bold leading-snug tracking-tight">{p.nama_paket}</h1>
+                    <h1 className="m-display text-[28px] font-extrabold leading-tight tracking-tight">{p.nama_paket}</h1>
                     <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
                         <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                         <span>{lokasi || 'Lokasi belum diisi'}</span>
@@ -138,12 +138,12 @@ export function ProyekDetailScreen({ id }: { id: number }) {
                     <div className="grid grid-cols-2 gap-3">
                         <Kartu className="flex flex-col gap-1.5">
                             <span className="text-xs font-bold text-muted-foreground">Realisasi fisik</span>
-                            <span className="m-display text-2xl font-bold tabular-nums">{persen(fisikReal)}</span>
+                            <span className="m-display text-[28px] font-extrabold tabular-nums">{persen(fisikReal)}</span>
                             <ProgressBar fisik={fisikReal} rencana={Number(fisikRencana ?? fisikReal)} tertinggal={deviasi < 0} />
                         </Kartu>
                         <Kartu className="flex flex-col gap-1.5">
                             <span className="text-xs font-bold text-muted-foreground">Rencana saat ini</span>
-                            <span className="m-display text-2xl font-bold tabular-nums">{fisikRencana == null ? '–' : persen(Number(fisikRencana))}</span>
+                            <span className="m-display text-[28px] font-extrabold tabular-nums">{fisikRencana == null ? '–' : persen(Number(fisikRencana))}</span>
                             <p className="pt-1 text-xs text-muted-foreground tabular-nums">Deviasi {deviasi > 0 ? '+' : ''}{persen(deviasi)}</p>
                         </Kartu>
                     </div>
@@ -164,7 +164,7 @@ export function ProyekDetailScreen({ id }: { id: number }) {
                 </section>
 
                 <section aria-label="Kontrak dan penyedia" className="flex flex-col gap-3">
-                    <h2 className="m-display text-lg font-bold">Kontrak & penyedia</h2>
+                    <h2 className="m-display text-[22px] font-extrabold tracking-tight">Kontrak & penyedia</h2>
                     <Kartu>
                         <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm">
                             <div className="col-span-2">
@@ -197,15 +197,15 @@ export function ProyekDetailScreen({ id }: { id: number }) {
 
                 <section aria-label="Dokumentasi lapangan" className="flex flex-col gap-3">
                     <div className="flex items-center justify-between">
-                        <h2 className="m-display text-lg font-bold">Foto dokumentasi</h2>
+                        <h2 className="m-display text-[22px] font-extrabold tracking-tight">Foto dokumentasi</h2>
                         <span className="text-xs text-muted-foreground tabular-nums">{fotoList.length} foto</span>
                     </div>
                     {fotoList.length === 0 ? (
-                        <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">Belum ada foto lapangan.</p>
+                        <p className="rounded-[26px] bg-card p-5 text-center text-sm text-muted-foreground shadow-[0_3px_12px_rgba(20,20,20,0.06)]">Belum ada foto lapangan.</p>
                     ) : (
                         <ul className="grid grid-cols-2 gap-3">
                             {fotoList.map((f, i) => (
-                                <li key={f.id} className="overflow-hidden rounded-xl border border-border bg-card">
+                                <li key={f.id} className="overflow-hidden rounded-[26px] bg-card shadow-[0_3px_12px_rgba(20,20,20,0.06)]">
                                     <button
                                         type="button"
                                         onClick={() => setIndeksFoto(i)}
@@ -239,15 +239,15 @@ export function ProyekDetailScreen({ id }: { id: number }) {
                 </section>
 
                 <section aria-label="Daftar berkas" className="flex flex-col gap-2">
-                    <h2 className="m-display text-lg font-bold">Daftar berkas</h2>
+                    <h2 className="m-display text-[22px] font-extrabold tracking-tight">Daftar berkas</h2>
                     {berkasList.length === 0 ? (
                         <p className="text-sm text-muted-foreground">Belum ada berkas.</p>
                     ) : (
-                        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                        <ul className="flex flex-col gap-2">
                             {berkasList.map((b) => (
                                 <li key={b.id}>
-                                    <a href={normalizeStorageUrl(b.berkas_url ?? '')} target="_blank" rel="noreferrer" className="flex min-h-14 items-center gap-3 px-4 py-3 text-sm active:bg-muted">
-                                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-container text-primary">
+                                    <a href={normalizeStorageUrl(b.berkas_url ?? '')} target="_blank" rel="noreferrer" className="flex min-h-16 items-center gap-3 rounded-[22px] bg-card px-4 py-3 text-sm shadow-[0_3px_12px_rgba(20,20,20,0.06)] active:bg-muted">
+                                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary-container text-primary">
                                             <FileText className="h-5 w-5" aria-hidden />
                                         </span>
                                         <span className="min-w-0 flex-1 truncate font-medium">{b.original_name ?? b.jenis_dokumen ?? `Berkas ${b.id}`}</span>
@@ -264,9 +264,12 @@ export function ProyekDetailScreen({ id }: { id: number }) {
                 <Link
                     to={'/m/proyek/$id/foto' as never}
                     params={{ id: String(p.id) } as never}
-                    className="mx-auto flex h-12 w-full max-w-md items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-primary-foreground shadow-lg shadow-black/15 sm:max-w-xl"
+                    className="m-cta-bg mx-auto flex h-14 w-full max-w-md items-center justify-between rounded-full py-1.5 pl-6 pr-1.5 text-base font-bold text-white shadow-[0_12px_28px_rgba(0,0,0,0.28)] ring-1 ring-white/10 sm:max-w-xl"
                 >
-                    <Camera className="h-5 w-5" aria-hidden /> Input progres & foto
+                    <span>Input progres & foto</span>
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-white">
+                        <Camera className="h-5 w-5" aria-hidden />
+                    </span>
                 </Link>
             </div>
 

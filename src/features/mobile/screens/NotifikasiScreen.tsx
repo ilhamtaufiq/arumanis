@@ -16,7 +16,7 @@ function Item({ n, onBaca }: { n: AppNotification; onBaca?: (id: string) => void
         <>
             <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2">
-                    {belumBaca ? <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-primary" /> : null}
+                    {belumBaca ? <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary" /> : null}
                     <h3 className="text-sm font-bold leading-snug">{n.data.title}</h3>
                 </div>
                 <span className="shrink-0 text-xs text-muted-foreground">
@@ -27,7 +27,7 @@ function Item({ n, onBaca }: { n: AppNotification; onBaca?: (id: string) => void
         </>
     )
     return (
-        <li className={cn('flex flex-col gap-2 p-4', belumBaca && 'bg-primary-container/40')}>
+        <li className={cn('flex flex-col gap-2 rounded-[26px] bg-card p-5 shadow-[0_3px_12px_rgba(20,20,20,0.06)]', belumBaca && 'ring-2 ring-primary/30')}>
             {n.data.url ? (
                 <a href={n.data.url} className="flex flex-col gap-2" onClick={() => belumBaca && onBaca?.(n.id)}>
                     {isi}
@@ -37,7 +37,7 @@ function Item({ n, onBaca }: { n: AppNotification; onBaca?: (id: string) => void
             )}
             {belumBaca && onBaca ? (
                 <div>
-                    <button type="button" onClick={() => onBaca(n.id)} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold">
+                    <button type="button" onClick={() => onBaca(n.id)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary-container px-4 text-xs font-bold text-on-primary-container">
                         <CheckCheck className="h-3.5 w-3.5" aria-hidden /> Tandai terbaca
                     </button>
                 </div>
@@ -67,16 +67,16 @@ export function NotifikasiScreen() {
 
     return (
         <div className="m-theme flex min-h-dvh flex-col">
-            <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+            <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
                 <div className={`${MOBILE_CONTAINER_CLASS} flex h-16 items-center justify-between gap-2 px-3`}>
                     <div className="flex min-w-0 items-center gap-1">
-                        <Link to={'/m' as never} aria-label="Kembali" className="grid h-11 w-11 shrink-0 place-items-center rounded-full active:bg-muted">
+                        <Link to={'/m' as never} aria-label="Kembali" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card shadow-[0_3px_12px_rgba(20,20,20,0.08)] active:bg-muted">
                             <ArrowLeft className="h-5 w-5" aria-hidden />
                         </Link>
-                        <h1 className="m-display truncate text-lg font-bold">Notifikasi</h1>
+                        <h1 className="m-display truncate text-[22px] font-extrabold tracking-tight">Notifikasi</h1>
                     </div>
                     {belum.length > 0 ? (
-                        <button type="button" onClick={() => tandaiSemua.mutate()} disabled={tandaiSemua.isPending} className="min-h-11 px-2 text-sm font-bold text-primary disabled:opacity-50">
+                        <button type="button" onClick={() => tandaiSemua.mutate()} disabled={tandaiSemua.isPending} className="min-h-11 shrink-0 px-2 text-sm font-bold text-primary disabled:opacity-50">
                             Tandai semua terbaca
                         </button>
                     ) : null}
@@ -87,13 +87,13 @@ export function NotifikasiScreen() {
                 {daftar.isLoading ? (
                     <p className="py-10 text-center text-sm text-muted-foreground">Memuat notifikasi…</p>
                 ) : daftar.isError ? (
-                    <div className="flex flex-col items-center gap-2 rounded-xl border border-border p-4 text-center">
+                    <div className="flex flex-col items-center gap-2 rounded-[26px] bg-card p-5 text-center shadow-[0_3px_12px_rgba(20,20,20,0.06)]">
                         <p className="text-sm text-error">Notifikasi gagal dimuat.</p>
-                        <button type="button" onClick={() => void daftar.refetch()} className="rounded-full border px-4 py-1.5 text-sm">Coba lagi</button>
+                        <button type="button" onClick={() => void daftar.refetch()} className="min-h-11 rounded-full bg-muted px-5 text-sm font-semibold">Coba lagi</button>
                     </div>
                 ) : semua.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border p-8 text-center">
-                        <Bell className="h-8 w-8 text-muted-foreground" aria-hidden />
+                    <div className="flex flex-col items-center gap-3 rounded-[26px] bg-card p-8 text-center shadow-[0_3px_12px_rgba(20,20,20,0.06)]">
+                        <span className="grid h-16 w-16 place-items-center rounded-full bg-primary-container text-primary"><Bell className="h-8 w-8" aria-hidden /></span>
                         <p className="font-semibold">Belum ada notifikasi</p>
                         <p className="text-sm text-muted-foreground">Pemberitahuan tentang paket dan lapangan akan muncul di sini.</p>
                     </div>
@@ -101,8 +101,8 @@ export function NotifikasiScreen() {
                     <>
                         {belum.length > 0 ? (
                             <section aria-label="Belum dibaca" className="flex flex-col gap-2">
-                                <h2 className="px-1 text-sm font-bold">Belum dibaca ({belum.length})</h2>
-                                <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                                <h2 className="m-display px-1 text-xl font-extrabold tracking-tight">Belum dibaca ({belum.length})</h2>
+                                <ul className="flex flex-col gap-3">
                                     {belum.map((n) => (
                                         <Item key={n.id} n={n} onBaca={(id) => tandai.mutate(id)} />
                                     ))}
@@ -111,8 +111,8 @@ export function NotifikasiScreen() {
                         ) : null}
                         {sudah.length > 0 ? (
                             <section aria-label="Sudah dibaca" className="flex flex-col gap-2">
-                                <h2 className="px-1 text-sm font-bold text-muted-foreground">Sudah dibaca</h2>
-                                <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                                <h2 className="m-display px-1 text-xl font-extrabold tracking-tight text-muted-foreground">Sudah dibaca</h2>
+                                <ul className="flex flex-col gap-3">
                                     {sudah.map((n) => (
                                         <Item key={n.id} n={n} />
                                     ))}

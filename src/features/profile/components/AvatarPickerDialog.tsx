@@ -36,6 +36,8 @@ type AvatarPickerDialogProps = {
     onUpload: (file: File) => Promise<void>
     onRemoveUpload: () => Promise<void>
     onReset: () => Promise<void>
+    /** Kelas tambahan untuk DialogContent, mis. tema mobile (.m-theme). */
+    className?: string
 }
 
 export function AvatarPickerDialog({
@@ -49,6 +51,7 @@ export function AvatarPickerDialog({
     onUpload,
     onRemoveUpload,
     onReset,
+    className,
 }: AvatarPickerDialogProps) {
     const activePreset = uploadedAvatar ? null : findAvatarPreset(currentAvatar)
     const [tab, setTab] = useState<'preset' | 'upload'>('preset')
@@ -108,7 +111,7 @@ export function AvatarPickerDialog({
 
     return (
         <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-            <DialogContent className="sm:max-w-2xl">
+            <DialogContent className={cn('sm:max-w-2xl', className)}>
                 <DialogHeader>
                     <DialogTitle>Ubah avatar</DialogTitle>
                     <DialogDescription>
