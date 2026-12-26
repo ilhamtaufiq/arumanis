@@ -136,6 +136,9 @@ export function ScanScreen() {
     otomatisRef.current = otomatis
     const statusJepretRef = useRef<StatusJepretOtomatis>(STATUS_JEPRET_AWAL)
     const quadRef = useRef<EmpatSudut | null>(null)
+    /** Sasaran garis sudut dari detektor; tampilan mengejarnya halus per frame. */
+    const quadSasaranRef = useRef<EmpatSudut | null>(null)
+    const quadTampilRef = useRef<EmpatSudut | null>(null)
     const stabilSejakRef = useRef<number | null>(null)
     const sidikJepretRef = useRef<Uint8Array | null>(null)
     const sidikTerakhirRef = useRef<Uint8Array | null>(null)
@@ -233,6 +236,7 @@ export function ScanScreen() {
                 const ids = halamanBerikutUntukProses(halamanRef.current, Date.now())
                 for (const berikutnya of ids) void prosesSatuRef.current(berikutnya)
             }, 0)
+            return halamanBaru.id
         },
         [ubahHalaman],
     )
@@ -262,7 +266,7 @@ export function ScanScreen() {
                     percobaan429: 0,
                 })
                 antrekan(gantiId)
-                return
+                return gantiId
             }
             const halamanBaru: Halaman = {
                 id: idBaru(),
@@ -287,6 +291,7 @@ export function ScanScreen() {
                 const ids = halamanBerikutUntukProses(halamanRef.current, Date.now())
                 for (const berikutnya of ids) void prosesSatuRef.current(berikutnya)
             }, 0)
+            return halamanBaru.id
         },
         [antrekan, ubahHalaman],
     )
@@ -303,7 +308,11 @@ export function ScanScreen() {
             sidikJepretRef.current = sidikTerakhirRef.current
             statusJepretRef.current = { terkunci: true, hilangSejak: null }
             setTerkunci(true)
-            tambahHalaman(blob, sudut)
+            const id = tambahHalaman(blob, sudut)
+            // Alur Adobe Scan: scan -> terdeteksi -> hasil (opsi)
+            // -> simpan / scan halaman lain.
+            setTampilHalaman(true)
+            setPratinjauId(id)
         } catch {
             setPesan('Jepretan gagal diolah. Coba lagi.')
         } finally {
@@ -410,7 +419,11 @@ export function ScanScreen() {
                 stabilSejakRef.current = quad ? sekarang : null
             }
             quadRef.current = quad
-            setQuadLive(quad)
+            quadSasaranRef.current = quad
+            if (!quad) {
+                quadTampilRef.current = null
+                setQuadLive(null)
+            }
             setTerdeteksi(Boolean(quad))
             setProgresStabil(
                 otomatisRef.current && quad && !statusJepretRef.current.terkunci && stabilSejakRef.current
@@ -428,8 +441,50 @@ export function ScanScreen() {
                 setTerkunci(evaluasi.status.terkunci)
                 if (evaluasi.jepret) void jepretRef.current()
             }
-        }, 140)
+        }, 90)
         return () => window.clearInterval(timer)
+    }, [tampilHalaman])
+
+    // Garis sudut mengejar sasaran detektor per frame (lerp), jadi
+    // menempel ke kertas dengan halus seperti Adobe Scan, tidak
+    // melompat mengikuti irama deteksi.
+    useEffect(() => {
+        let raf = 0
+        const langkah = () => {
+            const sasaran = quadSasaranRef.current
+            const tampil = quadTampilRef.current
+            if (sasaran) {
+                const berikut = tampil
+                    ? sasaran.map((t, i) => ({
+                          x: tampil[i].x + (t.x - tampil[i].x) * 0.35,
+                          y: tampil[i].y + (t.y - tampil[i].y) * 0.35,
+                      }))
+                    : sasaran
+                quadTampilRef.current = berikut
+                setQuadLive(berikut)
+            }
+            raf = window.requestAnimationFrame(langkah)
+        }
+        raf = window.requestAnimationFrame(langkah)
+        return () => window.cancelAnimationFrame(raf)
+    }, [])
+
+    // Elemen video lepas saat daftar halaman tampil; pasang lagi stream
+    // yang sama saat kembali ke kamera (tambah halaman / foto ulang),
+    // kalau tidak kamera tampil hitam padahal stream masih hidup.
+    useEffect(() => {
+        if (tampilHalaman) return
+        const video = videoRef.current
+        const stream = streamRef.current
+        if (video && stream && video.srcObject !== stream) {
+            video.srcObject = stream
+            void video.play().catch(() => undefined)
+        }
+        // Halaman baru boleh dijepret otomatis lagi.
+        statusJepretRef.current = STATUS_JEPRET_AWAL
+        sidikJepretRef.current = null
+        stabilSejakRef.current = null
+        setTerkunci(false)
     }, [tampilHalaman])
 
     const alihkanSenter = async () => {
@@ -453,7 +508,9 @@ export function ScanScreen() {
             if (!file.type.startsWith('image/')) continue
             try {
                 const blob = await kompresBerkasScan(file)
-                tambahHalaman(blob, null)
+                const id = tambahHalaman(blob, null)
+                setTampilHalaman(true)
+                setPratinjauId(id)
             } catch {
                 setPesan('Salah satu foto tidak bisa dibaca.')
             }
@@ -465,7 +522,9 @@ export function ScanScreen() {
             const file = await ambilFotoNative()
             if (!file) return
             const blob = await kompresBerkasScan(file)
-            tambahHalaman(blob, null)
+            const id = tambahHalaman(blob, null)
+            setTampilHalaman(true)
+            setPratinjauId(id)
         } catch (e) {
             // ambilFotoNative sudah berbahasa Indonesia; galat lain
             // (mis. kompres) jangan ditampilkan mentah ke pengguna.
@@ -1101,6 +1160,15 @@ export function ScanScreen() {
                     onSudut={() => setSudutId(pratinjau.id)}
                     onLokal={() => void pakaiHasilLokal(pratinjau)}
                     onCobaLagi={() => antrekan(pratinjau.id, { percobaan429: 0 })}
+                    onScanLain={() => {
+                        setPratinjauId(null)
+                        setTampilHalaman(false)
+                    }}
+                    onSimpan={() => {
+                        setPratinjauId(null)
+                        setTampilHalaman(false)
+                        bukaDialogSimpan()
+                    }}
                 />
             ) : null}
 
@@ -1147,8 +1215,8 @@ function DaftarHalaman(props: {
         <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
             <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-base font-bold">Halaman ({props.halaman.length})</h2>
-                <button type="button" onClick={props.onTutup} className="min-h-11 rounded-full bg-white/15 px-4 text-sm font-semibold">
-                    Kembali ke kamera
+                <button type="button" onClick={props.onTutup} className="min-h-11 rounded-full bg-white px-4 text-sm font-bold text-black">
+                    + Tambah halaman
                 </button>
             </div>
             {props.halaman.length === 0 ? (
@@ -1264,6 +1332,8 @@ function PratinjauHalaman(props: {
     onSudut: () => void
     onLokal: () => void
     onCobaLagi: () => void
+    onScanLain: () => void
+    onSimpan: () => void
 }) {
     const h = props.halaman
     return (
@@ -1280,6 +1350,19 @@ function PratinjauHalaman(props: {
             <div className="min-h-0 flex-1 overflow-auto px-3">
                 <img src={h.hasilUrl ?? h.sumberUrl} alt={`Hasil scan halaman ${props.nomor}`} className="mx-auto max-h-full rounded-lg bg-white object-contain" />
                 {h.pesanGalat ? <p className="mt-2 text-center text-sm text-red-300">{h.pesanGalat}</p> : null}
+            </div>
+            <div className="flex gap-2 px-3 pt-1">
+                <button type="button" onClick={props.onScanLain} className="min-h-12 flex-1 rounded-full bg-white px-4 text-sm font-bold text-black">
+                    Scan halaman lain
+                </button>
+                <button
+                    type="button"
+                    onClick={props.onSimpan}
+                    disabled={h.status !== 'selesai'}
+                    className="min-h-12 flex-1 rounded-full bg-emerald-400 px-4 text-sm font-bold text-black disabled:opacity-40"
+                >
+                    {h.status === 'selesai' ? 'Simpan ke server' : 'Memproses…'}
+                </button>
             </div>
             <div className="flex flex-wrap justify-center gap-1.5 px-3 py-3" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
                 {MODES.map((m) => (
