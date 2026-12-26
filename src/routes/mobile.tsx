@@ -9,9 +9,9 @@ export const Route = createFileRoute('/mobile')({
 
 function MobileRoute() {
     usePageSeo({
-        title: 'arumanis mobile — Aplikasi Android',
+        title: 'arumanis mobile — Android dan iOS',
         description:
-            'Unduh aplikasi arumanis mobile untuk Android: pekerjaan, progres, foto lapangan, dan scan dokumen dari ponsel. Versi iOS segera hadir.',
+            'arumanis mobile untuk Android dan iOS: pekerjaan, progres, foto lapangan, dan scan dokumen dari ponsel. Android lewat APK, iPhone dan iPad lewat layar utama Safari.',
         url:
             typeof window !== 'undefined'
                 ? `${window.location.origin}/mobile`
