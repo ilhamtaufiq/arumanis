@@ -27,6 +27,17 @@ export function apakahNative(): boolean {
     return Capacitor.isNativePlatform()
 }
 
+/**
+ * True hanya bila plugin Camera benar-benar terpasang di APK yang
+ * sedang berjalan. APK lama bisa memuat frontend baru dari server
+ * tanpa plugin native-nya; memanggil plugin yang tidak ada melempar
+ * galat mentah Capacitor ("plugin is not implemented"), jadi tombol
+ * kamera native hanya boleh ditawarkan bila fungsi ini true.
+ */
+export function kameraNativeTersedia(): boolean {
+    return apakahNative() && Capacitor.isPluginAvailable('Camera')
+}
+
 /** Bandingkan versi "1.10.0" secara numerik per segmen; segmen hilang = 0. */
 export function bandingVersi(a: string, b: string): number {
     const segmen = (v: string) => v.split('.').map((s) => Number.parseInt(s, 10) || 0)
@@ -48,15 +59,21 @@ export function shellPerluDiperbarui(
     return bandingVersi(versiShell, minimum) < 0
 }
 
-export type JenisGalatNative = 'batal' | 'izin' | 'lain'
+export type JenisGalatNative = 'batal' | 'izin' | 'tidak-tersedia' | 'lain'
 
-/** Klasifikasikan galat plugin: pengguna membatalkan, izin ditolak, atau lain. */
+/** Klasifikasikan galat plugin: batal, izin ditolak, plugin tidak ada, atau lain. */
 export function jenisGalatNative(galat: unknown): JenisGalatNative {
     const pesan = galat instanceof Error ? galat.message : String(galat ?? '')
     if (/cancel/i.test(pesan)) return 'batal'
+    if (/not implemented|not available|unavailable/i.test(pesan)) return 'tidak-tersedia'
     if (/permission|denied|not authorized/i.test(pesan)) return 'izin'
     return 'lain'
 }
+
+const PESAN_KAMERA_TIDAK_TERSEDIA =
+    'Kamera aplikasi belum tersedia di versi aplikasi ini. Ambil foto lewat tombol Ambil foto.'
+const PESAN_IZIN_KAMERA =
+    'Izin kamera ditolak. Izinkan akses kamera untuk aplikasi arumanis di pengaturan HP, lalu coba lagi.'
 
 /**
  * Ambil foto dengan kamera native. Mengembalikan File JPEG asli dari
@@ -65,10 +82,24 @@ export function jenisGalatNative(galat: unknown): JenisGalatNative {
  * kamera ditolak atau kamera gagal.
  */
 export async function ambilFotoNative(): Promise<File | null> {
+    // Jangan panggil plugin yang tidak terpasang di APK: galat mentahnya
+    // tidak boleh sampai ke pengguna.
+    if (!kameraNativeTersedia()) {
+        throw new Error(PESAN_KAMERA_TIDAK_TERSEDIA)
+    }
     const { Camera } = await import('@capacitor/camera')
-    const izin = await Camera.requestPermissions({ permissions: ['camera'] })
+    let izin
+    try {
+        izin = await Camera.requestPermissions({ permissions: ['camera'] })
+    } catch (galat) {
+        if (jenisGalatNative(galat) === 'tidak-tersedia') {
+            throw new Error(PESAN_KAMERA_TIDAK_TERSEDIA)
+        }
+        if (jenisGalatNative(galat) === 'izin') throw new Error(PESAN_IZIN_KAMERA)
+        throw new Error('Kamera tidak bisa dibuka. Ambil foto lewat tombol Ambil foto.')
+    }
     if (izin.camera !== 'granted' && izin.camera !== 'limited') {
-        throw new Error('Izin kamera ditolak. Izinkan akses kamera untuk aplikasi arumanis di pengaturan HP, lalu coba lagi.')
+        throw new Error(PESAN_IZIN_KAMERA)
     }
     let hasil
     try {
@@ -83,10 +114,11 @@ export async function ambilFotoNative(): Promise<File | null> {
         })
     } catch (galat) {
         if (jenisGalatNative(galat) === 'batal') return null
-        if (jenisGalatNative(galat) === 'izin') {
-            throw new Error('Izin kamera ditolak. Izinkan akses kamera untuk aplikasi arumanis di pengaturan HP, lalu coba lagi.')
+        if (jenisGalatNative(galat) === 'tidak-tersedia') {
+            throw new Error(PESAN_KAMERA_TIDAK_TERSEDIA)
         }
-        throw new Error('Kamera tidak bisa dibuka. Coba lagi.')
+        if (jenisGalatNative(galat) === 'izin') throw new Error(PESAN_IZIN_KAMERA)
+        throw new Error('Kamera tidak bisa dibuka. Ambil foto lewat tombol Ambil foto.')
     }
     if (!hasil.webPath) {
         throw new Error('Foto dari kamera tidak bisa dibaca. Coba lagi.')

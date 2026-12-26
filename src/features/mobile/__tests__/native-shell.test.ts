@@ -3,6 +3,7 @@ import {
     VERSI_SHELL_MINIMUM,
     bandingVersi,
     jenisGalatNative,
+    kameraNativeTersedia,
     shellPerluDiperbarui,
 } from '../lib/native-shell'
 
@@ -34,7 +35,14 @@ describe('jenisGalatNative', () => {
         expect(jenisGalatNative(new Error('User cancelled photos app'))).toBe('batal')
         expect(jenisGalatNative(new Error('Camera permission denied'))).toBe('izin')
         expect(jenisGalatNative(new Error('Location permission was denied'))).toBe('izin')
+        expect(jenisGalatNative(new Error('"Camera" plugin is not implemented on android'))).toBe('tidak-tersedia')
         expect(jenisGalatNative(new Error('Something went wrong'))).toBe('lain')
         expect(jenisGalatNative(null)).toBe('lain')
+    })
+})
+
+describe('kameraNativeTersedia', () => {
+    it('false di luar shell native (browser/test)', () => {
+        expect(kameraNativeTersedia()).toBe(false)
     })
 })

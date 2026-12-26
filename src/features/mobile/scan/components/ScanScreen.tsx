@@ -25,7 +25,7 @@ import { getApiErrorMessage } from '@/lib/api-error-message'
 import { simpanScanKeServer } from '@/features/doc-scan/api'
 import { judulDefaultScan, normalkanJudulScan } from '@/features/doc-scan/lib/doc-scan-logika'
 import { useOnline } from '../../lib/koneksi'
-import { ambilFotoNative, apakahNative } from '../../lib/native-shell'
+import { ambilFotoNative, apakahNative, kameraNativeTersedia } from '../../lib/native-shell'
 import { GalatScanError, prosesHalamanScan } from '../lib/api-scan'
 import {
     deteksiQuad,
@@ -103,6 +103,8 @@ export function ScanScreen() {
     const [terdeteksi, setTerdeteksi] = useState(false)
     const [quadLive, setQuadLive] = useState<EmpatSudut | null>(null)
     const [kameraGalat, setKameraGalat] = useState<string | null>(null)
+    // APK lama bisa tidak memuat plugin Camera; tombolnya hanya tampil bila ada.
+    const [kameraAplikasiTersedia] = useState(() => kameraNativeTersedia())
     const [senter, setSenter] = useState(false)
     const [senterTersedia, setSenterTersedia] = useState(false)
     const [menghadapBelakang, setMenghadapBelakang] = useState(true)
@@ -322,14 +324,21 @@ export function ScanScreen() {
                 return
             }
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: {
-                        facingMode: menghadapBelakang ? { ideal: 'environment' } : { ideal: 'user' },
-                        width: { ideal: 2560 },
-                        height: { ideal: 1440 },
-                    },
-                    audio: false,
-                })
+                let stream: MediaStream
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: menghadapBelakang ? { ideal: 'environment' } : { ideal: 'user' },
+                            width: { ideal: 2560 },
+                            height: { ideal: 1440 },
+                        },
+                        audio: false,
+                    })
+                } catch {
+                    // Sebagian WebView menolak constraint resolusi tinggi;
+                    // coba sekali lagi dengan constraint paling longgar.
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+                }
                 if (berhenti) {
                     stream.getTracks().forEach((t) => t.stop())
                     return
@@ -347,7 +356,9 @@ export function ScanScreen() {
             } catch {
                 if (!berhenti) {
                     setKameraGalat(
-                        'Kamera tidak bisa dibuka atau izin ditolak. Izinkan akses kamera, atau ambil foto lewat tombol pilih foto.',
+                        apakahNative()
+                            ? 'Kamera langsung tidak bisa dibuka di aplikasi ini. Ambil foto dokumen lewat tombol Ambil foto — hasilnya tetap diproses server.'
+                            : 'Kamera tidak bisa dibuka atau izin ditolak. Izinkan akses kamera, atau ambil foto lewat tombol Ambil foto.',
                     )
                 }
             }
@@ -448,7 +459,14 @@ export function ScanScreen() {
             const blob = await kompresBerkasScan(file)
             tambahHalaman(blob, null)
         } catch (e) {
-            setPesan(e instanceof Error ? e.message : 'Kamera tidak bisa dibuka. Coba lagi.')
+            // ambilFotoNative sudah berbahasa Indonesia; galat lain
+            // (mis. kompres) jangan ditampilkan mentah ke pengguna.
+            const pesan = e instanceof Error ? e.message : ''
+            setPesan(
+                /^(Izin kamera|Kamera aplikasi|Kamera tidak bisa|Foto dari kamera)/.test(pesan)
+                    ? pesan
+                    : 'Kamera tidak bisa dibuka. Ambil foto lewat tombol Ambil foto.',
+            )
         }
     }
 
@@ -788,25 +806,27 @@ export function ScanScreen() {
                             </button>
                         </div>
                         {kameraGalat ? (
-                            <div className="absolute inset-x-4 top-1/3 rounded-2xl bg-black/75 p-4 text-center">
-                                <TriangleAlert className="mx-auto h-6 w-6 text-amber-300" aria-hidden />
-                                <p className="mt-2 text-sm">{kameraGalat}</p>
-                                <button
-                                    type="button"
-                                    onClick={() => inputBerkasRef.current?.click()}
-                                    className="mt-3 min-h-11 rounded-full bg-white px-4 text-sm font-bold text-black"
-                                >
-                                    Ambil foto
-                                </button>
-                                {apakahNative() ? (
+                            <div className="absolute inset-x-6 top-[22%] rounded-2xl bg-black/75 p-3.5 text-center">
+                                <TriangleAlert className="mx-auto h-5 w-5 text-amber-300" aria-hidden />
+                                <p className="mt-1.5 text-sm">{kameraGalat}</p>
+                                <div className="mt-3 flex flex-col gap-2">
                                     <button
                                         type="button"
-                                        onClick={() => void jepretNative()}
-                                        className="ml-2 mt-3 min-h-11 rounded-full bg-white/20 px-4 text-sm font-bold"
+                                        onClick={() => inputBerkasRef.current?.click()}
+                                        className="min-h-12 w-full rounded-full bg-white px-4 text-sm font-bold text-black"
                                     >
-                                        Kamera aplikasi
+                                        Ambil foto
                                     </button>
-                                ) : null}
+                                    {kameraAplikasiTersedia ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => void jepretNative()}
+                                            className="min-h-11 w-full rounded-full bg-white/20 px-4 text-sm font-bold"
+                                        >
+                                            Kamera aplikasi
+                                        </button>
+                                    ) : null}
+                                </div>
                             </div>
                         ) : null}
 
@@ -917,7 +937,7 @@ export function ScanScreen() {
                                 ) : null}
                             </button>
                         </div>
-                        {apakahNative() ? (
+                        {kameraAplikasiTersedia ? (
                             <button
                                 type="button"
                                 onClick={() => void jepretNative()}
