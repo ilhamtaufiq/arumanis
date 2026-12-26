@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { getGoogleAuthUrl } from '@/features/auth/api'
+import { getGoogleAuthUrl, getGoogleNativeClientId, loginGoogleNativeToken, syncAuthToken } from '@/features/auth/api'
+import { loginGoogleNative, loginGoogleNativeTersedia } from '@/features/mobile/lib/native-shell'
 import { storePostLoginRedirect } from '@/lib/post-login-redirect'
 
 interface GoogleLoginButtonProps {
@@ -16,12 +17,27 @@ export function GoogleLoginButton({ className, redirectTo }: GoogleLoginButtonPr
         setIsLoading(true)
 
         try {
+            // Di shell Android, login Google native lewat Credential
+            // Manager: pemilih akun di dalam aplikasi, tanpa browser.
+            // APK lama tanpa plugin jatuh ke jalur redirect web.
+            if (loginGoogleNativeTersedia()) {
+                const webClientId = await getGoogleNativeClientId()
+                const idToken = await loginGoogleNative(webClientId)
+                if (!idToken) {
+                    setIsLoading(false)
+                    return
+                }
+                const token = await loginGoogleNativeToken(idToken)
+                await syncAuthToken(token)
+                window.location.replace(redirectTo || '/m')
+                return
+            }
             storePostLoginRedirect(redirectTo)
             const response = await getGoogleAuthUrl()
             window.location.href = response.url
         } catch (error: any) {
             const errorMessage =
-                error.response?.data?.message || 'Failed to connect to Google'
+                error.response?.data?.message || error.message || 'Failed to connect to Google'
             toast.error(errorMessage)
             setIsLoading(false)
         }
