@@ -1,7 +1,7 @@
 import { createResourceHooks } from '@/lib/create-resource-hooks'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { bulkDeleteBerkas, createBerkas, deleteBerkas, getBerkas, getBerkasList, updateBerkas } from '../api'
+import { bulkDeleteBerkas, createBerkas, deleteBerkas, getBerkas, getBerkasList, kompresBerkas, updateBerkas } from '../api'
 import type { BerkasParams } from '../types'
 
 const resource = createResourceHooks<BerkasParams, FormData, { id: number; data: FormData }>({
@@ -33,6 +33,21 @@ export function useBulkDeleteBerkas() {
             toast.success('Berkas terpilih berhasil dihapus')
         },
         onError: () => toast.error('Gagal menghapus berkas'),
+    })
+}
+
+/**
+ * Kompres PDF satu berkas (timpa file asli di server). Toast hasil
+ * ditangani pemanggil karena bergantung status terkompres/tidak_diganti;
+ * daftar berkas dimuat ulang di sini agar ukuran dan total berubah.
+ */
+export function useKompresBerkas() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: kompresBerkas,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: berkasKeys.all })
+        },
     })
 }
 

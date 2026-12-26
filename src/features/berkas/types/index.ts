@@ -61,5 +61,28 @@ export interface BerkasResponse {
         per_page: number;
         to: number;
         total: number;
+        /**
+         * Total ukuran berkas dalam byte (aditif dari apiamis). Untuk
+         * daftar per pekerjaan hanya berkas milik pekerjaan itu sendiri,
+         * mirror kontrak lain tidak dihitung. Tidak ada pada backend lama.
+         */
+        total_size?: number;
     };
+}
+
+/** Hasil kompres PDF individual (POST /berkas/{id}/kompres). */
+export interface KompresBerkasHasil {
+    status: 'terkompres' | 'tidak_diganti';
+    ukuran_awal: number;
+    ukuran_akhir: number;
+    ukuran_hasil?: number | null;
+    hemat_byte: number;
+    hemat_persen: number;
+    /** Alasan file asli tidak diganti, hanya pada status tidak_diganti. */
+    alasan?: string;
+}
+
+export interface KompresBerkasResponse {
+    data: Berkas;
+    kompres: KompresBerkasHasil;
 }

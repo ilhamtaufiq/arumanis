@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { getFileExtension } from '@/lib/file-preview';
 import { useFileInfo } from '../hooks/useFileInfo';
+import { formatUkuranBerkas } from '../lib/kompres-berkas';
 
 export type MediaSource = 'pekerjaan' | 'user';
 
@@ -88,18 +89,6 @@ function getFileIcon(type: 'image' | 'document', url: string) {
     return File;
 }
 
-export function formatFileSize(bytes: number | null | undefined): string {
-    if (bytes == null || Number.isNaN(Number(bytes)) || bytes <= 0) return ''
-    const units = ['B', 'KB', 'MB', 'GB']
-    let n = Number(bytes)
-    let i = 0
-    while (n >= 1024 && i < units.length - 1) {
-        n /= 1024
-        i++
-    }
-    return `${n.toFixed(i === 0 ? 0 : 1)} ${units[i]}`
-}
-
 function getBadgeClass(ext: string): string {
     const map: Record<string, string> = {
         jpg: 'bg-blue-600',
@@ -132,7 +121,7 @@ export default function MediaCard({
     const FileIcon = getFileIcon(item.type, item.url || item.name);
     const isImage = item.type === 'image' || ['JPG', 'JPEG', 'PNG', 'GIF', 'WEBP', 'BMP', 'AVIF'].includes(ext);
     const { pageCount } = useFileInfo(item.url, ext.toLowerCase(), item.size, prefetchPdf);
-    const sizeLabel = formatFileSize(item.size);
+    const sizeLabel = formatUkuranBerkas(item.size);
 
     return (
         <div className={cn(
