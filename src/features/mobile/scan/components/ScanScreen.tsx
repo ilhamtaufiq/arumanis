@@ -23,6 +23,8 @@ import {
 } from 'lucide-react'
 import { getApiErrorMessage } from '@/lib/api-error-message'
 import { simpanScanKeServer } from '@/features/doc-scan/api'
+import { namaBerkasScan } from '@/features/doc-scan/lib/doc-scan-logika'
+import { createBerkas } from '@/features/berkas/api'
 import { judulDefaultScan, normalkanJudulScan } from '@/features/doc-scan/lib/doc-scan-logika'
 import { useOnline } from '../../lib/koneksi'
 import { ambilFotoNative, apakahNative, izinKameraNative, kameraNativeTersedia, scanDokumenNative, scanNativeTersedia } from '../../lib/native-shell'
@@ -95,6 +97,12 @@ const MODES: ModeScan[] = ['warna', 'abu', 'hitam-putih']
  */
 export function ScanScreen() {
     const navigate = useNavigate()
+    // Dari detail pekerjaan mobile: ?pekerjaan_id=.. membuat hasil
+    // simpan sekaligus jadi berkas pekerjaan itu, lalu kembali ke sana.
+    const [pekerjaanId] = useState<number | null>(() => {
+        const nilai = Number(new URLSearchParams(window.location.search).get('pekerjaan_id'))
+        return Number.isInteger(nilai) && nilai > 0 ? nilai : null
+    })
     const online = useOnline()
     const [halaman, setHalaman] = useState<Halaman[]>([])
     const [mode, setMode] = useState<ModeScan>('warna')
@@ -776,10 +784,21 @@ export function ScanScreen() {
             }
             const judul = normalkanJudulScan(judulSimpan, new Date())
             const tersimpan = await simpanScanKeServer(gabungan.pdf, judul, gabungan.jumlahHalaman)
+            if (pekerjaanId) {
+                const form = new FormData()
+                form.append('pekerjaan_id', String(pekerjaanId))
+                form.append('jenis_dokumen', tersimpan.judul || judul)
+                form.append('file', gabungan.pdf, namaBerkasScan(tersimpan.judul || judul))
+                await createBerkas(form)
+            }
             setJudulSimpan(tersimpan.judul || judul)
             setSidikTersimpan(gabungan.sidik)
             setStatusSimpan('tersimpan')
             setDialogSimpan(false)
+            if (pekerjaanId) {
+                void navigate({ to: '/m/proyek/$id' as never, params: { id: String(pekerjaanId) } as never })
+                return
+            }
             setPesan(`Tersimpan ke server sebagai “${tersimpan.judul || judul}”.`)
         } catch (e) {
             setStatusSimpan('gagal')
@@ -807,7 +826,11 @@ export function ScanScreen() {
             )
             if (!lanjut) return
         }
-        void navigate({ to: '/m' as never })
+        if (pekerjaanId) {
+            void navigate({ to: '/m/proyek/$id' as never, params: { id: String(pekerjaanId) } as never })
+        } else {
+            void navigate({ to: '/m' as never })
+        }
     }
 
     const jumlahSelesai = halaman.filter((h) => h.status === 'selesai').length

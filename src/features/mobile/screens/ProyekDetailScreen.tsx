@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Camera, ChevronRight, FileText, Loader2, MapPin, ScanLine, ShieldCheck, X } from 'lucide-react'
+import { ArrowLeft, Camera, ChevronRight, FileText, MapPin, ScanLine, ShieldCheck } from 'lucide-react'
 import api from '@/lib/api-client'
 import { formatCurrency } from '@/features/dashboard/lib/format'
 import { getFotoFullUrl, getFotoThumbUrl, normalizeStorageUrl } from '@/features/foto/lib/foto-url'
@@ -63,43 +62,6 @@ function KurvaS({ rencana, realisasi }: { rencana: Titik[]; realisasi: Titik[] }
 export function ProyekDetailScreen({ id }: { id: number }) {
     const { tahunAnggaran } = useAppSettingsValues()
     const [indeksFoto, setIndeksFoto] = useState<number | null>(null)
-    const queryClient = useQueryClient()
-    const [pilihScan, setPilihScan] = useState(false)
-    const [daftarScan, setDaftarScan] = useState<ScanTersimpan[] | null>(null)
-    const [menambahScan, setMenambahScan] = useState<number | null>(null)
-    const [pesanScan, setPesanScan] = useState<string | null>(null)
-
-    const bukaPilihScan = async () => {
-        setPilihScan(true)
-        setPesanScan(null)
-        try {
-            setDaftarScan(await daftarScanTersimpan())
-        } catch {
-            setDaftarScan([])
-            setPesanScan('Daftar hasil scan gagal dimuat.')
-        }
-    }
-
-    const tambahDariScan = async (scan: ScanTersimpan) => {
-        setMenambahScan(scan.id)
-        setPesanScan(null)
-        try {
-            const pdf = await ambilPdfScanTersimpan(scan.id)
-            const form = new FormData()
-            form.append('pekerjaan_id', String(id))
-            form.append('jenis_dokumen', scan.judul)
-            form.append('file', pdf, namaBerkasScan(scan.judul))
-            await createBerkas(form)
-            await queryClient.invalidateQueries({ queryKey: ['mobile-proyek-detail', id] })
-            setPilihScan(false)
-            setPesanScan(`Berkas "${scan.judul}" ditambahkan dari hasil scan.`)
-        } catch {
-            setPesanScan('Berkas dari hasil scan gagal ditambahkan. Coba lagi.')
-        } finally {
-            setMenambahScan(null)
-        }
-    }
-
     const detail = useQuery({
         queryKey: ['mobile-proyek-detail', id],
         queryFn: async () => (await api.get<{ data: Detail } | Detail>(`/pekerjaan/${id}`)) as unknown,
@@ -281,11 +243,10 @@ export function ProyekDetailScreen({ id }: { id: number }) {
                 <section aria-label="Daftar berkas" className="flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-2">
                         <h2 className="m-display text-[22px] font-extrabold tracking-tight">Daftar berkas</h2>
-                        <button type="button" onClick={() => void bukaPilihScan()} className="flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-sm font-bold shadow-[0_3px_12px_rgba(20,20,20,0.06)] active:bg-muted">
-                            <ScanLine className="h-4 w-4" aria-hidden /> Dari hasil scan
-                        </button>
+                        <Link to={'/m/scan' as never} search={{ pekerjaan_id: id } as never} className="flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-sm font-bold shadow-[0_3px_12px_rgba(20,20,20,0.06)] active:bg-muted">
+                            <ScanLine className="h-4 w-4" aria-hidden /> Tambah scan
+                        </Link>
                     </div>
-                    {pesanScan ? <p className="text-sm text-muted-foreground" role="status">{pesanScan}</p> : null}
                     {berkasList.length === 0 ? (
                         <p className="text-sm text-muted-foreground">Belum ada berkas.</p>
                     ) : (
@@ -318,41 +279,6 @@ export function ProyekDetailScreen({ id }: { id: number }) {
                     </span>
                 </Link>
             </div>
-
-            {pilihScan ? (
-                <div className="fixed inset-0 z-50 flex items-end bg-black/60" role="dialog" aria-modal="true" aria-label="Pilih hasil scan">
-                    <div className="max-h-[80dvh] w-full overflow-auto rounded-t-[28px] bg-background p-5" style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}>
-                        <div className="mb-3 flex items-center justify-between">
-                            <h3 className="m-display text-lg font-extrabold">Tambah berkas dari hasil scan</h3>
-                            <button type="button" onClick={() => setPilihScan(false)} aria-label="Tutup" className="grid h-11 w-11 place-items-center rounded-full bg-card">
-                                <X className="h-5 w-5" aria-hidden />
-                            </button>
-                        </div>
-                        {daftarScan === null ? (
-                            <p className="flex items-center gap-2 py-6 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Memuat hasil scan…</p>
-                        ) : daftarScan.length === 0 ? (
-                            <p className="py-6 text-sm text-muted-foreground">Belum ada hasil scan tersimpan. Scan dokumen dulu, simpan ke server, lalu tambahkan ke berkas pekerjaan ini.</p>
-                        ) : (
-                            <ul className="flex flex-col gap-2">
-                                {daftarScan.map((scan) => (
-                                    <li key={scan.id}>
-                                        <button type="button" disabled={menambahScan !== null} onClick={() => void tambahDariScan(scan)} className="flex min-h-16 w-full items-center gap-3 rounded-[22px] bg-card px-4 py-3 text-left text-sm shadow-[0_3px_12px_rgba(20,20,20,0.06)] active:bg-muted disabled:opacity-60">
-                                            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary-container text-primary">
-                                                {menambahScan === scan.id ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <ScanLine className="h-5 w-5" aria-hidden />}
-                                            </span>
-                                            <span className="min-w-0 flex-1">
-                                                <span className="block truncate font-medium">{scan.judul}</span>
-                                                <span className="text-xs text-muted-foreground">{scan.jumlah_halaman} halaman</span>
-                                            </span>
-                                            <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
-                </div>
-            ) : null}
 
             <FotoViewer
                 foto={fotoList.map((f) => ({
