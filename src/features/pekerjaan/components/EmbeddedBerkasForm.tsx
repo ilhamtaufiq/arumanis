@@ -24,6 +24,7 @@ export default function EmbeddedBerkasForm({ pekerjaanId, onSuccess, initialData
     const queryClient = useQueryClient();
     const [jenisDokumen, setJenisDokumen] = useState<string>('');
     const [file, setFile] = useState<File | null>(null);
+    const [seretAktif, setSeretAktif] = useState(false);
     const [url, setUrl] = useState<string>('');
     const [uploadMode, setUploadMode] = useState<'file' | 'url'>('file');
     const createBerkasMutation = useCreateBerkas();
@@ -50,6 +51,13 @@ export default function EmbeddedBerkasForm({ pekerjaanId, onSuccess, initialData
         if (e.target.files && e.target.files[0]) {
             setFile(e.target.files[0]);
         }
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        setSeretAktif(false);
+        const berkas = e.dataTransfer.files?.[0];
+        if (berkas) setFile(berkas);
     };
 
     const resetForm = () => {
@@ -161,7 +169,7 @@ export default function EmbeddedBerkasForm({ pekerjaanId, onSuccess, initialData
                                     <div className="flex items-center justify-center w-full">
                                         <label
                                             htmlFor="embedded-berkas-file"
-                                            className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 dark:hover:bg-gray-800 dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                                            onDragOver={(e) => { e.preventDefault(); setSeretAktif(true); }} onDragLeave={() => setSeretAktif(false)} onDrop={handleDrop} className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer ${seretAktif ? "border-primary bg-primary/10" : "bg-gray-50 hover:bg-gray-100 dark:hover:bg-gray-800 dark:bg-gray-700 border-gray-300 dark:border-gray-600"}`}
                                         >
                                             {file ? (
                                                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
@@ -223,7 +231,7 @@ export default function EmbeddedBerkasForm({ pekerjaanId, onSuccess, initialData
                             <div className="flex items-center justify-center w-full">
                                 <label
                                     htmlFor="embedded-berkas-file"
-                                    className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 dark:hover:bg-gray-800 dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                                    onDragOver={(e) => { e.preventDefault(); setSeretAktif(true); }} onDragLeave={() => setSeretAktif(false)} onDrop={handleDrop} className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer ${seretAktif ? "border-primary bg-primary/10" : "bg-gray-50 hover:bg-gray-100 dark:hover:bg-gray-800 dark:bg-gray-700 border-gray-300 dark:border-gray-600"}`}
                                 >
                                     {file ? (
                                         <div className="flex flex-col items-center justify-center pt-5 pb-6">

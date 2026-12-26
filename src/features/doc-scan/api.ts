@@ -48,3 +48,8 @@ export function unduhScanTersimpan(scan: ScanTersimpan): void {
 export async function hapusScanTersimpan(id: number): Promise<void> {
     await api.delete(`/scan/${id}`)
 }
+
+/** GET /api/scan/{id}/unduh sebagai Blob, untuk pratinjau dan lampiran berkas. */
+export async function ambilPdfScanTersimpan(id: number): Promise<Blob> {
+    return api.get<Blob>(`/scan/${id}/unduh`, { responseType: 'blob' })
+}
