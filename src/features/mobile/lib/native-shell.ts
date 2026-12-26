@@ -27,7 +27,7 @@ export function apakahNative(): boolean {
     return Capacitor.isNativePlatform()
 }
 
-export type NamaPluginNative = 'App' | 'StatusBar' | 'Geolocation' | 'Camera' | 'SocialLogin'
+export type NamaPluginNative = 'App' | 'StatusBar' | 'Geolocation' | 'Camera' | 'SocialLogin' | 'DocumentScanner'
 
 /**
  * True hanya bila plugin benar-benar terpasang di APK yang sedang
@@ -238,4 +238,38 @@ export async function ambilKoordinatNative(): Promise<{ latitude: number; longit
         if (jenisGalatNative(galat) === 'izin') throw new Error(PESAN_IZIN_LOKASI)
         throw new Error('Lokasi tidak bisa diambil. Pastikan GPS aktif lalu coba lagi.')
     }
+}
+
+/** Plugin DocumentScanner (ML Kit) terpasang di APK; scan native hanya bila true. */
+export function scanNativeTersedia(): boolean {
+    return pluginNativeTersedia('DocumentScanner')
+}
+
+/**
+ * Buka scanner dokumen native (ML Kit di Android, VisionKit di iOS):
+ * deteksi tepi ML di HP, jepret otomatis, koreksi perspektif, filter
+ * dan pembersihan noda/jari dari Google. Mengembalikan halaman yang
+ * sudah lurus sebagai Blob JPEG; array kosong bila pengguna batal.
+ */
+export async function scanDokumenNative(): Promise<Blob[]> {
+    if (!scanNativeTersedia()) {
+        throw new Error('Scanner native tidak tersedia di aplikasi ini.')
+    }
+    const { DocumentScanner, ResponseType, ScannerMode } = await import(
+        '@capgo/capacitor-document-scanner'
+    )
+    const hasil = await DocumentScanner.scanDocument({
+        maxNumDocuments: 20,
+        responseType: ResponseType.Base64,
+        scannerMode: ScannerMode.Full,
+        croppedImageQuality: 92,
+    })
+    const gambar = hasil.scannedImages ?? []
+    return gambar.map((b64) => {
+        const bersih = b64.replace(/^data:image\/\w+;base64,/, '')
+        const biner = atob(bersih)
+        const byte = new Uint8Array(biner.length)
+        for (let i = 0; i < biner.length; i++) byte[i] = biner.charCodeAt(i)
+        return new Blob([byte], { type: 'image/jpeg' })
+    })
 }

@@ -25,7 +25,7 @@ import { getApiErrorMessage } from '@/lib/api-error-message'
 import { simpanScanKeServer } from '@/features/doc-scan/api'
 import { judulDefaultScan, normalkanJudulScan } from '@/features/doc-scan/lib/doc-scan-logika'
 import { useOnline } from '../../lib/koneksi'
-import { ambilFotoNative, apakahNative, izinKameraNative, kameraNativeTersedia } from '../../lib/native-shell'
+import { ambilFotoNative, apakahNative, izinKameraNative, kameraNativeTersedia, scanDokumenNative, scanNativeTersedia } from '../../lib/native-shell'
 import { GalatScanError, prosesHalamanScan } from '../lib/api-scan'
 import {
     deteksiQuad,
@@ -105,6 +105,7 @@ export function ScanScreen() {
     const [kameraGalat, setKameraGalat] = useState<string | null>(null)
     // APK lama bisa tidak memuat plugin Camera; tombolnya hanya tampil bila ada.
     const [kameraAplikasiTersedia] = useState(() => kameraNativeTersedia())
+    const [scanNativeAda] = useState(() => scanNativeTersedia())
     const [senter, setSenter] = useState(false)
     const [senterTersedia, setSenterTersedia] = useState(false)
     const [menghadapBelakang, setMenghadapBelakang] = useState(true)
@@ -535,6 +536,52 @@ export function ScanScreen() {
         }
     }
 
+    /** Halaman dari scanner native sudah lurus: langsung selesai. */
+    const tambahHalamanSelesai = (blob: Blob) => {
+        const halamanBaru: Halaman = {
+            id: idBaru(),
+            sumber: blob,
+            sumberUrl: URL.createObjectURL(blob),
+            hasil: blob,
+            hasilUrl: URL.createObjectURL(blob),
+            status: 'selesai',
+            aktif: false,
+            mode: modeRef.current,
+            sumberHasil: 'lokal',
+            totalMs: null,
+            pesanGalat: null,
+            tawarkanLokal: false,
+            sudutAwal: null,
+            cornersKirim: null,
+            percobaan429: 0,
+        }
+        setHalaman((daftar) => [...daftar, halamanBaru])
+        setSudahUnduhPdf(false)
+        return halamanBaru.id
+    }
+
+    const scanNative = async () => {
+        try {
+            const blobs = await scanDokumenNative()
+            if (blobs.length === 0) return
+            let idTerakhir = ''
+            for (const blob of blobs) idTerakhir = tambahHalamanSelesai(blob)
+            setTampilHalaman(true)
+            setPratinjauId(idTerakhir)
+        } catch {
+            setPesan('Scanner native gagal dibuka. Pakai kamera di layar ini.')
+        }
+    }
+    const scanNativeRef = useRef(scanNative)
+    scanNativeRef.current = scanNative
+
+    // Di APK dengan plugin ML Kit, masuk layar scan langsung membuka
+    // scanner native; kamera web di belakangnya jadi cadangan.
+    useEffect(() => {
+        if (scanNativeAda) void scanNativeRef.current()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
     const jepretNative = async () => {
         try {
             const file = await ambilFotoNative()
@@ -915,6 +962,15 @@ export function ScanScreen() {
 
                         {/* Overlay bawah: strip mode + kontrol di atas video */}
                         <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/55 to-transparent pt-10">
+                    {scanNativeAda ? (
+                        <button
+                            type="button"
+                            onClick={() => void scanNative()}
+                            className="mx-auto mb-1 flex min-h-11 items-center gap-1.5 rounded-full bg-[#1a73e8] px-4 text-sm font-bold text-white"
+                        >
+                            <ScanLine className="h-4 w-4" aria-hidden /> Scan dokumen (ML Kit)
+                        </button>
+                    ) : null}
                     {/* Strip mode hasil: yang aktif biru, bisa digeser/diketuk */}
                     <div
                         className="flex items-center justify-center gap-7 overflow-x-auto px-4 py-3"
