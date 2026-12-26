@@ -113,18 +113,18 @@ describe('app-cache', () => {
         // Muat ulang main-frame ke rute dalam bisa jatuh ke halaman
         // offline shell Capacitor; /m adalah URL awal shell.
         expect(buildRecoveryUrl('https://arumanis.cianjur.space/m/proyek', true, 'abc'))
-            .toBe('https://arumanis.cianjur.space/m?_cb=abc')
+            .toBe('https://arumanis.cianjur.space/m')
         expect(buildRecoveryUrl('https://arumanis.cianjur.space/m/lounge?x=1#y', true, 'abc'))
-            .toBe('https://arumanis.cianjur.space/m?_cb=abc')
+            .toBe('https://arumanis.cianjur.space/m')
         expect(buildRecoveryUrl('https://arumanis.cianjur.space/m/proyek/123', true, 'abc'))
-            .toBe('https://arumanis.cianjur.space/m?_cb=abc')
+            .toBe('https://arumanis.cianjur.space/m')
     })
 
-    it('mempertahankan URL saat ini di browser biasa dan di beranda /m', () => {
+    it('mempertahankan URL saat ini di browser biasa, /m polos di shell native', () => {
         expect(buildRecoveryUrl('https://arumanis.cianjur.space/m/proyek', false, 'abc'))
             .toBe('https://arumanis.cianjur.space/m/proyek?_cb=abc')
         expect(buildRecoveryUrl('https://arumanis.cianjur.space/m', true, 'abc'))
-            .toBe('https://arumanis.cianjur.space/m?_cb=abc')
+            .toBe('https://arumanis.cianjur.space/m')
         expect(buildRecoveryUrl('https://arumanis.cianjur.space/dashboard?_reload=1', true, 'abc'))
             .toBe('https://arumanis.cianjur.space/dashboard?_cb=abc')
     })

@@ -292,14 +292,51 @@ function diShellNative(): boolean {
  */
 export function buildRecoveryUrl(currentHref: string, isNative: boolean, cacheBuster: string): string {
     const url = new URL(currentHref)
-    if (isNative && url.pathname.startsWith('/m/') && url.pathname !== '/m/') {
+    if (isNative && (url.pathname === '/m' || url.pathname.startsWith('/m/'))) {
+        // Tanpa _cb: muat ulang /m?_cb=... terbukti gagal di WebView HP
+        // asli dan jatuh ke offline shell, sedangkan /m polos (tombol
+        // "Coba lagi" halaman offline) berhasil. Index /m sendiri
+        // berheader no-store, jadi cache-buster tidak diperlukan.
         url.pathname = '/m'
         url.search = ''
         url.hash = ''
+        return url.toString()
     }
     url.searchParams.set('_cb', cacheBuster)
     url.searchParams.delete('_reload')
     return url.toString()
+}
+
+export const STALE_ERROR_STORAGE_KEY = 'arumanis-stale-error'
+
+/** Simpan pesan error aset terakhir supaya bisa ditampilkan sebagai diagnostik sesudah pemulihan. */
+export function recordStaleError(error: unknown): void {
+    try {
+        const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
+        localStorage.setItem(STALE_ERROR_STORAGE_KEY, JSON.stringify({ message, at: Date.now() }))
+    } catch {
+        // abaikan: diagnostik tidak boleh mengganggu pemulihan
+    }
+}
+
+export function readStaleError(): { message: string; at: number } | null {
+    try {
+        const raw = localStorage.getItem(STALE_ERROR_STORAGE_KEY)
+        if (!raw) return null
+        const parsed = JSON.parse(raw) as { message?: unknown; at?: unknown }
+        if (typeof parsed.message !== 'string' || typeof parsed.at !== 'number') return null
+        return { message: parsed.message, at: parsed.at }
+    } catch {
+        return null
+    }
+}
+
+export function clearStaleError(): void {
+    try {
+        localStorage.removeItem(STALE_ERROR_STORAGE_KEY)
+    } catch {
+        // abaikan
+    }
 }
 
 function buildCacheBustedUrl(): string {
@@ -368,6 +405,7 @@ export async function handleStaleAppError(error: unknown, options?: { force?: bo
     }
 
     staleErrorSeen = true
+    recordStaleError(error)
 
     return hardReloadApp(options)
 }
