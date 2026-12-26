@@ -783,12 +783,16 @@ export function ScanScreen() {
                 return
             }
             const judul = normalkanJudulScan(judulSimpan, new Date())
-            const tersimpan = await simpanScanKeServer(gabungan.pdf, judul, gabungan.jumlahHalaman)
+            // Konteks pekerjaan: simpan hanya sebagai berkas pekerjaan,
+            // tidak dobel di Hasil Scan.
+            const tersimpan = pekerjaanId
+                ? { judul }
+                : await simpanScanKeServer(gabungan.pdf, judul, gabungan.jumlahHalaman)
             if (pekerjaanId) {
                 const form = new FormData()
                 form.append('pekerjaan_id', String(pekerjaanId))
-                form.append('jenis_dokumen', tersimpan.judul || judul)
-                form.append('file', gabungan.pdf, namaBerkasScan(tersimpan.judul || judul))
+                form.append('jenis_dokumen', judul)
+                form.append('file', gabungan.pdf, namaBerkasScan(judul))
                 await createBerkas(form)
             }
             setJudulSimpan(tersimpan.judul || judul)
