@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
-    ArrowLeft,
+    Home,
+    ScanLine,
     Camera,
     Check,
     CloudUpload,
@@ -118,6 +119,9 @@ export function ScanScreen() {
     const [sidikTersimpan, setSidikTersimpan] = useState<string | null>(null)
     const [dimensiVideo, setDimensiVideo] = useState<{ lebar: number; tinggi: number } | null>(null)
     const [pesan, setPesan] = useState<string | null>(null)
+    /** 0..1 kestabilan quad menuju jepret otomatis, untuk busur biru tombol jepret. */
+    const [progresStabil, setProgresStabil] = useState(0)
+    const [menangkap, setMenangkap] = useState(false)
 
     const videoRef = useRef<HTMLVideoElement | null>(null)
     const streamRef = useRef<MediaStream | null>(null)
@@ -289,6 +293,8 @@ export function ScanScreen() {
         const video = videoRef.current
         if (!video || video.videoWidth === 0 || jepretSibukRef.current) return
         jepretSibukRef.current = true
+        setMenangkap(true)
+        window.setTimeout(() => setMenangkap(false), 900)
         try {
             const sudut = quadRef.current
             const blob = await kompresSumberScan(video, video.videoWidth, video.videoHeight)
@@ -387,6 +393,11 @@ export function ScanScreen() {
             quadRef.current = quad
             setQuadLive(quad)
             setTerdeteksi(Boolean(quad))
+            setProgresStabil(
+                otomatisRef.current && quad && !statusJepretRef.current.terkunci && stabilSejakRef.current
+                    ? Math.min(1, (sekarang - stabilSejakRef.current) / 600)
+                    : 0,
+            )
             if (otomatisRef.current) {
                 const evaluasi = evaluasiJepretOtomatis(statusJepretRef.current, {
                     sekarang,
@@ -652,76 +663,11 @@ export function ScanScreen() {
 
     return (
         <div className="fixed inset-0 z-50 flex flex-col bg-black text-white" style={{ overscrollBehavior: 'none' }}>
-            {/* Bilah atas */}
-            <div
-                className="flex items-center gap-2 px-3 pb-2"
-                style={{ paddingTop: 'calc(0.5rem + env(safe-area-inset-top))' }}
-            >
-                <button
-                    type="button"
-                    onClick={keluar}
-                    aria-label="Kembali ke Beranda"
-                    className="grid h-11 w-11 place-items-center rounded-full bg-white/15 active:bg-white/25"
-                >
-                    <ArrowLeft className="h-5 w-5" aria-hidden />
-                </button>
-                <div className="min-w-0 flex-1">
-                    <h1 className="truncate text-base font-bold">Scan dokumen</h1>
-                    <p className="truncate text-xs text-white/70">
-                        {halaman.length === 0
-                            ? 'arumanis · hasil bersih hanya kertas'
-                            : `${jumlahSelesai} dari ${halaman.length} halaman selesai`}
-                        {!online ? ' · sedang offline' : ''}
-                    </p>
-                </div>
-                {senterTersedia ? (
-                    <button
-                        type="button"
-                        onClick={() => void alihkanSenter()}
-                        aria-label={senter ? 'Matikan senter' : 'Nyalakan senter'}
-                        aria-pressed={senter}
-                        className={`grid h-11 w-11 place-items-center rounded-full ${senter ? 'bg-amber-300 text-black' : 'bg-white/15 active:bg-white/25'}`}
-                    >
-                        {senter ? <Zap className="h-5 w-5" aria-hidden /> : <ZapOff className="h-5 w-5" aria-hidden />}
-                    </button>
-                ) : null}
-                <button
-                    type="button"
-                    onClick={() => setMenghadapBelakang((v) => !v)}
-                    aria-label="Ganti kamera"
-                    className="grid h-11 w-11 place-items-center rounded-full bg-white/15 active:bg-white/25"
-                >
-                    <SwitchCamera className="h-5 w-5" aria-hidden />
-                </button>
-            </div>
-
-            {/* Mode + jepret otomatis */}
-            <div className="flex flex-wrap items-center gap-2 px-3 pb-2">
-                <div className="flex rounded-full bg-white/15 p-1" role="group" aria-label="Mode hasil">
-                    {MODES.map((m) => (
-                        <button
-                            key={m}
-                            type="button"
-                            onClick={() => setMode(m)}
-                            aria-pressed={mode === m}
-                            className={`min-h-9 rounded-full px-3 text-xs font-semibold ${mode === m ? 'bg-white text-black' : 'text-white/85'}`}
-                        >
-                            {LABEL_MODE[m]}
-                        </button>
-                    ))}
-                </div>
-                <button
-                    type="button"
-                    onClick={() => setOtomatis((v) => !v)}
-                    aria-pressed={otomatis}
-                    className={`min-h-9 rounded-full px-3 text-xs font-semibold ${otomatis ? 'bg-emerald-400 text-black' : 'bg-white/15 text-white/85'}`}
-                >
-                    Jepret otomatis {otomatis ? 'aktif' : 'mati'}
-                </button>
-            </div>
-
             {pesan ? (
-                <div className="mx-3 mb-2 flex items-start gap-2 rounded-xl bg-white/15 px-3 py-2 text-sm">
+                <div
+                    className="absolute inset-x-3 z-20 flex items-start gap-2 rounded-xl bg-black/70 px-3 py-2 text-sm"
+                    style={{ top: 'calc(4rem + env(safe-area-inset-top))' }}
+                >
                     <p className="flex-1">{pesan}</p>
                     <button type="button" onClick={() => setPesan(null)} aria-label="Tutup pesan" className="grid h-7 w-7 place-items-center">
                         <X className="h-4 w-4" aria-hidden />
@@ -751,7 +697,7 @@ export function ScanScreen() {
             ) : (
                 <>
                     {/* Kamera */}
-                    <div className="relative min-h-0 flex-1 overflow-hidden bg-neutral-900">
+                    <div className="absolute inset-0 overflow-hidden bg-black">
                         <video
                             ref={videoRef}
                             playsInline
@@ -772,31 +718,75 @@ export function ScanScreen() {
                                     points={quadLive
                                         .map((t) => `${t.x * dimensiVideo.lebar},${t.y * dimensiVideo.tinggi}`)
                                         .join(' ')}
-                                    fill="rgba(52,211,153,0.15)"
-                                    stroke="#34d399"
-                                    strokeWidth={Math.max(3, dimensiVideo.lebar / 220)}
+                                    fill="rgba(26,115,232,0.08)"
+                                    stroke="rgba(255,255,255,0.85)"
+                                    strokeWidth={Math.max(2, dimensiVideo.lebar / 480)}
                                     strokeLinejoin="round"
                                 />
+                                {quadLive.map((t, i) => (
+                                    <circle
+                                        key={i}
+                                        cx={t.x * dimensiVideo.lebar}
+                                        cy={t.y * dimensiVideo.tinggi}
+                                        r={Math.max(16, dimensiVideo.lebar / 34)}
+                                        fill="#1a73e8"
+                                        stroke="#ffffff"
+                                        strokeWidth={Math.max(3, dimensiVideo.lebar / 320)}
+                                    />
+                                ))}
                             </svg>
+                        ) : !kameraGalat ? (
+                            <div className="pointer-events-none absolute inset-[12%_10%]" aria-hidden>
+                                <span className="absolute left-0 top-0 h-10 w-10 rounded-tl-lg border-l-4 border-t-4 border-white/50" />
+                                <span className="absolute right-0 top-0 h-10 w-10 rounded-tr-lg border-r-4 border-t-4 border-white/50" />
+                                <span className="absolute bottom-0 left-0 h-10 w-10 rounded-bl-lg border-b-4 border-l-4 border-white/50" />
+                                <span className="absolute bottom-0 right-0 h-10 w-10 rounded-br-lg border-b-4 border-r-4 border-white/50" />
+                            </div>
                         ) : null}
-                        <p
-                            className={`absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ${
-                                terkunci && otomatis
-                                    ? 'bg-amber-300 text-black'
-                                    : terdeteksi
-                                      ? 'bg-emerald-400 text-black'
-                                      : 'bg-black/60 text-white'
-                            }`}
-                            role="status"
+                        {!kameraGalat ? (
+                            <p
+                                className="absolute left-1/2 top-1/2 max-w-[92%] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-black/60 px-5 py-2.5 text-sm text-white"
+                                role="status"
+                            >
+                                {menangkap
+                                    ? 'Mengcapture… pegang dengan mantap'
+                                    : terkunci && otomatis
+                                      ? 'Menunggu halaman berikutnya…'
+                                      : terdeteksi
+                                        ? otomatis
+                                            ? 'Pegang dengan mantap'
+                                            : 'Dokumen terdeteksi'
+                                        : 'Mencari dokumen…'}
+                            </p>
+                        ) : null}
+                        {/* Overlay atas melayang: tanpa header, video full-bleed */}
+                        <div
+                            className="absolute inset-x-0 top-0 z-10 flex items-start justify-between bg-gradient-to-b from-black/60 to-transparent px-3 pb-8"
+                            style={{ paddingTop: 'calc(0.5rem + env(safe-area-inset-top))' }}
                         >
-                            {kameraGalat
-                                ? 'Kamera tidak tersedia'
-                                : terkunci && otomatis
-                                  ? 'Menunggu halaman berikutnya…'
-                                  : terdeteksi
-                                    ? 'Dokumen terdeteksi'
-                                    : 'Arahkan kamera ke kertas'}
-                        </p>
+                            <button
+                                type="button"
+                                onClick={keluar}
+                                aria-label="Kembali ke Beranda"
+                                className="grid h-11 w-11 place-items-center rounded-full bg-black/45 text-white active:bg-black/65"
+                            >
+                                <Home className="h-6 w-6" aria-hidden />
+                            </button>
+                            <p className="mt-2 rounded-full bg-black/45 px-3 py-1 text-[11px] text-white/85" role="status">
+                                {halaman.length === 0
+                                    ? 'arumanis · Dokumen'
+                                    : `${jumlahSelesai} dari ${halaman.length} halaman selesai`}
+                                {!online ? ' · offline' : ''}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => setMenghadapBelakang((v) => !v)}
+                                aria-label="Ganti kamera"
+                                className="grid h-11 w-11 place-items-center rounded-full bg-black/45 text-white active:bg-black/65"
+                            >
+                                <SwitchCamera className="h-6 w-6" aria-hidden />
+                            </button>
+                        </div>
                         {kameraGalat ? (
                             <div className="absolute inset-x-4 top-1/3 rounded-2xl bg-black/75 p-4 text-center">
                                 <TriangleAlert className="mx-auto h-6 w-6 text-amber-300" aria-hidden />
@@ -819,78 +809,123 @@ export function ScanScreen() {
                                 ) : null}
                             </div>
                         ) : null}
+
+                        {/* Overlay bawah: strip mode + kontrol di atas video */}
+                        <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/55 to-transparent pt-10">
+                    {/* Strip mode hasil: yang aktif biru, bisa digeser/diketuk */}
+                    <div
+                        className="flex items-center justify-center gap-7 overflow-x-auto px-4 py-3"
+                        role="group"
+                        aria-label="Mode hasil scan"
+                    >
+                        {MODES.map((m) => (
+                            <button
+                                key={m}
+                                type="button"
+                                onClick={() => setMode(m)}
+                                aria-pressed={mode === m}
+                                aria-label={`Mode ${LABEL_MODE[m]}`}
+                                className={`min-h-11 shrink-0 whitespace-nowrap px-1 text-[15px] ${
+                                    mode === m ? 'font-semibold text-[#4da3ff]' : 'text-white'
+                                }`}
+                            >
+                                {m === 'warna' ? 'Dokumen' : LABEL_MODE[m]}
+                            </button>
+                        ))}
                     </div>
 
-                    {/* Strip halaman + kontrol jepret */}
+                    {/* Baris kontrol bawah hitam ala referensi */}
                     <div
-                        className="px-3 pt-2"
+                        className="px-4 pt-1"
                         style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
                     >
-                        {halaman.length > 0 ? (
-                            <div className="mb-2 flex gap-2 overflow-x-auto pb-1" aria-label="Halaman yang sudah dijepret">
-                                {halaman.map((h, i) => (
-                                    <button
-                                        key={h.id}
-                                        type="button"
-                                        onClick={() => setPratinjauId(h.id)}
-                                        className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-white/15"
-                                        aria-label={`Halaman ${i + 1}: ${LABEL_STATUS[h.status]}`}
-                                    >
-                                        <img src={h.hasilUrl ?? h.sumberUrl} alt="" className="h-full w-full object-cover" />
-                                        <span
-                                            className={`absolute inset-x-0 bottom-0 px-0.5 text-[9px] font-bold leading-4 ${
-                                                h.status === 'selesai'
-                                                    ? 'bg-emerald-500/90'
-                                                    : h.status === 'gagal' || h.status === 'perlu-sudut'
-                                                      ? 'bg-red-500/90'
-                                                      : 'bg-black/70'
-                                            }`}
-                                        >
-                                            {i + 1} · {h.status === 'selesai' ? (h.sumberHasil === 'lokal' ? 'lokal' : 'server') : LABEL_STATUS[h.status]}
-                                        </span>
-                                    </button>
-                                ))}
-                            </div>
-                        ) : null}
-                        <div className="flex items-center justify-between gap-3">
-                            <div className="flex gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => inputBerkasRef.current?.click()}
-                                    aria-label="Ambil banyak foto sekaligus"
-                                    className="grid h-12 w-12 place-items-center rounded-full bg-white/15 active:bg-white/25"
-                                >
-                                    <ImagePlus className="h-5 w-5" aria-hidden />
-                                </button>
-                                {apakahNative() ? (
-                                    <button
-                                        type="button"
-                                        onClick={() => void jepretNative()}
-                                        aria-label="Jepret dengan kamera aplikasi"
-                                        className="grid h-12 w-12 place-items-center rounded-full bg-white/15 active:bg-white/25"
-                                    >
-                                        <Camera className="h-5 w-5" aria-hidden />
-                                    </button>
-                                ) : null}
-                                <button
-                                    type="button"
-                                    onClick={() => setTampilHalaman(true)}
-                                    className="min-h-12 rounded-full bg-white/15 px-3 text-sm font-semibold active:bg-white/25"
-                                >
-                                    Halaman ({halaman.length})
-                                </button>
-                            </div>
+                        <div className="flex items-center justify-between">
+                            <button
+                                type="button"
+                                onClick={() => inputBerkasRef.current?.click()}
+                                aria-label="Ambil banyak foto sekaligus dari galeri atau kamera"
+                                className="grid h-12 w-12 place-items-center rounded-full text-white active:bg-white/15"
+                            >
+                                <ImagePlus className="h-7 w-7" aria-hidden />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setOtomatis((v) => !v)}
+                                aria-pressed={otomatis}
+                                aria-label={otomatis ? 'Matikan jepret otomatis' : 'Nyalakan jepret otomatis'}
+                                className={`grid h-12 w-12 place-items-center rounded-full active:bg-white/15 ${otomatis ? 'text-[#4da3ff]' : 'text-white/50'}`}
+                            >
+                                <ScanLine className="h-7 w-7" aria-hidden />
+                            </button>
                             <button
                                 type="button"
                                 onClick={() => void jepret()}
                                 disabled={Boolean(kameraGalat)}
                                 aria-label="Jepret halaman"
-                                className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full border-4 border-white bg-white/25 active:bg-white disabled:opacity-40"
+                                className="relative grid h-[76px] w-[76px] shrink-0 place-items-center rounded-full disabled:opacity-40"
                             >
-                                <span className="h-14 w-14 rounded-full bg-white" aria-hidden />
+                                <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 76 76" aria-hidden>
+                                    <circle cx="38" cy="38" r="34" fill="none" stroke="#ffffff" strokeWidth="4" />
+                                    {otomatis && progresStabil > 0 ? (
+                                        <circle
+                                            cx="38"
+                                            cy="38"
+                                            r="34"
+                                            fill="none"
+                                            stroke="#1a73e8"
+                                            strokeWidth="5"
+                                            strokeLinecap="round"
+                                            strokeDasharray={2 * Math.PI * 34}
+                                            strokeDashoffset={2 * Math.PI * 34 * (1 - progresStabil)}
+                                        />
+                                    ) : null}
+                                </svg>
+                                <span className="h-[58px] w-[58px] rounded-full bg-white/25 active:bg-white" aria-hidden />
                             </button>
-                            <div className="w-[72px] shrink-0" aria-hidden />
+                            <button
+                                type="button"
+                                onClick={() => void alihkanSenter()}
+                                disabled={!senterTersedia}
+                                aria-label={senter ? 'Matikan senter' : 'Nyalakan senter'}
+                                aria-pressed={senter}
+                                className={`grid h-12 w-12 place-items-center rounded-full active:bg-white/15 disabled:opacity-35 ${senter ? 'text-amber-300' : 'text-white'}`}
+                            >
+                                {senter ? <Zap className="h-7 w-7" aria-hidden /> : <ZapOff className="h-7 w-7" aria-hidden />}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setTampilHalaman(true)}
+                                aria-label={`Lihat ${halaman.length} halaman yang sudah dijepret`}
+                                className="relative h-14 w-11 shrink-0 overflow-hidden rounded-md bg-white/20 active:bg-white/30"
+                            >
+                                {halaman.length > 0 ? (
+                                    <img
+                                        src={halaman[halaman.length - 1].hasilUrl ?? halaman[halaman.length - 1].sumberUrl}
+                                        alt=""
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : null}
+                                {halaman.length > 0 ? (
+                                    <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#1a73e8] px-1 text-[11px] font-bold text-white">
+                                        {halaman.length}
+                                    </span>
+                                ) : null}
+                                {halaman.some((h) => h.status === 'mengunggah' || h.status === 'memproses') ? (
+                                    <span className="absolute inset-0 grid place-items-center bg-black/45">
+                                        <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+                                    </span>
+                                ) : null}
+                            </button>
                         </div>
+                        {apakahNative() ? (
+                            <button
+                                type="button"
+                                onClick={() => void jepretNative()}
+                                className="mx-auto mt-1 flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-white/85 active:bg-white/15"
+                            >
+                                <Camera className="h-4 w-4" aria-hidden /> Kamera aplikasi
+                            </button>
+                        ) : null}
                         <div className="mt-2 flex gap-2">
                             <button
                                 type="button"
@@ -944,6 +979,8 @@ export function ScanScreen() {
                                 Jepret berlanjut tanpa menunggu; halaman diproses di latar belakang. Unduh PDF atau simpan ke server sebelum keluar.
                             </p>
                         )}
+                    </div>
+                        </div>
                     </div>
                 </>
             )}
@@ -1079,7 +1116,7 @@ function DaftarHalaman(props: {
     onFotoUlang: (h: Halaman) => void
 }) {
     return (
-        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
             <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-base font-bold">Halaman ({props.halaman.length})</h2>
                 <button type="button" onClick={props.onTutup} className="min-h-11 rounded-full bg-white/15 px-4 text-sm font-semibold">
