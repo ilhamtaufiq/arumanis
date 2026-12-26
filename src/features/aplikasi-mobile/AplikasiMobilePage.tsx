@@ -210,17 +210,18 @@ export function AplikasiMobilePage() {
                                     <Smartphone className='h-5 w-5 text-muted-foreground' aria-hidden />
                                     iOS
                                 </div>
-                                <button
-                                    type='button'
-                                    disabled
-                                    className='mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-muted px-6 font-medium text-muted-foreground'
+                                <a
+                                    href='/m'
+                                    className='mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 font-medium text-primary-foreground transition-colors hover:bg-primary/90'
                                 >
-                                    Segera hadir
-                                </button>
+                                    <Smartphone className='h-5 w-5' aria-hidden />
+                                    Buka di iPhone / iPad
+                                </a>
                                 <p className='mt-3 text-sm text-muted-foreground'>
-                                    Versi iPhone dan iPad sedang disiapkan.
-                                    Sementara itu, arumanis tetap bisa dibuka
-                                    dari browser ponsel.
+                                    Tanpa App Store: buka dari Safari, ketuk
+                                    tombol Bagikan, lalu Tambah ke Layar Utama.
+                                    Ikon arumanis muncul seperti aplikasi dan
+                                    membuka layar penuh.
                                 </p>
                             </div>
                         </div>
@@ -270,6 +271,23 @@ export function AplikasiMobilePage() {
                                 </li>
                             ))}
                         </ol>
+                    </div>
+                    <div className='h-fit rounded-3xl border border-foreground/10 bg-card p-6'>
+                        <div className='flex items-center gap-2 font-medium'>
+                            <Smartphone className='h-5 w-5 text-primary' aria-hidden />
+                            Cara memasang di iPhone / iPad
+                        </div>
+                        <ol className='mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground'>
+                            <li>1. Buka halaman ini atau arumanis.cianjur.space/m dari Safari.</li>
+                            <li>2. Ketuk tombol Bagikan di bilah Safari.</li>
+                            <li>3. Pilih Tambah ke Layar Utama, lalu Tambah.</li>
+                            <li>4. Buka ikon arumanis dari layar utama dan masuk dengan akun yang sama.</li>
+                        </ol>
+                        <p className='mt-3 text-sm leading-relaxed text-muted-foreground'>
+                            Versi layar utama ini memakai kamera web untuk
+                            scan dokumen. Scanner native dan login Google
+                            dalam aplikasi tersedia di APK Android.
+                        </p>
                     </div>
                     <div className='h-fit rounded-3xl border border-foreground/10 bg-card p-6'>
                         <div className='flex items-center gap-2 font-medium'>
