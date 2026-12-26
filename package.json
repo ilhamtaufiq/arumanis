@@ -61,6 +61,7 @@
     "@capacitor/core": "^8.6.2",
     "@capacitor/geolocation": "^8.2.7",
     "@capacitor/status-bar": "^8.0.5",
+    "@capgo/capacitor-document-scanner": "^8.0.0",
     "@capgo/capacitor-social-login": "^8.7.13",
     "@casl/ability": "^6.7.3",
     "@dnd-kit/core": "^6.3.1",
