@@ -1,11 +1,13 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, Camera, ChevronRight, FileText, MapPin, ShieldCheck } from 'lucide-react'
 import api from '@/lib/api-client'
 import { formatCurrency } from '@/features/dashboard/lib/format'
-import { getFotoThumbUrl, normalizeStorageUrl } from '@/features/foto/lib/foto-url'
+import { getFotoFullUrl, getFotoThumbUrl, normalizeStorageUrl } from '@/features/foto/lib/foto-url'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { DeviasiBadge, Kartu, ProgressBar } from '../components/mobile-ui'
+import { FotoViewer } from '../components/FotoViewer'
 import { MOBILE_CONTAINER_CLASS, MobileContainer } from '../components/MobileShell'
 import { persen } from '../lib/format'
 
@@ -56,6 +58,7 @@ function KurvaS({ rencana, realisasi }: { rencana: Titik[]; realisasi: Titik[] }
 
 export function ProyekDetailScreen({ id }: { id: number }) {
     const { tahunAnggaran } = useAppSettingsValues()
+    const [indeksFoto, setIndeksFoto] = useState<number | null>(null)
 
     const detail = useQuery({
         queryKey: ['mobile-proyek-detail', id],
@@ -109,8 +112,15 @@ export function ProyekDetailScreen({ id }: { id: number }) {
                     <DeviasiBadge deviasi={deviasi} />
                 </div>
             </header>
-            {/* pb-16: ruang tombol melayang; padding dasar dari MobileShell. */}
-            <MobileContainer as='main' className='flex flex-col gap-5 px-4 pb-16 pt-4'>
+            {/* Ruang bawah agar konten terakhir bisa di-scroll sampai
+                utuh di atas tombol melayang + navigasi bawah:
+                tombol setinggi 3rem dengan tepi bawah 5,5rem dari
+                bawah layar (tepi atas 8,5rem + safe-area), navigasi
+                di bawahnya. MobileShell memberi 7rem + safe-area,
+                pb-20 di sini menambah 5rem, jadi total 12rem +
+                safe-area: konten terakhir berhenti 3,5rem di atas
+                tepi atas tombol saat scroll mentok. */}
+            <MobileContainer as='main' className='flex flex-col gap-5 px-4 pb-20 pt-4'>
                 <section aria-label="Informasi paket" className="flex flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-success-container px-2.5 py-0.5 text-xs font-bold text-on-success-container">Aktif</span>
@@ -194,9 +204,15 @@ export function ProyekDetailScreen({ id }: { id: number }) {
                         <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">Belum ada foto lapangan.</p>
                     ) : (
                         <ul className="grid grid-cols-2 gap-3">
-                            {fotoList.slice(0, 6).map((f) => (
-                                <li key={f.id} className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
-                                    <div className="relative">
+                            {fotoList.map((f, i) => (
+                                <li key={f.id} className="overflow-hidden rounded-xl border border-border bg-card">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIndeksFoto(i)}
+                                        aria-label={`Lihat ${f.komponen?.nama ?? `Foto ${f.id}`} layar penuh`}
+                                        className="flex w-full flex-col text-left active:opacity-80"
+                                    >
+                                    <div className="relative w-full">
                                         <img
                                             src={getFotoThumbUrl({ foto_url: normalizeStorageUrl(f.foto_url), foto_thumb_url: f.foto_thumb_url ? normalizeStorageUrl(f.foto_thumb_url) : undefined })}
                                             alt={f.komponen?.nama ?? `Foto ${f.id}`}
@@ -215,6 +231,7 @@ export function ProyekDetailScreen({ id }: { id: number }) {
                                             <span className="text-[11px] text-muted-foreground">{new Date(f.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                                         ) : null}
                                     </div>
+                                    </button>
                                 </li>
                             ))}
                         </ul>
@@ -252,6 +269,22 @@ export function ProyekDetailScreen({ id }: { id: number }) {
                     <Camera className="h-5 w-5" aria-hidden /> Input progres & foto
                 </Link>
             </div>
+
+            <FotoViewer
+                foto={fotoList.map((f) => ({
+                    id: f.id,
+                    url: getFotoFullUrl({ foto_url: normalizeStorageUrl(f.foto_url), foto_thumb_url: f.foto_thumb_url ? normalizeStorageUrl(f.foto_thumb_url) : undefined }),
+                    label: f.komponen?.nama ?? `Foto ${f.id}`,
+                    tanggal: f.created_at
+                        ? new Date(f.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+                        : null,
+                    terverifikasi: Boolean(f.validasi_koordinat),
+                    koordinat: f.koordinat?.trim() ? f.koordinat : null,
+                }))}
+                indeks={indeksFoto}
+                onIndeks={setIndeksFoto}
+                onTutup={() => setIndeksFoto(null)}
+            />
         </>
     )
 }
