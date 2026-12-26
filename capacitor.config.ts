@@ -4,8 +4,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
  * Aplikasi mobile memuat server (bukan file lokal) supaya cookie sesi BFF tetap berjalan seperti di web.
  * Alamat default https://arumanis.cianjur.space/m (frontend). Bisa diganti lewat CAPACITOR_SERVER_URL.
  *
- * webDir hanya folder shell minimal (halaman offline) sebagai fallback
- * bila server tidak terjangkau (server.errorPath), BUKAN dist frontend:
+ * webDir hanya folder shell minimal, BUKAN dist frontend:
  * aplikasi dimuat dari server, jadi menyalin dist utuh (termasuk
  * public/ belasan MB) ke APK hanya membesarkan ukuran tanpa dipakai.
  */
@@ -29,7 +28,10 @@ const config: CapacitorConfig = {
             url: parsedServerUrl.origin,
             appStartPath: parsedServerUrl.pathname,
             cleartext: parsedServerUrl.protocol === 'http:',
-            errorPath: 'index.html',
+            // errorPath sengaja tidak dipasang: halaman offline shell
+            // menutupi error main-frame asli di WebView (tab selain
+            // Beranda tampil "Tidak ada koneksi" padahal server sehat).
+            // Tanpa errorPath, WebView menampilkan error aslinya.
         }
         : undefined,
     plugins: {
