@@ -99,7 +99,10 @@ function BottomNav() {
             className="fixed inset-x-0 z-40 px-4"
             style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
         >
-            <ul className={`${MOBILE_CONTAINER_CLASS} grid grid-cols-5 rounded-full border bg-background/85 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl`}>
+            {/* grid-cols-4: empat tab sama lebar (1fr), pusat tiap tab
+                presisi merata; pill aktif mengisi kolomnya sendiri
+                sehingga tidak menggeser posisi tab lain. */}
+            <ul className={`${MOBILE_CONTAINER_CLASS} grid grid-cols-4 rounded-full border bg-background/85 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl`}>
                 {TABS.map((t) => {
                     const aktif = t.aktifJika(path)
                     const Icon = t.icon
@@ -108,7 +111,7 @@ function BottomNav() {
                             <Link
                                 to={t.to as never}
                                 aria-current={aktif ? 'page' : undefined}
-                                className={`flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] transition-colors ${aktif ? 'bg-primary-container font-bold text-primary' : 'font-medium text-muted-foreground'}`}
+                                className={`flex h-12 w-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] transition-colors ${aktif ? 'bg-primary-container font-bold text-primary' : 'font-medium text-muted-foreground'}`}
                             >
                                 <Icon className={`h-[19px] w-[19px] ${aktif ? 'stroke-[2.4]' : ''}`} aria-hidden />
                                 {t.label}
