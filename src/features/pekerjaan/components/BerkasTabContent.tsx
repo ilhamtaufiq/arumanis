@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Berkas } from '@/features/berkas/types';
+import type { Berkas, BerkasResponse } from '@/features/berkas/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -29,12 +29,18 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Pencil, Trash2, Loader2, Download, FileText, Eye, FileDown, ChevronDown, FileType, Search } from 'lucide-react';
+import { Pencil, Trash2, Loader2, Download, FileText, Eye, FileDown, ChevronDown, FileType, Search, FileArchive } from 'lucide-react';
 import { toast } from 'sonner';
 import EmbeddedBerkasForm from './EmbeddedBerkasForm';
 import { DocumentPreviewModal } from '@/components/shared/DocumentPreviewModal';
 import { namaUnduhBerkas, resolveBerkasFileName } from '@/features/documents/lib/resolve-berkas-file-name';
-import { useBerkasList, useDeleteBerkas } from '@/features/berkas/hooks/useBerkas';
+import { useBerkasList, useDeleteBerkas, useKompresBerkas } from '@/features/berkas/hooks/useBerkas';
+import {
+    bisaKompresBerkas,
+    formatHasilKompres,
+    formatUkuranBerkas,
+    pesanErrorKompres,
+} from '@/features/berkas/lib/kompres-berkas';
 import {
     bolehKelolaBerkas,
     isBerkasMirror,
@@ -72,6 +78,7 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
     const [downloadingZip, setDownloadingZip] = useState(false);
     const [editingFile, setEditingFile] = useState<Berkas | null>(null);
     const [previewingFile, setPreviewingFile] = useState<Berkas | null>(null);
+    const [kompresTarget, setKompresTarget] = useState<Berkas | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [searchQuery, setSearchQuery] = useState('');
     const debouncedSearch = useDebounce(searchQuery, 300);
@@ -90,8 +97,11 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
         search: debouncedSearch,
     });
     const deleteMutation = useDeleteBerkas();
+    const kompresMutation = useKompresBerkas();
+    const mengompresId = kompresMutation.isPending ? kompresMutation.variables : null;
 
     const berkasList = data?.data ?? [];
+    const totalUkuran = (data as BerkasResponse | undefined)?.meta?.total_size;
     const totalPages = data?.meta?.last_page ?? 1;
     const meta = data?.meta ? {
         from: data.meta.from,
@@ -122,6 +132,27 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
 
     const handleDelete = (id: number) => {
         deleteMutation.mutate(id);
+    };
+
+    /** Kompres PDF satu berkas; hasil menimpa file asli di server. */
+    const handleKompres = (berkas: Berkas) => {
+        setKompresTarget(null);
+        kompresMutation.mutate(berkas.id, {
+            onSuccess: (hasil) => {
+                const kompres = hasil.kompres;
+                if (kompres.status === 'terkompres') {
+                    toast.success(
+                        `Berkas terkompres: ${formatHasilKompres(kompres.ukuran_awal, kompres.ukuran_akhir, kompres.hemat_persen)}`,
+                    );
+                } else {
+                    toast.info(kompres.alasan || 'Berkas tidak diganti, file asli tetap.');
+                }
+                void refetch();
+            },
+            onError: (error) => {
+                toast.error(pesanErrorKompres(error));
+            },
+        });
     };
 
 
@@ -223,6 +254,12 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-8">
                 <div className="space-y-1">
                     <h3 className="text-lg font-semibold">Daftar Berkas</h3>
+                    {totalUkuran != null && totalUkuran > 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            Total ukuran berkas pekerjaan ini:{' '}
+                            <span className="font-medium text-foreground">{formatUkuranBerkas(totalUkuran)}</span>
+                        </p>
+                    ) : null}
                     {fieldOnly && sharedJuduls.length > 0 ? (
                         <p className="text-sm text-muted-foreground">
                             Termasuk berkas bersama:{' '}
@@ -282,6 +319,7 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
                         <TableRow>
                             <TableHead>Jenis Dokumen</TableHead>
                             <TableHead>File</TableHead>
+                            <TableHead className="text-right">Ukuran</TableHead>
                             <TableHead>Tanggal Upload</TableHead>
                             <TableHead className="text-right">Aksi</TableHead>
                         </TableRow>
@@ -289,7 +327,7 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
                     <TableBody>
                         {berkasList.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                                     Tidak ada berkas. Gunakan form di atas untuk upload berkas.
                                 </TableCell>
                             </TableRow>
@@ -350,6 +388,9 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
                                             Pratinjau
                                         </Button>
                                     </TableCell>
+                                    <TableCell className="whitespace-nowrap text-right tabular-nums">
+                                        {formatUkuranBerkas(berkas.size) || '—'}
+                                    </TableCell>
                                     <TableCell>
                                         {new Date(berkas.created_at).toLocaleDateString('id-ID', {
                                             year: 'numeric',
@@ -383,6 +424,21 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
                                             >
                                                 <Download className="h-4 w-4" />
                                             </Button>
+                                            {bisaKompresBerkas(berkas, pekerjaanId) ? (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() => setKompresTarget(berkas)}
+                                                    disabled={mengompresId != null}
+                                                    title="Kompres PDF (timpa file asli)"
+                                                >
+                                                    {mengompresId === berkas.id ? (
+                                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                                    ) : (
+                                                        <FileArchive className="h-4 w-4" />
+                                                    )}
+                                                </Button>
+                                            ) : null}
                                             {bolehKelola ? (
                                                 <>
                                             <Button
@@ -436,6 +492,53 @@ export default function BerkasTabContent({ pekerjaanId, namaPaket }: BerkasTabCo
                     meta={meta}
                 />
             )}
+
+            <AlertDialog
+                open={kompresTarget != null}
+                onOpenChange={(open) => {
+                    if (!open) setKompresTarget(null);
+                }}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Kompres Berkas</AlertDialogTitle>
+                        <AlertDialogDescription asChild>
+                            <div className="space-y-2">
+                                <p>
+                                    <span className="font-medium text-foreground">
+                                        {kompresTarget?.original_name || kompresTarget?.jenis_dokumen}
+                                    </span>
+                                    {kompresTarget?.size ? (
+                                        <> — ukuran sekarang {formatUkuranBerkas(kompresTarget.size)}.</>
+                                    ) : null}
+                                </p>
+                                <p>
+                                    Gambar di atas 400 dpi diturunkan ke 200 dpi dan di-encode
+                                    ulang JPEG kualitas 75; metadata tidak dibuang. Hasil kompres
+                                    menimpa file asli dan tidak bisa dikembalikan. Bila hematnya
+                                    di bawah 5%, file asli tidak diganti.
+                                </p>
+                                {kompresTarget?.kontrak_id ? (
+                                    <p>
+                                        Berkas ini terikat kontrak, jadi hasil kompres berlaku
+                                        untuk semua pekerjaan anggota kontrak.
+                                    </p>
+                                ) : null}
+                            </div>
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Batal</AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={() => {
+                                if (kompresTarget) handleKompres(kompresTarget);
+                            }}
+                        >
+                            Kompres
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
 
             <DocumentPreviewModal
                 isOpen={!!previewingFile}
