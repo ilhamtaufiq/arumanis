@@ -6,8 +6,10 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'SAMEORIGIN',
   'referrer-policy': 'strict-origin-when-cross-origin',
-  // Kamera/mikrofon tidak dipakai portal; geolocation untuk fitur lokasi.
-  'permissions-policy': 'camera=(), microphone=(), geolocation=(self)',
+  // Kamera dipakai scan dokumen /m/scan (getUserMedia), jadi camera=(self);
+  // camera=() memblokirnya total dengan NotAllowedError walau izin Android
+  // diberikan. Mikrofon tidak dipakai; geolocation untuk fitur lokasi.
+  'permissions-policy': 'camera=(self), microphone=(), geolocation=(self)',
   'content-security-policy-report-only': [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com",
