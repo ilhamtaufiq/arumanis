@@ -12,12 +12,25 @@ import type { CapacitorConfig } from '@capacitor/cli'
 // Frontend. Backend (apiamis.cianjur.space) dipanggil lewat BFF di origin yang sama, jadi tidak diatur di sini.
 const serverUrl = process.env.CAPACITOR_SERVER_URL ?? 'https://arumanis.cianjur.space/m'
 
+/**
+ * server.url hanya origin, path awal dipindah ke appStartPath. Path di
+ * server.url membuat bridge Android jatuh ke fallback origin dan navigasi
+ * tab /m/* di WebView bisa gagal lalu menampilkan halaman offline shell,
+ * padahal server sehat. appStartPath didukung Capacitor sejak 7.3.
+ */
+const parsedServerUrl = serverUrl ? new URL(serverUrl) : null
+
 const config: CapacitorConfig = {
     appId: 'space.cianjur.arumanis',
     appName: 'arumanis',
     webDir: 'capacitor-shell',
-    server: serverUrl
-        ? { url: serverUrl, cleartext: serverUrl.startsWith('http://'), errorPath: 'index.html' }
+    server: parsedServerUrl
+        ? {
+            url: parsedServerUrl.origin,
+            appStartPath: parsedServerUrl.pathname,
+            cleartext: parsedServerUrl.protocol === 'http:',
+            errorPath: 'index.html',
+        }
         : undefined,
     plugins: {
         // Nilai awal sebelum frontend jalan; sesudah itu status bar
