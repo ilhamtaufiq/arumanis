@@ -68,6 +68,26 @@ export async function syncAuthToken(token: string): Promise<void> {
 /**
  * URL redirect Google OAuth (Laravel).
  */
+/**
+ * Web client ID Google untuk login native Android (audience ID token).
+ * Diambil dari backend supaya satu sumber dengan verifikasi tokennya.
+ */
+export async function getGoogleNativeClientId(): Promise<string> {
+    const payload = await authJson<{ client_id: string }>('/google/native')
+    return payload.client_id
+}
+
+/**
+ * Tukar ID token Google native dengan token sesi arumanis.
+ */
+export async function loginGoogleNativeToken(idToken: string): Promise<string> {
+    const payload = await authJson<{ token: string }>('/google/native', {
+        method: 'POST',
+        body: JSON.stringify({ id_token: idToken }),
+    })
+    return payload.token
+}
+
 export async function getGoogleAuthUrl(): Promise<{ url: string }> {
     const response = await fetch(`${API_BASE}/auth/google`, {
         credentials: 'include',

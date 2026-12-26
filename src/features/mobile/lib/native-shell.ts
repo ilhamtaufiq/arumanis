@@ -27,7 +27,7 @@ export function apakahNative(): boolean {
     return Capacitor.isNativePlatform()
 }
 
-export type NamaPluginNative = 'App' | 'StatusBar' | 'Geolocation' | 'Camera'
+export type NamaPluginNative = 'App' | 'StatusBar' | 'Geolocation' | 'Camera' | 'SocialLogin'
 
 /**
  * True hanya bila plugin benar-benar terpasang di APK yang sedang
@@ -50,6 +50,37 @@ export function kameraNativeTersedia(): boolean {
 /** Plugin Geolocation terpasang di APK; selain itu pakai navigator.geolocation. */
 export function geolocationNativeTersedia(): boolean {
     return pluginNativeTersedia('Geolocation')
+}
+
+/** Plugin SocialLogin terpasang di APK; login Google native hanya bila true. */
+export function loginGoogleNativeTersedia(): boolean {
+    return pluginNativeTersedia('SocialLogin')
+}
+
+/**
+ * Login Google native lewat Credential Manager Android: pemilih akun
+ * bawaan sistem di dalam aplikasi, tanpa membuka browser. Mengembalikan
+ * ID token Google untuk diverifikasi backend, atau null bila pengguna
+ * membatalkan. `webClientId` adalah web client ID (audience token),
+ * bukan client ID Android.
+ */
+export async function loginGoogleNative(webClientId: string): Promise<string | null> {
+    if (!loginGoogleNativeTersedia()) {
+        throw new Error('Login Google di aplikasi belum tersedia di versi aplikasi ini. Perbarui aplikasi, atau masuk dengan email.')
+    }
+    const { SocialLogin } = await import('@capgo/capacitor-social-login')
+    await SocialLogin.initialize({ google: { webClientId, mode: 'online' } })
+    try {
+        const hasil = await SocialLogin.login({ provider: 'google', options: {} })
+        if (hasil.provider !== 'google' || hasil.result.responseType !== 'online' || !hasil.result.idToken) {
+            throw new Error('Login Google gagal. Coba lagi, atau masuk dengan email.')
+        }
+        return hasil.result.idToken
+    } catch (galat) {
+        if (jenisGalatNative(galat) === 'batal') return null
+        if (galat instanceof Error && galat.message.startsWith('Login Google')) throw galat
+        throw new Error('Login Google gagal. Coba lagi, atau masuk dengan email.')
+    }
 }
 
 /** Bandingkan versi "1.10.0" secara numerik per segmen; segmen hilang = 0. */
