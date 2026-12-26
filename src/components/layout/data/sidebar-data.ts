@@ -37,6 +37,7 @@ import {
     Wallet,
     Gauge,
     StickyNote,
+    ScanLine,
     ScanText,
     Sparkles,
 } from 'lucide-react'
@@ -156,6 +157,18 @@ export const sidebarData: SidebarData = {
                     // sampai izin barunya dikonfigurasi. Rute /ocr sendiri
                     // tidak digerbangi menuKey.
                     menuKey: 'ekstrak-dokumen',
+                },
+                {
+                    title: 'Hasil Scan',
+                    url: '/doc-scan',
+                    icon: ScanLine,
+                    // Sengaja tanpa menuKey (seperti Penilaian Penyedia):
+                    // /m/scan terbuka untuk semua pengguna login, jadi
+                    // daftar hasil scan miliknya sendiri juga harus terlihat
+                    // pengguna biasa tanpa grant menuKey baru; admin tetap
+                    // melihatnya. Rute di bawah _authenticated dan daftar
+                    // dari server hanya berisi milik pengguna.
+                    keywords: ['scan dokumen', 'hasil scan', 'doc scan', 'pdf tersimpan'],
                 },
                 {
                     title: 'Analisa RAB',

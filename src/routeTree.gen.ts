@@ -68,6 +68,7 @@ import { Route as AuthenticatedLoungeRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedJurnalKegiatanRouteImport } from './routes/_authenticated/jurnal-kegiatan'
 import { Route as AuthenticatedErrorLogsRouteImport } from './routes/_authenticated/error-logs'
 import { Route as AuthenticatedDraftPekerjaanRouteImport } from './routes/_authenticated/draft-pekerjaan'
+import { Route as AuthenticatedDocScanRouteImport } from './routes/_authenticated/doc-scan'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedChecklistRouteImport } from './routes/_authenticated/checklist'
 import { Route as AuthenticatedCatatanRouteImport } from './routes/_authenticated/catatan'
@@ -492,6 +493,11 @@ const AuthenticatedDraftPekerjaanRoute =
     path: '/draft-pekerjaan',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedDocScanRoute = AuthenticatedDocScanRouteImport.update({
+  id: '/doc-scan',
+  path: '/doc-scan',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -1229,6 +1235,7 @@ export interface FileRoutesByFullPath {
   '/catatan': typeof AuthenticatedCatatanRoute
   '/checklist': typeof AuthenticatedChecklistRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/doc-scan': typeof AuthenticatedDocScanRoute
   '/draft-pekerjaan': typeof AuthenticatedDraftPekerjaanRoute
   '/error-logs': typeof AuthenticatedErrorLogsRoute
   '/jurnal-kegiatan': typeof AuthenticatedJurnalKegiatanRoute
@@ -1410,6 +1417,7 @@ export interface FileRoutesByTo {
   '/catatan': typeof AuthenticatedCatatanRoute
   '/checklist': typeof AuthenticatedChecklistRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/doc-scan': typeof AuthenticatedDocScanRoute
   '/draft-pekerjaan': typeof AuthenticatedDraftPekerjaanRoute
   '/error-logs': typeof AuthenticatedErrorLogsRoute
   '/jurnal-kegiatan': typeof AuthenticatedJurnalKegiatanRoute
@@ -1594,6 +1602,7 @@ export interface FileRoutesById {
   '/_authenticated/catatan': typeof AuthenticatedCatatanRoute
   '/_authenticated/checklist': typeof AuthenticatedChecklistRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/_authenticated/doc-scan': typeof AuthenticatedDocScanRoute
   '/_authenticated/draft-pekerjaan': typeof AuthenticatedDraftPekerjaanRoute
   '/_authenticated/error-logs': typeof AuthenticatedErrorLogsRoute
   '/_authenticated/jurnal-kegiatan': typeof AuthenticatedJurnalKegiatanRoute
@@ -1779,6 +1788,7 @@ export interface FileRouteTypes {
     | '/catatan'
     | '/checklist'
     | '/dashboard'
+    | '/doc-scan'
     | '/draft-pekerjaan'
     | '/error-logs'
     | '/jurnal-kegiatan'
@@ -1960,6 +1970,7 @@ export interface FileRouteTypes {
     | '/catatan'
     | '/checklist'
     | '/dashboard'
+    | '/doc-scan'
     | '/draft-pekerjaan'
     | '/error-logs'
     | '/jurnal-kegiatan'
@@ -2143,6 +2154,7 @@ export interface FileRouteTypes {
     | '/_authenticated/catatan'
     | '/_authenticated/checklist'
     | '/_authenticated/dashboard'
+    | '/_authenticated/doc-scan'
     | '/_authenticated/draft-pekerjaan'
     | '/_authenticated/error-logs'
     | '/_authenticated/jurnal-kegiatan'
@@ -2759,6 +2771,13 @@ declare module '@tanstack/react-router' {
       path: '/draft-pekerjaan'
       fullPath: '/draft-pekerjaan'
       preLoaderRoute: typeof AuthenticatedDraftPekerjaanRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/doc-scan': {
+      id: '/_authenticated/doc-scan'
+      path: '/doc-scan'
+      fullPath: '/doc-scan'
+      preLoaderRoute: typeof AuthenticatedDocScanRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/dashboard': {
@@ -3713,6 +3732,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedCatatanRoute: typeof AuthenticatedCatatanRoute
   AuthenticatedChecklistRoute: typeof AuthenticatedChecklistRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
+  AuthenticatedDocScanRoute: typeof AuthenticatedDocScanRoute
   AuthenticatedDraftPekerjaanRoute: typeof AuthenticatedDraftPekerjaanRoute
   AuthenticatedErrorLogsRoute: typeof AuthenticatedErrorLogsRoute
   AuthenticatedJurnalKegiatanRoute: typeof AuthenticatedJurnalKegiatanRoute
@@ -3835,6 +3855,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCatatanRoute: AuthenticatedCatatanRoute,
   AuthenticatedChecklistRoute: AuthenticatedChecklistRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
+  AuthenticatedDocScanRoute: AuthenticatedDocScanRoute,
   AuthenticatedDraftPekerjaanRoute: AuthenticatedDraftPekerjaanRoute,
   AuthenticatedErrorLogsRoute: AuthenticatedErrorLogsRoute,
   AuthenticatedJurnalKegiatanRoute: AuthenticatedJurnalKegiatanRoute,

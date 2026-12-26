@@ -4,6 +4,7 @@ import {
     ArrowLeft,
     Camera,
     Check,
+    CloudUpload,
     ChevronDown,
     ChevronUp,
     Download,
@@ -19,6 +20,9 @@ import {
     Zap,
     ZapOff,
 } from 'lucide-react'
+import { getApiErrorMessage } from '@/lib/api-error-message'
+import { simpanScanKeServer } from '@/features/doc-scan/api'
+import { judulDefaultScan, normalkanJudulScan } from '@/features/doc-scan/lib/doc-scan-logika'
 import { useOnline } from '../../lib/koneksi'
 import { ambilFotoNative, apakahNative } from '../../lib/native-shell'
 import { GalatScanError, prosesHalamanScan } from '../lib/api-scan'
@@ -84,7 +88,8 @@ const MODES: ModeScan[] = ['warna', 'abu', 'hitam-putih']
  * live, jepret manual/otomatis anti-duplikat, kompres langsung di
  * browser, proses server per halaman di latar belakang (maks 3
  * bersamaan) selagi pengguna lanjut, koreksi 4 sudut, fallback hasil
- * lokal berlabel, dan Selesai menjadi PDF unduhan lokal.
+ * lokal berlabel, Selesai menjadi PDF unduhan lokal, dan Simpan ke
+ * server mengunggah PDF gabungan yang sama ke /doc-scan.
  * State halaman hanya sesi ini (memori).
  */
 export function ScanScreen() {
@@ -105,6 +110,12 @@ export function ScanScreen() {
     const [sudutId, setSudutId] = useState<string | null>(null)
     const [sudahUnduhPdf, setSudahUnduhPdf] = useState(false)
     const [membuatPdf, setMembuatPdf] = useState(false)
+    const [dialogSimpan, setDialogSimpan] = useState(false)
+    const [judulSimpan, setJudulSimpan] = useState('')
+    const [statusSimpan, setStatusSimpan] = useState<'idle' | 'menyimpan' | 'tersimpan' | 'gagal'>('idle')
+    const [pesanSimpan, setPesanSimpan] = useState<string | null>(null)
+    /** Sidik halaman siap saat terakhir tersimpan; berubah = versi baru belum tersimpan. */
+    const [sidikTersimpan, setSidikTersimpan] = useState<string | null>(null)
     const [dimensiVideo, setDimensiVideo] = useState<{ lebar: number; tinggi: number } | null>(null)
     const [pesan, setPesan] = useState<string | null>(null)
 
@@ -124,6 +135,8 @@ export function ScanScreen() {
     const sidikTerakhirRef = useRef<Uint8Array | null>(null)
     const fotoUlangIdRef = useRef<string | null>(null)
     const jepretSibukRef = useRef(false)
+    /** Penjaga anti-simpan-ganda saat unggahan berjalan. */
+    const menyimpanRef = useRef(false)
     const inputBerkasRef = useRef<HTMLInputElement | null>(null)
 
     const ubahHalaman = useCallback((id: string, ubah: Partial<Halaman>) => {
@@ -504,42 +517,67 @@ export function ScanScreen() {
         a.click()
     }
 
-    /* ---------- selesai PDF ---------- */
+    /* ---------- selesai PDF / simpan ke server ---------- */
+
+    const halamanSiap = halaman.filter((h) => h.status === 'selesai' && h.hasil)
+    const sidikSiap = halamanSiap.map((h) => `${h.id}:${h.hasil?.size ?? 0}`).join('|')
+    const tersimpanAktual = statusSimpan === 'tersimpan' && sidikTersimpan === sidikSiap && sidikSiap !== ''
+
+    /**
+     * PDF gabungan dari halaman selesai — berkas yang sama persis untuk
+     * unduhan lokal (Selesai) dan unggahan Simpan ke server.
+     */
+    const buatPdfGabungan = async (): Promise<{ pdf: Blob; jumlahHalaman: number; sidik: string } | null> => {
+        if (halamanSiap.length === 0) {
+            setPesan('Belum ada halaman selesai untuk dijadikan PDF.')
+            return null
+        }
+        const halamanPdf = []
+        for (const h of halamanSiap) {
+            const hasil = h.hasil as Blob
+            const dimensi = await dimensiGambar(hasil)
+            halamanPdf.push({
+                jpeg: new Uint8Array(await hasil.arrayBuffer()),
+                lebarPx: dimensi.lebar,
+                tinggiPx: dimensi.tinggi,
+            })
+        }
+        const pdf = buatPdfJpeg(halamanPdf)
+        return {
+            pdf: new Blob([pdf.buffer as ArrayBuffer], { type: 'application/pdf' }),
+            jumlahHalaman: halamanSiap.length,
+            sidik: sidikSiap,
+        }
+    }
 
     const selesaiPdf = async () => {
-        const siap = halaman.filter((h) => h.status === 'selesai' && h.hasil)
-        const belum = halaman.length - siap.length
-        if (siap.length === 0) {
+        const belum = halaman.length - halamanSiap.length
+        if (halamanSiap.length === 0) {
             setPesan('Belum ada halaman selesai untuk dijadikan PDF.')
             return
         }
         if (belum > 0) {
             const lanjut = window.confirm(
-                `${belum} halaman belum selesai atau gagal dan tidak ikut PDF. Lanjut membuat PDF dari ${siap.length} halaman selesai?`,
+                `${belum} halaman belum selesai atau gagal dan tidak ikut PDF. Lanjut membuat PDF dari ${halamanSiap.length} halaman selesai?`,
             )
             if (!lanjut) return
         }
         setMembuatPdf(true)
         try {
-            const halamanPdf = []
-            for (const h of siap) {
-                const hasil = h.hasil as Blob
-                const dimensi = await dimensiGambar(hasil)
-                halamanPdf.push({
-                    jpeg: new Uint8Array(await hasil.arrayBuffer()),
-                    lebarPx: dimensi.lebar,
-                    tinggiPx: dimensi.tinggi,
-                })
-            }
-            const pdf = buatPdfJpeg(halamanPdf)
-            const url = URL.createObjectURL(new Blob([pdf.buffer as ArrayBuffer], { type: 'application/pdf' }))
+            const gabungan = await buatPdfGabungan()
+            if (!gabungan) return
+            const url = URL.createObjectURL(gabungan.pdf)
             const a = document.createElement('a')
             a.href = url
             a.download = namaPdfScan(new Date())
             a.click()
             window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
             setSudahUnduhPdf(true)
-            setPesan('PDF terunduh. Halaman scan hanya tersimpan di sesi ini.')
+            setPesan(
+                tersimpanAktual
+                    ? 'PDF terunduh dan sudah tersimpan di server.'
+                    : 'PDF terunduh. Halaman scan hanya tersimpan di sesi ini, atau simpan ke server.',
+            )
         } catch {
             setPesan('PDF gagal dibuat. Coba lagi.')
         } finally {
@@ -547,21 +585,61 @@ export function ScanScreen() {
         }
     }
 
+    const bukaDialogSimpan = () => {
+        if (menyimpanRef.current) return
+        if (halamanSiap.length === 0) {
+            setPesan('Belum ada halaman selesai untuk disimpan ke server.')
+            return
+        }
+        setJudulSimpan((lama) => lama || judulDefaultScan(new Date()))
+        setPesanSimpan(null)
+        if (statusSimpan !== 'tersimpan') setStatusSimpan('idle')
+        setDialogSimpan(true)
+    }
+
+    const simpanKeServer = async () => {
+        // Anti-simpan-ganda: tekanan berulang saat proses berjalan diabaikan.
+        if (menyimpanRef.current) return
+        menyimpanRef.current = true
+        setStatusSimpan('menyimpan')
+        setPesanSimpan(null)
+        try {
+            const gabungan = await buatPdfGabungan()
+            if (!gabungan) {
+                setStatusSimpan('gagal')
+                setPesanSimpan('Belum ada halaman selesai untuk disimpan ke server.')
+                return
+            }
+            const judul = normalkanJudulScan(judulSimpan, new Date())
+            const tersimpan = await simpanScanKeServer(gabungan.pdf, judul, gabungan.jumlahHalaman)
+            setJudulSimpan(tersimpan.judul || judul)
+            setSidikTersimpan(gabungan.sidik)
+            setStatusSimpan('tersimpan')
+            setDialogSimpan(false)
+            setPesan(`Tersimpan ke server sebagai “${tersimpan.judul || judul}”.`)
+        } catch (e) {
+            setStatusSimpan('gagal')
+            setPesanSimpan(getApiErrorMessage(e, 'Gagal menyimpan ke server. Coba lagi.'))
+        } finally {
+            menyimpanRef.current = false
+        }
+    }
+
     /* ---------- keluar ---------- */
 
     useEffect(() => {
-        if (halaman.length === 0 || sudahUnduhPdf) return
+        if (halaman.length === 0 || sudahUnduhPdf || tersimpanAktual) return
         const sebelumKeluar = (e: BeforeUnloadEvent) => {
             e.preventDefault()
         }
         window.addEventListener('beforeunload', sebelumKeluar)
         return () => window.removeEventListener('beforeunload', sebelumKeluar)
-    }, [halaman.length, sudahUnduhPdf])
+    }, [halaman.length, sudahUnduhPdf, tersimpanAktual])
 
     const keluar = () => {
-        if (halaman.length > 0 && !sudahUnduhPdf) {
+        if (halaman.length > 0 && !sudahUnduhPdf && !tersimpanAktual) {
             const lanjut = window.confirm(
-                'Halaman scan belum diunduh sebagai PDF dan hanya ada di sesi ini. Keluar sekarang?',
+                'Halaman scan belum diunduh sebagai PDF atau disimpan ke server dan hanya ada di sesi ini. Keluar sekarang?',
             )
             if (!lanjut) return
         }
@@ -811,19 +889,61 @@ export function ScanScreen() {
                             >
                                 <span className="h-14 w-14 rounded-full bg-white" aria-hidden />
                             </button>
+                            <div className="w-[72px] shrink-0" aria-hidden />
+                        </div>
+                        <div className="mt-2 flex gap-2">
                             <button
                                 type="button"
                                 onClick={() => void selesaiPdf()}
                                 disabled={halaman.length === 0 || membuatPdf}
-                                className="flex min-h-12 items-center gap-1.5 rounded-full bg-emerald-400 px-4 text-sm font-bold text-black disabled:opacity-40"
+                                className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald-400 px-4 text-sm font-bold text-black disabled:opacity-40"
                             >
                                 {membuatPdf ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileDown className="h-4 w-4" aria-hidden />}
                                 Selesai
                             </button>
+                            <button
+                                type="button"
+                                onClick={bukaDialogSimpan}
+                                disabled={halaman.length === 0 || statusSimpan === 'menyimpan'}
+                                className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-black disabled:opacity-40"
+                            >
+                                {statusSimpan === 'menyimpan' ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                                ) : tersimpanAktual ? (
+                                    <Check className="h-4 w-4" aria-hidden />
+                                ) : (
+                                    <CloudUpload className="h-4 w-4" aria-hidden />
+                                )}
+                                {statusSimpan === 'menyimpan'
+                                    ? 'Menyimpan…'
+                                    : tersimpanAktual
+                                      ? 'Tersimpan di server'
+                                      : 'Simpan ke server'}
+                            </button>
                         </div>
-                        <p className="mt-2 text-center text-[11px] text-white/60">
-                            Jepret berlanjut tanpa menunggu; halaman diproses di latar belakang. Unduh PDF sebelum keluar.
-                        </p>
+                        {tersimpanAktual ? (
+                            <p className="mt-2 text-center text-xs text-emerald-300" role="status">
+                                PDF tersimpan di server.{' '}
+                                <button
+                                    type="button"
+                                    onClick={() => void navigate({ to: '/doc-scan' as never })}
+                                    className="font-bold underline underline-offset-2"
+                                >
+                                    Lihat di /doc-scan
+                                </button>
+                            </p>
+                        ) : statusSimpan === 'gagal' && pesanSimpan && !dialogSimpan ? (
+                            <p className="mt-2 text-center text-xs text-red-300" role="alert">
+                                {pesanSimpan}{' '}
+                                <button type="button" onClick={bukaDialogSimpan} className="font-bold underline underline-offset-2">
+                                    Coba lagi
+                                </button>
+                            </p>
+                        ) : (
+                            <p className="mt-2 text-center text-[11px] text-white/60">
+                                Jepret berlanjut tanpa menunggu; halaman diproses di latar belakang. Unduh PDF atau simpan ke server sebelum keluar.
+                            </p>
+                        )}
                     </div>
                 </>
             )}
@@ -841,6 +961,69 @@ export function ScanScreen() {
                     e.target.value = ''
                 }}
             />
+
+            {dialogSimpan ? (
+                <div
+                    className="absolute inset-0 z-30 flex items-end justify-center bg-black/70 p-3 sm:items-center"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Simpan hasil scan ke server"
+                >
+                    <div className="w-full max-w-md rounded-2xl bg-neutral-900 p-4">
+                        <h2 className="text-base font-bold">Simpan ke server</h2>
+                        <p className="mt-1 text-sm text-white/70">
+                            PDF gabungan {halamanSiap.length} halaman selesai
+                            {halaman.length > halamanSiap.length
+                                ? ` (${halaman.length - halamanSiap.length} halaman belum selesai tidak ikut)`
+                                : ''}{' '}
+                            disimpan ke akun Anda dan bisa dibuka lagi di /doc-scan.
+                        </p>
+                        <label className="mt-4 block text-sm font-semibold" htmlFor="judul-simpan-scan">
+                            Judul
+                        </label>
+                        <input
+                            id="judul-simpan-scan"
+                            type="text"
+                            value={judulSimpan}
+                            onChange={(e) => setJudulSimpan(e.target.value)}
+                            disabled={statusSimpan === 'menyimpan'}
+                            className="mt-1.5 min-h-11 w-full rounded-xl border border-white/25 bg-black/40 px-3 text-sm text-white outline-none focus:border-emerald-300 disabled:opacity-50"
+                        />
+                        {statusSimpan === 'gagal' && pesanSimpan ? (
+                            <p className="mt-3 rounded-xl bg-red-500/15 px-3 py-2 text-sm text-red-200" role="alert">
+                                {pesanSimpan}
+                            </p>
+                        ) : null}
+                        <div className="mt-4 flex gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setDialogSimpan(false)}
+                                disabled={statusSimpan === 'menyimpan'}
+                                className="min-h-11 flex-1 rounded-full bg-white/15 px-4 text-sm font-semibold disabled:opacity-40"
+                            >
+                                Batal
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => void simpanKeServer()}
+                                disabled={statusSimpan === 'menyimpan'}
+                                className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald-400 px-4 text-sm font-bold text-black disabled:opacity-60"
+                            >
+                                {statusSimpan === 'menyimpan' ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                                ) : (
+                                    <CloudUpload className="h-4 w-4" aria-hidden />
+                                )}
+                                {statusSimpan === 'menyimpan'
+                                    ? 'Menyimpan…'
+                                    : statusSimpan === 'gagal'
+                                      ? 'Coba lagi'
+                                      : 'Simpan'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            ) : null}
 
             {pratinjau ? (
                 <PratinjauHalaman
