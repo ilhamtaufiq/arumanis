@@ -134,10 +134,14 @@
         try {
           native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
         } catch (e) { /* abaikan */ }
-        if (native && url.pathname.indexOf('/m/') === 0 && url.pathname !== '/m/') {
+        if (native && (url.pathname === '/m' || url.pathname.indexOf('/m/') === 0)) {
+          // Tanpa _cb, sama seperti buildRecoveryUrl: /m polos terbukti
+          // bisa dimuat WebView, /m?_cb=... jatuh ke offline shell.
           url.pathname = '/m';
           url.search = '';
           url.hash = '';
+          window.location.replace(url.toString());
+          return;
         }
         url.searchParams.set('_cb', Date.now().toString(36));
         url.searchParams.delete('_reload');
