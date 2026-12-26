@@ -27,6 +27,7 @@ import {
     tanggalPengumuman,
     usePengumuman,
 } from './InformasiList'
+import { PresenceBar } from './PresenceBar'
 import { StoryFeed } from './StoryFeed'
 
 function parseDeepLink(): {
@@ -138,6 +139,8 @@ export function LoungeContent() {
                     </Button>
                 </div>
             </header>
+
+            <PresenceBar />
 
             {strip ? (
                 <div
