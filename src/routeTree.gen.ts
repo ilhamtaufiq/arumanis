@@ -25,6 +25,7 @@ import { Route as OauthCallbackRouteImport } from './routes/oauth-callback'
 import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
+import { Route as MDibatasiRouteImport } from './routes/m-dibatasi'
 import { Route as ForbiddenRouteImport } from './routes/forbidden'
 import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as CapaianSpmRouteImport } from './routes/capaian-spm'
@@ -272,6 +273,11 @@ const MasukRoute = MasukRouteImport.update({
 const MaintenanceRoute = MaintenanceRouteImport.update({
   id: '/maintenance',
   path: '/maintenance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MDibatasiRoute = MDibatasiRouteImport.update({
+  id: '/m-dibatasi',
+  path: '/m-dibatasi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForbiddenRoute = ForbiddenRouteImport.update({
@@ -1220,6 +1226,7 @@ export interface FileRoutesByFullPath {
   '/capaian-spm': typeof CapaianSpmRoute
   '/changelog': typeof ChangelogRoute
   '/forbidden': typeof ForbiddenRoute
+  '/m-dibatasi': typeof MDibatasiRoute
   '/maintenance': typeof MaintenanceRoute
   '/masuk': typeof MasukRoute
   '/mobile': typeof MobileRoute
@@ -1404,6 +1411,7 @@ export interface FileRoutesByTo {
   '/capaian-spm': typeof CapaianSpmRoute
   '/changelog': typeof ChangelogRoute
   '/forbidden': typeof ForbiddenRoute
+  '/m-dibatasi': typeof MDibatasiRoute
   '/maintenance': typeof MaintenanceRoute
   '/masuk': typeof MasukRoute
   '/mobile': typeof MobileRoute
@@ -1589,6 +1597,7 @@ export interface FileRoutesById {
   '/capaian-spm': typeof CapaianSpmRoute
   '/changelog': typeof ChangelogRoute
   '/forbidden': typeof ForbiddenRoute
+  '/m-dibatasi': typeof MDibatasiRoute
   '/maintenance': typeof MaintenanceRoute
   '/masuk': typeof MasukRoute
   '/mobile': typeof MobileRoute
@@ -1776,6 +1785,7 @@ export interface FileRouteTypes {
     | '/capaian-spm'
     | '/changelog'
     | '/forbidden'
+    | '/m-dibatasi'
     | '/maintenance'
     | '/masuk'
     | '/mobile'
@@ -1960,6 +1970,7 @@ export interface FileRouteTypes {
     | '/capaian-spm'
     | '/changelog'
     | '/forbidden'
+    | '/m-dibatasi'
     | '/maintenance'
     | '/masuk'
     | '/mobile'
@@ -2144,6 +2155,7 @@ export interface FileRouteTypes {
     | '/capaian-spm'
     | '/changelog'
     | '/forbidden'
+    | '/m-dibatasi'
     | '/maintenance'
     | '/masuk'
     | '/mobile'
@@ -2331,6 +2343,7 @@ export interface RootRouteChildren {
   CapaianSpmRoute: typeof CapaianSpmRoute
   ChangelogRoute: typeof ChangelogRoute
   ForbiddenRoute: typeof ForbiddenRoute
+  MDibatasiRoute: typeof MDibatasiRoute
   MaintenanceRoute: typeof MaintenanceRoute
   MasukRoute: typeof MasukRoute
   MobileRoute: typeof MobileRoute
@@ -2483,6 +2496,13 @@ declare module '@tanstack/react-router' {
       path: '/maintenance'
       fullPath: '/maintenance'
       preLoaderRoute: typeof MaintenanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/m-dibatasi': {
+      id: '/m-dibatasi'
+      path: '/m-dibatasi'
+      fullPath: '/m-dibatasi'
+      preLoaderRoute: typeof MDibatasiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forbidden': {
@@ -4035,6 +4055,7 @@ const rootRouteChildren: RootRouteChildren = {
   CapaianSpmRoute: CapaianSpmRoute,
   ChangelogRoute: ChangelogRoute,
   ForbiddenRoute: ForbiddenRoute,
+  MDibatasiRoute: MDibatasiRoute,
   MaintenanceRoute: MaintenanceRoute,
   MasukRoute: MasukRoute,
   MobileRoute: MobileRoute,
