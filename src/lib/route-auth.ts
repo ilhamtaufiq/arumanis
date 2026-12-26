@@ -1,5 +1,6 @@
 import { redirect } from '@tanstack/react-router'
 import { fetchSession, invalidateSessionCache } from '@/lib/auth-session'
+import { isAdminUser } from '@/lib/auth-utils'
 import { isPublicOnlyUser } from '@/lib/post-login-redirect'
 
 /**
@@ -33,6 +34,32 @@ export async function requireAuthenticatedSession(options?: { force?: boolean })
 
     if (isPublicOnlyUser(session.user.roles)) {
         throw redirect({ to: '/' })
+    }
+
+    return session
+}
+
+/**
+ * Guard area arumanis mobile (/m): hanya role admin yang bisa membuka.
+ * Belum masuk diarahkan ke login mobile (/masuk) seperti sebelumnya;
+ * sudah masuk tetapi bukan admin diarahkan ke halaman akses dibatasi
+ * (/m-dibatasi, di luar /m agar tidak berputar). Ini gerbang tampilan
+ * mobile saja; izin API tetap mengikuti aturan web yang existing.
+ */
+export async function requireAdminMobileSession() {
+    const session = await fetchSession()
+
+    if (!session?.user) {
+        invalidateSessionCache()
+        const path =
+            typeof window !== 'undefined'
+                ? `${window.location.pathname}${window.location.search}`
+                : '/m'
+        throw redirect({ to: '/masuk', search: { redirect: path } })
+    }
+
+    if (!isAdminUser(session.user.roles)) {
+        throw redirect({ to: '/m-dibatasi', replace: true })
     }
 
     return session
