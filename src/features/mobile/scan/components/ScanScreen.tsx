@@ -115,7 +115,7 @@ export function ScanScreen() {
     const [sudahUnduhPdf, setSudahUnduhPdf] = useState(false)
     const [membuatPdf, setMembuatPdf] = useState(false)
     const [dialogSimpan, setDialogSimpan] = useState(false)
-    const [judulSimpan, setJudulSimpan] = useState('')
+    const [judulSimpan, setJudulSimpan] = useState(() => judulDefaultScan(new Date()))
     const [statusSimpan, setStatusSimpan] = useState<'idle' | 'menyimpan' | 'tersimpan' | 'gagal'>('idle')
     const [pesanSimpan, setPesanSimpan] = useState<string | null>(null)
     /** Sidik halaman siap saat terakhir tersimpan; berubah = versi baru belum tersimpan. */
