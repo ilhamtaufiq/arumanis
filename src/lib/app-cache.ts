@@ -262,11 +262,48 @@ export async function clearBrowserCaches(): Promise<void> {
     })
 }
 
-function buildCacheBustedUrl(): string {
-    const url = new URL(window.location.href)
-    url.searchParams.set('_cb', Date.now().toString(36))
+/**
+ * True hanya di dalam shell Capacitor (aplikasi Android), dibaca dari
+ * global yang disuntikkan bridge. Sengaja tidak mengimpor
+ * `@capacitor/core` di sini: modul ini masuk bundel utama web, dan
+ * deteksi ini cukup membaca globalnya. Di browser biasa global itu
+ * tidak ada, atau `isNativePlatform()`-nya false.
+ */
+function diShellNative(): boolean {
+    try {
+        const capacitor = (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor
+        return capacitor?.isNativePlatform?.() === true
+    } catch {
+        return false
+    }
+}
+
+/**
+ * URL tujuan pemulihan reload (chunk/aset basi sesudah deploy).
+ *
+ * Di browser biasa pemulihan memuat ulang URL saat ini supaya pengguna
+ * tetap di halaman yang sama. Di shell Capacitor, pemulihan dari rute
+ * dalam /m (mis. /m/proyek) diarahkan ke /m: muat ulang main-frame ke
+ * rute dalam bisa gagal di WebView dan Capacitor menampilkan halaman
+ * offline shell (server.errorPath), padahal /m — URL awal shell —
+ * terbukti bisa dimuat (tombol "Coba lagi" halaman offline menuju ke
+ * sana). Sesudah /m termuat dengan index terbaru, chunk rute lain
+ * ikut versi terbaru dan tab bisa dibuka lagi.
+ */
+export function buildRecoveryUrl(currentHref: string, isNative: boolean, cacheBuster: string): string {
+    const url = new URL(currentHref)
+    if (isNative && url.pathname.startsWith('/m/') && url.pathname !== '/m/') {
+        url.pathname = '/m'
+        url.search = ''
+        url.hash = ''
+    }
+    url.searchParams.set('_cb', cacheBuster)
     url.searchParams.delete('_reload')
     return url.toString()
+}
+
+function buildCacheBustedUrl(): string {
+    return buildRecoveryUrl(window.location.href, diShellNative(), Date.now().toString(36))
 }
 
 export async function hardReloadApp(options?: { force?: boolean }): Promise<boolean> {
@@ -291,13 +328,13 @@ export async function hardReloadApp(options?: { force?: boolean }): Promise<bool
 
     await clearBrowserCaches()
 
+    const targetUrl = buildCacheBustedUrl()
+
     try {
-        await fetch(window.location.href, { cache: 'reload', mode: 'same-origin' })
+        await fetch(targetUrl, { cache: 'reload', mode: 'same-origin' })
     } catch {
         // ignore network errors here
     }
-
-    const targetUrl = buildCacheBustedUrl()
 
     window.setTimeout(() => {
         window.location.replace(targetUrl)
