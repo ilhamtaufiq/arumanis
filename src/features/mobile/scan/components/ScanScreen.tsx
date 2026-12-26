@@ -207,6 +207,28 @@ export function ScanScreen() {
                         return
                     }
                 }
+                if (jenis === 'dokumen-tidak-terdeteksi' && awal.sudutAwal) {
+                    // Detektor live sudah menemukan kertasnya; pakai
+                    // sudut itu untuk warp lokal, jangan minta koreksi.
+                    try {
+                        const blob = await warpLokal(awal.sumber, awal.sudutAwal, awal.mode)
+                        ubahHalaman(id, {
+                            aktif: false,
+                            status: 'selesai',
+                            hasil: blob,
+                            hasilUrl: URL.createObjectURL(blob),
+                            sumberHasil: 'lokal',
+                            totalMs: null,
+                            pesanGalat: null,
+                            tawarkanLokal: false,
+                            percobaan429: 0,
+                        })
+                        setSudahUnduhPdf(false)
+                        return
+                    } catch {
+                        // jatuh ke perlu-sudut di bawah
+                    }
+                }
                 ubahHalaman(id, {
                     aktif: false,
                     status: jenis === 'dokumen-tidak-terdeteksi' ? 'perlu-sudut' : 'gagal',
@@ -236,7 +258,6 @@ export function ScanScreen() {
                 const ids = halamanBerikutUntukProses(halamanRef.current, Date.now())
                 for (const berikutnya of ids) void prosesSatuRef.current(berikutnya)
             }, 0)
-            return halamanBaru.id
         },
         [ubahHalaman],
     )
@@ -308,11 +329,10 @@ export function ScanScreen() {
             sidikJepretRef.current = sidikTerakhirRef.current
             statusJepretRef.current = { terkunci: true, hilangSejak: null }
             setTerkunci(true)
-            const id = tambahHalaman(blob, sudut)
-            // Alur Adobe Scan: scan -> terdeteksi -> hasil (opsi)
-            // -> simpan / scan halaman lain.
-            setTampilHalaman(true)
-            setPratinjauId(id)
+            tambahHalaman(blob, sudut)
+            // Ala Adobe Scan: tetap di kamera, badge thumbnail naik;
+            // ketuk thumbnail untuk hasil/edit, jepret lagi untuk
+            // halaman berikutnya.
         } catch {
             setPesan('Jepretan gagal diolah. Coba lagi.')
         } finally {
@@ -508,9 +528,7 @@ export function ScanScreen() {
             if (!file.type.startsWith('image/')) continue
             try {
                 const blob = await kompresBerkasScan(file)
-                const id = tambahHalaman(blob, null)
-                setTampilHalaman(true)
-                setPratinjauId(id)
+                tambahHalaman(blob, null)
             } catch {
                 setPesan('Salah satu foto tidak bisa dibaca.')
             }
@@ -522,9 +540,7 @@ export function ScanScreen() {
             const file = await ambilFotoNative()
             if (!file) return
             const blob = await kompresBerkasScan(file)
-            const id = tambahHalaman(blob, null)
-            setTampilHalaman(true)
-            setPratinjauId(id)
+            tambahHalaman(blob, null)
         } catch (e) {
             // ambilFotoNative sudah berbahasa Indonesia; galat lain
             // (mis. kompres) jangan ditampilkan mentah ke pengguna.
@@ -803,9 +819,9 @@ export function ScanScreen() {
                                     points={quadLive
                                         .map((t) => `${t.x * dimensiVideo.lebar},${t.y * dimensiVideo.tinggi}`)
                                         .join(' ')}
-                                    fill="rgba(26,115,232,0.08)"
-                                    stroke="rgba(255,255,255,0.85)"
-                                    strokeWidth={Math.max(2, dimensiVideo.lebar / 480)}
+                                    fill="rgba(26,115,232,0.12)"
+                                    stroke="#1a73e8"
+                                    strokeWidth={Math.max(3, dimensiVideo.lebar / 240)}
                                     strokeLinejoin="round"
                                 />
                                 {quadLive.map((t, i) => (
@@ -981,7 +997,7 @@ export function ScanScreen() {
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setTampilHalaman(true)}
+                                onClick={() => { setTampilHalaman(true); if (halaman.length > 0) setPratinjauId(halaman[halaman.length - 1].id) }}
                                 aria-label={`Lihat ${halaman.length} halaman yang sudah dijepret`}
                                 className="relative h-14 w-11 shrink-0 overflow-hidden rounded-md bg-white/20 active:bg-white/30"
                             >
@@ -1013,59 +1029,6 @@ export function ScanScreen() {
                                 <Camera className="h-4 w-4" aria-hidden /> Kamera aplikasi
                             </button>
                         ) : null}
-                        <div className="mt-2 flex gap-2">
-                            <button
-                                type="button"
-                                onClick={() => void selesaiPdf()}
-                                disabled={halaman.length === 0 || membuatPdf}
-                                className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald-400 px-4 text-sm font-bold text-black disabled:opacity-40"
-                            >
-                                {membuatPdf ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileDown className="h-4 w-4" aria-hidden />}
-                                Selesai
-                            </button>
-                            <button
-                                type="button"
-                                onClick={bukaDialogSimpan}
-                                disabled={halaman.length === 0 || statusSimpan === 'menyimpan'}
-                                className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-black disabled:opacity-40"
-                            >
-                                {statusSimpan === 'menyimpan' ? (
-                                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                                ) : tersimpanAktual ? (
-                                    <Check className="h-4 w-4" aria-hidden />
-                                ) : (
-                                    <CloudUpload className="h-4 w-4" aria-hidden />
-                                )}
-                                {statusSimpan === 'menyimpan'
-                                    ? 'Menyimpan…'
-                                    : tersimpanAktual
-                                      ? 'Tersimpan di server'
-                                      : 'Simpan ke server'}
-                            </button>
-                        </div>
-                        {tersimpanAktual ? (
-                            <p className="mt-2 text-center text-xs text-emerald-300" role="status">
-                                PDF tersimpan di server.{' '}
-                                <button
-                                    type="button"
-                                    onClick={() => void navigate({ to: '/doc-scan' as never })}
-                                    className="font-bold underline underline-offset-2"
-                                >
-                                    Lihat di /doc-scan
-                                </button>
-                            </p>
-                        ) : statusSimpan === 'gagal' && pesanSimpan && !dialogSimpan ? (
-                            <p className="mt-2 text-center text-xs text-red-300" role="alert">
-                                {pesanSimpan}{' '}
-                                <button type="button" onClick={bukaDialogSimpan} className="font-bold underline underline-offset-2">
-                                    Coba lagi
-                                </button>
-                            </p>
-                        ) : (
-                            <p className="mt-2 text-center text-[11px] text-white/60">
-                                Jepret berlanjut tanpa menunggu; halaman diproses di latar belakang. Unduh PDF atau simpan ke server sebelum keluar.
-                            </p>
-                        )}
                     </div>
                         </div>
                     </div>
@@ -1169,6 +1132,11 @@ export function ScanScreen() {
                         setTampilHalaman(false)
                         bukaDialogSimpan()
                     }}
+                    total={halaman.length}
+                    judul={judulSimpan}
+                    onJudul={setJudulSimpan}
+                    onHapus={() => hapusHalaman(pratinjau.id)}
+                    onUrutkan={() => setPratinjauId(null)}
                 />
             ) : null}
 
@@ -1334,37 +1302,55 @@ function PratinjauHalaman(props: {
     onCobaLagi: () => void
     onScanLain: () => void
     onSimpan: () => void
+    total: number
+    judul: string
+    onJudul: (j: string) => void
+    onHapus: () => void
+    onUrutkan: () => void
 }) {
     const h = props.halaman
     return (
         <div className="absolute inset-0 z-10 flex flex-col bg-black/95" role="dialog" aria-label={`Pratinjau halaman ${props.nomor}`}>
             <div className="flex items-center gap-2 px-3 py-3" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
-                <div className="flex-1">
-                    <p className="font-bold">Halaman {props.nomor}</p>
+                <button type="button" onClick={props.onTutup} aria-label="Tutup pratinjau" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/15">
+                    <X className="h-5 w-5" aria-hidden />
+                </button>
+                <div className="min-w-0 flex-1">
+                    <input
+                        value={props.judul}
+                        onChange={(e) => props.onJudul(e.target.value)}
+                        placeholder="Judul dokumen"
+                        aria-label="Judul dokumen"
+                        className="w-full bg-transparent font-bold text-white outline-none placeholder:text-white/50"
+                    />
                     <p className="text-xs text-white/70">{keteranganHalaman(h)} · {LABEL_MODE[h.mode]}</p>
                 </div>
-                <button type="button" onClick={props.onTutup} aria-label="Tutup pratinjau" className="grid h-11 w-11 place-items-center rounded-full bg-white/15">
-                    <X className="h-5 w-5" aria-hidden />
+                <button
+                    type="button"
+                    onClick={props.onSimpan}
+                    disabled={h.status !== 'selesai'}
+                    className="min-h-11 shrink-0 rounded-full px-3 text-sm font-bold text-[#4da3ff] disabled:opacity-40"
+                >
+                    {h.status === 'selesai' ? 'Simpan PDF' : 'Memproses…'}
                 </button>
             </div>
             <div className="min-h-0 flex-1 overflow-auto px-3">
                 <img src={h.hasilUrl ?? h.sumberUrl} alt={`Hasil scan halaman ${props.nomor}`} className="mx-auto max-h-full rounded-lg bg-white object-contain" />
                 {h.pesanGalat ? <p className="mt-2 text-center text-sm text-red-300">{h.pesanGalat}</p> : null}
             </div>
-            <div className="flex gap-2 px-3 pt-1">
-                <button type="button" onClick={props.onScanLain} className="min-h-12 flex-1 rounded-full bg-white px-4 text-sm font-bold text-black">
-                    Scan halaman lain
-                </button>
-                <button
-                    type="button"
-                    onClick={props.onSimpan}
-                    disabled={h.status !== 'selesai'}
-                    className="min-h-12 flex-1 rounded-full bg-emerald-400 px-4 text-sm font-bold text-black disabled:opacity-40"
-                >
-                    {h.status === 'selesai' ? 'Simpan ke server' : 'Memproses…'}
-                </button>
-            </div>
-            <div className="flex flex-wrap justify-center gap-1.5 px-3 py-3" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
+            <p className="mx-auto mt-2 w-fit rounded-full bg-white/15 px-3 py-1 text-xs font-semibold" role="status">
+                Halaman {props.nomor} dari {props.total}
+            </p>
+            <div className="flex gap-1.5 overflow-x-auto px-3 py-3" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
+                <TombolKecil label="Scan lain" onClick={props.onScanLain}>
+                    <Camera className="h-4 w-4" aria-hidden />
+                </TombolKecil>
+                <TombolKecil label="Urutkan" onClick={props.onUrutkan}>
+                    <ChevronUp className="h-4 w-4" aria-hidden />
+                </TombolKecil>
+                <TombolKecil label="Crop" onClick={props.onSudut}>
+                    <Check className="h-4 w-4" aria-hidden />
+                </TombolKecil>
                 {MODES.map((m) => (
                     <TombolKecil key={m} label={LABEL_MODE[m]} onClick={() => props.onMode(m)}>
                         {h.mode === m ? <Check className="h-4 w-4" aria-hidden /> : null}
@@ -1398,6 +1384,9 @@ function PratinjauHalaman(props: {
                         <RefreshCw className="h-4 w-4" aria-hidden />
                     </TombolKecil>
                 ) : null}
+                <TombolKecil label="Hapus" onClick={props.onHapus}>
+                    <Trash2 className="h-4 w-4" aria-hidden />
+                </TombolKecil>
             </div>
         </div>
     )
