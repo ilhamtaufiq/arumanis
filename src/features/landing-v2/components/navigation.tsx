@@ -18,6 +18,7 @@ export function Navigation() {
     { name: copy.publications, href: "#publikasi" },
     { name: copy.collaboration, href: "#developers" },
     { name: "Podcast", href: "/podcast" },
+    { name: "Aplikasi Mobile", href: "/mobile" },
     { name: copy.about, href: "#footer" },
   ];
 

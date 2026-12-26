@@ -22,6 +22,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PodcastRouteImport } from './routes/podcast'
 import { Route as PlusRouteImport } from './routes/plus'
 import { Route as OauthCallbackRouteImport } from './routes/oauth-callback'
+import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as ForbiddenRouteImport } from './routes/forbidden'
@@ -256,6 +257,11 @@ const PlusRoute = PlusRouteImport.update({
 const OauthCallbackRoute = OauthCallbackRouteImport.update({
   id: '/oauth-callback',
   path: '/oauth-callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MobileRoute = MobileRouteImport.update({
+  id: '/mobile',
+  path: '/mobile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MasukRoute = MasukRouteImport.update({
@@ -1216,6 +1222,7 @@ export interface FileRoutesByFullPath {
   '/forbidden': typeof ForbiddenRoute
   '/maintenance': typeof MaintenanceRoute
   '/masuk': typeof MasukRoute
+  '/mobile': typeof MobileRoute
   '/oauth-callback': typeof OauthCallbackRoute
   '/plus': typeof PlusRoute
   '/podcast': typeof PodcastRoute
@@ -1399,6 +1406,7 @@ export interface FileRoutesByTo {
   '/forbidden': typeof ForbiddenRoute
   '/maintenance': typeof MaintenanceRoute
   '/masuk': typeof MasukRoute
+  '/mobile': typeof MobileRoute
   '/oauth-callback': typeof OauthCallbackRoute
   '/plus': typeof PlusRoute
   '/podcast': typeof PodcastRoute
@@ -1583,6 +1591,7 @@ export interface FileRoutesById {
   '/forbidden': typeof ForbiddenRoute
   '/maintenance': typeof MaintenanceRoute
   '/masuk': typeof MasukRoute
+  '/mobile': typeof MobileRoute
   '/oauth-callback': typeof OauthCallbackRoute
   '/plus': typeof PlusRoute
   '/podcast': typeof PodcastRoute
@@ -1769,6 +1778,7 @@ export interface FileRouteTypes {
     | '/forbidden'
     | '/maintenance'
     | '/masuk'
+    | '/mobile'
     | '/oauth-callback'
     | '/plus'
     | '/podcast'
@@ -1952,6 +1962,7 @@ export interface FileRouteTypes {
     | '/forbidden'
     | '/maintenance'
     | '/masuk'
+    | '/mobile'
     | '/oauth-callback'
     | '/plus'
     | '/podcast'
@@ -2135,6 +2146,7 @@ export interface FileRouteTypes {
     | '/forbidden'
     | '/maintenance'
     | '/masuk'
+    | '/mobile'
     | '/oauth-callback'
     | '/plus'
     | '/podcast'
@@ -2321,6 +2333,7 @@ export interface RootRouteChildren {
   ForbiddenRoute: typeof ForbiddenRoute
   MaintenanceRoute: typeof MaintenanceRoute
   MasukRoute: typeof MasukRoute
+  MobileRoute: typeof MobileRoute
   OauthCallbackRoute: typeof OauthCallbackRoute
   PlusRoute: typeof PlusRoute
   PodcastRoute: typeof PodcastRoute
@@ -2449,6 +2462,13 @@ declare module '@tanstack/react-router' {
       path: '/oauth-callback'
       fullPath: '/oauth-callback'
       preLoaderRoute: typeof OauthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mobile': {
+      id: '/mobile'
+      path: '/mobile'
+      fullPath: '/mobile'
+      preLoaderRoute: typeof MobileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/masuk': {
@@ -4017,6 +4037,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForbiddenRoute: ForbiddenRoute,
   MaintenanceRoute: MaintenanceRoute,
   MasukRoute: MasukRoute,
+  MobileRoute: MobileRoute,
   OauthCallbackRoute: OauthCallbackRoute,
   PlusRoute: PlusRoute,
   PodcastRoute: PodcastRoute,

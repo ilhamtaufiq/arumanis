@@ -23,6 +23,7 @@ const STATIC_PATHS = [
   '/tujuan-manfaat-hasil',
   '/rancang-bangun-inovasi',
   '/changelog',
+  '/mobile',
   '/terms',
   '/privacy-policy',
 ] as const

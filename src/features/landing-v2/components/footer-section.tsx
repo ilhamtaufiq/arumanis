@@ -15,6 +15,7 @@ const footerLinks: FooterLink[][] = [
     { href: "/publikasi", to: "/publikasi" },
     { href: "/capaian-spm", to: "/capaian-spm" },
     { href: "/podcast", to: "/podcast" },
+    { href: "/mobile", to: "/mobile" },
   ],
   [
     { href: "#developers" },

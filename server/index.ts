@@ -24,6 +24,7 @@ import { buildSitemapXml } from './sitemap.ts'
 import { proxySipdRequest } from './sipd-proxy.ts'
 import { proxyPodcastFeed } from './podcast-feed-proxy.ts'
 import { proxyPodcastMedia } from './podcast-media-proxy.ts'
+import { proxyMobileApk } from './mobile-apk-proxy.ts'
 import { withSecurityHeaders } from './security-headers.ts'
 import { proxyStorage } from './storage-proxy.ts'
 import {
@@ -473,6 +474,9 @@ app.get('/bff/podcast-feed', async (c) => proxyPodcastFeed(c))
 // Audio episode: enclosure muse.ai membalas 302 lintas origin yang ditolak
 // browser (NotSameOrigin), jadi diteruskan same-origin lewat BFF.
 app.get('/bff/podcast-media', async (c) => proxyPodcastMedia(c))
+
+// Info APK Android terbaru dari GitHub Release untuk halaman /mobile.
+app.get('/bff/mobile-apk', async (c) => proxyMobileApk(c))
 
 app.all('/bff/sipd/*', async (c) => {
   try {
