@@ -178,8 +178,10 @@ function StatusBuku({ kontrak }: { kontrak: KontrakBukuKontrak }) {
  * itu dan buat ulang menimpa yang lama.
  *
  * Default hanya kontrak yang sudah ada berkas SPK. Filter hanya yang
- * kumplit, hanya yang belum ada buku kontrak, dan hanya yang perlu
- * generate ulang, ceklis SPK, dan pencarian semuanya dijalankan di
+ * belum ada berkas SPK (saling meniadakan dengan ceklis sudah ada
+ * SPK; keduanya mati berarti semua kontrak), hanya yang kumplit,
+ * hanya yang belum ada buku kontrak, dan hanya yang perlu
+ * generate ulang, dan pencarian semuanya dijalankan di
  * server pada tahun anggaran terpilih. Baris yang buku kontraknya
  * ketinggalan ditandai badge kuning dan tombolnya menjadi Generate
  * ulang; kliknya sama persis, menimpa shared lama.
@@ -194,6 +196,7 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
     const [ketikan, setKetikan] = useState('')
     const [cari, setCari] = useState('')
     const [hanyaSpk, setHanyaSpk] = useState(true)
+    const [hanyaBelumSpk, setHanyaBelumSpk] = useState(false)
     const [hanyaKumplit, setHanyaKumplit] = useState(false)
     const [hanyaBelumBuku, setHanyaBelumBuku] = useState(false)
     const [hanyaPerluGenerateUlang, setHanyaPerluGenerateUlang] = useState(false)
@@ -230,6 +233,7 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
             tahun,
             cari,
             hanyaSpk,
+            hanyaBelumSpk,
             hanyaKumplit,
             hanyaBelumBuku,
             hanyaPerluGenerateUlang,
@@ -241,6 +245,7 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
                 tahun,
                 search: cari || undefined,
                 hanyaSpk,
+                hanyaBelumSpk,
                 hanyaKumplit,
                 hanyaBelumBuku,
                 hanyaPerluGenerateUlang,
@@ -257,7 +262,8 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
     const total = daftar.data?.total ?? 0
     const totalHalaman = daftar.data?.total_pages ?? 0
     const { dari, sampai } = rentangTampil(halaman, perHalaman, total)
-    const adaFilter = hanyaSpk || hanyaKumplit || hanyaBelumBuku || hanyaPerluGenerateUlang
+    const adaFilter =
+        hanyaSpk || hanyaBelumSpk || hanyaKumplit || hanyaBelumBuku || hanyaPerluGenerateUlang
 
     // Halaman saat ini bisa hilang bila total menyusut, mis. sesudah
     // Generate pada filter hanya yang belum ada buku kontrak atau
@@ -317,9 +323,25 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
                     <input
                         type="checkbox"
                         checked={hanyaSpk}
-                        onChange={(e) => { setHanyaSpk(e.target.checked); setHalaman(1) }}
+                        onChange={(e) => {
+                            setHanyaSpk(e.target.checked)
+                            if (e.target.checked) setHanyaBelumSpk(false)
+                            setHalaman(1)
+                        }}
                     />
                     Hanya yang sudah ada berkas SPK
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-sm">
+                    <input
+                        type="checkbox"
+                        checked={hanyaBelumSpk}
+                        onChange={(e) => {
+                            setHanyaBelumSpk(e.target.checked)
+                            if (e.target.checked) setHanyaSpk(false)
+                            setHalaman(1)
+                        }}
+                    />
+                    Hanya yang belum ada berkas SPK
                 </label>
                 <label className="flex cursor-pointer items-center gap-2 text-sm">
                     <input
