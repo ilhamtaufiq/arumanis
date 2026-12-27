@@ -25,10 +25,11 @@ interface Props {
     labelTambah: string;
     /** Placeholder kolom isian saat menambah. */
     placeholderTambah: string;
+    disabled?: boolean;
 }
 
 /** Dropdown dengan pilihan "tambah baru". Dipakai untuk komponen dan satuan output. */
-export function SelectTambahBaru({ id, value, onChange, bawaan, placeholder, labelTambah, placeholderTambah }: Props) {
+export function SelectTambahBaru({ id, value, onChange, bawaan, placeholder, labelTambah, placeholderTambah, disabled }: Props) {
     const [tambahan, setTambahan] = useState<string[]>([]);
     const [menambah, setMenambah] = useState(false);
     const [teks, setTeks] = useState('');
@@ -49,6 +50,7 @@ export function SelectTambahBaru({ id, value, onChange, bawaan, placeholder, lab
                 <Input
                     id={id}
                     autoFocus
+                    disabled={disabled}
                     value={teks}
                     maxLength={100}
                     placeholder={placeholderTambah}
@@ -63,13 +65,14 @@ export function SelectTambahBaru({ id, value, onChange, bawaan, placeholder, lab
                         }
                     }}
                 />
-                <Button type="button" size="sm" onClick={simpanBaru} disabled={!teks.trim()}>
+                <Button type="button" size="sm" onClick={simpanBaru} disabled={disabled || !teks.trim()}>
                     Simpan
                 </Button>
                 <Button
                     type="button"
                     size="sm"
                     variant="outline"
+                    disabled={disabled}
                     onClick={() => {
                         setMenambah(false);
                         setTeks('');
@@ -84,6 +87,7 @@ export function SelectTambahBaru({ id, value, onChange, bawaan, placeholder, lab
     return (
         <Select
             value={value}
+            disabled={disabled}
             onValueChange={(nilai) => {
                 if (nilai === OPSI_TAMBAH) {
                     setMenambah(true);
