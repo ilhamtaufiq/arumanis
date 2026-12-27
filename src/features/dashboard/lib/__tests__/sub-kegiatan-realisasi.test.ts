@@ -121,6 +121,15 @@ describe('ringkasanRealisasi', () => {
         expect(ringkasan.basisLabel).toBe('kontrak/pagu')
     })
 
+    it('total batal dari respons stats mengalahkan jumlah batal item tampil', () => {
+        const ringkasan = ringkasanRealisasi(
+            [item({ sp2dTotal: 750, kontrakTotal: 1000, count: 10, batal: 2 })],
+            21,
+        )
+        expect(ringkasan.totalBatal).toBe(21)
+        expect(ringkasan.totalPaket).toBe(10)
+    })
+
     it('sisa negatif bila SP2D melebihi basis', () => {
         const ringkasan = ringkasanRealisasi([item({ sp2dTotal: 1200, kontrakTotal: 1000 })])
         expect(ringkasan.sisa).toBe(-200)

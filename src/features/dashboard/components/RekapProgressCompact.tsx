@@ -21,8 +21,10 @@ import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { formatCurrency } from '../lib/format'
 
 /**
- * Rekap progress ringkas — adaptasi tabel `progress_rekap` untuk halaman Program:
- * 8 paket teratas berdasar progres fisik estimasi + tautan ke rekap penuh.
+ * Rekap progress ringkas untuk halaman Keuangan: 8 paket fisik aktif yang sudah
+ * berkontrak dengan progres fisik estimasi tertinggi + tautan ke rekap penuh.
+ * Paket konsultan, batal, dan belum berkontrak tidak masuk. `summary: true` wajib
+ * agar persen estimasi terisi; tanpa itu backend mengirim null.
  */
 export function RekapProgressCompact() {
     const { tahunAnggaran } = useAppSettingsValues()
@@ -32,14 +34,20 @@ export function RekapProgressCompact() {
         queryFn: () =>
             getPekerjaan({
                 tahun: tahunAnggaran,
-                per_page: 30,
+                per_page: -1,
                 status: 'active',
+                summary: true,
+                is_konsultan: 0,
+                has_kontrak: true,
             }),
         staleTime: 60_000,
         select: (res) => ({
             ...res,
             data: [...(res.data ?? [])]
-                .sort((a, b) => (b.progress_estimasi_fisik ?? 0) - (a.progress_estimasi_fisik ?? 0))
+                .sort(
+                    (a, b) =>
+                        (b.progress_estimasi_fisik ?? -1) - (a.progress_estimasi_fisik ?? -1),
+                )
                 .slice(0, 8),
         }),
     })
@@ -51,7 +59,7 @@ export function RekapProgressCompact() {
             <CardHeader className='flex flex-row flex-wrap items-center justify-between gap-2'>
                 <div>
                     <CardTitle className='font-normal'>Rekap Progress</CardTitle>
-                    <CardDescription>Paket teratas berdasar progres fisik estimasi · TA {tahunAnggaran}</CardDescription>
+                    <CardDescription>Paket fisik berkontrak teratas berdasar progres fisik estimasi · TA {tahunAnggaran}</CardDescription>
                 </div>
                 <Button variant='outline' size='sm' asChild>
                     <Link to='/dashboard/progres'>
@@ -85,8 +93,10 @@ export function RekapProgressCompact() {
                             <EmptyMedia variant='icon'>
                                 <Inbox />
                             </EmptyMedia>
-                            <EmptyTitle>Belum ada paket aktif</EmptyTitle>
-                            <EmptyDescription>Tidak ada pekerjaan aktif pada tahun anggaran ini.</EmptyDescription>
+                            <EmptyTitle>Belum ada paket fisik berkontrak</EmptyTitle>
+                            <EmptyDescription>
+                                Tidak ada paket fisik aktif yang sudah berkontrak pada tahun anggaran ini.
+                            </EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
@@ -122,7 +132,9 @@ export function RekapProgressCompact() {
                                             <div className='flex items-center gap-2'>
                                                 <Progress value={item.progress_estimasi_fisik ?? 0} className='h-2' />
                                                 <span className='w-12 shrink-0 text-right text-xs tabular-nums'>
-                                                    {item.progress_estimasi_fisik ?? 0}%
+                                                    {item.progress_estimasi_fisik == null
+                                                        ? '—'
+                                                        : `${item.progress_estimasi_fisik}%`}
                                                 </span>
                                             </div>
                                         </TableCell>
@@ -133,7 +145,9 @@ export function RekapProgressCompact() {
                                                     className='h-2 [&_[data-slot=progress-indicator]]:bg-chart-2'
                                                 />
                                                 <span className='w-12 shrink-0 text-right text-xs tabular-nums'>
-                                                    {item.progress_estimasi_keuangan ?? 0}%
+                                                    {item.progress_estimasi_keuangan == null
+                                                        ? '—'
+                                                        : `${item.progress_estimasi_keuangan}%`}
                                                 </span>
                                             </div>
                                         </TableCell>
