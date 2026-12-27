@@ -49,8 +49,6 @@ Sidebar adalah menu navigasi utama di sebelah kiri. Terbagi dalam grup:
 
 ### Master Data
 - **Program Kegiatan** (`/kegiatan`) — Data program
-
-- **Master Fase** (`/master-fase`) — Fase pekerjaan
 - **Kecamatan** (`/kecamatan`) — Data kecamatan
 - **Desa** (`/desa`) — Data desa
 - **Pekerjaan** (`/pekerjaan`) — Data pekerjaan/proyek

@@ -20,10 +20,9 @@ import type { EditableProgressItem } from '../types/progress-editor'
 type UseRabImportOptions = {
     editableItems: EditableProgressItem[]
     onImport: (items: EditableProgressItem[]) => void
-    onRequestAutoFill?: () => void
 }
 
-export function useRabImport({ editableItems, onImport, onRequestAutoFill }: UseRabImportOptions) {
+export function useRabImport({ editableItems, onImport }: UseRabImportOptions) {
     const [open, setOpen] = useState(false)
     const [pasteText, setPasteText] = useState('')
     const [analyzed, setAnalyzed] = useState(false)
@@ -69,17 +68,7 @@ export function useRabImport({ editableItems, onImport, onRequestAutoFill }: Use
         setOpen(false)
         resetDialog()
         clearRabPasteDraft()
-
-        if (onRequestAutoFill) {
-            toast.message('Import selesai', {
-                description: 'Jalankan Auto-Fill Rencana untuk mengisi rencana mingguan?',
-                action: {
-                    label: 'Auto-Fill',
-                    onClick: onRequestAutoFill,
-                },
-            })
-        }
-    }, [onImport, onRequestAutoFill, resetDialog])
+    }, [onImport, resetDialog])
 
     const confirmImport = useCallback(async () => {
         if (!pasteText.trim()) {

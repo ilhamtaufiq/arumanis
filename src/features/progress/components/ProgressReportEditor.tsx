@@ -33,9 +33,7 @@ import { useProgressReport } from '../hooks/useProgressReport'
 import { useProgressCalculations } from '../hooks/useProgressCalculations'
 import { useProgressItemActions } from '../hooks/useProgressItemActions'
 import { useRabImport } from '../hooks/useRabImport'
-import { useProgressAutoFill } from '../hooks/useProgressAutoFill'
 import { ProgressImportRabDialog } from './ProgressImportRabDialog'
-import { ProgressAutoFillDialog } from './ProgressAutoFillDialog'
 import { ProgressEditorToolbar } from './ProgressEditorToolbar'
 import { ProgressItemsTable } from './ProgressItemsTable'
 
@@ -159,22 +157,12 @@ export default function ProgressReportEditor({
         setHasChanges,
     })
 
-    const autoFill = useProgressAutoFill({
-        editableItems,
-        weekCount,
-        setEditableItems,
-        setHasChanges,
-    })
-
     const rabImport = useRabImport({
         editableItems,
         onImport: (items) => {
             setEditableItems(items)
             setHasChanges(true)
-        },
-        onRequestAutoFill: () => {
-            void autoFill.prepareAutoFill()
-        },
+        }
     })
 
     useEffect(() => {
@@ -325,7 +313,6 @@ export default function ProgressReportEditor({
                         queryClient.invalidateQueries({ queryKey: ['progress-report', pekerjaanId] })
                     }
                     onImportRab={() => rabImport.setOpen(true)}
-                    onAutoFill={() => void autoFill.prepareAutoFill()}
                     onExport={() => {
                         setSelectedPrintWeek(focusWeek)
                         setSignatureDialogOpen(true)
@@ -759,16 +746,6 @@ export default function ProgressReportEditor({
             </Dialog>
 
             <ProgressImportRabDialog rabImport={rabImport} />
-
-            <ProgressAutoFillDialog
-                open={autoFill.open}
-                onOpenChange={autoFill.setOpen}
-                previewGroups={autoFill.previewGroups}
-                detectedProjectType={autoFill.detectedProjectType}
-                weekCount={weekCount}
-                applying={autoFill.applying}
-                onApply={() => void autoFill.applyAutoFillPlan()}
-            />
         </div>
     )
 }

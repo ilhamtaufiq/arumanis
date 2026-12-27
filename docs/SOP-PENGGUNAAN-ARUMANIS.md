@@ -166,7 +166,6 @@ Kolom **Pelaksana** di lembar SOP memakai label ringkas: **Admin**, **Operator**
 | 14 | SOP-14 Pusat Notifikasi | PUSAT NOTIFIKASI | /notifications | www/bun |
 | 15 | SOP-15 Asisten AI | ASISTEN AI (AMI) | /chat | www/bun |
 | 16 | SOP-16 Program Kegiatan | PROGRAM KEGIATAN | /kegiatan | www/bun |
-| 17 | SOP-17 Master Fase | MASTER FASE | /master-fase | www/bun |
 | 18 | SOP-18 Kecamatan | DATA KECAMATAN | /kecamatan | www/bun |
 | 19 | SOP-19 Desa | DATA DESA | /desa | www/bun |
 | 20 | SOP-20 Pekerjaan | PEKERJAAN | /pekerjaan | www/bun |
@@ -1290,82 +1289,6 @@ Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengaw
 ![Diagram alur SOP-16 Program Kegiatan](sop-flow-png/sop-kegiatan.png)
 
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#666;font-size:10px;"><em>Sumber: <a href="sop-flow/sop-kegiatan.svg">sop-flow/sop-kegiatan.svg</a> · <a href="sop-flow-png/sop-kegiatan.png">sop-flow-png/sop-kegiatan.png</a></em></p>
-
----
-
-
-## Bagian: Master Fase
-
-## SOP-17 Master Fase
-
-<p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;margin:4px 0;"><strong>Route:</strong> <code>/master-fase</code></p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-<tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">LAMPIRAN XVII</td></tr>
-<tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">
-Standar Operasional Prosedur (SOP) Penggunaan Aplikasi arumanis dan Panel Pengawasan — Satu Data Air Minum dan Sanitasi Kabupaten Cianjur
-</td></tr>
-<tr><td colspan="7" style="border:1px solid #000;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Nomor : ....................................&emsp;&emsp;Tanggal : 19 Juli 2026</td></tr>
-<tr><td colspan="7" style="border:1px solid #000;background:#BDD7EE;font-weight:bold;text-align:center;padding:8px;font-size:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">PROSEDUR PELAKSANAAN MASTER FASE</td></tr>
-<tr>
-  <td style="border:1px solid #000;background:#D9E1F2;font-weight:bold;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">No.</td>
-  <td style="border:1px solid #000;background:#D9E1F2;font-weight:bold;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Kegiatan</td>
-  <td style="border:1px solid #000;background:#D9E1F2;font-weight:bold;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Pelaksana</td>
-  <td style="border:1px solid #000;background:#D9E1F2;font-weight:bold;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Persyaratan / Kelengkapan</td>
-  <td style="border:1px solid #000;background:#D9E1F2;font-weight:bold;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Waktu</td>
-  <td style="border:1px solid #000;background:#D9E1F2;font-weight:bold;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Output</td>
-  <td style="border:1px solid #000;background:#D9E1F2;font-weight:bold;text-align:center;padding:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Ket</td>
-</tr>
-<tr>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">1.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Login arumanis → buka /master-fase (Master Fase).</td>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Hak akses menu Master Fase</td>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Daftar/data tampil</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"></td>
-</tr>
-<tr>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">2.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Tambah/edit fase pekerjaan.</td>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Form lengkap</td>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 10 mnt</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Data terisi</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"></td>
-</tr>
-<tr>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">3.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Validasi field wajib &amp; format data.</td>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Aturan validasi modul</td>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Siap simpan / pesan error</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Perbaiki bila Tidak</td>
-</tr>
-<tr>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">4.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Klik Simpan → sistem persist ke APIAMIS.</td>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Sistem</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Koneksi API aktif</td>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Real-time</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Notifikasi sukses</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"></td>
-</tr>
-<tr>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">5.</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Verifikasi record di daftar / detail.</td>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Admin</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">—</td>
-  <td style="border:1px solid #000;padding:6px;text-align:center;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:11px;">± 2 menit</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;">Data tersimpan benar</td>
-  <td style="border:1px solid #000;padding:6px;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:11px;"></td>
-</tr>
-</table>
-
-#### Diagram Alur
-
-![Diagram alur SOP-17 Master Fase](sop-flow-png/sop-master-fase.png)
-
-<p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#666;font-size:10px;"><em>Sumber: <a href="sop-flow/sop-master-fase.svg">sop-flow/sop-master-fase.svg</a> · <a href="sop-flow-png/sop-master-fase.png">sop-flow-png/sop-master-fase.png</a></em></p>
 
 ---
 

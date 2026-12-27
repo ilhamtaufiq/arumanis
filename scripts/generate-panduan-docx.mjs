@@ -278,7 +278,6 @@ const sidebarGroups = [
     label: 'Master Data',
     items: [
       { name: 'Program Kegiatan', url: '/kegiatan' },
-      { name: 'Master Fase', url: '/master-fase' },
       { name: 'Kecamatan / Desa', url: '/kecamatan, /desa' },
       { name: 'Pekerjaan', url: '/pekerjaan' },
       { name: 'Aset & Capaian SPAM', url: '/spam-unit' },
