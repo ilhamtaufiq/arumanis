@@ -12,6 +12,7 @@ import {
     buatSimpanLangsungServer,
     formatUkuran,
     simpanPreviewServer,
+    teksHalamanDideskew,
 } from '../server-preview'
 
 describe('preview buku kontrak server-side', () => {
@@ -30,10 +31,12 @@ describe('preview buku kontrak server-side', () => {
                 ukuran: 1234,
                 warnings: [],
                 kedaluwarsa_unix: 1,
+                halaman_dideskew: 3,
             },
         })
         const hasil = await buatPreviewServer(42, [5, 9, 3])
         expect(hasil.token).toBe('tok')
+        expect(hasil.halaman_dideskew).toBe(3)
         expect(postMock).toHaveBeenCalledWith('/buku-kontrak/preview', {
             kontrak_id: 42,
             items: [
@@ -41,6 +44,7 @@ describe('preview buku kontrak server-side', () => {
                 { berkas_id: 9, halaman: null },
                 { berkas_id: 3, halaman: null },
             ],
+            deskew: true,
         })
     })
 
@@ -69,12 +73,14 @@ describe('preview buku kontrak server-side', () => {
             halaman: 20,
             ukuran: 4_400_000,
             warnings: [{ berkas_id: 9, nama: 'nego.xlsx', alasan: 'ONLYOFFICE tidak aktif' }],
+            halaman_dideskew: 2,
         })
         const hasil = await buatSimpanLangsungServer(42, [5, 9], 'Buku Kontrak - Paket.pdf')
         expect(hasil.data.id).toBe(11)
         expect(hasil.halaman).toBe(20)
         expect(hasil.warnings).toHaveLength(1)
         expect(hasil.warnings[0].nama).toBe('nego.xlsx')
+        expect(hasil.halaman_dideskew).toBe(2)
         expect(postMock).toHaveBeenCalledWith('/buku-kontrak/buat-simpan', {
             kontrak_id: 42,
             items: [
@@ -82,7 +88,35 @@ describe('preview buku kontrak server-side', () => {
                 { berkas_id: 9, halaman: null },
             ],
             nama_file: 'Buku Kontrak - Paket.pdf',
+            deskew: true,
         })
+    })
+
+    it('deskew false terkirim di manifest preview dan buat-simpan', async () => {
+        postMock.mockResolvedValue({ data: { token: 'tok' } })
+        await buatPreviewServer(42, [5], false)
+        expect(postMock).toHaveBeenLastCalledWith('/buku-kontrak/preview', {
+            kontrak_id: 42,
+            items: [{ berkas_id: 5, halaman: null }],
+            deskew: false,
+        })
+        postMock.mockResolvedValue({ data: { id: 11 }, halaman: 1, ukuran: 10, warnings: [] })
+        const hasil = await buatSimpanLangsungServer(42, [5], 'Buku Kontrak.pdf', false)
+        // Server lama tidak mengirim halaman_dideskew: tetap aman.
+        expect(hasil.halaman_dideskew).toBeUndefined()
+        expect(postMock).toHaveBeenLastCalledWith('/buku-kontrak/buat-simpan', {
+            kontrak_id: 42,
+            items: [{ berkas_id: 5, halaman: null }],
+            nama_file: 'Buku Kontrak.pdf',
+            deskew: false,
+        })
+    })
+
+    it('keterangan halaman dideskew hanya bila lebih dari 0', () => {
+        expect(teksHalamanDideskew(3)).toBe('3 halaman scan diluruskan.')
+        expect(teksHalamanDideskew(0)).toBeNull()
+        expect(teksHalamanDideskew(undefined)).toBeNull()
+        expect(teksHalamanDideskew(null)).toBeNull()
     })
 
     it('format ukuran ringkas', () => {

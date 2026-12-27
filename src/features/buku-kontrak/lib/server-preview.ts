@@ -17,6 +17,8 @@ export type PreviewServer = {
     ukuran: number
     warnings: PeringatanBerkas[]
     kedaluwarsa_unix: number
+    /** Halaman scan yang diluruskan (deskew); absen pada server lama. */
+    halaman_dideskew?: number
 }
 
 /**
@@ -28,10 +30,12 @@ export type PreviewServer = {
 export async function buatPreviewServer(
     kontrakId: number,
     berkasIds: number[],
+    deskew = true,
 ): Promise<PreviewServer> {
     const res = await api.post<{ data: PreviewServer }>('/buku-kontrak/preview', {
         kontrak_id: kontrakId,
         items: berkasIds.map((berkas_id) => ({ berkas_id, halaman: null })),
+        deskew,
     })
     return res.data
 }
@@ -49,6 +53,8 @@ export type HasilBuatSimpanLangsung = {
     halaman: number
     ukuran: number
     warnings: PeringatanBerkas[]
+    /** Halaman scan yang diluruskan (deskew); absen pada server lama. */
+    halaman_dideskew?: number
 }
 
 /**
@@ -63,11 +69,13 @@ export async function buatSimpanLangsungServer(
     kontrakId: number,
     berkasIds: number[],
     namaFile: string,
+    deskew = true,
 ): Promise<HasilBuatSimpanLangsung> {
     return api.post<HasilBuatSimpanLangsung>('/buku-kontrak/buat-simpan', {
         kontrak_id: kontrakId,
         items: berkasIds.map((berkas_id) => ({ berkas_id, halaman: null })),
         nama_file: namaFile,
+        deskew,
     })
 }
 
@@ -87,6 +95,16 @@ export async function simpanPreviewServer(
         nama_file: namaFile,
     })
     return res.data
+}
+
+/**
+ * Keterangan jumlah halaman scan yang diluruskan, mis.
+ * `3 halaman scan diluruskan.` Null bila tidak ada yang diluruskan
+ * atau server lama tidak mengirim `halaman_dideskew`.
+ */
+export function teksHalamanDideskew(jumlah: number | null | undefined): string | null {
+    if (!jumlah || jumlah <= 0) return null
+    return `${jumlah} halaman scan diluruskan.`
 }
 
 /** Ukuran file ringkas untuk keterangan preview, mis. `4,2 MB`. */
