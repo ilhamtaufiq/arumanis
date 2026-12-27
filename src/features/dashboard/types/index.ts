@@ -87,3 +87,67 @@ export interface DashboardResponse {
 export interface AnalyticsResponse {
     data: AnalyticsStats;
 }
+
+/** Satu baris kegiatan pada halaman Program (`GET /dashboard/program`). */
+export interface ProgramKegiatan {
+    id: number;
+    nama_program: string | null;
+    nama_kegiatan: string | null;
+    nama_sub_kegiatan: string | null;
+    sumber_dana: string | null;
+    tahun_anggaran: string | null;
+    pagu_kegiatan: number;
+    pekerjaan_aktif: number;
+    pekerjaan_batal: number;
+    belum_berkontrak: number;
+    berjalan: number;
+    selesai: number;
+    output: number;
+    penerima: number;
+    jiwa: number;
+    penerima_individu: number;
+    penerima_komunal: number;
+    /** Rata-rata realisasi fisik estimasi terbaru per paket aktif tercatat; null bila belum ada. */
+    progres_fisik_rata: number | null;
+    progres_paket_tercatat: number;
+    nilai_kontrak: number;
+    sp2d_total: number;
+    pagu_pekerjaan_aktif: number;
+    output_teratas: ChartData[];
+    per_kecamatan: ProgramWilayah[];
+}
+
+export interface ProgramWilayah {
+    name: string;
+    pekerjaan: number;
+    output: number;
+}
+
+export type ProgramStatusKey = 'belum_berkontrak' | 'berjalan' | 'selesai' | 'batal';
+
+/** Ringkasan halaman Program. Paket batal dikeluarkan dari progres, SP2D, output, dan penerima. */
+export interface ProgramStats {
+    tahun: string | null;
+    diperbarui_pada: string;
+    ringkasan: {
+        total_kegiatan: number;
+        total_pekerjaan_aktif: number;
+        total_pekerjaan_batal: number;
+        total_output: number;
+        total_penerima: number;
+        total_jiwa: number;
+        progres_fisik_rata: number | null;
+        progres_paket_tercatat: number;
+        total_nilai_kontrak: number;
+        total_sp2d: number;
+        total_pagu_pekerjaan_aktif: number;
+    };
+    status: Record<ProgramStatusKey, number>;
+    kegiatan: ProgramKegiatan[];
+    per_kecamatan: ProgramWilayah[];
+    output_per_komponen: ChartData[];
+    penerima: {
+        individu: number;
+        komunal: number;
+    };
+}

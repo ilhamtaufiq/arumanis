@@ -221,10 +221,18 @@ const PekerjaanRow = React.memo(({
 
 PekerjaanRow.displayName = 'PekerjaanRow';
 
-export default function PekerjaanList({ initialSearch = '' }: { initialSearch?: string }) {
+export default function PekerjaanList({
+    initialSearch = '',
+    initialKegiatanId,
+}: {
+    initialSearch?: string;
+    initialKegiatanId?: number;
+}) {
     const queryClient = useQueryClient();
     const [selectedKecamatan, setSelectedKecamatan] = useState<string>('all');
-    const [selectedKegiatan, setSelectedKegiatan] = useState<string>('all');
+    const [selectedKegiatan, setSelectedKegiatan] = useState<string>(
+        initialKegiatanId ? String(initialKegiatanId) : 'all',
+    );
     const [selectedTag, setSelectedTag] = useState<string>('all');
     const [selectedPengawas, setSelectedPengawas] = useState<string>('all');
     const [sortBy, setSortBy] = useState<string>('updated_at');

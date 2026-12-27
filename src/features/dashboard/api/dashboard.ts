@@ -1,9 +1,17 @@
 import api from '@/lib/api-client';
-import type { KegiatanStats, DataQualityStats, AnalyticsStats } from '../types';
+import type { KegiatanStats, DataQualityStats, AnalyticsStats, ProgramStats } from '../types';
 
 export const getDashboardStats = async (year?: string, tagId?: number) => {
     const response = await api.get<{ data: KegiatanStats }>('/dashboard/stats', {
         params: { tahun: year, tag_id: tagId }
+    });
+    return response.data;
+};
+
+/** Ringkasan per kegiatan untuk halaman Program. */
+export const getDashboardProgram = async (year?: string) => {
+    const response = await api.get<{ data: ProgramStats }>('/dashboard/program', {
+        params: { tahun: year }
     });
     return response.data;
 };
