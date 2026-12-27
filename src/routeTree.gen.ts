@@ -106,7 +106,6 @@ import { Route as AuthenticatedPanduanIndexRouteImport } from './routes/_authent
 import { Route as AuthenticatedOutputIndexRouteImport } from './routes/_authenticated/output/index'
 import { Route as AuthenticatedNotificationsIndexRouteImport } from './routes/_authenticated/notifications/index'
 import { Route as AuthenticatedMenuPermissionsIndexRouteImport } from './routes/_authenticated/menu-permissions/index'
-import { Route as AuthenticatedMasterFaseIndexRouteImport } from './routes/_authenticated/master-fase/index'
 import { Route as AuthenticatedMapIndexRouteImport } from './routes/_authenticated/map/index'
 import { Route as AuthenticatedManajemenPublikasiIndexRouteImport } from './routes/_authenticated/manajemen-publikasi/index'
 import { Route as AuthenticatedLaporanIndexRouteImport } from './routes/_authenticated/laporan/index'
@@ -708,12 +707,6 @@ const AuthenticatedMenuPermissionsIndexRoute =
   AuthenticatedMenuPermissionsIndexRouteImport.update({
     id: '/menu-permissions/',
     path: '/menu-permissions/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedMasterFaseIndexRoute =
-  AuthenticatedMasterFaseIndexRouteImport.update({
-    id: '/master-fase/',
-    path: '/master-fase/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedMapIndexRoute = AuthenticatedMapIndexRouteImport.update({
@@ -1346,7 +1339,6 @@ export interface FileRoutesByFullPath {
   '/laporan/': typeof AuthenticatedLaporanIndexRoute
   '/manajemen-publikasi/': typeof AuthenticatedManajemenPublikasiIndexRoute
   '/map/': typeof AuthenticatedMapIndexRoute
-  '/master-fase/': typeof AuthenticatedMasterFaseIndexRoute
   '/menu-permissions/': typeof AuthenticatedMenuPermissionsIndexRoute
   '/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/output/': typeof AuthenticatedOutputIndexRoute
@@ -1529,7 +1521,6 @@ export interface FileRoutesByTo {
   '/laporan': typeof AuthenticatedLaporanIndexRoute
   '/manajemen-publikasi': typeof AuthenticatedManajemenPublikasiIndexRoute
   '/map': typeof AuthenticatedMapIndexRoute
-  '/master-fase': typeof AuthenticatedMasterFaseIndexRoute
   '/menu-permissions': typeof AuthenticatedMenuPermissionsIndexRoute
   '/notifications': typeof AuthenticatedNotificationsIndexRoute
   '/output': typeof AuthenticatedOutputIndexRoute
@@ -1717,7 +1708,6 @@ export interface FileRoutesById {
   '/_authenticated/laporan/': typeof AuthenticatedLaporanIndexRoute
   '/_authenticated/manajemen-publikasi/': typeof AuthenticatedManajemenPublikasiIndexRoute
   '/_authenticated/map/': typeof AuthenticatedMapIndexRoute
-  '/_authenticated/master-fase/': typeof AuthenticatedMasterFaseIndexRoute
   '/_authenticated/menu-permissions/': typeof AuthenticatedMenuPermissionsIndexRoute
   '/_authenticated/notifications/': typeof AuthenticatedNotificationsIndexRoute
   '/_authenticated/output/': typeof AuthenticatedOutputIndexRoute
@@ -1905,7 +1895,6 @@ export interface FileRouteTypes {
     | '/laporan/'
     | '/manajemen-publikasi/'
     | '/map/'
-    | '/master-fase/'
     | '/menu-permissions/'
     | '/notifications/'
     | '/output/'
@@ -2088,7 +2077,6 @@ export interface FileRouteTypes {
     | '/laporan'
     | '/manajemen-publikasi'
     | '/map'
-    | '/master-fase'
     | '/menu-permissions'
     | '/notifications'
     | '/output'
@@ -2275,7 +2263,6 @@ export interface FileRouteTypes {
     | '/_authenticated/laporan/'
     | '/_authenticated/manajemen-publikasi/'
     | '/_authenticated/map/'
-    | '/_authenticated/master-fase/'
     | '/_authenticated/menu-permissions/'
     | '/_authenticated/notifications/'
     | '/_authenticated/output/'
@@ -3065,13 +3052,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMenuPermissionsIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/master-fase/': {
-      id: '/_authenticated/master-fase/'
-      path: '/master-fase'
-      fullPath: '/master-fase/'
-      preLoaderRoute: typeof AuthenticatedMasterFaseIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/map/': {
       id: '/_authenticated/map/'
       path: '/map'
@@ -3833,7 +3813,6 @@ interface AuthenticatedRouteChildren {
   AuthenticatedKontrakIndexRoute: typeof AuthenticatedKontrakIndexRoute
   AuthenticatedLaporanIndexRoute: typeof AuthenticatedLaporanIndexRoute
   AuthenticatedMapIndexRoute: typeof AuthenticatedMapIndexRoute
-  AuthenticatedMasterFaseIndexRoute: typeof AuthenticatedMasterFaseIndexRoute
   AuthenticatedMenuPermissionsIndexRoute: typeof AuthenticatedMenuPermissionsIndexRoute
   AuthenticatedNotificationsIndexRoute: typeof AuthenticatedNotificationsIndexRoute
   AuthenticatedOutputIndexRoute: typeof AuthenticatedOutputIndexRoute
@@ -3964,7 +3943,6 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedKontrakIndexRoute: AuthenticatedKontrakIndexRoute,
   AuthenticatedLaporanIndexRoute: AuthenticatedLaporanIndexRoute,
   AuthenticatedMapIndexRoute: AuthenticatedMapIndexRoute,
-  AuthenticatedMasterFaseIndexRoute: AuthenticatedMasterFaseIndexRoute,
   AuthenticatedMenuPermissionsIndexRoute:
     AuthenticatedMenuPermissionsIndexRoute,
   AuthenticatedNotificationsIndexRoute: AuthenticatedNotificationsIndexRoute,

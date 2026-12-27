@@ -7,7 +7,6 @@ import {
     RefreshCw,
     Save,
     Upload,
-    Wand2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CardHeader, CardTitle } from '@/components/ui/card'
@@ -20,7 +19,6 @@ type ProgressEditorToolbarProps = {
     onWeekCountChange: (value: number) => void
     onRefresh: () => void
     onImportRab: () => void
-    onAutoFill: () => void
     onExport: () => void
     hasChanges: boolean
     submitting: boolean
@@ -33,7 +31,6 @@ export function ProgressEditorToolbar({
     onWeekCountChange,
     onRefresh,
     onImportRab,
-    onAutoFill,
     onExport,
     hasChanges,
     submitting,
@@ -86,15 +83,6 @@ export function ProgressEditorToolbar({
                     >
                         <Upload className="h-4 w-4" />
                         Import Nego
-                    </Button>
-
-                    <Button
-                        variant="outline"
-                        className="rounded-full gap-2 shadow-sm border-purple-500/20 hover:border-purple-500/50 text-purple-600 bg-purple-50/50 hover:bg-purple-100/50"
-                        onClick={onAutoFill}
-                    >
-                        <Wand2 className="h-4 w-4" />
-                        Auto-Fill Rencana
                     </Button>
 
                     <Button

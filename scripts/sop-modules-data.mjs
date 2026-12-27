@@ -231,7 +231,6 @@ export const SOPS_MODUL = [
     buat: "Tambah kegiatan: nama, kode, sumber dana, pagu, TA.",
     validasi: "Cek kode unik & pagu > 0.",
   }),
-  crud(n++, "Master Fase", "sop-master-fase", "www/bun", "/master-fase", "MASTER FASE", "Master Fase", { buat: "Tambah/edit fase pekerjaan." }, { col: "admin" }),
   crud(n++, "Kecamatan", "sop-kecamatan", "www/bun", "/kecamatan", "DATA KECAMATAN", "Kecamatan", { buat: "Kelola data kecamatan & kode wilayah." }, { col: "admin" }),
   crud(n++, "Desa", "sop-desa", "www/bun", "/desa", "DATA DESA", "Desa", {
     buat: "Tambah/edit desa: kecamatan, kode, koordinat geo-fencing.",
