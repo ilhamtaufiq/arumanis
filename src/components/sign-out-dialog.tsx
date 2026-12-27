@@ -30,7 +30,17 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
             setIsSigningOut(false)
             onOpenChange(false)
             const currentPath = location.href
-            navigate({ to: '/sign-in', search: { redirect: currentPath }, replace: true })
+            // Dari tampilan mobile kembali ke form masuk mobile,
+            // bukan form login versi web.
+            const dariMobile =
+                location.pathname === '/m' ||
+                location.pathname.startsWith('/m/') ||
+                location.pathname === '/m-dibatasi'
+            navigate({
+                to: dariMobile ? '/masuk' : '/sign-in',
+                search: { redirect: currentPath },
+                replace: true,
+            })
         }
     }
 
