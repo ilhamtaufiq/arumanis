@@ -8,7 +8,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog'
-import { formatUkuran, type PeringatanBerkas } from '../lib/server-preview'
+import { formatUkuran, teksHalamanDideskew, type PeringatanBerkas } from '../lib/server-preview'
 
 type Props = {
     /** Blob URL PDF hasil gabungan; null berarti dialog tertutup. */
@@ -18,6 +18,8 @@ type Props = {
     ukuran?: number
     /** Berkas yang gagal ikut digabung di server, bila ada. */
     warnings?: PeringatanBerkas[]
+    /** Halaman scan yang diluruskan (deskew); ditampilkan bila lebih dari 0. */
+    halamanDideskew?: number
     /** Simpan langsung dari preview ini (jalur server bertoken). */
     onSimpan?: () => void
     menyimpan?: boolean
@@ -35,6 +37,7 @@ export function PreviewGabunganDialog({
     jumlahHalaman,
     ukuran,
     warnings,
+    halamanDideskew,
     onSimpan,
     menyimpan,
     onTutup,
@@ -47,7 +50,11 @@ export function PreviewGabunganDialog({
                     <DialogDescription>
                         Hasil gabungan {jumlahHalaman} halaman
                         {ukuran !== undefined ? ` (${formatUkuran(ukuran)})` : ''} dalam satu file
-                        PDF. Periksa dulu sebelum disimpan ke berkas pekerjaan.
+                        PDF.
+                        {teksHalamanDideskew(halamanDideskew)
+                            ? ` ${teksHalamanDideskew(halamanDideskew)}`
+                            : ''}{' '}
+                        Periksa dulu sebelum disimpan ke berkas pekerjaan.
                     </DialogDescription>
                 </DialogHeader>
                 {warnings && warnings.length > 0 ? (

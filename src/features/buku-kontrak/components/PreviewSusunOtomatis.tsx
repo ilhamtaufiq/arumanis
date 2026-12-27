@@ -17,11 +17,11 @@ type Props = {
     /** Berkas tercentang, sudah urut kategori Cover sampai Uji Kualitas. */
     onMuat: (berkas: Berkas[]) => void
     /** Preview hasil gabungan server-side dari berkas tercentang. */
-    onPreviewServer?: (berkas: Berkas[]) => void
+    onPreviewServer?: (berkas: Berkas[], deskew: boolean) => void
     /** Sedang membuat preview gabungan di server. */
     membuatPreviewServer?: boolean
     /** Buat buku kontrak di server dan langsung simpan, tanpa preview. */
-    onBuatSimpanLangsung?: (berkas: Berkas[]) => void
+    onBuatSimpanLangsung?: (berkas: Berkas[], deskew: boolean) => void
     /** Sedang membuat & menyimpan langsung di server. */
     membuatSimpanLangsung?: boolean
     /**
@@ -62,6 +62,8 @@ export function PreviewSusunOtomatis({
     className,
 }: Props) {
     const [terpilih, setTerpilih] = useState<Set<number> | null>(null)
+    // Luruskan halaman scan yang miring saat generate di server; default menyala.
+    const [deskew, setDeskew] = useState(true)
 
     const { data: berkasList, isLoading, isError, refetch, isFetching } = useQuery({
         queryKey: ['buku-kontrak', 'susun-otomatis', `kontrak-${kontrakId}`],
@@ -195,10 +197,33 @@ export function PreviewSusunOtomatis({
                         ))}
                     </ol>
 
+                    {onPreviewServer || onBuatSimpanLangsung ? (
+                        <div className="mt-4">
+                            <label className="flex cursor-pointer items-start gap-2 text-sm">
+                                <input
+                                    type="checkbox"
+                                    className="mt-1"
+                                    checked={deskew}
+                                    onChange={(e) => setDeskew(e.target.checked)}
+                                    disabled={membuatPreviewServer || membuatSimpanLangsung}
+                                />
+                                <span>
+                                    <span className="block font-medium">
+                                        Luruskan halaman scan (deskew)
+                                    </span>
+                                    <span className="block text-xs text-muted-foreground">
+                                        Hanya halaman scan yang miring yang diluruskan saat
+                                        generate di server; berkas asli tidak diubah.
+                                    </span>
+                                </span>
+                            </label>
+                        </div>
+                    ) : null}
+
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                         {onPreviewServer ? (
                             <Button
-                                onClick={() => onPreviewServer(berkasTerpilih)}
+                                onClick={() => onPreviewServer(berkasTerpilih, deskew)}
                                 disabled={
                                     membuatPreviewServer ||
                                     membuatSimpanLangsung ||
@@ -220,7 +245,7 @@ export function PreviewSusunOtomatis({
                         {onBuatSimpanLangsung ? (
                             <Button
                                 variant="secondary"
-                                onClick={() => onBuatSimpanLangsung(berkasTerpilih)}
+                                onClick={() => onBuatSimpanLangsung(berkasTerpilih, deskew)}
                                 disabled={
                                     membuatSimpanLangsung ||
                                     membuatPreviewServer ||

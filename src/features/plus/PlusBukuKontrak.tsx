@@ -36,6 +36,7 @@ import {
     buatSimpanLangsungServer,
     formatUkuran,
     simpanPreviewServer,
+    teksHalamanDideskew,
     type PeringatanBerkas,
 } from '@/features/buku-kontrak/lib/server-preview'
 import { BerkasPdfPicker } from '@/features/buku-kontrak/components/BerkasPdfPicker'
@@ -96,6 +97,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
         halaman: number
         ukuran?: number
         warnings?: PeringatanBerkas[]
+        halamanDideskew?: number
         token?: string
         /** Kontrak tujuan preview server; dari panel detail atau baris tabel. */
         kontrakId?: number
@@ -406,7 +408,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
     type TargetServer = { kontrak: KontrakTerpilih; tidakAda: string[]; dariBaris?: boolean }
 
     /** Gabungkan berkas tercentang di server dan tampilkan preview-nya. */
-    const buatPreviewServer = async (berkasIds: number[], target?: TargetServer) => {
+    const buatPreviewServer = async (berkasIds: number[], target?: TargetServer, deskew = true) => {
         const tujuan = target ?? (kontrak ? { kontrak, tidakAda: kategoriTidakAda } : null)
         if (!tujuan || berkasIds.length === 0) return
         if (!target?.dariBaris && adaSumberManual) {
@@ -415,7 +417,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
         }
         setMembuatPreviewServer(true)
         try {
-            const preview = await buatPreviewServerApi(tujuan.kontrak.id, berkasIds)
+            const preview = await buatPreviewServerApi(tujuan.kontrak.id, berkasIds, deskew)
             const blob = await ambilPdfPreviewServer(preview.token)
             if (previewGabunganUrl.current) URL.revokeObjectURL(previewGabunganUrl.current)
             const url = URL.createObjectURL(blob)
@@ -425,6 +427,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                 halaman: preview.halaman,
                 ukuran: preview.ukuran,
                 warnings: preview.warnings,
+                halamanDideskew: preview.halaman_dideskew,
                 token: preview.token,
                 kontrakId: tujuan.kontrak.id,
                 namaFile: tujuan.kontrak.namaFile,
@@ -442,7 +445,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
 
 
     /** Buat buku kontrak di server dan langsung simpan, tanpa preview. */
-    const buatSimpanLangsung = async (berkasIds: number[], target?: TargetServer) => {
+    const buatSimpanLangsung = async (berkasIds: number[], target?: TargetServer, deskew = true) => {
         const tujuan = target ?? (kontrak ? { kontrak, tidakAda: kategoriTidakAda } : null)
         if (!tujuan || berkasIds.length === 0) return
         if (!target?.dariBaris && adaSumberManual) {
@@ -455,14 +458,18 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                 tujuan.kontrak.id,
                 berkasIds,
                 tujuan.kontrak.namaFile,
+                deskew,
             )
             await queryClient.invalidateQueries({ queryKey: ['berkas'] })
             await queryClient.invalidateQueries({
                 queryKey: ['buku-kontrak', 'susun-otomatis'],
             })
             await segarkanTabelKontrak()
+            const teksDeskew = teksHalamanDideskew(hasil.halaman_dideskew)
             toast.success(
                 `Buku kontrak ${tujuan.kontrak.judul} (${hasil.halaman} halaman, ${formatUkuran(hasil.ukuran)}) disimpan shared satu file untuk kontrak itu.${
+                    teksDeskew ? ` ${teksDeskew}` : ''
+                }${
                     tujuan.tidakAda.length > 0
                         ? ` Belum ada: ${tujuan.tidakAda.join(', ')}.`
                         : ''
@@ -496,14 +503,15 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
         tidakAda: string[],
     ) => {
         const target: TargetServer = { kontrak: terpilih, tidakAda, dariBaris: true }
-        if (aksi === 'generate') await buatSimpanLangsung(berkasIds, target)
-        else await buatPreviewServer(berkasIds, target)
+        // Generate/Preview per baris tanpa dialog susunan: deskew selalu menyala.
+        if (aksi === 'generate') await buatSimpanLangsung(berkasIds, target, true)
+        else await buatPreviewServer(berkasIds, target, true)
     }
 
     /** Simpan preview server apa adanya jadi berkas shared kontrak. */
     const simpanDariPreviewServer = async () => {
         if (!previewGabungan?.token) return
-        const { token, halaman, warnings } = previewGabungan
+        const { token, halaman, warnings, halamanDideskew } = previewGabungan
         const namaFile = previewGabungan.namaFile ?? kontrak?.namaFile
         if (!namaFile) return
         const tidakAda = previewGabungan.tidakAda ?? kategoriTidakAda
@@ -517,6 +525,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
             await segarkanTabelKontrak()
             tutupPreviewGabungan()
             const catatan = [
+                teksHalamanDideskew(halamanDideskew) ?? '',
                 tidakAda.length > 0 ? `Belum ada: ${tidakAda.join(', ')}.` : '',
                 warnings && warnings.length > 0
                     ? `${warnings.length} berkas tidak ikut tergabung.`
@@ -671,9 +680,9 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                         anggota={kontrak.anggota}
                         memuatPreview={membaca}
                         onMuat={(pilih) => void muatOtomatis(pilih)}
-                        onPreviewServer={(pilih) => void buatPreviewServer(pilih.map((b) => b.id))}
+                        onPreviewServer={(pilih, deskew) => void buatPreviewServer(pilih.map((b) => b.id), undefined, deskew)}
                         membuatPreviewServer={membuatPreviewServer}
-                        onBuatSimpanLangsung={(pilih) => void buatSimpanLangsung(pilih.map((b) => b.id))}
+                        onBuatSimpanLangsung={(pilih, deskew) => void buatSimpanLangsung(pilih.map((b) => b.id), undefined, deskew)}
                         membuatSimpanLangsung={membuatSimpanLangsung}
                         serverNonaktifAlasan={serverNonaktifAlasan}
                         onTidakAda={setKategoriTidakAda}
@@ -921,6 +930,7 @@ export function PlusBukuKontrak({ search }: { search: PlusBukuKontrakSearch }) {
                 jumlahHalaman={previewGabungan?.halaman ?? 0}
                 ukuran={previewGabungan?.ukuran}
                 warnings={previewGabungan?.warnings}
+                halamanDideskew={previewGabungan?.halamanDideskew}
                 onSimpan={
                     previewGabungan?.token
                         ? () => void simpanDariPreviewServer()
