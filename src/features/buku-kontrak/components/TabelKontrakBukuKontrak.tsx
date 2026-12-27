@@ -30,9 +30,12 @@ import {
     getKontrakBukuKontrak,
     judulKontrak,
     kategoriBelumAda,
+    keteranganPerluGenerateUlang,
     labelBerkasSpk,
+    labelGenerateBukuKontrak,
     namaFileBukuKontrak,
     namaPekerjaanAnggota,
+    perluGenerateUlang,
     ringkasanAnggota,
     skorKelengkapan,
     type KontrakBukuKontrak,
@@ -128,16 +131,33 @@ function TandaKelengkapan({ kontrak }: { kontrak: KontrakBukuKontrak }) {
     )
 }
 
-/** Status buku kontrak shared: sudah ada (tanggal + ukuran) atau belum. */
+/**
+ * Status buku kontrak shared: belum ada, sudah ada (tanggal + ukuran),
+ * atau sudah ada tetapi ketinggalan karena ada berkas sumber yang
+ * lebih baru sehingga perlu di-generate ulang.
+ */
 function StatusBuku({ kontrak }: { kontrak: KontrakBukuKontrak }) {
     const buku = kontrak.buku_kontrak
     if (!buku?.ada) {
         return <Badge variant="destructive">Belum ada</Badge>
     }
     const tanggal = formatTanggalBukuKontrak(buku.tanggal)
+    const keterangan = keteranganPerluGenerateUlang(kontrak)
     return (
         <div className="space-y-1">
-            <Badge variant="outline">Sudah ada</Badge>
+            {keterangan ? (
+                <Badge
+                    variant="outline"
+                    className="whitespace-normal text-left border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+                >
+                    Ada berkas baru — perlu generate ulang
+                </Badge>
+            ) : (
+                <Badge variant="outline">Sudah ada</Badge>
+            )}
+            {keterangan ? (
+                <p className="max-w-56 text-xs text-amber-700 dark:text-amber-300">{keterangan}</p>
+            ) : null}
             <p className="whitespace-nowrap text-xs text-muted-foreground">
                 {[tanggal, buku.ukuran_byte !== null ? formatUkuran(buku.ukuran_byte) : null]
                     .filter(Boolean)
@@ -158,8 +178,11 @@ function StatusBuku({ kontrak }: { kontrak: KontrakBukuKontrak }) {
  * itu dan buat ulang menimpa yang lama.
  *
  * Default hanya kontrak yang sudah ada berkas SPK. Filter hanya yang
- * kumplit dan hanya yang belum ada buku kontrak, ceklis SPK, dan
- * pencarian semuanya dijalankan di server pada tahun anggaran terpilih.
+ * kumplit, hanya yang belum ada buku kontrak, dan hanya yang perlu
+ * generate ulang, ceklis SPK, dan pencarian semuanya dijalankan di
+ * server pada tahun anggaran terpilih. Baris yang buku kontraknya
+ * ketinggalan ditandai badge kuning dan tombolnya menjadi Generate
+ * ulang; kliknya sama persis, menimpa shared lama.
  * Tabel terpaginasi di server (page/per_page): ganti filter, pencarian,
  * tahun, atau jumlah per halaman kembali ke halaman pertama, dan data
  * halaman sebelumnya tetap tampil selama halaman berikutnya dimuat.
@@ -173,6 +196,7 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
     const [hanyaSpk, setHanyaSpk] = useState(true)
     const [hanyaKumplit, setHanyaKumplit] = useState(false)
     const [hanyaBelumBuku, setHanyaBelumBuku] = useState(false)
+    const [hanyaPerluGenerateUlang, setHanyaPerluGenerateUlang] = useState(false)
     const [halaman, setHalaman] = useState(1)
     const [perHalaman, setPerHalaman] = useState(20)
     // Baris yang sedang Generate/Preview, kunci `${id}:${aksi}`.
@@ -208,6 +232,7 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
             hanyaSpk,
             hanyaKumplit,
             hanyaBelumBuku,
+            hanyaPerluGenerateUlang,
             halaman,
             perHalaman,
         ],
@@ -218,6 +243,7 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
                 hanyaSpk,
                 hanyaKumplit,
                 hanyaBelumBuku,
+                hanyaPerluGenerateUlang,
                 page: halaman,
                 perPage: perHalaman,
             }),
@@ -231,10 +257,11 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
     const total = daftar.data?.total ?? 0
     const totalHalaman = daftar.data?.total_pages ?? 0
     const { dari, sampai } = rentangTampil(halaman, perHalaman, total)
-    const adaFilter = hanyaSpk || hanyaKumplit || hanyaBelumBuku
+    const adaFilter = hanyaSpk || hanyaKumplit || hanyaBelumBuku || hanyaPerluGenerateUlang
 
     // Halaman saat ini bisa hilang bila total menyusut, mis. sesudah
-    // Generate pada filter hanya yang belum ada buku kontrak. Mundur
+    // Generate pada filter hanya yang belum ada buku kontrak atau
+    // Generate ulang pada filter perlu generate ulang. Mundur
     // otomatis ke halaman terakhir yang masih ada; data placeholder
     // halaman sebelumnya tidak dipakai untuk keputusan ini.
     useEffect(() => {
@@ -309,6 +336,14 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
                         onChange={(e) => { setHanyaBelumBuku(e.target.checked); setHalaman(1) }}
                     />
                     Hanya yang belum ada buku kontrak
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-sm">
+                    <input
+                        type="checkbox"
+                        checked={hanyaPerluGenerateUlang}
+                        onChange={(e) => { setHanyaPerluGenerateUlang(e.target.checked); setHalaman(1) }}
+                    />
+                    Hanya yang perlu generate ulang
                 </label>
             </div>
 
@@ -491,14 +526,20 @@ export function TabelKontrakBukuKontrak({ value, onChange, onAksiBaris }: Props)
                                                             kontrak,
                                                         )
                                                     }}
-                                                    title="Buat dan simpan langsung buku kontrak susunan bawaan kontrak ini"
+                                                    title={
+                                                        perluGenerateUlang(kontrak)
+                                                            ? 'Ada berkas baru sejak buku kontrak dibuat; buat ulang dan timpa buku kontrak lama kontrak ini'
+                                                            : 'Buat dan simpan langsung buku kontrak susunan bawaan kontrak ini'
+                                                    }
                                                 >
                                                     {generateProses ? (
                                                         <Loader2 className="h-4 w-4 animate-spin" />
                                                     ) : (
                                                         <Save className="h-4 w-4" />
                                                     )}
-                                                    {generateProses ? 'Memproses...' : 'Generate'}
+                                                    {generateProses
+                                                        ? 'Memproses...'
+                                                        : labelGenerateBukuKontrak(kontrak)}
                                                 </Button>
                                                 <Button
                                                     type="button"

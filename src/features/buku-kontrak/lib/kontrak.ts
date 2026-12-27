@@ -33,17 +33,38 @@ export type KelengkapanBukuKontrak = {
     kategori: KategoriKelengkapan[]
 }
 
+/** Satu kategori yang punya berkas lebih baru dari buku kontrak. */
+export type KategoriLebihBaru = {
+    kunci: string
+    label: string
+    /** Jumlah berkas kategori ini yang lebih baru dari buku kontrak. */
+    jumlah: number
+}
+
+/** Berkas sumber berkategori terbaru yang membuat buku kontrak ketinggalan. */
+export type BerkasLebihBaruTerbaru = {
+    kunci: string
+    label: string
+    tanggal: string
+}
+
 /**
  * Buku kontrak shared yang sudah tersimpan untuk kontrak ini. Hanya
  * berkas shared (kontrak_id terisi) yang dihitung; buku kontrak lama
  * per pekerjaan tidak dianggap ada. Belum ada berarti `ada` false dan
- * field lain null.
+ * field lain null. Field perlu generate ulang opsional: apiamis lama
+ * yang belum mengirimnya berarti tidak ditandai perlu generate ulang.
  */
 export type StatusBukuKontrak = {
     ada: boolean
     berkas_id: number | null
     tanggal: string | null
     ukuran_byte: number | null
+    /** Ada berkas sumber berkategori yang lebih baru dari buku ini. */
+    perlu_generate_ulang?: boolean
+    jumlah_berkas_lebih_baru?: number
+    kategori_lebih_baru?: KategoriLebihBaru[]
+    berkas_lebih_baru_terbaru?: BerkasLebihBaruTerbaru | null
 }
 
 export type KontrakBukuKontrak = {
@@ -105,6 +126,8 @@ export type ParamsKontrakBukuKontrak = {
     hanyaKumplit?: boolean
     /** Hanya kontrak yang belum ada buku kontrak shared-nya. Default false. */
     hanyaBelumBuku?: boolean
+    /** Hanya kontrak yang buku kontraknya perlu di-generate ulang. Default false. */
+    hanyaPerluGenerateUlang?: boolean
     /** Halaman yang diminta, mulai 1. Default 1. */
     page?: number
     /** Baris per halaman, maks 100 di server. Default 20. */
@@ -141,6 +164,7 @@ export async function getKontrakBukuKontrak(
             // dengan pencarian dan ceklis SPK.
             hanya_kumplit: params.hanyaKumplit ? 1 : undefined,
             hanya_belum_buku: params.hanyaBelumBuku ? 1 : undefined,
+            hanya_perlu_generate_ulang: params.hanyaPerluGenerateUlang ? 1 : undefined,
             page: params.page ?? 1,
             per_page: params.perPage ?? 20,
         },
@@ -217,6 +241,39 @@ export function formatTanggalBukuKontrak(tanggal: string | null | undefined): st
         year: 'numeric',
         timeZone: 'UTC',
     })
+}
+
+/**
+ * Buku kontrak kontrak ini ketinggalan: sudah ada, tetapi server
+ * menandai ada berkas sumber berkategori yang lebih baru darinya.
+ * Field absen (apiamis lama) berarti tidak perlu generate ulang.
+ */
+export function perluGenerateUlang(kontrak: KontrakBukuKontrak): boolean {
+    return kontrak.buku_kontrak?.ada === true && kontrak.buku_kontrak.perlu_generate_ulang === true
+}
+
+/** Label tombol generate baris tabel: generate ulang khusus yang ketinggalan. */
+export function labelGenerateBukuKontrak(kontrak: KontrakBukuKontrak): string {
+    return perluGenerateUlang(kontrak) ? 'Generate ulang' : 'Generate'
+}
+
+/**
+ * Keterangan di bawah badge perlu generate ulang, mis. `2 berkas
+ * lebih baru dari buku kontrak · terakhir: Gambar, 27 Des 2026`.
+ * Null bila buku kontraknya tidak perlu di-generate ulang.
+ */
+export function keteranganPerluGenerateUlang(kontrak: KontrakBukuKontrak): string | null {
+    if (!perluGenerateUlang(kontrak)) return null
+    const buku = kontrak.buku_kontrak
+    const jumlah = buku.jumlah_berkas_lebih_baru
+    const awal =
+        jumlah && jumlah > 0
+            ? `${jumlah} berkas lebih baru dari buku kontrak`
+            : 'Ada berkas lebih baru dari buku kontrak'
+    const terbaru = buku.berkas_lebih_baru_terbaru
+    if (!terbaru) return awal
+    const tanggal = formatTanggalBukuKontrak(terbaru.tanggal)
+    return tanggal ? `${awal} · terakhir: ${terbaru.label}, ${tanggal}` : `${awal} · terakhir: ${terbaru.label}`
 }
 
 /**
