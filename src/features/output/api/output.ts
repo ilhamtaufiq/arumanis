@@ -1,19 +1,23 @@
 import api from '@/lib/api-client';
 import type { Output, OutputResponse, OutputParams } from '../types';
 
+export interface OutputRekapBaris {
+    id: number;
+    pekerjaan_id: number;
+    nama_paket: string;
+    volume: number;
+    penerima_is_optional: boolean;
+    sub_bidang: string | null;
+}
+
 export interface OutputRekapItem {
     komponen: string;
     satuan: string;
     total_volume: number;
     jumlah_pekerjaan: number;
-    pekerjaan: {
-        id: number;
-        pekerjaan_id: number;
-        nama_paket: string;
-        volume: number;
-        penerima_is_optional: boolean;
-        sub_bidang: string | null;
-    }[];
+    pekerjaan: OutputRekapBaris[];
+    /** Alias nama field baris rekap; dibaca bila `pekerjaan` kosong. */
+    items?: OutputRekapBaris[];
 }
 
 export interface OutputSummaryResponse {

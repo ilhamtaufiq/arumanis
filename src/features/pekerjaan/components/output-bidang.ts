@@ -1,12 +1,14 @@
 /**
  * Komponen output bawaan per bidang pengampu.
  *
- * Daftar lama (Sambungan Rumah, MCK, Pipa, Tangki Septik, dst.) adalah
- * komponen Bidang Air Minum dan Sanitasi (AMS), jadi dipertahankan persis
- * sebagai daftar AMS. PKP dan Bangtah punya daftarnya sendiri; paket yang
- * bidangnya belum terpetakan memakai daftar AMS lama agar perilaku lama
- * tidak berubah. Daftar ini hanya pilihan bawaan di form — komponen lain
- * tetap bisa ditambah manual.
+ * Daftar AMS adalah komponen Bidang Air Minum dan Sanitasi (AMS). Label
+ * generik "MCK" sengaja tidak ada lagi sebagai pilihan: data existing
+ * diarahkan ke MCK Individu/MCK Komunal, dan pilihan generik hanya
+ * menumbuhkan varian baru. Jamban, Bilik Toilet, dan IPAL adalah komponen
+ * sah yang sudah ada di data, jadi masuk daftar baku AMS. PKP dan Bangtah
+ * punya daftarnya sendiri; paket yang bidangnya belum terpetakan memakai
+ * daftar AMS agar perilaku lama tidak berubah. Daftar ini hanya pilihan
+ * bawaan di form — komponen lain tetap bisa ditambah manual.
  */
 
 export interface OutputBidang {
@@ -21,14 +23,18 @@ const SATUAN_UMUM = ['Unit', 'Meter', 'Meter Persegi', 'Meter Kubik']
 export const OUTPUT_PER_BIDANG: Record<string, OutputBidang> = {
     AMS: {
         komponen: [
-            'Sambungan Rumah', 'MCK', 'MCK Individu', 'MCK Komunal', 'Pipa', 'Kran Umum',
-            'Hidran Umum', 'Broncaptering', 'Reservoir', 'Tangki Septik Individu',
-            'Tangki Septik Komunal', 'Sumur Bor', 'Pompa',
+            'Sambungan Rumah', 'MCK Individu', 'MCK Komunal', 'Jamban', 'Bilik Toilet',
+            'IPAL', 'Pipa', 'Kran Umum', 'Hidran Umum', 'Broncaptering', 'Reservoir',
+            'Tangki Septik Individu', 'Tangki Septik Komunal', 'Sumur Bor', 'Pompa',
         ],
-        satuan: SATUAN_UMUM,
+        // SR (sambungan rumah) dan Liter/Detik (debit bronkaptering) adalah
+        // satuan khas AMS yang sudah dipakai di data existing, jadi hanya
+        // ditambahkan di sini, bukan ke PKP/Bangtah.
+        satuan: [...SATUAN_UMUM, 'SR', 'Liter/Detik'],
         penjelasan:
             'Output AMS adalah komponen air minum dan sanitasi yang dibangun paket ini, ' +
-            'misalnya sambungan rumah, MCK, pipa, atau tangki septik beserta volumenya.',
+            'misalnya sambungan rumah, MCK individu/komunal, jamban, pipa, atau tangki ' +
+            'septik beserta volumenya.',
     },
     PKP: {
         komponen: [
@@ -59,4 +65,22 @@ export const OUTPUT_PER_BIDANG: Record<string, OutputBidang> = {
 export function outputUntukBidang(kodeBidang?: string | null): OutputBidang {
     const kode = kodeBidang?.trim().toUpperCase()
     return (kode && OUTPUT_PER_BIDANG[kode]) || OUTPUT_PER_BIDANG.AMS
+}
+
+/**
+ * Kode bidang paket dari kegiatan induknya, mengikuti pemetaan konservatif
+ * yang sama dengan arumanis+ (apiamis `bidang.rs`): kode sub kegiatan
+ * `1.04…` → PKP, `2.10…` → BANGTAH, sub bidang Air Minum/Sanitasi → AMS.
+ * Di luar itu `null` = belum terpetakan (form memakai daftar AMS lama).
+ */
+export function kodeBidangDariKegiatan(
+    kegiatan?: { kode_sub_giat?: string | null; sub_bidang?: string | null } | null,
+): string | null {
+    if (!kegiatan) return null
+    const kode = (kegiatan.kode_sub_giat ?? '').trim()
+    if (kode.startsWith('1.04')) return 'PKP'
+    if (kode.startsWith('2.10')) return 'BANGTAH'
+    const sub = (kegiatan.sub_bidang ?? '').trim().toLowerCase().replace(/[\s_]+/g, ' ')
+    if (sub === 'air minum' || sub === 'sanitasi') return 'AMS'
+    return null
 }

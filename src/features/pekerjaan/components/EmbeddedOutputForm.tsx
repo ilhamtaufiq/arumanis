@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { Save, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { SelectTambahBaru } from './SelectTambahBaru';
+import { PeringatanKomponenMirip } from '@/features/output/components/PeringatanKomponenMirip';
 
 import { outputUntukBidang } from './output-bidang';
 
@@ -124,6 +125,12 @@ export default function EmbeddedOutputForm({ pekerjaanId, kodeBidang, onSuccess,
                             placeholder="Pilih komponen"
                             labelTambah="+ Tambah komponen"
                             placeholderTambah="Nama komponen baru"
+                        />
+                        <PeringatanKomponenMirip
+                            nilai={formData.komponen}
+                            daftarBaku={outputBidang.komponen}
+                            onPakaiBaku={(namaBaku) =>
+                                setFormData((prev) => ({ ...prev, komponen: namaBaku }))}
                         />
                     </div>
 
