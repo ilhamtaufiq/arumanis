@@ -10,7 +10,6 @@ import {
     Moon,
     SearchX,
     Sun,
-    type LucideIcon,
 } from 'lucide-react'
 import { useSearchOptional } from '@/context/search-context'
 import { useTheme } from '@/context/theme-provider'
@@ -23,7 +22,6 @@ import {
     CommandList,
 } from '@/components/ui/command'
 import { sidebarData } from './layout/data/sidebar-data'
-import type { NavGroup } from './layout/type'
 import { useQuery } from '@tanstack/react-query'
 import api from '@/lib/api-client'
 import { useDebounce } from '@/hooks/use-debounce'
@@ -33,46 +31,14 @@ import { canViewAdvancedMvpFeatures } from '@/lib/mvp-access'
 import { filterSidebarNavGroups } from '@/lib/sidebar-nav'
 import { cn } from '@/lib/utils'
 import {
-    saringMenuAltA,
-    saringMenuDenganQuery,
+    cariMenuAltA,
+    entriDariGrup,
     saringPaketPekerjaan,
+    type EntriMenuAltA,
     type HasilPencarian,
 } from './command-menu-filter'
 
 const noop = () => undefined
-
-type EntriMenu = {
-    kunci: string
-    judul: string
-    /** Jejak induk, mis. nama grup menu atau menu induk sub-menu. */
-    jejak?: string
-    url: string
-    ikon?: LucideIcon
-}
-
-/** Ratakan isi satu grup menu menjadi entri yang bisa dipilih. */
-function entriDariGrup(group: NavGroup, jejakGrup: boolean): EntriMenu[] {
-    return group.items.flatMap((item) => {
-        if (item.url) {
-            return [
-                {
-                    kunci: `menu:${group.title}:${item.title}:${item.url}`,
-                    judul: item.title,
-                    jejak: jejakGrup ? group.title : undefined,
-                    url: item.url,
-                    ikon: item.icon,
-                },
-            ]
-        }
-        return (item.items ?? []).map((sub) => ({
-            kunci: `menu:${group.title}:${item.title}:${sub.title}:${sub.url}`,
-            judul: sub.title,
-            jejak: jejakGrup ? `${group.title} › ${item.title}` : item.title,
-            url: sub.url,
-            ikon: sub.icon ?? item.icon,
-        }))
-    })
-}
 
 function Kbd({ children, className }: { children: React.ReactNode; className?: string }) {
     return (
@@ -99,9 +65,12 @@ const KELAS_ENTER =
 /**
  * Pencarian Alt+A: hanya menu dan paket pekerjaan.
  *
- * Kategori lain dari GET /search (dokumentasi, output, desa, penerima,
- * progress, kontrak, penyedia, kegiatan) sengaja tidak ditampilkan di sini;
- * pencarian lengkap tetap ada di halaman /search.
+ * Menu yang dicari sama lengkapnya dengan sidebar untuk pengguna itu
+ * (saring izin menu dan mvpTier yang sama, tanpa menu yang disembunyikan
+ * khusus dari Alt+A). Kategori hasil data lain dari GET /search
+ * (dokumentasi, output, desa, penerima, progress, kontrak, penyedia,
+ * kegiatan) sengaja tidak ditampilkan di sini; pencarian lengkap tetap
+ * ada di halaman /search.
  */
 export function CommandMenu() {
     const navigate = useNavigate()
@@ -151,28 +120,24 @@ export function CommandMenu() {
     )
     const sedangMencariPaket = adaQuery && (debouncedQuery !== query || isFetching)
 
+    // Menu Alt+A = menu sidebar: saring izin dan mvpTier yang sama persis,
+    // tanpa daftar menu tersembunyi khusus Alt+A.
     const commandNavGroups = useMemo(
         () =>
             izinSudahDimuat
-                ? saringMenuAltA(
-                      filterSidebarNavGroups(sidebarData.navGroups, {
-                          canAccessMenu,
-                          showAdvancedFeatures,
-                      }),
-                  )
+                ? filterSidebarNavGroups(sidebarData.navGroups, {
+                      canAccessMenu,
+                      showAdvancedFeatures,
+                  })
                 : [],
         // izinMenu ikut dependensi supaya menu dimuat ulang saat izin berubah.
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [canAccessMenu, showAdvancedFeatures, izinSudahDimuat, izinMenu],
     )
 
-    const filteredNavGroups = useMemo(
-        () => saringMenuDenganQuery(commandNavGroups, searchQuery),
-        [commandNavGroups, searchQuery],
-    )
     const entriMenuHasilQuery = useMemo(
-        () => filteredNavGroups.flatMap((group) => entriDariGrup(group, true)),
-        [filteredNavGroups],
+        () => (adaQuery ? cariMenuAltA(commandNavGroups, searchQuery) : []),
+        [adaQuery, commandNavGroups, searchQuery],
     )
 
     // Pilihan keyboard selalu mulai dari item teratas yang terlihat. Tanpa ini,
@@ -182,8 +147,8 @@ export function CommandMenu() {
         ? paketPekerjaan.length > 0
             ? `pekerjaan:${paketPekerjaan[0].id}:${paketPekerjaan[0].url ?? ''}`
             : (entriMenuHasilQuery[0]?.kunci ?? '')
-        : filteredNavGroups.length > 0
-          ? (entriDariGrup(filteredNavGroups[0], false)[0]?.kunci ?? '')
+        : commandNavGroups.length > 0
+          ? (entriDariGrup(commandNavGroups[0], false)[0]?.kunci ?? '')
           : ''
     React.useEffect(() => {
         setTerpilih(nilaiPertama)
@@ -193,7 +158,7 @@ export function CommandMenu() {
         return null
     }
 
-    const renderEntriMenu = (entri: EntriMenu) => {
+    const renderEntriMenu = (entri: EntriMenuAltA) => {
         const Ikon = entri.ikon ?? LayoutGrid
         return (
             <CommandItem
@@ -348,7 +313,7 @@ export function CommandMenu() {
                               {entriMenuHasilQuery.map(renderEntriMenu)}
                           </CommandGroup>
                       )
-                    : filteredNavGroups.map((group) => (
+                    : commandNavGroups.map((group) => (
                           <CommandGroup key={group.title} heading={group.title}>
                               {entriDariGrup(group, false).map(renderEntriMenu)}
                           </CommandGroup>

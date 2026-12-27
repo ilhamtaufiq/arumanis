@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { filterSidebarNavGroups } from '@/lib/sidebar-nav'
 import type { NavGroup } from '../layout/type'
+import { sidebarData } from '../layout/data/sidebar-data'
 import {
-    saringMenuAltA,
-    saringMenuDenganQuery,
+    cariMenuAltA,
+    entriDariGrup,
     saringPaketPekerjaan,
     type HasilPencarian,
 } from '../command-menu-filter'
@@ -39,66 +41,199 @@ const navGroups: NavGroup[] = [
     {
         title: 'Dashboard',
         items: [
-            { title: 'Dashboard', url: '/dashboard' },
-            { title: 'Progres Pekerjaan', url: '/dashboard/progres' },
-            { title: 'Peta Progress', url: '/peta-progress' },
-        ],
-    },
-    {
-        title: 'Master Data',
-        items: [
-            { title: 'Pekerjaan', url: '/pekerjaan' },
-            { title: 'Desa', url: '/desa' },
-            { title: 'Kontrak', url: '/kontrak' },
-            { title: 'Output', url: '/output' },
-            { title: 'Penerima', url: '/penerima' },
+            { title: 'Dashboard', url: '/dashboard', menuKey: 'dashboard' },
+            { title: 'Progres Pekerjaan', url: '/dashboard/progres', menuKey: 'pekerjaan' },
+            { title: 'Buat Laporan', url: '/buat-laporan', menuKey: 'pekerjaan' },
+            { title: 'Ekstrak Dokumen', url: '/ocr', menuKey: 'ekstrak-dokumen' },
             {
                 title: 'Penomoran',
                 url: '/penomoran',
+                menuKey: 'dashboard',
                 keywords: ['penomoran surat', 'ledger nomor'],
             },
         ],
     },
     {
+        title: 'Master Data',
+        items: [
+            { title: 'Pekerjaan', url: '/pekerjaan', menuKey: 'pekerjaan' },
+            { title: 'Desa', url: '/desa', menuKey: 'desa' },
+            { title: 'Kontrak', url: '/kontrak', menuKey: 'kontrak' },
+            {
+                title: 'Addendum Kontrak',
+                url: '/kontrak-addendums',
+                menuKey: 'kontrak-addendum',
+                keywords: ['addendum', 'perubahan kontrak'],
+            },
+            { title: 'Buku Kontrak', url: '/buku-kontrak', menuKey: 'pekerjaan' },
+            { title: 'Output', url: '/output', menuKey: 'output' },
+            { title: 'Penerima', url: '/penerima', menuKey: 'penerima' },
+            { title: 'NPHD', url: '/nphd', menuKey: 'pekerjaan' },
+        ],
+    },
+    {
         title: 'Dokumentasi',
         items: [
-            { title: 'Foto', url: '/foto' },
-            { title: 'Peta Perpipaan', url: '/peta-perpipaan' },
+            { title: 'Foto', url: '/foto', menuKey: 'foto' },
+            { title: 'Peta Progress', url: '/map', menuKey: 'map' },
+            { title: 'Peta Perpipaan', url: '/peripaan', menuKey: 'peripaan' },
+            { title: 'Drive Saya', url: '/berkas', menuKey: 'berkas' },
         ],
     },
 ]
 
-describe('saringMenuAltA', () => {
-    it('menyembunyikan dokumentasi, desa, output, penerima, progress, dan kontrak', () => {
-        const tersaring = saringMenuAltA(navGroups)
-        const judul = tersaring.flatMap((group) => [
-            group.title,
-            ...group.items.map((item) => item.title),
+function judulHasil(query: string, groups: NavGroup[] = navGroups): string[] {
+    return cariMenuAltA(groups, query).map((entri) => entri.judul)
+}
+
+describe('cariMenuAltA', () => {
+    it('menemukan menu yang dulu disembunyikan dari Alt+A', () => {
+        for (const judul of [
+            'Drive Saya',
+            'Kontrak',
+            'Foto',
+            'Peta Perpipaan',
+            'Peta Progress',
+            'Desa',
+            'Output',
+            'Penerima',
+            'Progres Pekerjaan',
+        ]) {
+            expect(judulHasil(judul.toLowerCase())).toContain(judul)
+        }
+    })
+
+    it('query kosong mengembalikan semua menu urut sidebar', () => {
+        expect(judulHasil('  ')).toEqual([
+            'Dashboard',
+            'Progres Pekerjaan',
+            'Buat Laporan',
+            'Ekstrak Dokumen',
+            'Penomoran',
+            'Pekerjaan',
+            'Desa',
+            'Kontrak',
+            'Addendum Kontrak',
+            'Buku Kontrak',
+            'Output',
+            'Penerima',
+            'NPHD',
+            'Foto',
+            'Peta Progress',
+            'Peta Perpipaan',
+            'Drive Saya',
         ])
-        expect(judul).toEqual(['Dashboard', 'Dashboard', 'Master Data', 'Pekerjaan', 'Penomoran'])
     })
 
-    it('tidak mengubah daftar menu asal (sidebar tetap utuh)', () => {
-        saringMenuAltA(navGroups)
-        expect(navGroups[1].items).toHaveLength(6)
-        expect(navGroups).toHaveLength(3)
+    it('judul persis sama dengan query tampil sebelum yang hanya mengandung kata itu', () => {
+        expect(judulHasil('kontrak')).toEqual(['Kontrak', 'Addendum Kontrak', 'Buku Kontrak'])
+        expect(judulHasil('pekerjaan')[0]).toBe('Pekerjaan')
+        expect(judulHasil('dashboard')[0]).toBe('Dashboard')
     })
-})
 
-describe('saringMenuDenganQuery', () => {
-    it('mencocokkan judul menu tanpa peduli huruf besar-kecil', () => {
-        const tersaring = saringMenuDenganQuery(saringMenuAltA(navGroups), 'pekerjaan')
-        expect(tersaring).toHaveLength(1)
-        expect(tersaring[0].items.map((item) => item.title)).toEqual(['Pekerjaan'])
+    it('mencocokkan nama grup: dokumentasi menemukan isi grup Dokumentasi', () => {
+        expect(judulHasil('dokumentasi')).toEqual([
+            'Foto',
+            'Peta Progress',
+            'Peta Perpipaan',
+            'Drive Saya',
+        ])
+    })
+
+    it('mencocokkan gabungan nama grup dan judul', () => {
+        expect(judulHasil('master kontrak')).toEqual([
+            'Kontrak',
+            'Addendum Kontrak',
+            'Buku Kontrak',
+        ])
+        expect(judulHasil('dokumentasi foto')).toEqual(['Foto'])
     })
 
     it('mencocokkan keywords menu', () => {
-        const tersaring = saringMenuDenganQuery(saringMenuAltA(navGroups), 'ledger')
-        expect(tersaring[0].items.map((item) => item.title)).toEqual(['Penomoran'])
+        expect(judulHasil('ledger')).toEqual(['Penomoran'])
     })
 
-    it('query kosong mengembalikan semua menu', () => {
-        const menu = saringMenuAltA(navGroups)
-        expect(saringMenuDenganQuery(menu, '  ')).toEqual(menu)
+    it('mencocokkan penanda khas url/menuKey', () => {
+        expect(judulHasil('berkas')).toEqual(['Drive Saya'])
+        expect(judulHasil('ocr')).toEqual(['Ekstrak Dokumen'])
+        expect(judulHasil('map')).toEqual(['Peta Progress'])
+    })
+
+    it('penanda bersama tidak membanjiri hasil kata umum', () => {
+        // Buat Laporan, Buku Kontrak, dan NPHD hanya berbagi menuKey
+        // "pekerjaan"; mereka tidak ikut muncul untuk query "pekerjaan".
+        expect(judulHasil('pekerjaan')).toEqual(['Pekerjaan', 'Progres Pekerjaan'])
+    })
+
+    it('menemukan judul yang sama di grup berbeda dan sub-menu', () => {
+        const groups: NavGroup[] = [
+            {
+                title: 'Satu',
+                items: [{ title: 'Laporan', url: '/laporan-satu' }],
+            },
+            {
+                title: 'Dua',
+                items: [
+                    { title: 'Laporan', url: '/laporan-dua' },
+                    {
+                        title: 'Induk',
+                        items: [{ title: 'Anak Menu', url: '/induk/anak' }],
+                    },
+                ],
+            },
+        ]
+        const laporan = cariMenuAltA(groups, 'laporan')
+        expect(laporan.map((entri) => entri.url)).toEqual(['/laporan-satu', '/laporan-dua'])
+        expect(laporan.map((entri) => entri.jejak)).toEqual(['Satu', 'Dua'])
+        expect(judulHasil('anak menu', groups)).toEqual(['Anak Menu'])
+        expect(judulHasil('induk', groups)).toEqual(['Anak Menu'])
+    })
+})
+
+describe('cariMenuAltA dengan menu sidebar asli', () => {
+    it('setiap menu sidebar ketemu saat dicari dengan judulnya sendiri', () => {
+        const semuaEntri = sidebarData.navGroups.flatMap((group) => entriDariGrup(group, true))
+        expect(semuaEntri.length).toBeGreaterThan(40)
+        for (const entri of semuaEntri) {
+            const hasil = cariMenuAltA(sidebarData.navGroups, entri.judul)
+            expect(
+                hasil.map((item) => item.kunci),
+                `menu "${entri.judul}" (${entri.jejak}) tidak ketemu`,
+            ).toContain(entri.kunci)
+        }
+    })
+
+    it('drive saya dan kontrak ketemu, judul persis di urutan teratas menu', () => {
+        expect(judulHasil('drive saya', sidebarData.navGroups)[0]).toBe('Drive Saya')
+        expect(judulHasil('kontrak', sidebarData.navGroups)[0]).toBe('Kontrak')
+        expect(judulHasil('berkas', sidebarData.navGroups)).toEqual(['Drive Saya'])
+    })
+
+    it('kata pendek tidak menarik menu yang hanya mengandung hurufnya', () => {
+        const hasil = judulHasil('ai', sidebarData.navGroups)
+        expect(hasil[0]).toBe('Asisten AI')
+        expect(hasil).not.toContain('Penilaian Penyedia')
+        expect(hasil).not.toContain('Audit Trail')
+    })
+
+    it('izin menu tetap menyaring seperti sidebar', () => {
+        const tanpaBerkasKontrak = filterSidebarNavGroups(sidebarData.navGroups, {
+            canAccessMenu: (menuKey) => menuKey !== 'berkas' && menuKey !== 'kontrak',
+            showAdvancedFeatures: true,
+        })
+        expect(judulHasil('drive saya', tanpaBerkasKontrak)).not.toContain('Drive Saya')
+        expect(judulHasil('kontrak', tanpaBerkasKontrak)).not.toContain('Kontrak')
+
+        const tanpaFiturLanjutan = filterSidebarNavGroups(sidebarData.navGroups, {
+            canAccessMenu: () => true,
+            showAdvancedFeatures: false,
+        })
+        expect(judulHasil('analisa rab', tanpaFiturLanjutan)).not.toContain('Analisa RAB')
+
+        const denganFiturLanjutan = filterSidebarNavGroups(sidebarData.navGroups, {
+            canAccessMenu: () => true,
+            showAdvancedFeatures: true,
+        })
+        expect(judulHasil('analisa rab', denganFiturLanjutan)).toContain('Analisa RAB')
     })
 })
