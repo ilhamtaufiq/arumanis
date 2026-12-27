@@ -10,7 +10,6 @@ import {
     Moon,
     SearchX,
     Sun,
-    type LucideIcon,
 } from 'lucide-react'
 import { useSearchOptional } from '@/context/search-context'
 import { useTheme } from '@/context/theme-provider'
@@ -23,7 +22,6 @@ import {
     CommandList,
 } from '@/components/ui/command'
 import { sidebarData } from './layout/data/sidebar-data'
-import type { NavGroup } from './layout/type'
 import { useQuery } from '@tanstack/react-query'
 import api from '@/lib/api-client'
 import { useDebounce } from '@/hooks/use-debounce'
@@ -33,46 +31,17 @@ import { canViewAdvancedMvpFeatures } from '@/lib/mvp-access'
 import { filterSidebarNavGroups } from '@/lib/sidebar-nav'
 import { cn } from '@/lib/utils'
 import {
-    saringMenuAltA,
-    saringMenuDenganQuery,
+    cariMenuAltA,
+    entriDariGrup,
+    kunciPaketPekerjaan,
+    menuTampilDulu,
+    nilaiPilihanAwalAltA,
     saringPaketPekerjaan,
+    type EntriMenuAltA,
     type HasilPencarian,
 } from './command-menu-filter'
 
 const noop = () => undefined
-
-type EntriMenu = {
-    kunci: string
-    judul: string
-    /** Jejak induk, mis. nama grup menu atau menu induk sub-menu. */
-    jejak?: string
-    url: string
-    ikon?: LucideIcon
-}
-
-/** Ratakan isi satu grup menu menjadi entri yang bisa dipilih. */
-function entriDariGrup(group: NavGroup, jejakGrup: boolean): EntriMenu[] {
-    return group.items.flatMap((item) => {
-        if (item.url) {
-            return [
-                {
-                    kunci: `menu:${group.title}:${item.title}:${item.url}`,
-                    judul: item.title,
-                    jejak: jejakGrup ? group.title : undefined,
-                    url: item.url,
-                    ikon: item.icon,
-                },
-            ]
-        }
-        return (item.items ?? []).map((sub) => ({
-            kunci: `menu:${group.title}:${item.title}:${sub.title}:${sub.url}`,
-            judul: sub.title,
-            jejak: jejakGrup ? `${group.title} › ${item.title}` : item.title,
-            url: sub.url,
-            ikon: sub.icon ?? item.icon,
-        }))
-    })
-}
 
 function Kbd({ children, className }: { children: React.ReactNode; className?: string }) {
     return (
@@ -99,9 +68,12 @@ const KELAS_ENTER =
 /**
  * Pencarian Alt+A: hanya menu dan paket pekerjaan.
  *
- * Kategori lain dari GET /search (dokumentasi, output, desa, penerima,
- * progress, kontrak, penyedia, kegiatan) sengaja tidak ditampilkan di sini;
- * pencarian lengkap tetap ada di halaman /search.
+ * Menu yang dicari sama lengkapnya dengan sidebar untuk pengguna itu
+ * (saring izin menu dan mvpTier yang sama, tanpa menu yang disembunyikan
+ * khusus dari Alt+A). Kategori hasil data lain dari GET /search
+ * (dokumentasi, output, desa, penerima, progress, kontrak, penyedia,
+ * kegiatan) sengaja tidak ditampilkan di sini; pencarian lengkap tetap
+ * ada di halaman /search.
  */
 export function CommandMenu() {
     const navigate = useNavigate()
@@ -151,39 +123,40 @@ export function CommandMenu() {
     )
     const sedangMencariPaket = adaQuery && (debouncedQuery !== query || isFetching)
 
+    // Menu Alt+A = menu sidebar: saring izin dan mvpTier yang sama persis,
+    // tanpa daftar menu tersembunyi khusus Alt+A.
     const commandNavGroups = useMemo(
         () =>
             izinSudahDimuat
-                ? saringMenuAltA(
-                      filterSidebarNavGroups(sidebarData.navGroups, {
-                          canAccessMenu,
-                          showAdvancedFeatures,
-                      }),
-                  )
+                ? filterSidebarNavGroups(sidebarData.navGroups, {
+                      canAccessMenu,
+                      showAdvancedFeatures,
+                  })
                 : [],
         // izinMenu ikut dependensi supaya menu dimuat ulang saat izin berubah.
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [canAccessMenu, showAdvancedFeatures, izinSudahDimuat, izinMenu],
     )
 
-    const filteredNavGroups = useMemo(
-        () => saringMenuDenganQuery(commandNavGroups, searchQuery),
-        [commandNavGroups, searchQuery],
-    )
     const entriMenuHasilQuery = useMemo(
-        () => filteredNavGroups.flatMap((group) => entriDariGrup(group, true)),
-        [filteredNavGroups],
+        () => (adaQuery ? cariMenuAltA(commandNavGroups, searchQuery) : []),
+        [adaQuery, commandNavGroups, searchQuery],
     )
+
+    // Kata kunci yang persis judul menu yang tampil (mis. "kontrak",
+    // "drive saya") menaikkan seksi Menu ke atas Paket Pekerjaan, supaya
+    // Enter membuka menu itu, bukan paket yang mengandung kata yang sama.
+    const menuDulu = adaQuery && menuTampilDulu(entriMenuHasilQuery, searchQuery)
 
     // Pilihan keyboard selalu mulai dari item teratas yang terlihat. Tanpa ini,
     // saat hasil paket pekerjaan datang belakangan (sesudah debounce), pilihan
     // tertinggal di menu dan Enter membuka menu, bukan paket teratas.
+    // Pengecualiannya judul menu persis di atas: pilihan mulai di menu itu
+    // dan tidak direbut paket yang datang belakangan.
     const nilaiPertama = adaQuery
-        ? paketPekerjaan.length > 0
-            ? `pekerjaan:${paketPekerjaan[0].id}:${paketPekerjaan[0].url ?? ''}`
-            : (entriMenuHasilQuery[0]?.kunci ?? '')
-        : filteredNavGroups.length > 0
-          ? (entriDariGrup(filteredNavGroups[0], false)[0]?.kunci ?? '')
+        ? nilaiPilihanAwalAltA(searchQuery, entriMenuHasilQuery, paketPekerjaan)
+        : commandNavGroups.length > 0
+          ? (entriDariGrup(commandNavGroups[0], false)[0]?.kunci ?? '')
           : ''
     React.useEffect(() => {
         setTerpilih(nilaiPertama)
@@ -193,7 +166,7 @@ export function CommandMenu() {
         return null
     }
 
-    const renderEntriMenu = (entri: EntriMenu) => {
+    const renderEntriMenu = (entri: EntriMenuAltA) => {
         const Ikon = entri.ikon ?? LayoutGrid
         return (
             <CommandItem
@@ -232,6 +205,63 @@ export function CommandMenu() {
         { nilai: 'dark' as const, label: 'Gelap', Ikon: Moon },
         { nilai: 'system' as const, label: 'Sistem', Ikon: Laptop },
     ]
+
+    const seksiPaketPekerjaan =
+        adaQuery && paketPekerjaan.length > 0 ? (
+            <CommandGroup heading='Paket Pekerjaan'>
+                {paketPekerjaan.map((item) => (
+                    <CommandItem
+                        key={`pekerjaan-${item.id}`}
+                        value={kunciPaketPekerjaan(item)}
+                        className={KELAS_ITEM}
+                        onSelect={() => {
+                            if (item.url) {
+                                runCommand(() => navigate({ to: item.url }))
+                            }
+                        }}
+                    >
+                        <span className={KELAS_TILE_PAKET}>
+                            <Briefcase className='size-4 text-current' />
+                        </span>
+                        <span className='flex min-w-0 flex-col gap-0.5'>
+                            <span className='line-clamp-2 text-sm leading-snug font-medium'>
+                                {item.title}
+                            </span>
+                            {item.subtitle && (
+                                <span className='text-muted-foreground truncate text-xs'>
+                                    {item.subtitle}
+                                </span>
+                            )}
+                        </span>
+                        <span className={KELAS_ENTER}>
+                            Buka
+                            <CornerDownLeft className='size-3.5 text-current' />
+                        </span>
+                    </CommandItem>
+                ))}
+            </CommandGroup>
+        ) : null
+
+    const seksiMenuHasil =
+        adaQuery && entriMenuHasilQuery.length > 0 ? (
+            <CommandGroup heading='Menu'>
+                {entriMenuHasilQuery.map(renderEntriMenu)}
+            </CommandGroup>
+        ) : null
+
+    const indikatorMencariPaket =
+        adaQuery &&
+        sedangMencariPaket &&
+        paketPekerjaan.length === 0 &&
+        entriMenuHasilQuery.length > 0 ? (
+            <div
+                aria-hidden
+                className='text-muted-foreground flex items-center gap-2 px-5 py-3 text-xs'
+            >
+                <Loader2 className='size-3.5 animate-spin' />
+                Mencari paket pekerjaan…
+            </div>
+        ) : null
 
     return (
         <CommandDialog
@@ -297,62 +327,27 @@ export function CommandMenu() {
                     )}
                 </CommandEmpty>
 
-                {adaQuery && paketPekerjaan.length > 0 && (
-                    <CommandGroup heading='Paket Pekerjaan'>
-                        {paketPekerjaan.map((item) => (
-                            <CommandItem
-                                key={`pekerjaan-${item.id}`}
-                                value={`pekerjaan:${item.id}:${item.url ?? ''}`}
-                                className={KELAS_ITEM}
-                                onSelect={() => {
-                                    if (item.url) {
-                                        runCommand(() => navigate({ to: item.url }))
-                                    }
-                                }}
-                            >
-                                <span className={KELAS_TILE_PAKET}>
-                                    <Briefcase className='size-4 text-current' />
-                                </span>
-                                <span className='flex min-w-0 flex-col gap-0.5'>
-                                    <span className='line-clamp-2 text-sm leading-snug font-medium'>
-                                        {item.title}
-                                    </span>
-                                    {item.subtitle && (
-                                        <span className='text-muted-foreground truncate text-xs'>
-                                            {item.subtitle}
-                                        </span>
-                                    )}
-                                </span>
-                                <span className={KELAS_ENTER}>
-                                    Buka
-                                    <CornerDownLeft className='size-3.5 text-current' />
-                                </span>
-                            </CommandItem>
-                        ))}
-                    </CommandGroup>
+                {adaQuery ? (
+                    menuDulu ? (
+                        <>
+                            {seksiMenuHasil}
+                            {indikatorMencariPaket}
+                            {seksiPaketPekerjaan}
+                        </>
+                    ) : (
+                        <>
+                            {seksiPaketPekerjaan}
+                            {indikatorMencariPaket}
+                            {seksiMenuHasil}
+                        </>
+                    )
+                ) : (
+                    commandNavGroups.map((group) => (
+                        <CommandGroup key={group.title} heading={group.title}>
+                            {entriDariGrup(group, false).map(renderEntriMenu)}
+                        </CommandGroup>
+                    ))
                 )}
-
-                {adaQuery && sedangMencariPaket && paketPekerjaan.length === 0 && entriMenuHasilQuery.length > 0 && (
-                    <div
-                        aria-hidden
-                        className='text-muted-foreground flex items-center gap-2 px-5 py-3 text-xs'
-                    >
-                        <Loader2 className='size-3.5 animate-spin' />
-                        Mencari paket pekerjaan…
-                    </div>
-                )}
-
-                {adaQuery
-                    ? entriMenuHasilQuery.length > 0 && (
-                          <CommandGroup heading='Menu'>
-                              {entriMenuHasilQuery.map(renderEntriMenu)}
-                          </CommandGroup>
-                      )
-                    : filteredNavGroups.map((group) => (
-                          <CommandGroup key={group.title} heading={group.title}>
-                              {entriDariGrup(group, false).map(renderEntriMenu)}
-                          </CommandGroup>
-                      ))}
             </CommandList>
 
             <div className='border-border/70 bg-muted/40 flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-4 py-2.5'>
