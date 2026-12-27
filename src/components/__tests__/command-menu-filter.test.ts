@@ -5,6 +5,10 @@ import { sidebarData } from '../layout/data/sidebar-data'
 import {
     cariMenuAltA,
     entriDariGrup,
+    kunciPaketPekerjaan,
+    menuJudulPersis,
+    menuTampilDulu,
+    nilaiPilihanAwalAltA,
     saringPaketPekerjaan,
     type HasilPencarian,
 } from '../command-menu-filter'
@@ -235,5 +239,61 @@ describe('cariMenuAltA dengan menu sidebar asli', () => {
             showAdvancedFeatures: true,
         })
         expect(judulHasil('analisa rab', denganFiturLanjutan)).toContain('Analisa RAB')
+    })
+})
+
+describe('urutan seksi dan pilihan awal Alt+A', () => {
+    const paket = [
+        { id: 7, type: 'Pekerjaan', title: 'Paket Kontrak Contoh', url: '/pekerjaan/7' },
+        { id: 8, type: 'Pekerjaan', title: 'Paket Lain', url: '/pekerjaan/8' },
+    ]
+
+    it('judul menu persis dikenali tanpa peka kapital dan spasi berlebih', () => {
+        const entriKontrak = cariMenuAltA(navGroups, 'kontrak')
+        expect(menuJudulPersis(entriKontrak, '  KONTRAK ')?.judul).toBe('Kontrak')
+        expect(menuTampilDulu(entriKontrak, 'Kontrak')).toBe(true)
+
+        const entriDrive = cariMenuAltA(navGroups, 'drive saya')
+        expect(menuJudulPersis(entriDrive, 'drive   saya')?.judul).toBe('Drive Saya')
+        expect(menuTampilDulu(entriDrive, 'DRIVE SAYA')).toBe(true)
+    })
+
+    it('kata kunci yang bukan judul persis tidak menaikkan menu', () => {
+        expect(menuTampilDulu(cariMenuAltA(navGroups, 'kontra'), 'kontra')).toBe(false)
+        expect(menuTampilDulu(cariMenuAltA(navGroups, 'buku'), 'buku')).toBe(false)
+        expect(menuJudulPersis(cariMenuAltA(navGroups, 'kontrak'), '')).toBeUndefined()
+        expect(menuTampilDulu([], 'kontrak')).toBe(false)
+    })
+
+    it('judul menu persis: pilihan awal di menu itu, bukan paket teratas', () => {
+        const entri = cariMenuAltA(navGroups, 'kontrak')
+        expect(nilaiPilihanAwalAltA('kontrak', entri, paket)).toBe(entri[0].kunci)
+        expect(entri[0].judul).toBe('Kontrak')
+
+        const entriDrive = cariMenuAltA(navGroups, 'drive saya')
+        expect(nilaiPilihanAwalAltA('Drive Saya', entriDrive, paket)).toBe(entriDrive[0].kunci)
+    })
+
+    it('tanpa judul persis: pilihan awal tetap paket teratas', () => {
+        const entri = cariMenuAltA(navGroups, 'buku')
+        expect(nilaiPilihanAwalAltA('buku', entri, paket)).toBe(kunciPaketPekerjaan(paket[0]))
+        expect(nilaiPilihanAwalAltA('langensari', [], paket)).toBe(kunciPaketPekerjaan(paket[0]))
+    })
+
+    it('tanpa paket: pilihan awal menu teratas, kosong bila tidak ada hasil', () => {
+        const entri = cariMenuAltA(navGroups, 'buku')
+        expect(nilaiPilihanAwalAltA('buku', entri, [])).toBe(entri[0].kunci)
+        expect(nilaiPilihanAwalAltA('tidakada', [], [])).toBe('')
+    })
+
+    it('menu persis yang tidak tampil karena izin tidak menaikkan menu', () => {
+        // Entri yang tampil sudah disaring izin; Kontrak tidak ada di dalamnya.
+        const entriTampil = cariMenuAltA(navGroups, 'kontrak').filter(
+            (entri) => entri.judul !== 'Kontrak',
+        )
+        expect(menuTampilDulu(entriTampil, 'kontrak')).toBe(false)
+        expect(nilaiPilihanAwalAltA('kontrak', entriTampil, paket)).toBe(
+            kunciPaketPekerjaan(paket[0]),
+        )
     })
 })

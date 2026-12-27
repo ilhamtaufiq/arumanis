@@ -34,6 +34,11 @@ export function saringPaketPekerjaan<T extends { type: string }>(
     return hasil.filter((item) => item.type === TIPE_PAKET_PEKERJAAN)
 }
 
+/** Nilai pilihan (cmdk) untuk satu paket pekerjaan. */
+export function kunciPaketPekerjaan(item: { id: number | string; url?: string }): string {
+    return `pekerjaan:${item.id}:${item.url ?? ''}`
+}
+
 /** Satu entri menu yang bisa dipilih di Alt+A. */
 export type EntriMenuAltA = {
     kunci: string
@@ -240,4 +245,48 @@ export function cariMenuAltA(navGroups: NavGroup[], query: string): EntriMenuAlt
             url: item.url,
             ikon: item.ikon,
         }))
+}
+
+/**
+ * Entri menu yang judulnya persis sama dengan kata kunci (tidak peka
+ * kapital, spasi berlebih dirapatkan), dari menu yang sedang tampil
+ * (sudah disaring izin). Undefined bila tidak ada atau kata kunci kosong.
+ */
+export function menuJudulPersis(
+    entriMenu: readonly EntriMenuAltA[],
+    query: string,
+): EntriMenuAltA | undefined {
+    const q = normalisasi(query)
+    if (!q) return undefined
+    return entriMenu.find((entri) => normalisasi(entri.judul) === q)
+}
+
+/**
+ * Urutan seksi saat ada kata kunci. Bila kata kunci persis judul menu yang
+ * tampil (mis. "kontrak", "drive saya"), seksi Menu tampil sebelum Paket
+ * Pekerjaan: pengguna sedang mencari menu itu, dan paket yang nama atau
+ * penyedianya mengandung kata yang sama tidak boleh merebut Enter.
+ * Selain itu Paket Pekerjaan tetap di atas seperti sebelumnya.
+ */
+export function menuTampilDulu(
+    entriMenu: readonly EntriMenuAltA[],
+    query: string,
+): boolean {
+    return menuJudulPersis(entriMenu, query) !== undefined
+}
+
+/**
+ * Nilai pilihan keyboard awal saat ada kata kunci: menu yang judulnya
+ * persis bila ada, selain itu paket pekerjaan teratas, selain itu menu
+ * teratas, selain itu kosong.
+ */
+export function nilaiPilihanAwalAltA(
+    query: string,
+    entriMenu: readonly EntriMenuAltA[],
+    paketPekerjaan: readonly { id: number | string; url?: string }[],
+): string {
+    const persis = menuJudulPersis(entriMenu, query)
+    if (persis) return persis.kunci
+    if (paketPekerjaan.length > 0) return kunciPaketPekerjaan(paketPekerjaan[0])
+    return entriMenu[0]?.kunci ?? ''
 }
