@@ -11,11 +11,14 @@ import {
     getKontrakBukuKontrak,
     judulKontrak,
     kategoriBelumAda,
+    keteranganPerluGenerateUlang,
     labelBerkasSpk,
+    labelGenerateBukuKontrak,
     labelJumlahBerkasSpk,
     namaFileBukuKontrak,
     namaPekerjaanAnggota,
     normalisasiDaftarKontrak,
+    perluGenerateUlang,
     ringkasanAnggota,
     skorKelengkapan,
     type KontrakBukuKontrak,
@@ -78,19 +81,21 @@ describe('getKontrakBukuKontrak', () => {
                 hanya_spk: 1,
                 hanya_kumplit: undefined,
                 hanya_belum_buku: undefined,
+                hanya_perlu_generate_ulang: undefined,
                 page: 1,
                 per_page: 20,
             },
         })
     })
 
-    it('filter hanya kumplit dan hanya belum buku dikirim saat aktif, gabung filter lain', async () => {
+    it('filter kumplit, belum buku, dan perlu generate ulang dikirim saat aktif, gabung filter lain', async () => {
         await getKontrakBukuKontrak({
             tahun: '2026',
             search: 'paket a',
             hanyaSpk: true,
             hanyaKumplit: true,
             hanyaBelumBuku: true,
+            hanyaPerluGenerateUlang: true,
             page: 3,
             perPage: 50,
         })
@@ -101,6 +106,7 @@ describe('getKontrakBukuKontrak', () => {
                 hanya_spk: 1,
                 hanya_kumplit: 1,
                 hanya_belum_buku: 1,
+                hanya_perlu_generate_ulang: 1,
                 page: 3,
                 per_page: 50,
             },
@@ -116,6 +122,7 @@ describe('getKontrakBukuKontrak', () => {
                 hanya_spk: 0,
                 hanya_kumplit: undefined,
                 hanya_belum_buku: undefined,
+                hanya_perlu_generate_ulang: undefined,
                 page: 2,
                 per_page: 10,
             },
@@ -204,6 +211,51 @@ describe('kelengkapan dan status buku kontrak tabel', () => {
                 }),
             ),
         ).toBe('Paket A')
+    })
+
+    it('buku kontrak ketinggalan ditandai perlu generate ulang beserta keterangannya', () => {
+        const ketinggalan = kontrak({
+            buku_kontrak: {
+                ada: true,
+                berkas_id: 99,
+                tanggal: '2026-12-25T10:00:00+00:00',
+                ukuran_byte: 12345,
+                perlu_generate_ulang: true,
+                jumlah_berkas_lebih_baru: 2,
+                kategori_lebih_baru: [
+                    { kunci: 'nego', label: 'Nego', jumlah: 1 },
+                    { kunci: 'gambar', label: 'Gambar', jumlah: 1 },
+                ],
+                berkas_lebih_baru_terbaru: {
+                    kunci: 'gambar',
+                    label: 'Gambar',
+                    tanggal: '2026-12-27T08:00:00+00:00',
+                },
+            },
+        })
+        expect(perluGenerateUlang(ketinggalan)).toBe(true)
+        expect(labelGenerateBukuKontrak(ketinggalan)).toBe('Generate ulang')
+        expect(keteranganPerluGenerateUlang(ketinggalan)).toBe(
+            '2 berkas lebih baru dari buku kontrak · terakhir: Gambar, 27 Des 2026',
+        )
+    })
+
+    it('tanpa tanda server atau tanpa buku tidak perlu generate ulang', () => {
+        // apiamis lama: field perlu generate ulang absen.
+        const lama = kontrak({
+            buku_kontrak: {
+                ada: true,
+                berkas_id: 99,
+                tanggal: '2026-12-25T10:00:00+00:00',
+                ukuran_byte: 12345,
+            },
+        })
+        expect(perluGenerateUlang(lama)).toBe(false)
+        expect(labelGenerateBukuKontrak(lama)).toBe('Generate')
+        expect(keteranganPerluGenerateUlang(lama)).toBeNull()
+        // Belum ada buku kontrak sama sekali.
+        expect(perluGenerateUlang(kontrak())).toBe(false)
+        expect(keteranganPerluGenerateUlang(kontrak())).toBeNull()
     })
 
     it('tanggal buku kontrak ditampilkan ringkas tanpa geser hari', () => {
