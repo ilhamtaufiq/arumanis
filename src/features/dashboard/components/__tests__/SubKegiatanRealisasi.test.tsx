@@ -60,6 +60,9 @@ describe('SubKegiatanRealisasi', () => {
         expect(screen.getByText('Pembayaran tertinggal 16,7 poin dari fisik')).toBeInTheDocument()
         expect(screen.getByText('SP2D dan fisik sejalan')).toBeInTheDocument()
         expect(screen.getByText('6 batal')).toBeInTheDocument()
+        expect(screen.getByText('Paket berkontrak')).toBeInTheDocument()
+        expect(screen.getByText(/25 paket berkontrak/)).toBeInTheDocument()
+        expect(screen.getByText('di luar 59 paket aktif berkontrak')).toBeInTheDocument()
 
         const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
         expect(headings[0]).toContain('SPALD')
@@ -76,6 +79,12 @@ describe('SubKegiatanRealisasi', () => {
         const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
         expect(headings[0]).toContain('Operasi dan Pemeliharaan')
         expect(screen.getByRole('button', { name: 'Nilai kontrak' })).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it('total batal ringkasan memakai totalBatal dari stats bila diberikan', () => {
+        render(<SubKegiatanRealisasi items={items} isLoading={false} totalBatal={21} />)
+        expect(screen.getByText('21')).toBeInTheDocument()
+        expect(screen.getByText('Paket batal')).toBeInTheDocument()
     })
 
     it('menampilkan keterangan bila progres fisik belum tersedia', () => {

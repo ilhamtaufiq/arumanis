@@ -107,7 +107,7 @@ function KartuSubKegiatan({ item }: { item: SubKegiatanStat }) {
                     <span aria-hidden />
                 )}
                 <p className='shrink-0 text-[11px] text-muted-foreground tabular-nums'>
-                    {formatNumber(item.count)} paket
+                    {formatNumber(item.count)} paket berkontrak
                     {item.batal > 0 && (
                         <>
                             {' · '}
@@ -202,9 +202,12 @@ function KartuSubKegiatan({ item }: { item: SubKegiatanStat }) {
 export function SubKegiatanRealisasi({
     items,
     isLoading,
+    totalBatal,
 }: {
     items: SubKegiatanStat[]
     isLoading: boolean
+    /** Total paket batal dari respons stats, agar batal di luar kartu tampil tetap terhitung. */
+    totalBatal?: number
 }) {
     const { tahunAnggaran } = useAppSettingsValues()
     const { canViewStats } = useV2Stats()
@@ -236,7 +239,10 @@ export function SubKegiatanRealisasi({
         [tagId, items, taggedStats],
     )
     const loadingState = tagId === null ? isLoading : isTaggedLoading
-    const ringkasan = useMemo(() => ringkasanRealisasi(rows), [rows])
+    const ringkasan = useMemo(
+        () => ringkasanRealisasi(rows, tagId === null ? totalBatal : taggedStats?.pekerjaanBatal),
+        [rows, tagId, totalBatal, taggedStats],
+    )
     const sortedRows = useMemo(() => urutkanRealisasi(rows, urutan), [rows, urutan])
 
     const renderHeader = () => (
@@ -346,14 +352,14 @@ export function SubKegiatanRealisasi({
                       : `melebihi basis ${formatRupiahRingkas(Math.abs(ringkasan.sisa))}`,
         },
         {
-            label: 'Paket',
+            label: 'Paket berkontrak',
             value: formatNumber(ringkasan.totalPaket),
             sub: `${formatNumber(ringkasan.jumlahSubKegiatan)} sub kegiatan`,
         },
         {
             label: 'Paket batal',
             value: formatNumber(ringkasan.totalBatal),
-            sub: `dari ${formatNumber(ringkasan.totalPaket)} paket`,
+            sub: `di luar ${formatNumber(ringkasan.totalPaket)} paket aktif berkontrak`,
         },
     ]
 

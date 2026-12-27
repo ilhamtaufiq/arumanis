@@ -52,7 +52,7 @@ export function DashboardKeuanganView() {
                         />
                     </div>
 
-                <SubKegiatanRealisasi items={stats?.subKegiatanStats ?? []} isLoading={isLoading} />
+                <SubKegiatanRealisasi items={stats?.subKegiatanStats ?? []} isLoading={isLoading} totalBatal={stats?.pekerjaanBatal} />
 
                 <RekapProgressCompact />
             </div>

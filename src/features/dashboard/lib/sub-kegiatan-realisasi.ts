@@ -80,12 +80,17 @@ export interface RingkasanRealisasi {
     jumlahSubKegiatan: number
 }
 
-export function ringkasanRealisasi(items: SubKegiatanStat[]): RingkasanRealisasi {
+/**
+ * Ringkasan panel dari item yang tampil. `totalBatal` dari respons stats dipakai bila
+ * tersedia, agar paket batal di sub kegiatan tanpa paket berkontrak tetap terhitung;
+ * tanpa itu, batal dijumlah dari item tampil.
+ */
+export function ringkasanRealisasi(items: SubKegiatanStat[], totalBatal?: number | null): RingkasanRealisasi {
     let totalSp2d = 0
     let sp2dBerbasis = 0
     let totalBasis = 0
     let totalPaket = 0
-    let totalBatal = 0
+    let totalBatalItem = 0
     let adaKontrak = false
     let adaPagu = false
 
@@ -93,7 +98,7 @@ export function ringkasanRealisasi(items: SubKegiatanStat[]): RingkasanRealisasi
         const serapan = hitungSerapan(item)
         totalSp2d += item.sp2dTotal
         totalPaket += item.count
-        totalBatal += item.batal
+        totalBatalItem += item.batal
         if (serapan.basis !== null) {
             sp2dBerbasis += item.sp2dTotal
             totalBasis += serapan.basisValue
@@ -109,7 +114,7 @@ export function ringkasanRealisasi(items: SubKegiatanStat[]): RingkasanRealisasi
         serapanPercent: totalBasis > 0 ? (sp2dBerbasis / totalBasis) * 100 : null,
         sisa: totalBasis - sp2dBerbasis,
         totalPaket,
-        totalBatal,
+        totalBatal: totalBatal ?? totalBatalItem,
         jumlahSubKegiatan: items.length,
     }
 }
