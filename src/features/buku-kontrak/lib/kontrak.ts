@@ -122,6 +122,8 @@ export type ParamsKontrakBukuKontrak = {
     search?: string
     /** Default true: hanya kontrak yang sudah ada berkas SPK. */
     hanyaSpk?: boolean
+    /** Hanya kontrak yang belum ada berkas SPK. Default false. */
+    hanyaBelumSpk?: boolean
     /** Hanya kontrak kumplit sembilan kategori. Default false. */
     hanyaKumplit?: boolean
     /** Hanya kontrak yang belum ada buku kontrak shared-nya. Default false. */
@@ -162,6 +164,7 @@ export async function getKontrakBukuKontrak(
             hanya_spk: params.hanyaSpk === false ? 0 : 1,
             // Filter baru hanya dikirim saat aktif, digabung server
             // dengan pencarian dan ceklis SPK.
+            hanya_belum_spk: params.hanyaBelumSpk ? 1 : undefined,
             hanya_kumplit: params.hanyaKumplit ? 1 : undefined,
             hanya_belum_buku: params.hanyaBelumBuku ? 1 : undefined,
             hanya_perlu_generate_ulang: params.hanyaPerluGenerateUlang ? 1 : undefined,

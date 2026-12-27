@@ -79,6 +79,7 @@ describe('getKontrakBukuKontrak', () => {
                 tahun: '2026',
                 search: undefined,
                 hanya_spk: 1,
+                hanya_belum_spk: undefined,
                 hanya_kumplit: undefined,
                 hanya_belum_buku: undefined,
                 hanya_perlu_generate_ulang: undefined,
@@ -104,11 +105,34 @@ describe('getKontrakBukuKontrak', () => {
                 tahun: '2026',
                 search: 'paket a',
                 hanya_spk: 1,
+                hanya_belum_spk: undefined,
                 hanya_kumplit: 1,
                 hanya_belum_buku: 1,
                 hanya_perlu_generate_ulang: 1,
                 page: 3,
                 per_page: 50,
+            },
+        })
+    })
+
+    it('filter belum ada SPK dikirim saat aktif dengan hanya_spk mati, gabung filter lain', async () => {
+        await getKontrakBukuKontrak({
+            tahun: '2026',
+            hanyaSpk: false,
+            hanyaBelumSpk: true,
+            hanyaBelumBuku: true,
+        })
+        expect(getMock).toHaveBeenCalledWith('/buku-kontrak/kontrak', {
+            params: {
+                tahun: '2026',
+                search: undefined,
+                hanya_spk: 0,
+                hanya_belum_spk: 1,
+                hanya_kumplit: undefined,
+                hanya_belum_buku: 1,
+                hanya_perlu_generate_ulang: undefined,
+                page: 1,
+                per_page: 20,
             },
         })
     })
@@ -120,6 +144,7 @@ describe('getKontrakBukuKontrak', () => {
                 tahun: '2026',
                 search: 'paket a',
                 hanya_spk: 0,
+                hanya_belum_spk: undefined,
                 hanya_kumplit: undefined,
                 hanya_belum_buku: undefined,
                 hanya_perlu_generate_ulang: undefined,
