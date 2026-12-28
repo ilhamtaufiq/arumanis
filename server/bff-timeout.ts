@@ -51,7 +51,8 @@ export function bffUpstreamTimeoutMs(targetPath: string, method = 'GET'): number
   // Stream backup archives without time cap — 3GB+ files can take >15 minutes.
   if (
     (method === 'GET' || method === 'HEAD') &&
-    /^app-settings\/backups\/.+\.zip$/i.test(targetPath)
+    (/^app-settings\/backups\/.+\.zip$/i.test(targetPath) ||
+      /^backup-disks\/[^/]+\/download$/i.test(targetPath))
   ) {
     return null
   }

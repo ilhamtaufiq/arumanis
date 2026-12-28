@@ -27,6 +27,11 @@ describe('bffUpstreamTimeoutMs', () => {
     expect(bffUpstreamTimeoutMs('app-settings/backups/arumanis_full.zip', 'GET')).toBeNull()
   })
 
+  it('disables timeout for backup-disk downloads', () => {
+    expect(bffUpstreamTimeoutMs('backup-disks/backup1/download', 'GET')).toBeNull()
+    expect(isLargeFileTransferPath('backup-disks/backup1/download')).toBe(true)
+  })
+
   it('keeps long-running SPSE sync bound', () => {
     expect(bffUpstreamTimeoutMs('procurement/spse/sync', 'POST')).toBe(BFF_LONG_RUNNING_TIMEOUT_MS)
   })

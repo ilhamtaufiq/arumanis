@@ -110,6 +110,35 @@ export interface BackupListResponse {
     data: BackupArchive[];
 }
 
+export interface BackupDiskInfo {
+    id: string;
+    label: string;
+    online: boolean;
+    total_bytes: number | null;
+    used_bytes: number | null;
+    free_bytes: number | null;
+}
+
+export interface BackupDiskEntry {
+    name: string;
+    kind: 'folder' | 'file';
+    size: number | null;
+    modified_at: string | null;
+}
+
+export interface BackupDiskEntriesResponse {
+    disk: string;
+    path: string;
+    online: boolean;
+    entries: BackupDiskEntry[];
+    pagination: {
+        page: number;
+        per_page: number;
+        total: number;
+        total_pages: number;
+    };
+}
+
 export interface BackupCreateResponse {
     data: {
         filename: string;
@@ -296,6 +325,23 @@ export const triggerBackupDownload = (filename: string): void => {
     document.body.appendChild(link)
     link.click()
     link.remove()
+}
+
+export const getBackupDisks = async (): Promise<{ data: BackupDiskInfo[] }> => {
+    return api.get<{ data: BackupDiskInfo[] }>('/backup-disks');
+}
+
+export const getBackupDiskEntries = async (
+    disk: string,
+    params: { path?: string; q?: string; sort?: 'name' | 'size' | 'modified'; order?: 'asc' | 'desc'; page?: number; per_page?: number } = {},
+): Promise<BackupDiskEntriesResponse> => {
+    return api.get<BackupDiskEntriesResponse>(`/backup-disks/${encodeURIComponent(disk)}/entries`, {
+        params: params as Record<string, string | number | undefined>,
+    })
+}
+
+export const getBackupDiskDownloadUrl = (disk: string, path: string): string => {
+    return `${API_BASE}/backup-disks/${encodeURIComponent(disk)}/download?path=${encodeURIComponent(path)}`
 }
 
 export const deleteBackup = async (filename: string): Promise<{ message: string }> => {

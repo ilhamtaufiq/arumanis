@@ -3,6 +3,7 @@ import { Settings, Database, HardDrive, RefreshCw, Image, FileText, Server, Down
 import AppSettingsForm from './AppSettingsForm';
 import { SettingsSubNav } from './SettingsSubNav';
 import { S3SettingsPanel } from './S3SettingsPanel';
+import DiskBackupPanel from './DiskBackupPanel';
 import { useState, useEffect, useCallback } from 'react';
 import { getEmbeddedBuildInfo, hardReloadApp } from '@/lib/app-cache';
 import { ApiError } from '@/lib/api-client';
@@ -830,6 +831,8 @@ export default function SettingsPage() {
                         </div>
                     </div>
                 </div>
+
+                <DiskBackupPanel />
             </div>
 
             <div className="grid gap-6 md:grid-cols-3">
