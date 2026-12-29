@@ -317,7 +317,7 @@ export function LaporanPage() {
                                         </Link>
                                     </Button>
                                     <Button variant='outline' size='sm' asChild>
-                                        <Link to='/post-pekerjaan'>
+                                        <Link to='/checklist'>
                                             Post Pekerjaan
                                             <ArrowRight />
                                         </Link>

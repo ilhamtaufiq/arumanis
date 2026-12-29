@@ -21,6 +21,7 @@ interface AddColumnDialogProps {
     context?: ChecklistContext;
     title?: string;
     helperText?: string;
+    triggerLabel?: string;
 }
 
 export default function AddColumnDialog({
@@ -28,6 +29,7 @@ export default function AddColumnDialog({
     context = 'pekerjaan',
     title = 'Tambah Kolom Checklist',
     helperText = 'Kolom baru akan muncul di tabel checklist untuk semua pekerjaan.',
+    triggerLabel = 'Tambah Kolom',
 }: AddColumnDialogProps) {
     const [open, setOpen] = useState(false);
     const [name, setName] = useState('');
@@ -63,7 +65,7 @@ export default function AddColumnDialog({
             <DialogTrigger asChild>
                 <Button>
                     <Plus className="mr-2 h-4 w-4" />
-                    Tambah Kolom
+                    {triggerLabel}
                 </Button>
             </DialogTrigger>
             <DialogContent>
