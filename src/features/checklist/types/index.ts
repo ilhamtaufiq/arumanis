@@ -54,6 +54,55 @@ export interface PekerjaanChecklistParams {
     [key: string]: any;
 }
 
+export interface ChecklistGabunganKontrak {
+    id: number;
+    nomor_penawaran: string | null;
+    spk: string | null;
+    kode_paket: string | null;
+    penyedia: string | null;
+}
+
+/** Satu baris paket: status item checklist dan post dalam baris yang sama. */
+export interface ChecklistGabunganRow {
+    id: number;
+    nama_paket: string;
+    kegiatan: {
+        id: number;
+        nama_sub_kegiatan: string;
+    } | null;
+    berkontrak: boolean;
+    kontrak: ChecklistGabunganKontrak | null;
+    checklist: Record<number, ChecklistStatus>;
+    post: Record<number, ChecklistStatus>;
+    last_updated_at?: string | null;
+    last_updated_by?: number | null;
+    last_updated_by_name?: string | null;
+}
+
+export interface ChecklistGabunganResponse {
+    columns_checklist: ChecklistItem[];
+    columns_post: ChecklistItem[];
+    data: ChecklistGabunganRow[];
+    meta: {
+        current_page: number;
+        from: number;
+        last_page: number;
+        per_page: number;
+        to: number;
+        total: number;
+    };
+}
+
+export interface ChecklistGabunganParams {
+    tahun?: string;
+    kegiatan_id?: number;
+    search?: string;
+    page?: number;
+    per_page?: number;
+    hanya_berkontrak?: 1;
+    [key: string]: string | number | undefined;
+}
+
 export interface ChecklistHistoryItem {
     id: number;
     pekerjaan_id: number;

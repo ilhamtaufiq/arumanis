@@ -1,6 +1,8 @@
 import api from '@/lib/api-client';
 import type {
     ChecklistContext,
+    ChecklistGabunganParams,
+    ChecklistGabunganResponse,
     ChecklistHistoryParams,
     ChecklistHistoryResponse,
     ChecklistItem,
@@ -32,6 +34,13 @@ export const reorderChecklistItems = async (items: { id: number; sort_order: num
 // Pekerjaan Checklist
 export const getPekerjaanChecklist = async (params?: PekerjaanChecklistParams) => {
     return api.get<PekerjaanChecklistResponse>('/pekerjaan-checklist', { params: params as Record<string, any> });
+};
+
+/** Satu baris per paket dengan kolom checklist dan post sekaligus. */
+export const getChecklistGabungan = async (params?: ChecklistGabunganParams) => {
+    return api.get<ChecklistGabunganResponse>('/pekerjaan-checklist/gabungan', {
+        params: params as Record<string, string | number | undefined>,
+    });
 };
 
 export const toggleChecklist = async (data: {

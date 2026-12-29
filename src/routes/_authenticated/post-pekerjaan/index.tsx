@@ -1,12 +1,9 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { REDIRECT_POST_PEKERJAAN } from '@/features/checklist/lib/checklist-tab'
+import { REDIRECT_POST_PEKERJAAN } from '@/features/checklist/lib/checklist-gabungan'
 
-/** Alamat lama diarahkan ke tab Post Pekerjaan pada menu Checklist Pekerjaan. */
+/** Alamat lama diarahkan ke tabel gabungan pada menu Checklist Pekerjaan. */
 export const Route = createFileRoute('/_authenticated/post-pekerjaan/')({
     beforeLoad: () => {
-        throw redirect({
-            to: REDIRECT_POST_PEKERJAAN.to,
-            search: { ...REDIRECT_POST_PEKERJAAN.search },
-        })
+        throw redirect({ to: REDIRECT_POST_PEKERJAAN.to })
     },
 })
