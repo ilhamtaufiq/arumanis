@@ -4,6 +4,7 @@ import {
     deleteChecklistItem,
     exportChecklistExcel,
     exportChecklistPdf,
+    getChecklistGabungan,
     getChecklistHistory,
     getChecklistItems,
     getPekerjaanChecklist,
@@ -11,12 +12,13 @@ import {
     toggleChecklist,
     updateChecklistItem,
 } from '../api/checklist'
-import type { ChecklistContext, ChecklistHistoryParams, PekerjaanChecklistParams } from '../types'
+import type { ChecklistContext, ChecklistGabunganParams, ChecklistHistoryParams, PekerjaanChecklistParams } from '../types'
 
 export const checklistKeys = {
     all: ['checklist'] as const,
     items: () => [...checklistKeys.all, 'items'] as const,
     pekerjaan: (params: PekerjaanChecklistParams) => [...checklistKeys.all, 'pekerjaan', params] as const,
+    gabungan: (params: ChecklistGabunganParams) => [...checklistKeys.all, 'gabungan', params] as const,
     history: (params: ChecklistHistoryParams) => [...checklistKeys.all, 'history', params] as const,
 }
 
@@ -31,6 +33,14 @@ export function usePekerjaanChecklist(params: PekerjaanChecklistParams, enabled 
     return useQuery({
         queryKey: checklistKeys.pekerjaan(params),
         queryFn: () => getPekerjaanChecklist(params),
+        enabled,
+    })
+}
+
+export function useChecklistGabungan(params: ChecklistGabunganParams, enabled = true) {
+    return useQuery({
+        queryKey: checklistKeys.gabungan(params),
+        queryFn: () => getChecklistGabungan(params),
         enabled,
     })
 }

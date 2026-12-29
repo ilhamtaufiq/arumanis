@@ -317,7 +317,7 @@ export function LaporanPage() {
                                         </Link>
                                     </Button>
                                     <Button variant='outline' size='sm' asChild>
-                                        <Link to='/checklist' search={{ tab: 'post' }}>
+                                        <Link to='/checklist'>
                                             Post Pekerjaan
                                             <ArrowRight />
                                         </Link>
