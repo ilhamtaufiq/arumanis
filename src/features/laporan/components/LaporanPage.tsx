@@ -23,6 +23,7 @@ import {
     exportSubKegiatanExcel,
     exportSubKegiatanPdf,
 } from '../lib/laporan-export'
+import type { FormatSheetChecklistGabungan } from '@/features/checklist/types'
 import { PosterCapaianDialog } from './PosterCapaianDialog'
 import { getMasaPemeliharaan } from '../api/masa-pemeliharaan'
 import { exportMasaPemeliharaanExcel, exportMasaPemeliharaanPdf } from '../lib/laporan-export'
@@ -34,6 +35,8 @@ export function LaporanPage() {
     const canDownload = auth.user?.roles?.some((role) => role === 'admin' || role === 'manager') ?? false
     const [busy, setBusy] = useState<string | null>(null)
     const [posterOpen, setPosterOpen] = useState(false)
+    const [formatSheetChecklist, setFormatSheetChecklist] =
+        useState<FormatSheetChecklistGabungan>('per_sub_kegiatan')
 
     const statsQuery = useQuery({
         queryKey: ['dashboard-stats', tahunAnggaran],
@@ -292,36 +295,71 @@ export function LaporanPage() {
                                         sesuai filter tahun anggaran.
                                     </CardDescription>
                                 </CardHeader>
-                                <CardContent className='flex flex-wrap gap-2'>
-                                    <Button
-                                        size='sm'
-                                        disabled={busy !== null}
-                                        onClick={() => void runExport('checklist-gabungan', () => exportChecklistGabungan('excel', tahunAnggaran))}
-                                    >
-                                        {busy === 'checklist-gabungan' ? <Loader2 className='animate-spin' /> : <Download />}
-                                        Excel
-                                    </Button>
-                                    <Button
-                                        size='sm'
-                                        variant='secondary'
-                                        disabled={busy !== null}
-                                        onClick={() => void runExport('checklist-gabungan-pdf', () => exportChecklistGabungan('pdf', tahunAnggaran))}
-                                    >
-                                        {busy === 'checklist-gabungan-pdf' ? <Loader2 className='animate-spin' /> : <Download />}
-                                        PDF
-                                    </Button>
-                                    <Button variant='outline' size='sm' asChild>
-                                        <Link to='/checklist'>
-                                            Checklist
-                                            <ArrowRight />
-                                        </Link>
-                                    </Button>
-                                    <Button variant='outline' size='sm' asChild>
-                                        <Link to='/checklist'>
-                                            Post Pekerjaan
-                                            <ArrowRight />
-                                        </Link>
-                                    </Button>
+                                <CardContent className='flex flex-col gap-3'>
+                                    <fieldset className='flex flex-col gap-1.5'>
+                                        <legend className='mb-1.5 text-xs font-medium text-muted-foreground'>
+                                            Format Excel
+                                        </legend>
+                                        <label className='flex cursor-pointer items-start gap-2 text-sm'>
+                                            <input
+                                                type='radio'
+                                                name='format-sheet-checklist'
+                                                value='satu_sheet'
+                                                checked={formatSheetChecklist === 'satu_sheet'}
+                                                disabled={busy !== null}
+                                                onChange={() => setFormatSheetChecklist('satu_sheet')}
+                                                className='mt-0.5 size-4 shrink-0 accent-primary'
+                                            />
+                                            Satu sheet — semua pekerjaan, ada kolom Sub Kegiatan untuk filter
+                                        </label>
+                                        <label className='flex cursor-pointer items-start gap-2 text-sm'>
+                                            <input
+                                                type='radio'
+                                                name='format-sheet-checklist'
+                                                value='per_sub_kegiatan'
+                                                checked={formatSheetChecklist === 'per_sub_kegiatan'}
+                                                disabled={busy !== null}
+                                                onChange={() => setFormatSheetChecklist('per_sub_kegiatan')}
+                                                className='mt-0.5 size-4 shrink-0 accent-primary'
+                                            />
+                                            Per sub kegiatan — beda sheet
+                                        </label>
+                                    </fieldset>
+                                    <div className='flex flex-wrap gap-2'>
+                                        <Button
+                                            size='sm'
+                                            disabled={busy !== null}
+                                            onClick={() =>
+                                                void runExport('checklist-gabungan', () =>
+                                                    exportChecklistGabungan('excel', tahunAnggaran, formatSheetChecklist),
+                                                )
+                                            }
+                                        >
+                                            {busy === 'checklist-gabungan' ? <Loader2 className='animate-spin' /> : <Download />}
+                                            Excel
+                                        </Button>
+                                        <Button
+                                            size='sm'
+                                            variant='secondary'
+                                            disabled={busy !== null}
+                                            onClick={() => void runExport('checklist-gabungan-pdf', () => exportChecklistGabungan('pdf', tahunAnggaran))}
+                                        >
+                                            {busy === 'checklist-gabungan-pdf' ? <Loader2 className='animate-spin' /> : <Download />}
+                                            PDF
+                                        </Button>
+                                        <Button variant='outline' size='sm' asChild>
+                                            <Link to='/checklist'>
+                                                Checklist
+                                                <ArrowRight />
+                                            </Link>
+                                        </Button>
+                                        <Button variant='outline' size='sm' asChild>
+                                            <Link to='/checklist'>
+                                                Post Pekerjaan
+                                                <ArrowRight />
+                                            </Link>
+                                        </Button>
+                                    </div>
                                 </CardContent>
                                 <CardFooter className='text-xs text-muted-foreground'>
                                     Satu baris per paket dengan persen checklist, post, dan total; kolom post hanya
