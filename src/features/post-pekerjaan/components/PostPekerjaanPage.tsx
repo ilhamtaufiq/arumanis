@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { Check, ClipboardCheck, FileSignature, RefreshCw, Search, Settings2, SlidersHorizontal, X } from 'lucide-react'
+import { Check, FileSignature, RefreshCw, Search, Settings2, SlidersHorizontal, X } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -42,7 +42,6 @@ import {
     PaginationPrevious,
     PaginationEllipsis,
 } from '@/components/ui/pagination'
-import PageContainer from '@/components/layout/page-container'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
 import { useKegiatanList } from '@/features/kegiatan/hooks/useKegiatan'
 import AddColumnDialog from '@/features/checklist/components/AddColumnDialog'
@@ -53,15 +52,19 @@ import {
     useTogglePostPekerjaanChecklist,
 } from '../hooks/usePostPekerjaan'
 import { orEmpty } from '@/lib/utils'
+import type { FilterChecklistBersama } from '@/features/checklist/lib/checklist-tab'
 
 const ITEMS_PER_PAGE = 20
 
-export default function PostPekerjaanPage() {
+export default function PostPekerjaanPage({
+    search,
+    onSearchChange: setSearch,
+    debouncedSearch,
+    kegiatanId,
+    onKegiatanChange: setKegiatanId,
+}: FilterChecklistBersama) {
     const { tahunAnggaran } = useAppSettingsValues()
 
-    const [search, setSearch] = useState('')
-    const [debouncedSearch, setDebouncedSearch] = useState('')
-    const [kegiatanId, setKegiatanId] = useState<number | undefined>()
     const [currentPage, setCurrentPage] = useState(1)
     const [hiddenColumnIds, setHiddenColumnIds] = useState<Set<number>>(new Set())
 
@@ -115,11 +118,6 @@ export default function PostPekerjaanPage() {
         }
         return groups
     }, [rows])
-
-    useEffect(() => {
-        const timer = setTimeout(() => setDebouncedSearch(search), 500)
-        return () => clearTimeout(timer)
-    }, [search])
 
     useEffect(() => {
         setCurrentPage(1)
@@ -230,70 +228,58 @@ export default function PostPekerjaanPage() {
     }
 
     return (
-        <PageContainer>
-            <div className="space-y-6">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div>
-                        <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
-                            <ClipboardCheck className="h-8 w-8 text-primary" />
-                            Post Pekerjaan
-                        </h1>
-                        <p className="text-muted-foreground">
-                            Checklist pekerjaan yang sudah berkontrak — kelola kolom dan lacak penyelesaian post-kontrak
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <AddColumnDialog
-                            context="post_pekerjaan"
-                            title="Tambah Kolom Post Pekerjaan"
-                            helperText="Kolom baru hanya berlaku untuk pekerjaan yang sudah memiliki kontrak."
-                            onSuccess={handleRefresh}
-                        />
-                        {columns.length > 0 && (
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                    <Button variant="outline" size="icon" aria-label="Filter kolom">
-                                        <SlidersHorizontal className="h-4 w-4" />
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+                <AddColumnDialog
+                    context="post_pekerjaan"
+                    title="Tambah Kolom Post Pekerjaan"
+                    helperText="Kolom baru hanya berlaku untuk pekerjaan yang sudah memiliki kontrak."
+                    onSuccess={handleRefresh}
+                />
+                {columns.length > 0 && (
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button variant="outline" size="icon" aria-label="Filter kolom">
+                                <SlidersHorizontal className="h-4 w-4" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent align="end" className="w-56">
+                            <div className="space-y-2">
+                                <p className="text-sm font-medium">Kolom terlihat</p>
+                                {columns.map((col) => {
+                                    const visible = !hiddenColumnIds.has(col.id)
+                                    return (
+                                        <label
+                                            key={col.id}
+                                            className="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-muted/60"
+                                        >
+                                            <Checkbox
+                                                checked={visible}
+                                                onCheckedChange={() => toggleColumnVisibility(col.id)}
+                                                className="h-3.5 w-3.5"
+                                            />
+                                            <span>{col.name}</span>
+                                        </label>
+                                    )
+                                })}
+                                {hiddenColumnIds.size > 0 && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-7 w-full text-xs"
+                                        onClick={() => setHiddenColumnIds(new Set())}
+                                    >
+                                        Tampilkan semua
                                     </Button>
-                                </PopoverTrigger>
-                                <PopoverContent align="end" className="w-56">
-                                    <div className="space-y-2">
-                                        <p className="text-sm font-medium">Kolom terlihat</p>
-                                        {columns.map((col) => {
-                                            const visible = !hiddenColumnIds.has(col.id)
-                                            return (
-                                                <label
-                                                    key={col.id}
-                                                    className="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-muted/60"
-                                                >
-                                                    <Checkbox
-                                                        checked={visible}
-                                                        onCheckedChange={() => toggleColumnVisibility(col.id)}
-                                                        className="h-3.5 w-3.5"
-                                                    />
-                                                    <span>{col.name}</span>
-                                                </label>
-                                            )
-                                        })}
-                                        {hiddenColumnIds.size > 0 && (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                className="h-7 w-full text-xs"
-                                                onClick={() => setHiddenColumnIds(new Set())}
-                                            >
-                                                Tampilkan semua
-                                            </Button>
-                                        )}
-                                    </div>
-                                </PopoverContent>
-                            </Popover>
-                        )}
-                        <Button variant="outline" size="icon" onClick={handleRefresh} aria-label="Segarkan">
-                            <RefreshCw className="h-4 w-4" />
-                        </Button>
-                    </div>
-                </div>
+                                )}
+                            </div>
+                        </PopoverContent>
+                    </Popover>
+                )}
+                <Button variant="outline" size="icon" onClick={handleRefresh} aria-label="Segarkan">
+                    <RefreshCw className="h-4 w-4" />
+                </Button>
+            </div>
 
                 <Card>
                     <CardContent className="pt-6">
@@ -519,7 +505,6 @@ export default function PostPekerjaanPage() {
                         )}
                     </CardContent>
                 </Card>
-            </div>
-        </PageContainer>
+        </div>
     )
 }

@@ -6,10 +6,7 @@ import {
     RefreshCw,
     Search,
     Settings2,
-    FileSpreadsheet,
-    FileText,
     History,
-    Download,
     SlidersHorizontal,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -52,40 +49,21 @@ import {
     PaginationPrevious,
     PaginationEllipsis,
 } from '@/components/ui/pagination';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import PageContainer from '@/components/layout/page-container';
 import { useAppSettingsValues } from '@/hooks/use-app-settings';
 import { useKegiatanList } from '@/features/kegiatan/hooks/useKegiatan';
 import {
     useChecklistHistory,
     useChecklistItems,
-    useExportChecklistExcel,
-    useExportChecklistPdf,
     usePekerjaanChecklist,
     useToggleChecklist,
 } from '../hooks/useChecklist';
 import AddColumnDialog from './AddColumnDialog';
 import EditColumnDialog from './EditColumnDialog';
 import { orEmpty } from '@/lib/utils';
+import type { FilterChecklistBersama } from '../lib/checklist-tab';
 
 const ITEMS_PER_PAGE = 20;
 const HISTORY_PER_PAGE = 15;
-
-function downloadBlob(blob: Blob, filename: string) {
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', filename);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.URL.revokeObjectURL(url);
-}
 
 function formatDateTime(value?: string | null) {
     if (!value) return '-';
@@ -102,12 +80,15 @@ function formatDateTime(value?: string | null) {
     }
 }
 
-export default function ChecklistPage() {
+export default function ChecklistPage({
+    search,
+    onSearchChange: setSearch,
+    debouncedSearch,
+    kegiatanId,
+    onKegiatanChange: setKegiatanId,
+}: FilterChecklistBersama) {
     const { tahunAnggaran } = useAppSettingsValues();
 
-    const [search, setSearch] = useState('');
-    const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [kegiatanId, setKegiatanId] = useState<number | undefined>();
     const [currentPage, setCurrentPage] = useState(1);
     const [historyPage, setHistoryPage] = useState(1);
     const [historySearch, setHistorySearch] = useState('');
@@ -126,15 +107,6 @@ export default function ChecklistPage() {
             per_page: ITEMS_PER_PAGE,
         }),
         [tahunAnggaran, kegiatanId, debouncedSearch, currentPage],
-    );
-
-    const exportParams = useMemo(
-        () => ({
-            tahun: tahunAnggaran,
-            kegiatan_id: kegiatanId,
-            search: debouncedSearch || undefined,
-        }),
-        [tahunAnggaran, kegiatanId, debouncedSearch],
     );
 
     const historyParams = useMemo(
@@ -163,8 +135,6 @@ export default function ChecklistPage() {
 
     const { data: columnsData, refetch: refetchColumns } = useChecklistItems();
     const toggleMutation = useToggleChecklist();
-    const exportExcelMutation = useExportChecklistExcel();
-    const exportPdfMutation = useExportChecklistPdf();
 
     const columns = orEmpty(columnsData?.data);
     const visibleColumns = useMemo(
@@ -178,13 +148,6 @@ export default function ChecklistPage() {
     const historyItems = historyData?.data ?? [];
     const historyTotalPages = historyData?.meta?.last_page ?? 1;
     const historyTotal = historyData?.meta?.total ?? 0;
-
-    const isExporting = exportExcelMutation.isPending || exportPdfMutation.isPending;
-
-    useEffect(() => {
-        const timer = setTimeout(() => setDebouncedSearch(search), 500);
-        return () => clearTimeout(timer);
-    }, [search]);
 
     useEffect(() => {
         const timer = setTimeout(() => setDebouncedHistorySearch(historySearch), 500);
@@ -242,26 +205,6 @@ export default function ChecklistPage() {
                 },
             },
         );
-    };
-
-    const handleExportExcel = async () => {
-        try {
-            const blob = await exportExcelMutation.mutateAsync(exportParams);
-            downloadBlob(blob, `checklist_pekerjaan_${tahunAnggaran || 'all'}_${new Date().toISOString().slice(0, 10)}.xlsx`);
-            toast.success('Export Excel berhasil');
-        } catch {
-            toast.error('Gagal export Excel');
-        }
-    };
-
-    const handleExportPdf = async () => {
-        try {
-            const blob = await exportPdfMutation.mutateAsync(exportParams);
-            downloadBlob(blob, `checklist_pekerjaan_${tahunAnggaran || 'all'}_${new Date().toISOString().slice(0, 10)}.pdf`);
-            toast.success('Export PDF berhasil');
-        } catch {
-            toast.error('Gagal export PDF');
-        }
     };
 
     const handlePageChange = (page: number) => {
@@ -347,84 +290,53 @@ export default function ChecklistPage() {
     };
 
     return (
-        <PageContainer>
-            <div className="space-y-6">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight">Checklist Pekerjaan</h1>
-                        <p className="text-muted-foreground">
-                            Lacak progress checklist, tanggal update, dan history perubahan
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="outline" disabled={isExporting}>
-                                    {isExporting ? (
-                                        <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                                    ) : (
-                                        <Download className="mr-2 h-4 w-4" />
-                                    )}
-                                    Export
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={handleExportExcel} disabled={exportExcelMutation.isPending}>
-                                    <FileSpreadsheet className="mr-2 h-4 w-4 text-green-600" />
-                                    Export Excel
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={handleExportPdf} disabled={exportPdfMutation.isPending}>
-                                    <FileText className="mr-2 h-4 w-4 text-red-600" />
-                                    Export PDF
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                        {columns.length > 0 && (
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                    <Button variant="outline" size="icon" aria-label="Filter kolom">
-                                        <SlidersHorizontal className="h-4 w-4" />
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+                {columns.length > 0 && (
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button variant="outline" size="icon" aria-label="Filter kolom">
+                                <SlidersHorizontal className="h-4 w-4" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent align="end" className="w-56">
+                            <div className="space-y-2">
+                                <p className="text-sm font-medium">Kolom terlihat</p>
+                                {columns.map((col) => {
+                                    const visible = !hiddenColumnIds.has(col.id);
+                                    return (
+                                        <label
+                                            key={col.id}
+                                            className="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-muted/60"
+                                        >
+                                            <Checkbox
+                                                checked={visible}
+                                                onCheckedChange={() => toggleColumnVisibility(col.id)}
+                                                className="h-3.5 w-3.5"
+                                            />
+                                            <span>{col.name}</span>
+                                        </label>
+                                    );
+                                })}
+                                {hiddenColumnIds.size > 0 && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-7 w-full text-xs"
+                                        onClick={() => setHiddenColumnIds(new Set())}
+                                    >
+                                        Tampilkan semua
                                     </Button>
-                                </PopoverTrigger>
-                                <PopoverContent align="end" className="w-56">
-                                    <div className="space-y-2">
-                                        <p className="text-sm font-medium">Kolom terlihat</p>
-                                        {columns.map((col) => {
-                                            const visible = !hiddenColumnIds.has(col.id);
-                                            return (
-                                                <label
-                                                    key={col.id}
-                                                    className="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-muted/60"
-                                                >
-                                                    <Checkbox
-                                                        checked={visible}
-                                                        onCheckedChange={() => toggleColumnVisibility(col.id)}
-                                                        className="h-3.5 w-3.5"
-                                                    />
-                                                    <span>{col.name}</span>
-                                                </label>
-                                            );
-                                        })}
-                                        {hiddenColumnIds.size > 0 && (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                className="h-7 w-full text-xs"
-                                                onClick={() => setHiddenColumnIds(new Set())}
-                                            >
-                                                Tampilkan semua
-                                            </Button>
-                                        )}
-                                    </div>
-                                </PopoverContent>
-                            </Popover>
-                        )}
-                        <AddColumnDialog onSuccess={handleRefresh} />
-                        <Button variant="outline" size="icon" onClick={handleRefresh}>
-                            <RefreshCw className="h-4 w-4" />
-                        </Button>
-                    </div>
-                </div>
+                                )}
+                            </div>
+                        </PopoverContent>
+                    </Popover>
+                )}
+                <AddColumnDialog onSuccess={handleRefresh} />
+                <Button variant="outline" size="icon" onClick={handleRefresh} aria-label="Segarkan">
+                    <RefreshCw className="h-4 w-4" />
+                </Button>
+            </div>
 
                 <Card>
                     <CardContent className="pt-4 sm:pt-6">
@@ -760,7 +672,6 @@ export default function ChecklistPage() {
                         )}
                     </CardContent>
                 </Card>
-            </div>
-        </PageContainer>
+        </div>
     );
 }
