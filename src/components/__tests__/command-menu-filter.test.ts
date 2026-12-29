@@ -213,6 +213,16 @@ describe('cariMenuAltA dengan menu sidebar asli', () => {
         expect(judulHasil('berkas', sidebarData.navGroups)).toEqual(['Drive Saya'])
     })
 
+    it('post pekerjaan ketemu sebagai menu Checklist Pekerjaan gabungan', () => {
+        expect(judulHasil('post pekerjaan', sidebarData.navGroups)[0]).toBe(
+            'Checklist Pekerjaan',
+        )
+        const semuaJudul = sidebarData.navGroups.flatMap((group) =>
+            group.items.map((item) => item.title),
+        )
+        expect(semuaJudul).not.toContain('Post Pekerjaan')
+    })
+
     it('kata pendek tidak menarik menu yang hanya mengandung hurufnya', () => {
         const hasil = judulHasil('ai', sidebarData.navGroups)
         expect(hasil[0]).toBe('Asisten AI')

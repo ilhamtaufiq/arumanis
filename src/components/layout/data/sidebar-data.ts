@@ -333,13 +333,12 @@ export const sidebarData: SidebarData = {
                     title: 'Checklist Pekerjaan',
                     url: '/checklist',
                     icon: UserCheck,
+                    // Gabungan Checklist Pekerjaan dan Post Pekerjaan:
+                    // terlihat bila pengguna berhak atas salah satu menu
+                    // lama; tab di dalamnya mengikuti izin masing-masing.
                     menuKey: 'checklist',
-                },
-                {
-                    title: 'Post Pekerjaan',
-                    url: '/post-pekerjaan',
-                    icon: ClipboardCheck,
-                    menuKey: 'post_pekerjaan',
+                    menuKeys: ['checklist', 'post_pekerjaan'],
+                    keywords: ['post pekerjaan', 'post-pekerjaan', 'checklist post'],
                 },
                 {
                     title: 'Output',
