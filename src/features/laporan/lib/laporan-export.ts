@@ -11,6 +11,7 @@ import {
     exportChecklistGabunganPdf,
     exportChecklistPdf,
 } from '@/features/checklist/api/checklist'
+import type { FormatSheetChecklistGabungan } from '@/features/checklist/types'
 import { exportPostPekerjaanExcel, exportPostPekerjaanPdf } from '@/features/post-pekerjaan/api/post-pekerjaan'
 import { buildReportPdf } from './laporan-pdf'
 import { unduhWorkbookXlsx } from '@/lib/disclaimer-laporan'
@@ -280,10 +281,17 @@ export async function exportPostPekerjaan(kind: 'excel' | 'pdf', tahun: string):
 /**
  * Unduh laporan gabungan checklist dan post pekerjaan (Excel atau PDF) dari server:
  * satu baris per paket, kolom item kedua konteks berdampingan, sesuai filter tahun anggaran.
+ * `formatSheet` hanya untuk Excel: `satu_sheet` semua pekerjaan dalam satu sheet
+ * (ada kolom Sub Kegiatan untuk filter), `per_sub_kegiatan` beda sheet per sub kegiatan.
+ * PDF tidak berubah dan tidak dikirimi parameter itu.
  */
-export async function exportChecklistGabungan(kind: 'excel' | 'pdf', tahun: string): Promise<void> {
+export async function exportChecklistGabungan(
+    kind: 'excel' | 'pdf',
+    tahun: string,
+    formatSheet: FormatSheetChecklistGabungan = 'per_sub_kegiatan',
+): Promise<void> {
     const blob = kind === 'excel'
-        ? await exportChecklistGabunganExcel({ tahun })
+        ? await exportChecklistGabunganExcel({ tahun, format_sheet: formatSheet })
         : await exportChecklistGabunganPdf({ tahun })
     unduhBlob(blob, `checklist_pekerjaan_gabungan_${tahun}_${stamp()}.${kind === 'excel' ? 'xlsx' : 'pdf'}`)
 }

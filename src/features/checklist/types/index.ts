@@ -45,12 +45,17 @@ export interface PekerjaanChecklistResponse {
     };
 }
 
+/** Format sheet Excel gabungan: satu sheet semua pekerjaan, atau beda sheet per sub kegiatan. */
+export type FormatSheetChecklistGabungan = 'satu_sheet' | 'per_sub_kegiatan';
+
 export interface PekerjaanChecklistParams {
     tahun?: string;
     kegiatan_id?: number;
     search?: string;
     page?: number;
     per_page?: number;
+    /** Hanya untuk ekspor Excel gabungan; PDF tidak memakainya. */
+    format_sheet?: FormatSheetChecklistGabungan;
     [key: string]: any;
 }
 
