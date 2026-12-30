@@ -57,6 +57,27 @@ arumanis menampilkan data **Penganggaran** (Renja / sub kegiatan) yang sudah di-
 2. Petakan / sinkronkan data sub kegiatan SIPD ke **Program Kegiatan** di arumanis  
 3. Cocokkan dengan pekerjaan terkait bila alur organisasi memerlukannya
 
+### 6. Unsync dan abaikan sub kegiatan
+
+Di halaman **Review sync → Program Kegiatan** (klasik maupun arumanis+),
+sub kegiatan yang tidak relevan bisa dikeluarkan dari daftar sync:
+
+- **Unsync** (baris yang sudah terhubung ke Program Kegiatan): kegiatan
+  hasil sync dihapus dari arumanis dan sub kegiatan itu dicatat sebagai
+  **diabaikan**, sehingga tidak ditawarkan lagi pada sync berikutnya.
+  Unsync ditolak bila kegiatan masih terhubung dengan pekerjaan atau
+  pemetaan role kegiatan — pindahkan atau hapus data terhubung itu dulu.
+- **Abaikan** (baris baru yang belum terhubung): sub kegiatan tidak
+  dibuatkan Program Kegiatan dan tidak ditawarkan lagi pada sync
+  berikutnya.
+- Baris berstatus **Diabaikan** tidak tercentang dan tidak ikut
+  **Terapkan**. Tombol **Tampilkan lagi** membatalkan abaikan, dan baris
+  itu kembali ditawarkan pada sync berikutnya.
+
+Abaikan berlaku per sub kegiatan dan tahun anggaran, dan mengikuti
+penegakan bidang yang sama dengan sync: pengguna non-admin hanya bisa
+meng-unsync/mengabaikan sub kegiatan bidangnya.
+
 ## Alur data (ringkas)
 
 Browser → BFF arumanis → SIPD Lite (cache) → tampil di UI.  

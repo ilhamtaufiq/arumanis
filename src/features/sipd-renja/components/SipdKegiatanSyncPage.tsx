@@ -1,9 +1,17 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, CheckSquare, RefreshCw, Square } from 'lucide-react'
+import { ArrowLeft, Ban, CheckSquare, Eye, RefreshCw, Square, Unlink } from 'lucide-react'
 import { toast } from 'sonner'
 import PageContainer from '@/components/layout/page-container'
+import {
+    AlertDialog,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -33,6 +41,11 @@ import {
     type KegiatanSyncFieldKey,
     type KegiatanSyncRow,
 } from '@/features/sipd-renja/lib/kegiatan-sync'
+import {
+    batalAbaikanSync,
+    catatAbaikanSync,
+    getDaftarAbaikanSync,
+} from '@/features/sipd-renja/api/sync-abaikan'
 import type { SipdRenjaItem } from '@/features/sipd-renja/types'
 import { cn } from '@/lib/utils'
 
@@ -49,6 +62,11 @@ export default function SipdKegiatanSyncPage() {
     const [search, setSearch] = useState('')
     const [rows, setRows] = useState<KegiatanSyncRow[] | null>(null)
     const [applying, setApplying] = useState(false)
+    const [konfirmasi, setKonfirmasi] = useState<{
+        row: KegiatanSyncRow
+        jenis: 'unsync' | 'abaikan'
+    } | null>(null)
+    const [memprosesAbaikan, setMemprosesAbaikan] = useState(false)
 
     const renjaQuery = useQuery({
         queryKey: ['sipd-cached-penganggaran', tahun, SIPD_IS_ANGGARAN_PENGANGGARAN],
@@ -67,17 +85,27 @@ export default function SipdKegiatanSyncPage() {
         staleTime: 60_000,
     })
 
+    const abaikanQuery = useQuery({
+        queryKey: ['sipd-sync-abaikan', tahunAnggaran],
+        queryFn: () => getDaftarAbaikanSync(tahunAnggaran as string),
+        enabled: !!tahunAnggaran,
+        staleTime: 60_000,
+    })
+
     const rebuild = useMutation({
         mutationFn: async () => {
             const sipd = (renjaQuery.data?.data || []) as SipdRenjaItem[]
             const kegiatan = kegiatanQuery.data || []
-            return buildKegiatanSyncRows(sipd, kegiatan)
+            return buildKegiatanSyncRows(sipd, kegiatan, {
+                abaikan: abaikanQuery.data || [],
+            })
         },
         onSuccess: (next) => {
             setRows(next)
             const s = countSyncSummary(next)
             toast.success(
-                `Review siap: ${s.create} baru, ${s.update} update, ${s.unchanged} sama`,
+                `Review siap: ${s.create} baru, ${s.update} update, ${s.unchanged} sama` +
+                    (s.diabaikan > 0 ? `, ${s.diabaikan} diabaikan` : ''),
             )
         },
         onError: (e) => {
@@ -136,14 +164,78 @@ export default function SipdKegiatanSyncPage() {
     const selectAllChanged = (selected: boolean) => {
         setRows((prev) =>
             (prev || []).map((r) =>
-                r.action === 'unchanged' ? r : { ...r, selected },
+                r.action === 'create' || r.action === 'update'
+                    ? { ...r, selected }
+                    : r,
             ),
         )
     }
 
+    /** Muat ulang master + daftar abaikan, lalu susun ulang baris review. */
+    const segarkanReview = async () => {
+        const sipd = (renjaQuery.data?.data || []) as SipdRenjaItem[]
+        const [kegiatan, abaikan] = await Promise.all([
+            getAllKegiatan(tahunAnggaran || undefined),
+            tahunAnggaran
+                ? getDaftarAbaikanSync(tahunAnggaran)
+                : Promise.resolve([]),
+        ])
+        await queryClient.invalidateQueries({ queryKey: kegiatanKeys.all })
+        await queryClient.invalidateQueries({ queryKey: ['sipd-sync-abaikan'] })
+        setRows(buildKegiatanSyncRows(sipd, kegiatan, { abaikan }))
+    }
+
+    const jalankanKonfirmasi = async () => {
+        if (!konfirmasi) return
+        const { row, jenis } = konfirmasi
+        setMemprosesAbaikan(true)
+        try {
+            const hasil = await catatAbaikanSync({
+                idSubBl: row.id_sub_bl,
+                tahunAnggaran: row.tahun || (tahunAnggaran as string),
+                kodeSubGiat: row.kode_sub_giat,
+                namaSubKegiatan: row.sipd.nama_sub_kegiatan || null,
+                subBidang: row.sipd.sub_bidang,
+                kegiatanId: jenis === 'unsync' ? row.kegiatanId : null,
+            })
+            setKonfirmasi(null)
+            await segarkanReview()
+            toast.success(
+                hasil.message ||
+                    (jenis === 'unsync'
+                        ? 'Kegiatan hasil sync dihapus dan sub kegiatan diabaikan'
+                        : 'Sub kegiatan diabaikan'),
+            )
+        } catch (e) {
+            // Pesan server (mis. penolakan karena masih ada pekerjaan) apa adanya.
+            setKonfirmasi(null)
+            toast.error(e instanceof Error ? e.message : 'Gagal memproses sub kegiatan')
+        } finally {
+            setMemprosesAbaikan(false)
+        }
+    }
+
+    const tampilkanLagi = async (row: KegiatanSyncRow) => {
+        if (row.abaikanId == null) return
+        setMemprosesAbaikan(true)
+        try {
+            const hasil = await batalAbaikanSync(row.abaikanId)
+            await segarkanReview()
+            toast.success(
+                hasil.message || 'Sub kegiatan ditampilkan lagi pada sync berikutnya',
+            )
+        } catch (e) {
+            toast.error(e instanceof Error ? e.message : 'Gagal menampilkan lagi sub kegiatan')
+        } finally {
+            setMemprosesAbaikan(false)
+        }
+    }
+
     const handleApply = async () => {
         if (!rows?.length) return
-        const toApply = rows.filter((r) => r.selected && r.action !== 'unchanged')
+        const toApply = rows.filter(
+            (r) => r.selected && (r.action === 'create' || r.action === 'update'),
+        )
         if (toApply.length === 0) {
             toast.message('Tidak ada baris yang dipilih')
             return
@@ -184,12 +276,7 @@ export default function SipdKegiatanSyncPage() {
                 }
             }
 
-            await queryClient.invalidateQueries({ queryKey: kegiatanKeys.all })
-            await kegiatanQuery.refetch()
-            // Rebuild preview after apply
-            const sipd = (renjaQuery.data?.data || []) as SipdRenjaItem[]
-            const kegiatan = await getAllKegiatan(tahunAnggaran || undefined)
-            setRows(buildKegiatanSyncRows(sipd, kegiatan))
+            await segarkanReview()
 
             if (fail === 0) {
                 toast.success(`${ok} baris berhasil diterapkan ke Program Kegiatan`)
@@ -203,8 +290,9 @@ export default function SipdKegiatanSyncPage() {
         }
     }
 
-    const loading = renjaQuery.isLoading || kegiatanQuery.isLoading
-    const ready = Boolean(renjaQuery.data && kegiatanQuery.data)
+    const loading =
+        renjaQuery.isLoading || kegiatanQuery.isLoading || abaikanQuery.isLoading
+    const ready = Boolean(renjaQuery.data && kegiatanQuery.data && !abaikanQuery.isLoading)
 
     return (
         <PageContainer
@@ -247,6 +335,11 @@ export default function SipdKegiatanSyncPage() {
                             </>
                         )}
                         {tahun ? <Badge>TA {tahun}</Badge> : null}
+                        {abaikanQuery.isError ? (
+                            <Badge variant="destructive">
+                                Daftar abaikan gagal dimuat
+                            </Badge>
+                        ) : null}
                         <Button
                             size="sm"
                             onClick={() => rebuild.mutate()}
@@ -298,7 +391,11 @@ export default function SipdKegiatanSyncPage() {
                             <CardTitle className="text-base">Ringkasan review</CardTitle>
                             <CardDescription>
                                 {summary.create} buat baru · {summary.update} update ·{' '}
-                                {summary.unchanged} sudah sama · {summary.selected} dipilih
+                                {summary.unchanged} sudah sama
+                                {summary.diabaikan > 0
+                                    ? ` · ${summary.diabaikan} diabaikan`
+                                    : ''}{' '}
+                                · {summary.selected} dipilih
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-3">
@@ -342,7 +439,8 @@ export default function SipdKegiatanSyncPage() {
                                             displayRows.map((row) => (
                                                 <TableRow key={row.id}>
                                                     <TableCell className="align-top">
-                                                        {row.action === 'unchanged' ? (
+                                                        {row.action === 'unchanged' ||
+                                                        row.action === 'diabaikan' ? (
                                                             <span className="text-muted-foreground">—</span>
                                                         ) : (
                                                             <Checkbox
@@ -359,6 +457,8 @@ export default function SipdKegiatanSyncPage() {
                                                             <Badge>Baru</Badge>
                                                         ) : row.action === 'update' ? (
                                                             <Badge variant="secondary">Update</Badge>
+                                                        ) : row.action === 'diabaikan' ? (
+                                                            <Badge variant="outline">Diabaikan</Badge>
                                                         ) : (
                                                             <Badge variant="outline">Sama</Badge>
                                                         )}
@@ -371,6 +471,44 @@ export default function SipdKegiatanSyncPage() {
                                                                 ? ` · #${row.kegiatanId}`
                                                                 : ''}
                                                         </div>
+                                                        {row.action === 'diabaikan' ? (
+                                                            <Button
+                                                                size="sm"
+                                                                variant="outline"
+                                                                className="mt-1"
+                                                                disabled={memprosesAbaikan}
+                                                                onClick={() => void tampilkanLagi(row)}
+                                                            >
+                                                                <Eye className="mr-1 h-3.5 w-3.5" />
+                                                                Tampilkan lagi
+                                                            </Button>
+                                                        ) : row.kegiatanId ? (
+                                                            <Button
+                                                                size="sm"
+                                                                variant="outline"
+                                                                className="mt-1 text-destructive hover:text-destructive"
+                                                                disabled={memprosesAbaikan}
+                                                                onClick={() =>
+                                                                    setKonfirmasi({ row, jenis: 'unsync' })
+                                                                }
+                                                            >
+                                                                <Unlink className="mr-1 h-3.5 w-3.5" />
+                                                                Unsync
+                                                            </Button>
+                                                        ) : row.action === 'create' ? (
+                                                            <Button
+                                                                size="sm"
+                                                                variant="outline"
+                                                                className="mt-1"
+                                                                disabled={memprosesAbaikan}
+                                                                onClick={() =>
+                                                                    setKonfirmasi({ row, jenis: 'abaikan' })
+                                                                }
+                                                            >
+                                                                <Ban className="mr-1 h-3.5 w-3.5" />
+                                                                Abaikan
+                                                            </Button>
+                                                        ) : null}
                                                     </TableCell>
                                                     <TableCell className="align-top text-sm space-y-1.5">
                                                         <div>
@@ -410,7 +548,8 @@ export default function SipdKegiatanSyncPage() {
                                                         </div>
                                                     </TableCell>
                                                     <TableCell className="align-top text-sm space-y-1.5">
-                                                        {row.action === 'create' ? (
+                                                        {row.action === 'create' ||
+                                                        (row.action === 'diabaikan' && !row.kegiatanId) ? (
                                                             <span className="text-muted-foreground text-xs">
                                                                 Belum ada di master
                                                             </span>
@@ -433,7 +572,12 @@ export default function SipdKegiatanSyncPage() {
                                                         )}
                                                     </TableCell>
                                                     <TableCell className="align-top">
-                                                        {row.action === 'unchanged' ? (
+                                                        {row.action === 'diabaikan' ? (
+                                                            <span className="text-xs text-muted-foreground">
+                                                                Diabaikan — tidak ditawarkan lagi pada
+                                                                sync berikutnya
+                                                            </span>
+                                                        ) : row.action === 'unchanged' ? (
                                                             <span className="text-xs text-muted-foreground">
                                                                 Tidak ada perbedaan
                                                             </span>
@@ -501,6 +645,69 @@ export default function SipdKegiatanSyncPage() {
                     </Card>
                 )}
             </div>
+
+            <AlertDialog
+                open={konfirmasi != null}
+                onOpenChange={(open) => {
+                    if (!open && !memprosesAbaikan) setKonfirmasi(null)
+                }}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            {konfirmasi?.jenis === 'unsync'
+                                ? 'Unsync sub kegiatan ini?'
+                                : 'Abaikan sub kegiatan ini?'}
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            {konfirmasi?.jenis === 'unsync' ? (
+                                <>
+                                    Kegiatan hasil sync untuk{' '}
+                                    <strong>
+                                        {konfirmasi.row.sipd.nama_sub_kegiatan ||
+                                            `id_sub_bl ${konfirmasi.row.id_sub_bl}`}
+                                    </strong>{' '}
+                                    akan dihapus dari arumanis, dan sub kegiatan SIPD ini
+                                    diabaikan pada sync berikutnya sehingga tidak ditawarkan
+                                    lagi. Unsync ditolak bila kegiatan masih terhubung dengan
+                                    pekerjaan atau pemetaan role kegiatan.
+                                </>
+                            ) : (
+                                <>
+                                    Sub kegiatan{' '}
+                                    <strong>
+                                        {konfirmasi?.row.sipd.nama_sub_kegiatan ||
+                                            `id_sub_bl ${konfirmasi?.row.id_sub_bl}`}
+                                    </strong>{' '}
+                                    tidak akan ditawarkan lagi pada sync SIPD berikutnya dan
+                                    tidak dibuatkan Program Kegiatan. Anda bisa menampilkannya
+                                    lagi kapan saja dari halaman ini.
+                                </>
+                            )}
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <Button
+                            variant="outline"
+                            disabled={memprosesAbaikan}
+                            onClick={() => setKonfirmasi(null)}
+                        >
+                            Batal
+                        </Button>
+                        <Button
+                            variant={konfirmasi?.jenis === 'unsync' ? 'destructive' : 'default'}
+                            disabled={memprosesAbaikan}
+                            onClick={() => void jalankanKonfirmasi()}
+                        >
+                            {memprosesAbaikan
+                                ? 'Memproses...'
+                                : konfirmasi?.jenis === 'unsync'
+                                  ? 'Ya, unsync'
+                                  : 'Ya, abaikan'}
+                        </Button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </PageContainer>
     )
 }

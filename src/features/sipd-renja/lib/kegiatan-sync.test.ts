@@ -4,6 +4,7 @@ import type { SipdRenjaItem } from '@/features/sipd-renja/types'
 import {
     buildApplyPayload,
     buildKegiatanSyncRows,
+    countSyncSummary,
     matchKegiatanForSipd,
     normalizeSyncText,
 } from './kegiatan-sync'
@@ -126,6 +127,41 @@ describe('kegiatan-sync', () => {
         expect(payload.nama_sub_kegiatan).toContain('SPAM')
         expect(payload.sumber_dana).toBe('APBD')
         expect(payload.kode_sub_giat).toBe('1.03.03.2.01.0022')
+    })
+
+    it('baris diabaikan tidak terpilih walau belum ada kegiatan', () => {
+        const rows = buildKegiatanSyncRows([sipdBase], [], {
+            abaikan: [{ id: 7, id_sub_bl: 317003, tahun_anggaran: '2026' }],
+        })
+        expect(rows[0].action).toBe('diabaikan')
+        expect(rows[0].abaikanId).toBe(7)
+        expect(rows[0].selected).toBe(false)
+        expect(rows[0].fields.every((f) => !f.apply)).toBe(true)
+        expect(countSyncSummary(rows).diabaikan).toBe(1)
+        expect(countSyncSummary(rows).create).toBe(0)
+    })
+
+    it('baris diabaikan yang kegiatannya sudah terhapus tidak jadi create', () => {
+        // Sesudah unsync kegiatan hilang dari master; tanpa daftar abaikan
+        // baris ini akan ditawarkan lagi sebagai buat baru tercentang.
+        const tanpaAbaikan = buildKegiatanSyncRows([sipdBase], [])
+        expect(tanpaAbaikan[0].action).toBe('create')
+        expect(tanpaAbaikan[0].selected).toBe(true)
+
+        const rows = buildKegiatanSyncRows([sipdBase], [], {
+            abaikan: [{ id: 8, id_sub_bl: 317003, tahun_anggaran: '2026' }],
+        })
+        expect(rows[0].action).toBe('diabaikan')
+        expect(rows[0].kegiatanId).toBeNull()
+        expect(rows[0].selected).toBe(false)
+    })
+
+    it('abaikan tahun lain tidak menyembunyikan baris tahun ini', () => {
+        const rows = buildKegiatanSyncRows([sipdBase], [], {
+            abaikan: [{ id: 9, id_sub_bl: 317003, tahun_anggaran: '2025' }],
+        })
+        expect(rows[0].action).toBe('create')
+        expect(rows[0].abaikanId).toBeNull()
     })
 
     it('does not mark empty SIPD program as overwrite of existing master', () => {

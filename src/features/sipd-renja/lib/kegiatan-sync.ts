@@ -18,7 +18,7 @@ export const KEGIATAN_SYNC_FIELDS: Array<{
     { key: 'pagu', label: 'Total pagu' },
 ]
 
-export type KegiatanSyncAction = 'create' | 'update' | 'unchanged'
+export type KegiatanSyncAction = 'create' | 'update' | 'unchanged' | 'diabaikan'
 
 export type FieldDiff = {
     key: KegiatanSyncFieldKey
@@ -38,6 +38,8 @@ export type KegiatanSyncRow = {
     action: KegiatanSyncAction
     matchReason: 'sipd_id' | 'kode_sub_giat' | 'nama_sub' | 'none'
     kegiatanId: number | null
+    /** Id catatan abaikan (tbl_sipd_sync_abaikan) bila action 'diabaikan'. */
+    abaikanId: number | null
     sipd: {
         nama_program: string
         nama_kegiatan: string
@@ -155,13 +157,27 @@ export function matchKegiatanForSipd(
     return { kegiatan: null, reason: 'none' }
 }
 
+/** Rujukan catatan abaikan untuk buildKegiatanSyncRows (bentuk minimal dari API). */
+export type SipdSyncAbaikanRef = {
+    id: number
+    id_sub_bl: number
+    tahun_anggaran: string
+}
+
 export function buildKegiatanSyncRows(
     sipdItems: SipdRenjaItem[],
     kegiatanList: Kegiatan[],
-    options?: { defaultSelectChanged?: boolean },
+    options?: {
+        defaultSelectChanged?: boolean
+        /** Sub kegiatan yang diabaikan: barisnya berstatus 'diabaikan', tidak dipilih. */
+        abaikan?: SipdSyncAbaikanRef[]
+    },
 ): KegiatanSyncRow[] {
     const defaultSelect = options?.defaultSelectChanged !== false
     const usedKegiatanIds = new Set<number>()
+    const abaikanPerKunci = new Map(
+        (options?.abaikan || []).map((a) => [`${a.id_sub_bl}|${a.tahun_anggaran}`, a.id]),
+    )
 
     return sipdItems.map((item) => {
         const proposed = sipdItemToProposed(item)
@@ -197,24 +213,36 @@ export function buildKegiatanSyncRows(
             }
         })
 
+        const tahun = String(item.tahun || '')
+        const abaikanId = abaikanPerKunci.get(`${item.id_sub_bl}|${tahun}`) ?? null
         const hasChanges = fields.some((f) => f.changed)
-        const action: KegiatanSyncAction = !kegiatan
-            ? 'create'
-            : hasChanges
-              ? 'update'
-              : 'unchanged'
+        // Baris diabaikan tidak pernah jadi create/update, walau kegiatannya
+        // sudah dihapus (unsync) atau belum pernah dibuat (abaikan murni).
+        const action: KegiatanSyncAction =
+            abaikanId != null
+                ? 'diabaikan'
+                : !kegiatan
+                  ? 'create'
+                  : hasChanges
+                    ? 'update'
+                    : 'unchanged'
 
         return {
             id: `sipd-${item.id_sub_bl}`,
             id_sub_bl: item.id_sub_bl,
             kode_sub_giat: proposed.kode_sub_giat,
-            tahun: String(item.tahun || ''),
+            tahun,
             action,
             matchReason: kegiatan ? reason : 'none',
             kegiatanId: kegiatan?.id ?? null,
+            abaikanId,
             sipd: proposed,
-            fields,
-            selected: action !== 'unchanged' && defaultSelect,
+            fields:
+                action === 'diabaikan'
+                    ? fields.map((f) => ({ ...f, apply: false }))
+                    : fields,
+            selected:
+                (action === 'create' || action === 'update') && defaultSelect,
         }
     })
 }
@@ -274,6 +302,7 @@ export function countSyncSummary(rows: KegiatanSyncRow[]) {
         create: rows.filter((r) => r.action === 'create').length,
         update: rows.filter((r) => r.action === 'update').length,
         unchanged: rows.filter((r) => r.action === 'unchanged').length,
+        diabaikan: rows.filter((r) => r.action === 'diabaikan').length,
         selected: rows.filter((r) => r.selected).length,
     }
 }

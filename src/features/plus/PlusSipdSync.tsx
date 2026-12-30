@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, CheckSquare, RefreshCw, Search, Square, X } from 'lucide-react'
+import { ArrowLeft, Ban, CheckSquare, Eye, RefreshCw, Search, Square, Unlink, X } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
@@ -15,6 +15,11 @@ import {
     type KegiatanSyncFieldKey,
     type KegiatanSyncRow,
 } from '@/features/sipd-renja/lib/kegiatan-sync'
+import {
+    batalAbaikanSync,
+    catatAbaikanSync,
+    getDaftarAbaikanSync,
+} from '@/features/sipd-renja/api/sync-abaikan'
 import { bidangEfektif, bolehAksesBidang } from '@/lib/user-bidang'
 import { labelGabunganBidang, useAksesBidang } from '@/features/plus/use-akses-bidang'
 import { angka, kodeBidangTampil, rupiah, useJudulPlus } from '@/features/plus/format'
@@ -55,11 +60,23 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
     const [menerapkan, setMenerapkan] = useState(false)
     const [konfirmasi, setKonfirmasi] = useState(false)
     const [hasil, setHasil] = useState<HasilBaris[] | null>(null)
+    const [konfirmasiAbaikan, setKonfirmasiAbaikan] = useState<{
+        row: KegiatanSyncRow
+        jenis: 'unsync' | 'abaikan'
+    } | null>(null)
+    const [memprosesAbaikan, setMemprosesAbaikan] = useState(false)
 
     const { query: renjaQuery, tahun } = useSipdRenjaQuery()
     const kegiatanQuery = useQuery({
         queryKey: [...kegiatanKeys.lists(), 'all', tahunAnggaran],
         queryFn: () => getAllKegiatan(tahunAnggaran || undefined),
+        enabled: !!tahunAnggaran && akses.mode !== 'belum-ditugaskan',
+        staleTime: 60_000,
+    })
+
+    const abaikanQuery = useQuery({
+        queryKey: ['sipd-sync-abaikan', tahunAnggaran],
+        queryFn: () => getDaftarAbaikanSync(tahunAnggaran as string),
         enabled: !!tahunAnggaran && akses.mode !== 'belum-ditugaskan',
         staleTime: 60_000,
     })
@@ -70,12 +87,78 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
     )
 
     const susunReview = () => {
-        const next = buildKegiatanSyncRows(itemLingkup, kegiatanQuery.data || [])
+        const next = buildKegiatanSyncRows(itemLingkup, kegiatanQuery.data || [], {
+            abaikan: abaikanQuery.data || [],
+        })
         setRows(next)
         setHasil(null)
         setKonfirmasi(false)
+        setKonfirmasiAbaikan(null)
         const s = countSyncSummary(next)
-        toast.success(`Review siap: ${s.create} baru, ${s.update} update, ${s.unchanged} sama`)
+        toast.success(
+            `Review siap: ${s.create} baru, ${s.update} update, ${s.unchanged} sama` +
+                (s.diabaikan > 0 ? `, ${s.diabaikan} diabaikan` : ''),
+        )
+    }
+
+    /** Muat ulang master + daftar abaikan, lalu susun ulang baris review. */
+    const segarkanReview = async () => {
+        const [kegiatan, abaikan] = await Promise.all([
+            getAllKegiatan(tahunAnggaran || undefined),
+            tahunAnggaran ? getDaftarAbaikanSync(tahunAnggaran) : Promise.resolve([]),
+        ])
+        await queryClient.invalidateQueries({ queryKey: kegiatanKeys.all })
+        await queryClient.invalidateQueries({ queryKey: ['sipd-sync-abaikan'] })
+        await queryClient.invalidateQueries({ queryKey: ['plus-ringkasan'] })
+        await queryClient.invalidateQueries({ queryKey: ['plus-pekerjaan'] })
+        await queryClient.invalidateQueries({ queryKey: ['plus-kontrak'] })
+        setRows(buildKegiatanSyncRows(itemLingkup, kegiatan, { abaikan }))
+    }
+
+    const jalankanKonfirmasiAbaikan = async () => {
+        if (!konfirmasiAbaikan) return
+        const { row, jenis } = konfirmasiAbaikan
+        setMemprosesAbaikan(true)
+        try {
+            const hasilAbaikan = await catatAbaikanSync({
+                idSubBl: row.id_sub_bl,
+                tahunAnggaran: row.tahun || (tahunAnggaran as string),
+                kodeSubGiat: row.kode_sub_giat,
+                namaSubKegiatan: row.sipd.nama_sub_kegiatan || null,
+                subBidang: row.sipd.sub_bidang,
+                kegiatanId: jenis === 'unsync' ? row.kegiatanId : null,
+            })
+            setKonfirmasiAbaikan(null)
+            await segarkanReview()
+            toast.success(
+                hasilAbaikan.message ||
+                    (jenis === 'unsync'
+                        ? 'Kegiatan hasil sync dihapus dan sub kegiatan diabaikan'
+                        : 'Sub kegiatan diabaikan'),
+            )
+        } catch (e) {
+            // Pesan server (mis. penolakan karena masih ada pekerjaan) apa adanya.
+            setKonfirmasiAbaikan(null)
+            toast.error(e instanceof Error ? e.message : 'Gagal memproses sub kegiatan')
+        } finally {
+            setMemprosesAbaikan(false)
+        }
+    }
+
+    const tampilkanLagi = async (row: KegiatanSyncRow) => {
+        if (row.abaikanId == null) return
+        setMemprosesAbaikan(true)
+        try {
+            const hasilBatal = await batalAbaikanSync(row.abaikanId)
+            await segarkanReview()
+            toast.success(
+                hasilBatal.message || 'Sub kegiatan ditampilkan lagi pada sync berikutnya',
+            )
+        } catch (e) {
+            toast.error(e instanceof Error ? e.message : 'Gagal menampilkan lagi sub kegiatan')
+        } finally {
+            setMemprosesAbaikan(false)
+        }
     }
 
     const displayRows = useMemo(() => {
@@ -92,7 +175,10 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
 
     const summary = useMemo(() => countSyncSummary(rows || []), [rows])
     const terpilih = useMemo(
-        () => (rows || []).filter((r) => r.selected && r.action !== 'unchanged'),
+        () =>
+            (rows || []).filter(
+                (r) => r.selected && (r.action === 'create' || r.action === 'update'),
+            ),
         [rows],
     )
     const jumlahCreate = terpilih.filter((r) => r.action === 'create').length
@@ -119,7 +205,9 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
         )
     const pilihSemuaBerubah = (selected: boolean) =>
         setRows((prev) =>
-            (prev || []).map((r) => (r.action === 'unchanged' ? r : { ...r, selected })),
+            (prev || []).map((r) =>
+                r.action === 'create' || r.action === 'update' ? { ...r, selected } : r,
+            ),
         )
 
     const terapkan = async () => {
@@ -168,25 +256,21 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
             else toast.error(`${ok} berhasil, ${gagal} gagal — lihat laporan per baris di bawah`)
 
             // Refresh master + data plus yang bergantung padanya.
-            await queryClient.invalidateQueries({ queryKey: kegiatanKeys.all })
-            await queryClient.invalidateQueries({ queryKey: ['plus-ringkasan'] })
-            await queryClient.invalidateQueries({ queryKey: ['plus-pekerjaan'] })
-            await queryClient.invalidateQueries({ queryKey: ['plus-kontrak'] })
-            const kegiatan = await getAllKegiatan(tahunAnggaran || undefined)
-            setRows(buildKegiatanSyncRows(itemLingkup, kegiatan))
+            await segarkanReview()
         } finally {
             setMenerapkan(false)
         }
     }
 
-    const memuat = renjaQuery.isLoading || kegiatanQuery.isLoading
-    const siap = Boolean(renjaQuery.data && kegiatanQuery.data)
+    const memuat = renjaQuery.isLoading || kegiatanQuery.isLoading || abaikanQuery.isLoading
+    const siap = Boolean(renjaQuery.data && kegiatanQuery.data && !abaikanQuery.isLoading)
 
     const pilihBidang = (kode: string) => {
         const bersih = kode.toUpperCase()
         if (akses.satuBidang || !bolehAksesBidang(akses, bersih)) return
         setRows(null)
         setHasil(null)
+        setKonfirmasiAbaikan(null)
         void navigate({
             to: '/plus/sipd/sync-kegiatan',
             search: { bidang: aktif === bersih ? undefined : bersih },
@@ -253,6 +337,9 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
                         </>
                     )}
                     {tahun ? <span className='plus-chip'>TA {tahun}</span> : null}
+                    {abaikanQuery.isError ? (
+                        <span className='plus-chip warn'>Daftar abaikan gagal dimuat</span>
+                    ) : null}
                 </div>
                 {renjaQuery.isError ? (
                     <ErrorSipdPlus error={renjaQuery.error} onRetry={() => void renjaQuery.refetch()} />
@@ -353,7 +440,11 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
                     <h2>Ringkasan review</h2>
                     <p className='plus-hint' aria-live='polite'>
                         {angka(summary.create)} buat baru · {angka(summary.update)} update ·{' '}
-                        {angka(summary.unchanged)} sudah sama · {angka(summary.selected)} dipilih
+                        {angka(summary.unchanged)} sudah sama
+                        {summary.diabaikan > 0
+                            ? ` · ${angka(summary.diabaikan)} diabaikan`
+                            : ''}{' '}
+                        · {angka(summary.selected)} dipilih
                     </p>
                     {hierarchyMissingCount > 0 ? (
                         <div className='plus-sipd-peringatan' role='alert'>
@@ -361,6 +452,66 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
                             <b>nama program / kegiatan</b> (cache lama atau service belum di-restart).
                             Field kosong tidak menimpa master — hanya pagu/sub yang terisi yang bisa
                             diterapkan. Restart layanan sipd-lite, lalu susun review ulang.
+                        </div>
+                    ) : null}
+                    {konfirmasiAbaikan ? (
+                        <div
+                            className='plus-sipd-konfirmasi'
+                            role='alertdialog'
+                            aria-label={
+                                konfirmasiAbaikan.jenis === 'unsync'
+                                    ? 'Konfirmasi unsync sub kegiatan'
+                                    : 'Konfirmasi abaikan sub kegiatan'
+                            }
+                        >
+                            <p>
+                                {konfirmasiAbaikan.jenis === 'unsync' ? (
+                                    <>
+                                        Kegiatan hasil sync untuk{' '}
+                                        <b>
+                                            {konfirmasiAbaikan.row.sipd.nama_sub_kegiatan ||
+                                                `id_sub_bl ${konfirmasiAbaikan.row.id_sub_bl}`}
+                                        </b>{' '}
+                                        akan dihapus dari arumanis, dan sub kegiatan SIPD ini
+                                        diabaikan pada sync berikutnya sehingga tidak ditawarkan
+                                        lagi. Unsync ditolak bila kegiatan masih terhubung dengan
+                                        pekerjaan atau pemetaan role kegiatan.
+                                    </>
+                                ) : (
+                                    <>
+                                        Sub kegiatan{' '}
+                                        <b>
+                                            {konfirmasiAbaikan.row.sipd.nama_sub_kegiatan ||
+                                                `id_sub_bl ${konfirmasiAbaikan.row.id_sub_bl}`}
+                                        </b>{' '}
+                                        tidak akan ditawarkan lagi pada sync SIPD berikutnya dan
+                                        tidak dibuatkan Program Kegiatan. Anda bisa
+                                        menampilkannya lagi kapan saja dari halaman ini.
+                                    </>
+                                )}
+                            </p>
+                            <div className='plus-sipd-aksi'>
+                                <button
+                                    type='button'
+                                    className='plus-btn plus-btn-primary'
+                                    onClick={() => void jalankanKonfirmasiAbaikan()}
+                                    disabled={memprosesAbaikan}
+                                >
+                                    {memprosesAbaikan
+                                        ? 'Memproses…'
+                                        : konfirmasiAbaikan.jenis === 'unsync'
+                                          ? 'Ya, unsync'
+                                          : 'Ya, abaikan'}
+                                </button>
+                                <button
+                                    type='button'
+                                    className='plus-btn'
+                                    onClick={() => setKonfirmasiAbaikan(null)}
+                                    disabled={memprosesAbaikan}
+                                >
+                                    Batal
+                                </button>
+                            </div>
                         </div>
                     ) : null}
                     <div className='plus-list-bar'>
@@ -409,7 +560,8 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
                                         return (
                                             <tr key={row.id}>
                                                 <td>
-                                                    {row.action === 'unchanged' ? (
+                                                    {row.action === 'unchanged' ||
+                                                    row.action === 'diabaikan' ? (
                                                         <span aria-hidden='true'>—</span>
                                                     ) : (
                                                         <input
@@ -431,7 +583,9 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
                                                             ? 'Baru'
                                                             : row.action === 'update'
                                                               ? 'Update'
-                                                              : 'Sama'}
+                                                              : row.action === 'diabaikan'
+                                                                ? 'Diabaikan'
+                                                                : 'Sama'}
                                                     </span>
                                                     <small className='plus-sipd-sub pd-mono'>
                                                         {row.kode_sub_giat || '—'}
@@ -442,6 +596,45 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
                                                             : 'Belum terpetakan'}
                                                         {row.kegiatanId ? ` · master #${row.kegiatanId}` : ''}
                                                     </small>
+                                                    {row.action === 'diabaikan' ? (
+                                                        <button
+                                                            type='button'
+                                                            className='plus-btn plus-btn-kecil'
+                                                            disabled={memprosesAbaikan}
+                                                            onClick={() => void tampilkanLagi(row)}
+                                                        >
+                                                            <Eye size={14} aria-hidden='true' /> Tampilkan
+                                                            lagi
+                                                        </button>
+                                                    ) : row.kegiatanId ? (
+                                                        <button
+                                                            type='button'
+                                                            className='plus-btn plus-btn-kecil'
+                                                            disabled={memprosesAbaikan}
+                                                            onClick={() =>
+                                                                setKonfirmasiAbaikan({
+                                                                    row,
+                                                                    jenis: 'unsync',
+                                                                })
+                                                            }
+                                                        >
+                                                            <Unlink size={14} aria-hidden='true' /> Unsync
+                                                        </button>
+                                                    ) : row.action === 'create' ? (
+                                                        <button
+                                                            type='button'
+                                                            className='plus-btn plus-btn-kecil'
+                                                            disabled={memprosesAbaikan}
+                                                            onClick={() =>
+                                                                setKonfirmasiAbaikan({
+                                                                    row,
+                                                                    jenis: 'abaikan',
+                                                                })
+                                                            }
+                                                        >
+                                                            <Ban size={14} aria-hidden='true' /> Abaikan
+                                                        </button>
+                                                    ) : null}
                                                 </td>
                                                 <td>
                                                     <b>{row.sipd.nama_sub_kegiatan || '—'}</b>
@@ -454,7 +647,8 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
                                                     <b>{rupiah(row.sipd.pagu)}</b>
                                                 </td>
                                                 <td>
-                                                    {row.action === 'create' ? (
+                                                    {row.action === 'create' ||
+                                                    (row.action === 'diabaikan' && !row.kegiatanId) ? (
                                                         <span className='plus-hint'>Belum ada di master</span>
                                                     ) : (
                                                         row.fields.map((f) => (
@@ -465,7 +659,12 @@ export function PlusSipdSync({ search }: { search: PlusSipdSyncSearch }) {
                                                     )}
                                                 </td>
                                                 <td>
-                                                    {row.action === 'unchanged' ? (
+                                                    {row.action === 'diabaikan' ? (
+                                                        <span className='plus-hint'>
+                                                            Diabaikan — tidak ditawarkan lagi pada
+                                                            sync berikutnya
+                                                        </span>
+                                                    ) : row.action === 'unchanged' ? (
                                                         <span className='plus-hint'>
                                                             Tidak ada perbedaan
                                                         </span>
