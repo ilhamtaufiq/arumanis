@@ -44,6 +44,34 @@ export function labelJenisAddendum(jenis?: string | null): string {
 }
 
 /**
+ * Jenis dokumen penomoran untuk nomor addendum (beda dari
+ * `jenis_addendum` yang berarti isi perubahan): Add pengadaan
+ * langsung, Add-T tender/seleksi.
+ */
+export type KodeJenisNomorAddendum = 'Add' | 'Add-T';
+
+export const LABEL_JENIS_NOMOR_ADDENDUM: Record<KodeJenisNomorAddendum, string> = {
+    Add: 'Add — Addendum Pengadaan Langsung',
+    'Add-T': 'Add-T — Addendum Tender/Seleksi',
+};
+
+/**
+ * Default jenis nomor addendum mengikuti kontrak induk: nomor induk
+ * berawalan klasifikasi 000.3.3/ adalah tender/seleksi, selain itu
+ * pengadaan langsung. Pilihan dropdown tetap penentu akhir dan
+ * backend menurunkan hal yang sama dari ledger bila tidak dikirim.
+ */
+export function defaultJenisNomorAddendum(kontrak: {
+    spk?: string | null;
+    sppbj?: string | null;
+    spmk?: string | null;
+}): KodeJenisNomorAddendum {
+    const tender = [kontrak.spk, kontrak.sppbj, kontrak.spmk]
+        .some((nomor) => nomor?.trim().startsWith('000.3.3/'));
+    return tender ? 'Add-T' : 'Add';
+}
+
+/**
  * Angka addendum dari server: nilai kontrak berupa number, angka item berupa
  * string. Kembalikan number atau null, jangan pernah menghitung string mentah
  * (penjumlahan string menghasilkan konkatenasi).

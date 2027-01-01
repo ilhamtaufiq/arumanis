@@ -18,6 +18,7 @@ import { ADDENDUM_ATTACHMENT_TYPES, type AddendumAttachmentType } from '../lib/a
 import {
     aksiAddendum,
     adaKesalahanForm,
+    defaultJenisNomorAddendum,
     formatRupiahAddendum,
     formatTanggalAddendum,
     KELAS_STATUS_ADDENDUM,
@@ -25,6 +26,7 @@ import {
     TEKS_SYARAT_AJUKAN,
     validasiFormAddendum,
     type KesalahanFormAddendum,
+    type KodeJenisNomorAddendum,
 } from '../lib/addendum-utils';
 import { getApiErrorMessage } from '@/lib/api-error-message';
 import type { Kontrak, KontrakAddendum, KontrakAddendumPayload } from '../types';
@@ -107,6 +109,9 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
 
     const [dialogOpen, setDialogOpen] = useState(false);
     const [form, setForm] = useState<KontrakAddendumPayload>(formAwal);
+    // Jenis dokumen nomor addendum; default mengikuti kontrak induk.
+    const [jenisNomor, setJenisNomor] = useState<KodeJenisNomorAddendum>(() =>
+        defaultJenisNomorAddendum(kontrak));
     const [errors, setErrors] = useState<KesalahanFormAddendum>({});
     const [konfirmasi, setKonfirmasi] = useState<Konfirmasi>(null);
     const [rejectTarget, setRejectTarget] = useState<KontrakAddendum | null>(null);
@@ -213,6 +218,7 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
         mutationFn: () => generateAddendumNumbers(kontrak.id, {
             tanggal: form.tanggal_addendum || new Date().toISOString().slice(0, 10),
             count: 1,
+            jenis_kode: jenisNomor,
         }),
         onSuccess: (result) => {
             const nomor = result.numbers?.[0];
@@ -283,6 +289,7 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
                                 size="sm"
                                 onClick={() => {
                                     setForm(formAwal());
+                                    setJenisNomor(defaultJenisNomorAddendum(kontrak));
                                     setErrors({});
                                     setReservasi({ ledgerIds: [], numbers: [] });
                                     setDialogOpen(true);
@@ -453,6 +460,8 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
                         form={form}
                         onChange={setForm}
                         errors={errors}
+                        jenisNomor={jenisNomor}
+                        onJenisNomorChange={setJenisNomor}
                         nomorHint="Nomor wajib terisi sebelum addendum diajukan. Membatalkan form membatalkan reservasi nomor hasil Buat nomor."
                         nomorAction={!form.nomor_addendum ? (
                             <Button
