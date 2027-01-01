@@ -87,18 +87,18 @@ function SpmChartCard({
                         Memuat grafik...
                     </div>
                 ) : !hasData ? (
-                    <div className="flex h-40 items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
+                    <div className="flex h-28 items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
                         Belum ada capaian tahunan.
                     </div>
                 ) : (
                     <>
                         <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
                             <span className="inline-flex items-center gap-1.5">
-                                <span className="h-2.5 w-2.5 rounded-sm bg-sky-500" />
+                                <span className="h-2.5 w-2.5 rounded-sm bg-primary" />
                                 Tambahan {capaianLabel} per tahun
                             </span>
                             <span className="inline-flex items-center gap-1.5">
-                                <span className="h-0.5 w-4 rounded-full bg-emerald-500" />
+                                <span className="h-0.5 w-4 rounded-full bg-muted-foreground" />
                                 Cakupan kumulatif (%)
                             </span>
                         </div>
@@ -145,12 +145,12 @@ function SpmChartCard({
                                             )
                                         }}
                                     />
-                                    <Bar yAxisId="kk" dataKey="capaian" fill="#0ea5e9" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                                    <Bar yAxisId="kk" dataKey="capaian" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={36} />
                                     <Line
                                         yAxisId="coverage"
                                         type="monotone"
                                         dataKey="coverageKumulatif"
-                                        stroke="#10b981"
+                                        stroke="var(--muted-foreground)"
                                         strokeWidth={2}
                                         dot={{ r: 3 }}
                                     />

@@ -84,7 +84,7 @@ function NavUserDetails({
             <span className='truncate font-semibold'>{user.name}</span>
             <span className='truncate text-xs text-muted-foreground'>{user.email}</span>
             {!compact ? (
-                <span className='mt-1 truncate text-[10px] font-medium uppercase tracking-wide text-muted-foreground/80'>
+                <span className='mt-1 truncate text-[11px] font-medium text-muted-foreground'>
                     {roleLabel}
                 </span>
             ) : null}

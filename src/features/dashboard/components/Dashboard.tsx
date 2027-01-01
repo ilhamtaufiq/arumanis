@@ -19,7 +19,6 @@ import { Main } from '@/components/layout/main'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Heading } from '@/components/ui/heading'
 import { BannerNotification } from '@/features/notifications/components/BannerNotification'
 import { useEvents } from '@/features/calendar/api'
 import { useAuditLogs } from '@/features/calendar/api/audit'
@@ -239,10 +238,15 @@ export function Dashboard() {
             <Main fluid className="w-full max-w-none px-3 pb-8 pt-4 sm:px-5">
                 <div className="flex w-full min-w-0 flex-col gap-6">
                     <div className="flex items-start justify-between gap-3">
-                        <Heading
-                            title={`${greeting()}${user?.name ? `, ${user.name}` : ''}`}
-                            description={`${todayLabel} · TA ${tahunAnggaran}`}
-                        />
+                        <div className="min-w-0">
+                            <h1 className="truncate text-xl font-semibold tracking-tight">
+                                {greeting()}
+                                {user?.name ? `, ${user.name}` : ''}
+                            </h1>
+                            <p className="text-sm text-muted-foreground">
+                                {todayLabel} · TA {tahunAnggaran}
+                            </p>
+                        </div>
                         {canViewStats ? (
                             <Button
                                 type="button"
@@ -317,7 +321,7 @@ export function Dashboard() {
                             </CardHeader>
                             <CardContent>
                                 {todayEvents.length === 0 ? (
-                                    <div className="text-center py-10 text-muted-foreground text-sm">
+                                    <div className="py-5 text-center text-sm text-muted-foreground">
                                         <p>Tidak ada kegiatan hari ini.</p>
                                     </div>
                                 ) : (
@@ -355,7 +359,7 @@ export function Dashboard() {
                             <CardHeader className="pb-3">
                                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                                     <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-                                        <BellRing className="h-5 w-5 text-amber-500 shrink-0" />
+                                        <BellRing className="h-5 w-5 shrink-0 text-muted-foreground" />
                                         Perlu perhatian
                                     </CardTitle>
                                     <p className="text-xs sm:text-sm text-muted-foreground">
@@ -365,7 +369,7 @@ export function Dashboard() {
                             </CardHeader>
                             <CardContent>
                                 {unread.length === 0 && tiketList.length === 0 ? (
-                                    <div className="text-center py-10 text-muted-foreground text-sm">
+                                    <div className="py-5 text-center text-sm text-muted-foreground">
                                         <p>Tidak ada yang mendesak.</p>
                                     </div>
                                 ) : (
@@ -428,11 +432,11 @@ export function Dashboard() {
                         </CardHeader>
                         <CardContent>
                             {progressLoading ? (
-                                <div className="flex items-center justify-center py-12">
+                                <div className="flex items-center justify-center py-6">
                                     <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
                                 </div>
                             ) : (progressData ?? []).length === 0 ? (
-                                <div className="text-center py-12 text-muted-foreground">
+                                <div className="py-6 text-center text-sm text-muted-foreground">
                                     <p>Semua paket sudah 100%.</p>
                                 </div>
                             ) : (
@@ -488,11 +492,11 @@ export function Dashboard() {
                         </CardHeader>
                         <CardContent>
                             {activityLoading ? (
-                                <div className="flex items-center justify-center py-12">
+                                <div className="flex items-center justify-center py-6">
                                     <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
                                 </div>
                             ) : recentActivity.length === 0 ? (
-                                <div className="text-center py-12 text-muted-foreground">
+                                <div className="py-6 text-center text-sm text-muted-foreground">
                                     <p>Belum ada aktivitas tercatat.</p>
                                 </div>
                             ) : (
