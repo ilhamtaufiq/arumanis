@@ -222,7 +222,7 @@ export function PenunjangList({
                     {memuat
                         ? 'Memuat item penunjang...'
                         : daftar.length === 0
-                          ? 'Belum ada baris rincian Penunjang pada sub kegiatan yang dimuat.'
+                          ? 'Belum ada baris rincian Penunjang pada sub kegiatan yang sudah masuk Program Kegiatan.'
                           : 'Tidak ada item yang cocok dengan pencarian/filter.'}
                 </p>
             ) : (

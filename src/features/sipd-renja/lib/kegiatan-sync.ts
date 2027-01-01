@@ -247,6 +247,22 @@ export function buildKegiatanSyncRows(
     })
 }
 
+/**
+ * Saring sub kegiatan SIPD yang sudah masuk master Program Kegiatan.
+ * Pencocokannya sama persis dengan Review Sync SIPD: baris
+ * buildKegiatanSyncRows yang kegiatanId-nya terisi, termasuk penjaga
+ * double-match ke kegiatan yang sama. Dipakai menu Penunjang agar hanya
+ * penunjang sub kegiatan yang ada di master yang tampil; sub kegiatan
+ * yang belum pernah di-sync (atau sudah di-unsync) tidak ikut.
+ */
+export function saringItemSudahDiMaster(
+    sipdItems: SipdRenjaItem[],
+    kegiatanList: Kegiatan[],
+): SipdRenjaItem[] {
+    const rows = buildKegiatanSyncRows(sipdItems, kegiatanList)
+    return sipdItems.filter((_, i) => rows[i].kegiatanId != null)
+}
+
 /** Payload create/update dari baris review (hanya field yang di-apply + link SIPD). */
 export function buildApplyPayload(
     row: KegiatanSyncRow,

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -12,6 +12,9 @@ import { PlusShell } from '@/features/plus/plus-shell'
 import { saringItemSipd } from '@/features/plus/sipd-bidang'
 import { ErrorSipdPlus } from '@/features/plus/sipd-shared'
 import { useSipdRenjaQuery } from '@/features/plus/sipd-hooks'
+import { getAllKegiatan } from '@/features/kegiatan/api/kegiatan'
+import { kegiatanKeys } from '@/features/kegiatan/hooks/useKegiatan'
+import { saringItemSudahDiMaster } from '@/features/sipd-renja/lib/kegiatan-sync'
 import { PenunjangList } from '@/features/sipd-renja/components/PenunjangList'
 import { PenunjangRealisasiDialog } from '@/features/sipd-renja/components/PenunjangRealisasiDialog'
 import { useDaftarPenunjang } from '@/features/sipd-renja/hooks/use-daftar-penunjang'
@@ -27,10 +30,13 @@ export type PlusPenunjangSearch = { bidang?: string }
 
 /**
  * Menu Penunjang arumanis+: baris rincian SIPD terklasifikasi Penunjang
- * lintas sub kegiatan, ter-scope bidang user seperti halaman SIPD plus
- * (admin semua termasuk belum terpetakan; non-admin hanya bidangnya).
- * Daftar, dialog realisasi, dan agregasi memakai komponen sipd-renja yang
- * sama dengan menu Penunjang klasik.
+ * dari sub kegiatan yang sudah masuk master Program Kegiatan saja
+ * (pencocokan sama dengan Review Sync SIPD), ter-scope bidang user seperti
+ * halaman SIPD plus (admin semua termasuk belum terpetakan; non-admin
+ * hanya bidangnya). Sub kegiatan yang belum di-sync ke master tidak
+ * tampil; realisasi yang sudah terinput untuknya tidak dihapus. Daftar,
+ * dialog realisasi, dan agregasi memakai komponen sipd-renja yang sama
+ * dengan menu Penunjang klasik.
  */
 export function PlusPenunjang({ search }: { search: PlusPenunjangSearch }) {
     useJudulPlus('arumanis+ — Penunjang')
@@ -50,7 +56,7 @@ export function PlusPenunjang({ search }: { search: PlusPenunjangSearch }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [aktif, aktifDiminta, akses.mode])
 
-    const { query: renjaQuery, tahun } = useSipdRenjaQuery()
+    const { query: renjaQuery, tahun, tahunAnggaran } = useSipdRenjaQuery()
     const itemsLingkup = useMemo(
         () =>
             renjaQuery.data
@@ -58,9 +64,26 @@ export function PlusPenunjang({ search }: { search: PlusPenunjangSearch }) {
                 : undefined,
         [renjaQuery.data, akses, aktif],
     )
+    // Master Program Kegiatan tahun terpilih, query yang sama dengan
+    // Review Sync SIPD plus agar cache berbagi.
+    const kegiatanQuery = useQuery({
+        queryKey: [...kegiatanKeys.lists(), 'all', tahunAnggaran],
+        queryFn: () => getAllKegiatan(tahunAnggaran || undefined),
+        enabled: !!tahunAnggaran && akses.mode !== 'belum-ditugaskan',
+        staleTime: 60_000,
+    })
+    const itemsMaster = useMemo(
+        () =>
+            itemsLingkup && kegiatanQuery.data
+                ? saringItemSudahDiMaster(itemsLingkup, kegiatanQuery.data)
+                : undefined,
+        [itemsLingkup, kegiatanQuery.data],
+    )
     const { query: daftarQuery, progres } = useDaftarPenunjang(
-        itemsLingkup,
-        !renjaQuery.isError && akses.mode !== 'belum-ditugaskan',
+        itemsMaster,
+        !renjaQuery.isError &&
+            !kegiatanQuery.isError &&
+            akses.mode !== 'belum-ditugaskan',
     )
     const ringkasanQuery = useRingkasanRealisasiPenunjang(akses.mode !== 'belum-ditugaskan')
 
@@ -72,7 +95,11 @@ export function PlusPenunjang({ search }: { search: PlusPenunjangSearch }) {
             ),
         [daftarQuery.data, ringkasanQuery.data],
     )
-    const memuat = renjaQuery.isLoading || daftarQuery.isLoading || daftarQuery.isFetching
+    const memuat =
+        renjaQuery.isLoading ||
+        kegiatanQuery.isLoading ||
+        daftarQuery.isLoading ||
+        daftarQuery.isFetching
 
     const pilihBidang = (kode: string) => {
         const bersih = kode.toUpperCase()
@@ -90,6 +117,7 @@ export function PlusPenunjang({ search }: { search: PlusPenunjangSearch }) {
         await queryClient.invalidateQueries({ queryKey: ['sipd-cached-rincian'] })
         const hasil = await Promise.allSettled([
             renjaQuery.refetch(),
+            kegiatanQuery.refetch(),
             daftarQuery.refetch(),
             ringkasanQuery.refetch(),
         ])
@@ -120,9 +148,9 @@ export function PlusPenunjang({ search }: { search: PlusPenunjangSearch }) {
                 <div>
                     <h1>Penunjang</h1>
                     <p aria-live="polite">
-                        Belanja penunjang SIPD lintas sub kegiatan
-                        {tahun ? ` · TA ${tahun}` : ''} · {labelGabunganBidang(akses)}. Realisasi
-                        diinput manual per baris rincian.
+                        Belanja penunjang SIPD dari sub kegiatan yang sudah masuk Program
+                        Kegiatan{tahun ? ` · TA ${tahun}` : ''} · {labelGabunganBidang(akses)}.
+                        Realisasi diinput manual per baris rincian.
                     </p>
                 </div>
                 <div className="plus-sipd-aksi">
@@ -140,6 +168,11 @@ export function PlusPenunjang({ search }: { search: PlusPenunjangSearch }) {
             <section className="plus-card" aria-label="Daftar item penunjang">
                 {renjaQuery.isError ? (
                     <ErrorSipdPlus error={renjaQuery.error} onRetry={() => void renjaQuery.refetch()} />
+                ) : kegiatanQuery.isError ? (
+                    <ErrorSipdPlus
+                        error={kegiatanQuery.error}
+                        onRetry={() => void kegiatanQuery.refetch()}
+                    />
                 ) : (
                     <PenunjangList
                         daftar={daftar}

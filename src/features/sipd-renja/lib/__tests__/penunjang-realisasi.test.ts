@@ -10,6 +10,8 @@ import {
     saringUrutPenunjang,
     statusRealisasi,
 } from '../penunjang-realisasi'
+import { saringItemSudahDiMaster } from '../kegiatan-sync'
+import type { Kegiatan } from '@/features/kegiatan/types'
 import type {
     SipdPenunjangRealisasi,
     SipdRenjaItem,
@@ -154,6 +156,40 @@ describe('daftar penunjang lintas sub kegiatan', () => {
             agregat,
         )
         expect(denganFisik.map((d) => d.idRinciSubBl)).toEqual([1, 3])
+    })
+
+    it('hanya sub kegiatan di master yang tampil, ringkasan mengikuti saringan', () => {
+        // Alur menu Penunjang: saring item ke yang sudah masuk master
+        // Program Kegiatan dulu, baru rincian/daftar/ringkasan disusun.
+        // itemB belum masuk master, jadi item dan realisasinya tidak tampil
+        // dan tidak ikut ringkasan (datanya sendiri tidak dihapus).
+        const master = [{ id: 1, sipd_id_sub_bl: 10 }] as Kegiatan[]
+        const itemMaster = saringItemSudahDiMaster([itemA, itemB], master)
+        expect(itemMaster.map((i) => i.id_sub_bl)).toEqual([10])
+
+        const agregatDenganB = agregasiRingkasanRealisasi([
+            { id_sub_bl: 10, id_rinci_sub_bl: 1, total_nominal: 1000, jumlah_entri: 2, tanggal_terakhir: '2026-12-10' },
+            { id_sub_bl: 10, id_rinci_sub_bl: 3, total_nominal: 100, jumlah_entri: 1, tanggal_terakhir: '2026-12-02' },
+            { id_sub_bl: 20, id_rinci_sub_bl: 7, total_nominal: 2000, jumlah_entri: 1, tanggal_terakhir: '2026-12-05' },
+        ])
+        const rowsPerItem = new Map([
+            [10, rowsA],
+            [20, rowsB],
+        ])
+        const daftarMaster = buatDaftarPenunjang(
+            itemMaster.map((item) => ({
+                item,
+                rows: rowsPerItem.get(item.id_sub_bl) ?? [],
+            })),
+            agregatDenganB,
+        )
+        expect(daftarMaster.map((d) => d.idSubBl)).toEqual([10, 10])
+        expect(ringkasDaftarPenunjang(daftarMaster)).toMatchObject({
+            pagu: 1500,
+            realisasi: 1100,
+            sisa: 400,
+            jumlahItem: 2,
+        })
     })
 
     it('ringkasan daftar', () => {
