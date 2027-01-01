@@ -31,7 +31,7 @@ interface SuratFormDialogProps {
 
 const hariIni = () => new Date().toISOString().slice(0, 10)
 
-const TEMPLATE_JENIS_BARU = '{sequence}/{code}-AMIS/{month}/{year}'
+const TEMPLATE_JENIS_BARU = '{nomor_urut_surat}/{code}-AMIS/{bulan}/{tahun}'
 
 function formAwal(surat: Surat | null, defaultTahun: number) {
     if (surat) {
@@ -207,7 +207,7 @@ export function SuratFormDialog({ open, onOpenChange, surat, defaultTahun }: Sur
                                         onChange={(e) => setJenisBaru((j) => ({ ...j, template: e.target.value }))}
                                     />
                                     <p className="text-xs text-muted-foreground">
-                                        Token: {'{sequence}'}, {'{code}'}, {'{month}'}, {'{year}'}, {'{day}'}. Kosongkan untuk template bawaan.
+                                        Token: {'{nomor_urut_surat}'}, {'{code}'}, {'{bulan}'}, {'{tahun}'}, {'{day}'}. Alias lama {'{sequence}'}, {'{month}'}, {'{year}'} tetap didukung. Kosongkan untuk template bawaan.
                                     </p>
                                 </div>
                                 <div className="flex justify-end gap-2">
