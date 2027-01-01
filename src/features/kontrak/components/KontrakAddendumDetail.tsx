@@ -8,6 +8,7 @@ import {
     Calendar,
     Check,
     Clock,
+    FileSpreadsheet,
     FileText,
     PlayCircle,
     Plus,
@@ -60,6 +61,7 @@ import type { KontrakAddendum, KontrakAddendumPayload } from '../types';
 import { AddendumDocumentChecklist } from './AddendumDocumentChecklist';
 import { AddendumFormFields } from './AddendumFormFields';
 import { ConfirmAddendumDialog, RejectAddendumDialog } from './AddendumWorkflowDialogs';
+import { GeneratePaketAddendumDialog } from './GeneratePaketAddendumDialog';
 import { invalidateAddendumQueries } from './addendum-cache';
 import { useAuthStore } from '@/stores/auth-stores';
 import { Header } from '@/components/layout/header';
@@ -130,6 +132,7 @@ export default function KontrakAddendumDetail() {
     const [konfirmasi, setKonfirmasi] = useState<Konfirmasi>(null);
     const [uploadingType, setUploadingType] = useState<string | null>(null);
     const [registerOpen, setRegisterOpen] = useState(false);
+    const [paketOpen, setPaketOpen] = useState(false);
     const [regForm, setRegForm] = useState({ type_id: '', nomor: '', tanggal: '', description: '' });
 
     const invalidate = () => invalidateAddendumQueries(queryClient, {
@@ -354,6 +357,10 @@ export default function KontrakAddendumDetail() {
                                 Override kelengkapan aktif
                             </Badge>
                         )}
+                        <Button variant="outline" size="sm" className="ml-auto" onClick={() => setPaketOpen(true)}>
+                            <FileSpreadsheet className="mr-2 h-4 w-4" />
+                            Generate Paket Addendum
+                        </Button>
                     </div>
                     <p className="text-muted-foreground">
                         {addendum.nomor_addendum || 'Nomor addendum belum ditetapkan'}
@@ -743,6 +750,12 @@ export default function KontrakAddendumDetail() {
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
+
+                <GeneratePaketAddendumDialog
+                    addendumId={addendum.id}
+                    open={paketOpen}
+                    onOpenChange={setPaketOpen}
+                />
 
                 <RejectAddendumDialog
                     open={rejectOpen}
