@@ -8,8 +8,10 @@ import {
     formatDeltaNilai,
     formatRupiahAddendum,
     formatTanggalAddendum,
+    JUMLAH_NOMOR_GENERATE_ADDENDUM,
     labelStatusAddendum,
     payloadNomorLampiran,
+    petakanNomorGenerateAddendum,
     petakanBarisExportAddendum,
     ringkasAddendum,
     sortAddendumUntukServer,
@@ -362,5 +364,42 @@ describe('defaultJenisNomorAddendum', () => {
         })).toBe('Add')
         expect(defaultJenisNomorAddendum({ spk: '602.4/SPK/PPK/1/2026' })).toBe('Add')
         expect(defaultJenisNomorAddendum({})).toBe('Add')
+    })
+})
+
+describe('petakanNomorGenerateAddendum', () => {
+    it('jumlah generate adalah 1 nomor addendum + 9 nomor lampiran', () => {
+        expect(JUMLAH_NOMOR_GENERATE_ADDENDUM).toBe(10)
+    })
+
+    it('nomor pertama menjadi nomor addendum, sisanya lampiran sesuai urutan tipe', () => {
+        const numbers = Array.from({ length: 10 }, (_, i) => `NOMOR-${i + 1}`)
+        const hasil = petakanNomorGenerateAddendum(numbers)
+        expect(hasil.nomor_addendum).toBe('NOMOR-1')
+        expect(hasil.attachment_nomor).toEqual({
+            cco: 'NOMOR-2',
+            dokumen_nego_addendum: 'NOMOR-3',
+            surat_permohonan_pembahasan: 'NOMOR-4',
+            surat_undangan_pembahasan: 'NOMOR-5',
+            berita_acara_negosiasi_harga: 'NOMOR-6',
+            risalah_rapat_pembahasan: 'NOMOR-7',
+            berita_acara_penelitian: 'NOMOR-8',
+            ba_cco_addendum: 'NOMOR-9',
+            surat_perintah_pelaksanaan: 'NOMOR-10',
+        })
+    })
+
+    it('nomor kosong dilewati dan hasil kosong tidak mengarang nomor', () => {
+        expect(petakanNomorGenerateAddendum([])).toEqual({
+            nomor_addendum: null,
+            attachment_nomor: {},
+        })
+        expect(petakanNomorGenerateAddendum(undefined)).toEqual({
+            nomor_addendum: null,
+            attachment_nomor: {},
+        })
+        const sebagian = petakanNomorGenerateAddendum(['  ADD-1  ', '', 'NEGO-1'])
+        expect(sebagian.nomor_addendum).toBe('ADD-1')
+        expect(sebagian.attachment_nomor).toEqual({ dokumen_nego_addendum: 'NEGO-1' })
     })
 })

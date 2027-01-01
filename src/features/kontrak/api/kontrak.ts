@@ -190,12 +190,14 @@ export const generateAddendumNumbers = async (kontrakId: number, data: {
     count: number;
     /** Add pengadaan langsung / Add-T tender-seleksi; kosong = turunan kontrak induk di server. */
     jenis_kode?: string;
-}) => {
+}): Promise<GenerateAddendumNumbersResult> => {
     const respons = await api.post<GenerateAddendumNumbersResult | { data: GenerateAddendumNumbersResult }>(
         `/kontrak/${kontrakId}/addendum-numbers`,
         data,
     );
-    return 'data' in respons && respons.data ? respons.data : respons;
+    return ('data' in respons && respons.data
+        ? respons.data
+        : respons) as GenerateAddendumNumbersResult;
 };
 
 /**
