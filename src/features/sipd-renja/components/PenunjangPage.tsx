@@ -7,10 +7,13 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { getApiErrorMessage } from '@/lib/api-error-message'
 import { useAppSettingsValues } from '@/hooks/use-app-settings'
+import { getAllKegiatan } from '@/features/kegiatan/api/kegiatan'
+import { kegiatanKeys } from '@/features/kegiatan/hooks/useKegiatan'
 import {
     fetchSipdCachedRenja,
     SIPD_IS_ANGGARAN_PENGANGGARAN,
 } from '@/features/sipd-renja/api'
+import { saringItemSudahDiMaster } from '@/features/sipd-renja/lib/kegiatan-sync'
 import { PenunjangList } from '@/features/sipd-renja/components/PenunjangList'
 import { PenunjangRealisasiDialog } from '@/features/sipd-renja/components/PenunjangRealisasiDialog'
 import { useDaftarPenunjang } from '@/features/sipd-renja/hooks/use-daftar-penunjang'
@@ -22,9 +25,11 @@ import {
 import type { SipdRincianRow } from '@/features/sipd-renja/types'
 
 /**
- * Menu Penunjang klasik: semua baris rincian SIPD terklasifikasi Penunjang
- * lintas sub kegiatan tahun anggaran terpilih, dengan tracking realisasi
- * input user. Sumber daftar sama dengan Penganggaran SIPD (cache BFF).
+ * Menu Penunjang klasik: baris rincian SIPD terklasifikasi Penunjang dari
+ * sub kegiatan tahun anggaran terpilih yang sudah masuk master Program
+ * Kegiatan saja (pencocokan sama dengan Review Sync SIPD), dengan tracking
+ * realisasi input user. Sub kegiatan yang belum di-sync ke master tidak
+ * tampil di sini; realisasi yang sudah terinput untuknya tidak dihapus.
  */
 export function PenunjangPage() {
     const { tahunAnggaran } = useAppSettingsValues()
@@ -40,8 +45,25 @@ export function PenunjangPage() {
             }),
         retry: false,
     })
-    const items = renjaQuery.data?.data
-    const { query: daftarQuery, progres } = useDaftarPenunjang(items, !renjaQuery.isError)
+    // Master Program Kegiatan tahun terpilih, query yang sama dengan
+    // Review Sync SIPD agar cache berbagi.
+    const kegiatanQuery = useQuery({
+        queryKey: [...kegiatanKeys.lists(), 'all', tahunAnggaran],
+        queryFn: () => getAllKegiatan(tahunAnggaran || undefined),
+        enabled: !!tahunAnggaran,
+        staleTime: 60_000,
+    })
+    const items = useMemo(
+        () =>
+            renjaQuery.data && kegiatanQuery.data
+                ? saringItemSudahDiMaster(renjaQuery.data.data ?? [], kegiatanQuery.data)
+                : undefined,
+        [renjaQuery.data, kegiatanQuery.data],
+    )
+    const { query: daftarQuery, progres } = useDaftarPenunjang(
+        items,
+        !renjaQuery.isError && !kegiatanQuery.isError,
+    )
     const ringkasanQuery = useRingkasanRealisasiPenunjang()
 
     const daftar = useMemo(
@@ -53,7 +75,10 @@ export function PenunjangPage() {
         [daftarQuery.data, ringkasanQuery.data],
     )
     const memuat =
-        renjaQuery.isLoading || daftarQuery.isLoading || daftarQuery.isFetching
+        renjaQuery.isLoading ||
+        kegiatanQuery.isLoading ||
+        daftarQuery.isLoading ||
+        daftarQuery.isFetching
 
     const queryClient = useQueryClient()
     const handleRefresh = async () => {
@@ -62,6 +87,7 @@ export function PenunjangPage() {
         await queryClient.invalidateQueries({ queryKey: ['sipd-cached-rincian'] })
         const hasil = await Promise.allSettled([
             renjaQuery.refetch(),
+            kegiatanQuery.refetch(),
             daftarQuery.refetch(),
             ringkasanQuery.refetch(),
         ])
@@ -75,7 +101,7 @@ export function PenunjangPage() {
     return (
         <PageContainer
             pageTitle="Penunjang"
-            pageDescription={`Belanja penunjang SIPD lintas sub kegiatan${tahun ? ` TA ${tahun}` : ''}: pagu, realisasi input user, sisa, dan status per baris rincian.`}
+            pageDescription={`Belanja penunjang SIPD dari sub kegiatan yang sudah masuk Program Kegiatan${tahun ? ` TA ${tahun}` : ''}: pagu, realisasi input user, sisa, dan status per baris rincian.`}
             pageHeaderAction={(
                 <Button
                     variant="outline"
@@ -93,6 +119,16 @@ export function PenunjangPage() {
                     <CardContent className="py-4 text-sm text-destructive" role="alert">
                         Gagal memuat daftar sub kegiatan SIPD:{' '}
                         {getApiErrorMessage(renjaQuery.error, 'Data SIPD gagal dimuat.')}
+                    </CardContent>
+                </Card>
+            ) : kegiatanQuery.isError ? (
+                <Card className="border-destructive/40">
+                    <CardContent className="py-4 text-sm text-destructive" role="alert">
+                        Gagal memuat master Program Kegiatan:{' '}
+                        {getApiErrorMessage(
+                            kegiatanQuery.error,
+                            'Master Program Kegiatan gagal dimuat.',
+                        )}
                     </CardContent>
                 </Card>
             ) : (

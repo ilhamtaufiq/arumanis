@@ -7,6 +7,7 @@ import {
     countSyncSummary,
     matchKegiatanForSipd,
     normalizeSyncText,
+    saringItemSudahDiMaster,
 } from './kegiatan-sync'
 
 const sipdBase: SipdRenjaItem = {
@@ -162,6 +163,34 @@ describe('kegiatan-sync', () => {
         })
         expect(rows[0].action).toBe('create')
         expect(rows[0].abaikanId).toBeNull()
+    })
+
+    it('saringItemSudahDiMaster hanya meloloskan yang sudah masuk master', () => {
+        const belumMasuk: SipdRenjaItem = {
+            ...sipdBase,
+            id_sub_bl: 317004,
+            kode_sub_giat: '1.03.03.2.01.0023',
+            nama_sub_giat: 'Sub Kegiatan Belum Di-sync',
+        }
+        const masukLewatKode: SipdRenjaItem = {
+            ...sipdBase,
+            id_sub_bl: 317005,
+            kode_sub_giat: '1.03.03.2.01.0024',
+            nama_sub_giat: 'Sub Kegiatan Manual Di Master',
+        }
+        const master = [
+            kegiatan({ id: 1, sipd_id_sub_bl: 317003 }),
+            kegiatan({ id: 2, kode_sub_giat: '1.03.03.2.01.0024' }),
+        ]
+        const hasil = saringItemSudahDiMaster(
+            [sipdBase, belumMasuk, masukLewatKode],
+            master,
+        )
+        expect(hasil.map((i) => i.id_sub_bl)).toEqual([317003, 317005])
+    })
+
+    it('saringItemSudahDiMaster kosong bila master kosong', () => {
+        expect(saringItemSudahDiMaster([sipdBase], [])).toEqual([])
     })
 
     it('does not mark empty SIPD program as overwrite of existing master', () => {
