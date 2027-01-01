@@ -2,6 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { formatCurrency } from '@/lib/format'
 import {
@@ -176,42 +183,52 @@ export function PenunjangList({
                     className="max-w-sm"
                     aria-label="Cari item penunjang"
                 />
-                <select
-                    value={idSubBl ?? ''}
-                    onChange={(e) => setIdSubBl(e.target.value ? Number(e.target.value) : null)}
-                    aria-label="Filter sub kegiatan"
-                    className="h-9 max-w-full rounded-md border bg-transparent px-2 text-sm"
+                <Select
+                    value={idSubBl === null ? 'semua' : String(idSubBl)}
+                    onValueChange={(v) => setIdSubBl(v === 'semua' ? null : Number(v))}
                 >
-                    <option value="">Semua sub kegiatan</option>
-                    {opsiSubKegiatan.map(([id, label]) => (
-                        <option key={id} value={id}>
-                            {label}
-                        </option>
-                    ))}
-                </select>
-                <select
+                    <SelectTrigger
+                        size="sm"
+                        aria-label="Filter sub kegiatan"
+                        className="w-full max-w-full sm:w-80"
+                    >
+                        <SelectValue placeholder="Semua sub kegiatan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="semua">Semua sub kegiatan</SelectItem>
+                        {opsiSubKegiatan.map(([id, label]) => (
+                            <SelectItem key={id} value={String(id)}>
+                                {label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <Select
                     value={status}
-                    onChange={(e) => setStatus(e.target.value as StatusRealisasi | 'semua')}
-                    aria-label="Filter status realisasi"
-                    className="h-9 rounded-md border bg-transparent px-2 text-sm"
+                    onValueChange={(v) => setStatus(v as StatusRealisasi | 'semua')}
                 >
-                    <option value="semua">Semua status</option>
-                    <option value="belum">Belum terealisasi</option>
-                    <option value="sebagian">Sebagian</option>
-                    <option value="tuntas">Tuntas</option>
-                </select>
-                <select
-                    value={urut}
-                    onChange={(e) => setUrut(e.target.value as UrutPenunjang)}
-                    aria-label="Urutkan item penunjang"
-                    className="h-9 rounded-md border bg-transparent px-2 text-sm"
-                >
-                    <option value="pagu-desc">Pagu terbesar</option>
-                    <option value="sisa-desc">Sisa terbesar</option>
-                    <option value="persen-asc">Persentase terkecil</option>
-                    <option value="persen-desc">Persentase terbesar</option>
-                    <option value="uraian">Uraian (A-Z)</option>
-                </select>
+                    <SelectTrigger size="sm" aria-label="Filter status realisasi" className="w-auto">
+                        <SelectValue placeholder="Semua status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="semua">Semua status</SelectItem>
+                        <SelectItem value="belum">Belum terealisasi</SelectItem>
+                        <SelectItem value="sebagian">Sebagian</SelectItem>
+                        <SelectItem value="tuntas">Tuntas</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select value={urut} onValueChange={(v) => setUrut(v as UrutPenunjang)}>
+                    <SelectTrigger size="sm" aria-label="Urutkan item penunjang" className="w-auto">
+                        <SelectValue placeholder="Pagu terbesar" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="pagu-desc">Pagu terbesar</SelectItem>
+                        <SelectItem value="sisa-desc">Sisa terbesar</SelectItem>
+                        <SelectItem value="persen-asc">Persentase terkecil</SelectItem>
+                        <SelectItem value="persen-desc">Persentase terbesar</SelectItem>
+                        <SelectItem value="uraian">Uraian (A-Z)</SelectItem>
+                    </SelectContent>
+                </Select>
                 <span className="text-sm text-muted-foreground">
                     {terfilter.length} dari {daftar.length} item ditampilkan
                 </span>

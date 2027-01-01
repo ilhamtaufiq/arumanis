@@ -3,6 +3,7 @@
 @import './presets/tangerine.css';
 
 :root {
+  color-scheme: light;
   --content-wide: 1400px;
   --content-app: 1536px;
   --content-read: 896px;
@@ -44,6 +45,7 @@
 }
 
 .dark {
+    color-scheme: dark;
     --background: oklch(0.129 0.042 264.695);
     --foreground: oklch(0.984 0.003 247.858);
     --card: oklch(0.14 0.04 259.21);
