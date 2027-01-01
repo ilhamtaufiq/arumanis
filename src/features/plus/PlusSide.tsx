@@ -215,7 +215,7 @@ export function PlusSide({
     const hrefNav = (href: string) => (aktif ? `${href}?bidang=${encodeURIComponent(aktif)}` : href)
     const totalPaket = bidangTampil.reduce((a, b) => a + b.paket, 0)
     const judulBidang =
-        akses.mode === 'semua' ? '3 BIDANG PENGAMPU' : akses.satuBidang ? 'BIDANG ANDA' : 'BIDANG PENGAMPU ANDA'
+        akses.mode === 'semua' ? '3 bidang pengampu' : akses.satuBidang ? 'Bidang Anda' : 'Bidang pengampu Anda'
     const labelSemua = akses.mode === 'terbatas' ? 'Semua bidang saya' : 'Semua bidang'
     const jumlahSkeleton = akses.mode === 'terbatas' ? akses.bidangs.length : 3
 
@@ -241,8 +241,6 @@ export function PlusSide({
                 <ChipPengguna />
 
                 <DropdownTahunAnggaran />
-
-                <PemilihTemaPlus />
 
                 <div className='plus-bidang' role='group' aria-label='Filter bidang pengampu'>
                     <small>{judulBidang}</small>
@@ -347,6 +345,8 @@ export function PlusSide({
                 </nav>
 
                 {footer ? <div className='plus-side-card'>{footer}</div> : null}
+
+                <PemilihTemaPlus />
             </aside>
 
             {/* Navigasi bawah untuk layar sempit (sidebar menjadi bilah atas). */}
