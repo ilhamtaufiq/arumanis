@@ -72,6 +72,32 @@ export function defaultJenisNomorAddendum(kontrak: {
 }
 
 /**
+ * Jumlah nomor sekali generate, sama dengan pengawasan: 1 nomor addendum
+ * + nomor tiap tipe lampiran wajib.
+ */
+export const JUMLAH_NOMOR_GENERATE_ADDENDUM =
+    1 + Object.keys(ADDENDUM_ATTACHMENT_TYPES).length;
+
+/**
+ * Petakan hasil generate nomor backend ke isian form: nomor pertama adalah
+ * nomor addendum, nomor berikutnya nomor lampiran mengikuti urutan
+ * ADDENDUM_ATTACHMENT_TYPES (sama dengan urutan ATTACHMENT_TYPES backend).
+ * Nomor kosong dilewati; tanggal lampiran tidak diisi otomatis.
+ */
+export function petakanNomorGenerateAddendum(numbers?: string[] | null): {
+    nomor_addendum: string | null;
+    attachment_nomor: Partial<Record<string, string>>;
+} {
+    const bersih = (numbers ?? []).map((nomor) => nomor?.trim() ?? '');
+    const attachment_nomor: Partial<Record<string, string>> = {};
+    Object.keys(ADDENDUM_ATTACHMENT_TYPES).forEach((tipe, indeks) => {
+        const nomor = bersih[indeks + 1];
+        if (nomor) attachment_nomor[tipe] = nomor;
+    });
+    return { nomor_addendum: bersih[0] || null, attachment_nomor };
+}
+
+/**
  * Angka addendum dari server: nilai kontrak berupa number, angka item berupa
  * string. Kembalikan number atau null, jangan pernah menghitung string mentah
  * (penjumlahan string menghasilkan konkatenasi).

@@ -21,8 +21,10 @@ import {
     defaultJenisNomorAddendum,
     formatRupiahAddendum,
     formatTanggalAddendum,
+    JUMLAH_NOMOR_GENERATE_ADDENDUM,
     KELAS_STATUS_ADDENDUM,
     labelStatusAddendum,
+    petakanNomorGenerateAddendum,
     TEKS_SYARAT_AJUKAN,
     validasiFormAddendum,
     type KesalahanFormAddendum,
@@ -118,9 +120,10 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
     const [uploadTarget, setUploadTarget] = useState<KontrakAddendum | null>(null);
     const [uploadType, setUploadType] = useState<AddendumAttachmentType>('cco');
     const uploadInputRef = useRef<HTMLInputElement | null>(null);
-    // Reservasi nomor hasil generate yang belum tersimpan; dibatalkan saat
-    // form Batal, atau sesudah simpan bila nomor yang tersimpan bukan hasil
-    // generate (nomor diubah manual sehingga reservasi tidak tertaut).
+    // Reservasi 10 nomor hasil generate (addendum + 9 lampiran) yang belum
+    // tersimpan; dibatalkan saat form Batal, atau sesudah simpan bila nomor
+    // addendum yang tersimpan bukan nomor pertama hasil generate (nomor
+    // diubah manual sehingga reservasi tidak tertaut).
     const [reservasi, setReservasi] = useState<{ ledgerIds: number[]; numbers: string[] }>({
         ledgerIds: [],
         numbers: [],
@@ -161,7 +164,9 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
         onSuccess: (result) => {
             toast.success('Addendum berhasil dibuat sebagai Draft');
             const nomorTersimpan = result.data.nomor_addendum?.trim();
-            if (reservasi.ledgerIds.length > 0 && !(nomorTersimpan && reservasi.numbers.includes(nomorTersimpan))) {
+            // Hanya nomor pertama hasil generate yang menautkan reservasi;
+            // nomor lampiran di daftar tidak dihitung sebagai nomor addendum.
+            if (reservasi.ledgerIds.length > 0 && nomorTersimpan !== reservasi.numbers[0]?.trim()) {
                 void batalkanReservasi(reservasi.ledgerIds);
             }
             setReservasi({ ledgerIds: [], numbers: [] });
@@ -215,24 +220,29 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
     });
 
     const generateMutation = useMutation({
-        mutationFn: () => generateAddendumNumbers(kontrak.id, {
-            tanggal: form.tanggal_addendum || new Date().toISOString().slice(0, 10),
-            count: 1,
-            jenis_kode: jenisNomor,
-        }),
+        mutationFn: async () => {
+            // Generate ulang (mis. nomor dikosongkan manual) membatalkan
+            // reservasi lama dulu supaya nomor tidak menumpuk di ledger.
+            if (reservasi.ledgerIds.length > 0) {
+                await batalkanReservasi(reservasi.ledgerIds);
+            }
+            return generateAddendumNumbers(kontrak.id, {
+                tanggal: form.tanggal_addendum || new Date().toISOString().slice(0, 10),
+                count: JUMLAH_NOMOR_GENERATE_ADDENDUM,
+                jenis_kode: jenisNomor,
+            });
+        },
         onSuccess: (result) => {
-            const nomor = result.numbers?.[0];
+            const { nomor_addendum: nomor, attachment_nomor } =
+                petakanNomorGenerateAddendum(result.numbers);
             if (!nomor) {
                 toast.error('Server tidak mengembalikan nomor addendum.');
                 return;
             }
             const ledgerIds = result.ledger_ids ?? [];
-            setReservasi((prev) => ({
-                ledgerIds: [...prev.ledgerIds, ...ledgerIds],
-                numbers: [...prev.numbers, ...(result.numbers ?? [])],
-            }));
-            setForm((prev) => ({ ...prev, nomor_addendum: nomor }));
-            toast.success(`Nomor addendum dibuat: ${nomor}`);
+            setReservasi({ ledgerIds, numbers: result.numbers ?? [] });
+            setForm((prev) => ({ ...prev, nomor_addendum: nomor, attachment_nomor }));
+            toast.success(`${result.numbers?.length ?? 1} nomor dibuat. Nomor addendum: ${nomor}`);
             if (ledgerIds.length === 0) {
                 toast.warning('Reservasi nomor tidak membawa ledger_id, sehingga pembatalan otomatis saat form dibatalkan belum dapat dilakukan.');
             }
@@ -462,20 +472,43 @@ export function KontrakAddendumPanel({ kontrak }: { kontrak: Kontrak }) {
                         errors={errors}
                         jenisNomor={jenisNomor}
                         onJenisNomorChange={setJenisNomor}
-                        nomorHint="Nomor wajib terisi sebelum addendum diajukan. Membatalkan form membatalkan reservasi nomor hasil Buat nomor."
+                        nomorHint={`Nomor wajib terisi sebelum addendum diajukan. Buat ${JUMLAH_NOMOR_GENERATE_ADDENDUM} nomor membuat nomor addendum dan 9 nomor lampiran sekaligus. Membatalkan form membatalkan reservasi nomor hasil generate.`}
                         nomorAction={!form.nomor_addendum ? (
                             <Button
                                 type="button"
                                 variant="outline"
                                 className="shrink-0"
                                 disabled={generateMutation.isPending}
+                                aria-label="Buat nomor addendum dan lampiran otomatis"
                                 onClick={() => generateMutation.mutate()}
                             >
                                 <Wand2 className="mr-1.5 h-4 w-4" />
-                                {generateMutation.isPending ? 'Membuat…' : 'Buat nomor'}
+                                {generateMutation.isPending ? 'Membuat…' : `Buat ${JUMLAH_NOMOR_GENERATE_ADDENDUM} nomor`}
                             </Button>
                         ) : undefined}
                     />
+                    {reservasi.numbers.length > 0 && (
+                        <div className="rounded-md border border-border/60 bg-muted/30 p-3">
+                            <p className="text-sm font-medium">Nomor hasil generate</p>
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                                Nomor lampiran ikut tersimpan saat draft dibuat. Berkas lampirannya tetap diunggah terpisah.
+                            </p>
+                            <ul className="mt-2 space-y-1 text-xs">
+                                <li>
+                                    <span className="font-medium">Nomor addendum:</span>{' '}
+                                    {reservasi.numbers[0]}
+                                </li>
+                                {Object.entries(ADDENDUM_ATTACHMENT_TYPES).map(([tipe, label], indeks) => (
+                                    reservasi.numbers[indeks + 1] ? (
+                                        <li key={tipe}>
+                                            <span className="font-medium">{label}:</span>{' '}
+                                            {reservasi.numbers[indeks + 1]}
+                                        </li>
+                                    ) : null
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     <DialogFooter>
                         <Button variant="outline" onClick={() => void tutupForm()} disabled={createMutation.isPending || membatalkanReservasi}>
                             Batal
