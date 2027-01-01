@@ -6,24 +6,24 @@ type StatVariant = 'default' | 'success' | 'warning' | 'info' | 'primary'
 
 const variantStyles: Record<StatVariant, { card: string; icon: string }> = {
     default: {
-        card: 'border-border/70 bg-background',
+        card: 'border-border/70 bg-card',
         icon: 'bg-muted text-muted-foreground',
     },
     success: {
-        card: 'border-emerald-500/20 bg-emerald-500/[0.04]',
-        icon: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
+        card: 'border-border/70 bg-card',
+        icon: 'bg-muted text-muted-foreground',
     },
     warning: {
-        card: 'border-amber-500/20 bg-amber-500/[0.04]',
-        icon: 'bg-amber-500/12 text-amber-600 dark:text-amber-400',
+        card: 'border-border/70 bg-card',
+        icon: 'bg-muted text-muted-foreground',
     },
     info: {
-        card: 'border-blue-500/20 bg-blue-500/[0.04]',
-        icon: 'bg-blue-500/12 text-blue-600 dark:text-blue-400',
+        card: 'border-border/70 bg-card',
+        icon: 'bg-muted text-muted-foreground',
     },
     primary: {
-        card: 'border-primary/20 bg-primary/[0.04]',
-        icon: 'bg-primary/12 text-primary',
+        card: 'border-border/70 bg-card',
+        icon: 'bg-muted text-muted-foreground',
     },
 }
 
@@ -61,14 +61,14 @@ export function DashboardStatCard({
     return (
         <div
             className={cn(
-                'group rounded-xl border p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md',
+                'rounded-xl border p-4',
                 styles.card,
                 compact && 'p-2.5 sm:p-3',
             )}
         >
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <p className="text-xs font-medium text-muted-foreground">
                         {title}
                     </p>
                     <p className={cn('mt-2 font-bold tracking-tight', compact ? 'text-lg sm:text-xl' : 'text-2xl')}>
@@ -78,7 +78,7 @@ export function DashboardStatCard({
                         <p className="mt-1 text-xs text-muted-foreground">{description}</p>
                     ) : null}
                 </div>
-                <div className={cn('rounded-xl p-2.5 transition-transform group-hover:scale-105', styles.icon)}>
+                <div className={cn('rounded-lg p-2', styles.icon)}>
                     <Icon className="h-4 w-4" />
                 </div>
             </div>
