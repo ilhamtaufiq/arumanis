@@ -62,6 +62,10 @@ const KATA_SARANA = [
     'tandon',
     'bronkaptering',
     'instalasi pengolahan',
+    'sumur',
+    'pemboran',
+    'menara air',
+    'bak penampung',
 ]
 
 export type BarisKategori = {
@@ -81,8 +85,8 @@ export type BarisKategori = {
  * modal jalan/jaringan/irigasi 5.2.04, pemeliharaan gedung/jaringan
  * 5.1.02.03.03/.04, belanja barang untuk dijual/diserahkan kepada masyarakat
  * maupun pihak ketiga/pihak lain, dan
- * modal peralatan/mesin 5.2.02 hanya bila uraian menyebut sarana terpasang
- * seperti pompa/panel/reservoir). Sisanya Penunjang, termasuk modal tanah
+ * modal peralatan/mesin 5.2.02 hanya bila nama akun/uraian menyebut sarana
+ * terpasang seperti pompa/panel/reservoir/sumur pemboran). Sisanya Penunjang, termasuk modal tanah
  * 5.2.01, komputer/kendaraan kantor, ATK, makan minum, honor, sewa, dan
  * perjalanan dinas. Bila kode akun kosong, nama akun modal dipakai sebagai
  * cadangan.
@@ -110,9 +114,10 @@ export function kategoriRincian(row: BarisKategori): KategoriRincian {
     }
 
     if (kodeBerawalan(segmen, '5.2.02')) {
-        // Nama sarana sering hanya ada di nama standar harga/spek, bukan uraian.
+        // Nama sarana bisa hanya ada di nama akun (mis. Belanja Modal Sumur
+        // Pemboran), nama standar harga, atau spek, bukan uraian.
         const uraian =
-            `${row.subs_bl_teks ?? ''} ${row.ket_bl_teks ?? ''} ${row.nama_standar_harga ?? ''} ${row.spek ?? ''}`.toLowerCase()
+            `${namaAkun} ${row.subs_bl_teks ?? ''} ${row.ket_bl_teks ?? ''} ${row.nama_standar_harga ?? ''} ${row.spek ?? ''}`.toLowerCase()
         if (KATA_SARANA.some((kata) => uraian.includes(kata))) return KATEGORI_FISIK
         return KATEGORI_PENUNJANG
     }
