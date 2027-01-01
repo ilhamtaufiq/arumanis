@@ -706,7 +706,7 @@ export default function KontrakForm() {
                                                     <NomorDokumenInput
                                                         id="spk"
                                                         name="spk"
-                                                        label="Nomor SPK / Kontrak"
+                                                        label="Nomor SPK/SP/Kontrak"
                                                         kode="SPK"
                                                         placeholder="No. Kontrak"
                                                         value={formData.spk}

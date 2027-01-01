@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 import { getDocumentTypes } from '@/features/pekerjaan/api/pekerjaan'
 import { getApiErrorMessage } from '@/lib/api-error-message'
 import { ambilNomor, batalkanNomor } from '../api/penomoran'
-import { jenisUntuk, perihalNomor, type KodeNomorKontrak } from '../lib/nomor-surat'
+import { jenisUntuk, perihalUntukJenis, type KodeNomorKontrak } from '../lib/nomor-surat'
 
 type Props = {
     id: string
@@ -48,15 +48,17 @@ export function NomorDokumenInput({ id, label, name, kode, value, onChange, tang
         ? jenisId
         : pilihan.length === 1 ? String(pilihan[0].id) : ''
     const jenis = pilihan.find((j) => String(j.id) === terpilihId)
+    // Kolom kontrak menampung SPK dan SP (Surat Perjanjian tender/seleksi).
+    const labelKode = kode === 'SPK' ? 'SPK/SP' : kode
 
     const buat = useMutation({
         mutationFn: () => {
             const code = jenis?.code?.trim()
-            if (!jenis || !code) throw new Error(`Pilih jenis surat ${kode} dulu.`)
+            if (!jenis || !code) throw new Error(`Pilih jenis surat ${labelKode} dulu.`)
             return ambilNomor({
                 code,
                 tanggal,
-                perihal: perihalNomor(kode, namaPenyedia),
+                perihal: perihalUntukJenis(kode, code, namaPenyedia),
                 pekerjaan_id: pekerjaanId,
                 kontrak_id: kontrakId,
                 modul: 'kontrak',
@@ -66,9 +68,9 @@ export function NomorDokumenInput({ id, label, name, kode, value, onChange, tang
             onReservasiDiambil(res.ledger_id)
             onChange(res.nomor)
             void qc.invalidateQueries({ queryKey: ['penomoran'] })
-            toast.success(`Nomor ${kode} dibuat: ${res.nomor}`)
+            toast.success(`Nomor ${labelKode} dibuat: ${res.nomor}`)
         },
-        onError: (err) => toast.error(getApiErrorMessage(err, `Gagal membuat nomor ${kode}`)),
+        onError: (err) => toast.error(getApiErrorMessage(err, `Gagal membuat nomor ${labelKode}`)),
     })
 
     const tanganiUbah = (nomor: string) => {
@@ -79,12 +81,12 @@ export function NomorDokumenInput({ id, label, name, kode, value, onChange, tang
         if (nomor.trim() !== '' || ledgerId === null || membatalkan) return
         const ledgerDibatalkan = ledgerId
         setMembatalkan(true)
-        batalkanNomor(ledgerDibatalkan, `Nomor ${kode} dikosongkan di form kontrak`)
+        batalkanNomor(ledgerDibatalkan, `Nomor ${labelKode} dikosongkan di form kontrak`)
             .then(() => {
                 onReservasiBatal(ledgerDibatalkan)
                 void qc.invalidateQueries({ queryKey: ['penomoran'] })
             })
-            .catch((err) => toast.error(getApiErrorMessage(err, `Gagal membatalkan nomor ${kode}`)))
+            .catch((err) => toast.error(getApiErrorMessage(err, `Gagal membatalkan nomor ${labelKode}`)))
             .finally(() => setMembatalkan(false))
     }
 
@@ -92,7 +94,9 @@ export function NomorDokumenInput({ id, label, name, kode, value, onChange, tang
     const tanpaTanggal = tanggal.trim() === ''
     const bisaBuat = !value && !!jenis && !tanpaTanggal && !buat.isPending && !membatalkan
     const keterangan = tanpaJenis
-        ? `Belum ada jenis surat ${kode} atau ${kode}-* di Penomoran Surat.`
+        ? kode === 'SPK'
+            ? 'Belum ada jenis surat SPK, SPK-*, SP, atau SP-* di Penomoran Surat.'
+            : `Belum ada jenis surat ${kode} atau ${kode}-* di Penomoran Surat.`
         : !jenis
             ? 'Pilih jenis surat dulu.'
             : tanpaTanggal
@@ -128,7 +132,7 @@ export function NomorDokumenInput({ id, label, name, kode, value, onChange, tang
                         className="shrink-0"
                         disabled={!bisaBuat}
                         onClick={() => buat.mutate()}
-                        title={keterangan ?? `Ambil nomor ${kode} berikutnya lewat penomoran satu pintu`}
+                        title={keterangan ?? `Ambil nomor ${labelKode} berikutnya lewat penomoran satu pintu`}
                     >
                         {buat.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Wand2 className="mr-1.5 h-4 w-4" />}
                         Buat nomor
