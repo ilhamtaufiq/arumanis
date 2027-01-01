@@ -8,7 +8,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog'
-import { formatUkuran, teksHalamanDideskew, type PeringatanBerkas } from '../lib/server-preview'
+import {
+    formatUkuran,
+    pisahPeringatanBerkas,
+    teksHalamanDideskew,
+    type PeringatanBerkas,
+} from '../lib/server-preview'
 
 type Props = {
     /** Blob URL PDF hasil gabungan; null berarti dialog tertutup. */
@@ -16,7 +21,7 @@ type Props = {
     jumlahHalaman: number
     /** Ukuran hasil gabungan (jalur server); ditampilkan bila ada. */
     ukuran?: number
-    /** Berkas yang gagal ikut digabung di server, bila ada. */
+    /** Peringatan per berkas dari server, bila ada. */
     warnings?: PeringatanBerkas[]
     /** Halaman scan yang diluruskan (deskew); ditampilkan bila lebih dari 0. */
     halamanDideskew?: number
@@ -30,7 +35,8 @@ type Props = {
  * Preview satu file PDF hasil gabungan sebelum disimpan ke berkas.
  * Blob URL dibuat dan dicabut oleh halaman pemanggil. Pada jalur server,
  * file yang di-preview persis yang tersimpan saat tombol simpan ditekan,
- * dan berkas yang gagal ikut digabung ditampilkan sebagai peringatan.
+ * dan peringatan per berkas ditampilkan terpisah: yang tidak ikut
+ * tergabung dan yang tetap tergabung apa adanya (deskew dilewati).
  */
 export function PreviewGabunganDialog({
     url,
@@ -42,6 +48,7 @@ export function PreviewGabunganDialog({
     menyimpan,
     onTutup,
 }: Props) {
+    const { gagal, tetapTergabung } = pisahPeringatanBerkas(warnings)
     return (
         <Dialog open={url !== null} onOpenChange={(open) => !open && onTutup()}>
             <DialogContent className="flex max-h-[92vh] flex-col sm:max-w-[860px]">
@@ -57,22 +64,29 @@ export function PreviewGabunganDialog({
                         Periksa dulu sebelum disimpan ke berkas pekerjaan.
                     </DialogDescription>
                 </DialogHeader>
-                {warnings && warnings.length > 0 ? (
+                {gagal.length > 0 || tetapTergabung.length > 0 ? (
                     <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
-                        <p className="font-medium">
-                            {warnings.length} berkas tidak ikut tergabung:
-                        </p>
-                        <ul className="mt-1 list-disc space-y-0.5 pl-5">
-                            {warnings.map((w) => (
-                                <li key={w.berkas_id} className="break-all">
-                                    {w.nama}: {w.alasan}
-                                </li>
-                            ))}
-                        </ul>
-                        <p className="mt-1">
-                            Periksa hasilnya; bila berkas itu wajib ada, tutup preview ini dan
-                            perbaiki dulu berkasnya.
-                        </p>
+                        {gagal.length > 0 ? (
+                            <>
+                                <p className="font-medium">
+                                    {gagal.length} berkas tidak ikut tergabung:
+                                </p>
+                                <DaftarPeringatan daftar={gagal} />
+                                <p className="mt-1">
+                                    Periksa hasilnya; bila berkas itu wajib ada, tutup preview ini
+                                    dan perbaiki dulu berkasnya.
+                                </p>
+                            </>
+                        ) : null}
+                        {tetapTergabung.length > 0 ? (
+                            <>
+                                <p className={`font-medium ${gagal.length > 0 ? 'mt-2' : ''}`}>
+                                    {tetapTergabung.length} berkas tetap tergabung apa adanya
+                                    (deskew dilewati):
+                                </p>
+                                <DaftarPeringatan daftar={tetapTergabung} />
+                            </>
+                        ) : null}
                     </div>
                 ) : null}
                 {url ? (
@@ -99,5 +113,17 @@ export function PreviewGabunganDialog({
                 </DialogFooter>
             </DialogContent>
         </Dialog>
+    )
+}
+
+function DaftarPeringatan({ daftar }: { daftar: PeringatanBerkas[] }) {
+    return (
+        <ul className="mt-1 list-disc space-y-0.5 pl-5">
+            {daftar.map((w, i) => (
+                <li key={`${w.berkas_id}-${i}`} className="break-all">
+                    {w.nama}: {w.alasan}
+                </li>
+            ))}
+        </ul>
     )
 }

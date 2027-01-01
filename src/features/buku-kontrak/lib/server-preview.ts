@@ -1,11 +1,41 @@
 import api from '@/lib/api-client'
 import type { Berkas } from '@/features/berkas/types'
 
-/** Berkas yang gagal ikut digabung di server, dilaporkan apa adanya. */
+/**
+ * Peringatan per berkas dari server. `ikut_tergabung: false` berarti
+ * berkas tidak ikut tergabung dan tidak tersimpan di buku kontrak;
+ * `ikut_tergabung: true` berarti berkas tetap tergabung apa adanya
+ * dan hanya deskew-nya yang dilewati. Field ini absen pada server
+ * lama, yang mencampur kedua arti itu di `warnings`.
+ */
 export type PeringatanBerkas = {
     berkas_id: number
     nama: string
     alasan: string
+    ikut_tergabung?: boolean
+}
+
+/**
+ * Pisahkan `warnings` server jadi berkas yang gagal tergabung dan
+ * berkas yang tetap tergabung apa adanya (deskew dilewati), supaya
+ * redaksi ke user tidak menyamakan keduanya. Server lama tidak
+ * mengirim `ikut_tergabung`; untuk itu alasan yang menyebut berkas
+ * atau halaman "tetap digabung apa adanya" dianggap tetap tergabung,
+ * sisanya gagal.
+ */
+export function pisahPeringatanBerkas(warnings: PeringatanBerkas[] | null | undefined): {
+    gagal: PeringatanBerkas[]
+    tetapTergabung: PeringatanBerkas[]
+} {
+    const gagal: PeringatanBerkas[] = []
+    const tetapTergabung: PeringatanBerkas[] = []
+    for (const w of warnings ?? []) {
+        const ikut =
+            w.ikut_tergabung ?? w.alasan.includes('tetap digabung apa adanya')
+        if (ikut) tetapTergabung.push(w)
+        else gagal.push(w)
+    }
+    return { gagal, tetapTergabung }
 }
 
 /** Preview hasil gabungan server-side yang menunggu disimpan. */
@@ -25,7 +55,9 @@ export type PreviewServer = {
  * Minta server menggabungkan berkas kontrak sesuai urutan id yang
  * dikirim (semua halaman). Browser tidak mengunduh berkas sumber dan
  * tidak mengunggah hasil gabungan; yang dikirim hanya daftar susunannya.
- * Berkas yang gagal konversi/gabung kembali sebagai `warnings`.
+ * Peringatan per berkas kembali sebagai `warnings`; pakai
+ * `pisahPeringatanBerkas` untuk membedakan yang gagal tergabung dari
+ * yang tetap tergabung apa adanya (deskew dilewati).
  */
 export async function buatPreviewServer(
     kontrakId: number,
@@ -62,8 +94,9 @@ export type HasilBuatSimpanLangsung = {
  * ini, tanpa preview. Susunan yang dikirim sama seperti preview server
  * (berkas tercentang urut kategori, semua halaman); server menggabung,
  * mengompres, lalu menyimpan menimpa buku kontrak shared lama kontrak
- * yang sama. Berkas yang gagal kembali sebagai `warnings` dan tidak
- * ikut tersimpan.
+ * yang sama. Peringatan per berkas kembali sebagai `warnings`; hanya
+ * yang `ikut_tergabung: false` yang tidak ikut tersimpan, sedangkan
+ * deskew yang dilewati tetap tergabung apa adanya.
  */
 export async function buatSimpanLangsungServer(
     kontrakId: number,
