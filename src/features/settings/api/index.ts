@@ -64,6 +64,12 @@ export interface AppSettingsFormData {
     bmd_pengelola_nip?: string;
     bmd_pengelola_pangkat?: string;
     bmd_pengelola_jabatan?: string;
+    addendum_tim_peneliti_ketua?: string;
+    addendum_tim_peneliti_anggota_1?: string;
+    addendum_tim_peneliti_anggota_2?: string;
+    addendum_tim_peneliti_anggota_3?: string;
+    addendum_sk_tim_peneliti?: string;
+    addendum_tanggal_sk_tim_peneliti?: string;
     penerima_pin?: string;
     /** URL APK Android cadangan untuk halaman /mobile (utama: GitHub Release) */
     mobile_apk_url?: string;
@@ -75,6 +81,7 @@ export interface AppSettingsFormData {
     kontrak_template_nphd?: File;
     kontrak_template_bmd?: File;
     kontrak_template_suket_desa?: File;
+    kontrak_template_addendum_paket?: File;
     logo?: File;
     favicon?: File;
     login_cover?: File;
@@ -520,6 +527,24 @@ export const updateAppSettings = async (data: AppSettingsFormData): Promise<AppS
     if (data.bmd_pengelola_jabatan !== undefined) {
         formData.append('bmd_pengelola_jabatan', data.bmd_pengelola_jabatan);
     }
+    if (data.addendum_tim_peneliti_ketua !== undefined) {
+        formData.append('addendum_tim_peneliti_ketua', data.addendum_tim_peneliti_ketua);
+    }
+    if (data.addendum_tim_peneliti_anggota_1 !== undefined) {
+        formData.append('addendum_tim_peneliti_anggota_1', data.addendum_tim_peneliti_anggota_1);
+    }
+    if (data.addendum_tim_peneliti_anggota_2 !== undefined) {
+        formData.append('addendum_tim_peneliti_anggota_2', data.addendum_tim_peneliti_anggota_2);
+    }
+    if (data.addendum_tim_peneliti_anggota_3 !== undefined) {
+        formData.append('addendum_tim_peneliti_anggota_3', data.addendum_tim_peneliti_anggota_3);
+    }
+    if (data.addendum_sk_tim_peneliti !== undefined) {
+        formData.append('addendum_sk_tim_peneliti', data.addendum_sk_tim_peneliti);
+    }
+    if (data.addendum_tanggal_sk_tim_peneliti !== undefined) {
+        formData.append('addendum_tanggal_sk_tim_peneliti', data.addendum_tanggal_sk_tim_peneliti);
+    }
     if (data.penerima_pin !== undefined) {
         formData.append('penerima_pin', data.penerima_pin);
     }
@@ -549,6 +574,9 @@ export const updateAppSettings = async (data: AppSettingsFormData): Promise<AppS
     }
     if (data.kontrak_template_suket_desa) {
         formData.append('kontrak_template_suket_desa', data.kontrak_template_suket_desa);
+    }
+    if (data.kontrak_template_addendum_paket) {
+        formData.append('kontrak_template_addendum_paket', data.kontrak_template_addendum_paket);
     }
     if (data.logo) {
         formData.append('logo', data.logo);

@@ -1,5 +1,10 @@
 import api from '@/lib/api-client';
+import { filenameFromDisposition } from '@/lib/download-file';
 import { sortAddendumUntukServer } from '../lib/addendum-utils';
+import type {
+    GeneratePaketPayload,
+    GeneratePaketPrefill,
+} from '../lib/generate-paket-addendum';
 import {
     parseCoverSimpanHeaders,
     type CoverSemuaRingkasan,
@@ -355,3 +360,39 @@ export const exportKontrakBAP = async (id: number, params: KontrakBapExportParam
 };
 
 
+
+/** Nilai otomatis form generate paket addendum (kosong = null, tanggal YYYY-MM-DD). */
+export const getGeneratePaketPrefill = async (id: number): Promise<GeneratePaketPrefill> => {
+    const response = await api.get<{ data: GeneratePaketPrefill }>(
+        `/kontrak-addendums/${id}/generate-paket/prefill`,
+    );
+    return response.data;
+};
+
+export interface GeneratePaketAddendumResult {
+    blob: Blob;
+    filename: string;
+}
+
+/**
+ * Generate paket addendum (xlsx). Override pada payload hanya berlaku untuk
+ * berkas hasil generate dan tidak mengubah data addendum/penomoran.
+ * Nama berkas diambil dari Content-Disposition backend
+ * (Paket_Addendum_Ke-{ke}_{slug}.xlsx) dengan fallback lokal.
+ */
+export const generatePaketAddendum = async (
+    id: number,
+    payload: GeneratePaketPayload,
+): Promise<GeneratePaketAddendumResult> => {
+    let disposition: string | null = null;
+    const blob = await api.post<Blob>(`/kontrak-addendums/${id}/generate-paket`, payload, {
+        responseType: 'blob',
+        onResponse: (response) => {
+            disposition = response.headers.get('content-disposition');
+        },
+    });
+    const fallback = payload.addendum_ke
+        ? `Paket_Addendum_Ke-${payload.addendum_ke}.xlsx`
+        : 'Paket_Addendum.xlsx';
+    return { blob, filename: filenameFromDisposition(disposition, fallback) };
+};

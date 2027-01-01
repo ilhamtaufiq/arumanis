@@ -35,6 +35,12 @@ export default function KontrakPejabatSettings() {
     const [bmdPengelolaNip, setBmdPengelolaNip] = useState('');
     const [bmdPengelolaPangkat, setBmdPengelolaPangkat] = useState('');
     const [bmdPengelolaJabatan, setBmdPengelolaJabatan] = useState('');
+    const [timKetua, setTimKetua] = useState('');
+    const [timAnggota1, setTimAnggota1] = useState('');
+    const [timAnggota2, setTimAnggota2] = useState('');
+    const [timAnggota3, setTimAnggota3] = useState('');
+    const [skTimPeneliti, setSkTimPeneliti] = useState('');
+    const [tanggalSkTimPeneliti, setTanggalSkTimPeneliti] = useState('');
 
     useEffect(() => {
         if (!data?.data) return;
@@ -53,6 +59,12 @@ export default function KontrakPejabatSettings() {
         setBmdPengelolaNip(getSettingValue(data.data, 'bmd_pengelola_nip'));
         setBmdPengelolaPangkat(getSettingValue(data.data, 'bmd_pengelola_pangkat'));
         setBmdPengelolaJabatan(getSettingValue(data.data, 'bmd_pengelola_jabatan'));
+        setTimKetua(getSettingValue(data.data, 'addendum_tim_peneliti_ketua'));
+        setTimAnggota1(getSettingValue(data.data, 'addendum_tim_peneliti_anggota_1'));
+        setTimAnggota2(getSettingValue(data.data, 'addendum_tim_peneliti_anggota_2'));
+        setTimAnggota3(getSettingValue(data.data, 'addendum_tim_peneliti_anggota_3'));
+        setSkTimPeneliti(getSettingValue(data.data, 'addendum_sk_tim_peneliti'));
+        setTanggalSkTimPeneliti(getSettingValue(data.data, 'addendum_tanggal_sk_tim_peneliti'));
 
         const storedCara = getSettingValue(data.data, 'kontrak_cara_pembayaran');
         if (storedCara === 'sekaligus' || storedCara === 'termin' || storedCara === 'bulan') {
@@ -78,6 +90,12 @@ export default function KontrakPejabatSettings() {
                 bmd_pengelola_nip: bmdPengelolaNip.trim(),
                 bmd_pengelola_pangkat: bmdPengelolaPangkat.trim(),
                 bmd_pengelola_jabatan: bmdPengelolaJabatan.trim(),
+                addendum_tim_peneliti_ketua: timKetua.trim(),
+                addendum_tim_peneliti_anggota_1: timAnggota1.trim(),
+                addendum_tim_peneliti_anggota_2: timAnggota2.trim(),
+                addendum_tim_peneliti_anggota_3: timAnggota3.trim(),
+                addendum_sk_tim_peneliti: skTimPeneliti.trim(),
+                addendum_tanggal_sk_tim_peneliti: tanggalSkTimPeneliti.trim(),
             });
             toast.success('Pengaturan dokumen kontrak berhasil disimpan');
         } catch (saveError) {
@@ -317,6 +335,74 @@ export default function KontrakPejabatSettings() {
                                 value={bmdPengelolaJabatan}
                                 onChange={(e) => setBmdPengelolaJabatan(e.target.value)}
                                 placeholder="Contoh: Pengelola Barang"
+                            />
+                        </div>
+                    </div>
+                </section>
+
+                <Separator />
+
+                <section className="space-y-4">
+                    <div>
+                        <h3 className="text-sm font-semibold">Tim Peneliti Addendum</h3>
+                        <p className="text-xs text-muted-foreground">
+                            Dipakai sebagai isian otomatis pada form Generate Paket Addendum. Nilai per paket
+                            tetap dapat diubah di form generate tanpa mengubah pengaturan ini.
+                        </p>
+                    </div>
+                    <div className="grid gap-4 md:grid-cols-2">
+                        <div className="space-y-2">
+                            <Label htmlFor="addendum_tim_peneliti_ketua">Ketua tim peneliti</Label>
+                            <Input
+                                id="addendum_tim_peneliti_ketua"
+                                value={timKetua}
+                                onChange={(e) => setTimKetua(e.target.value)}
+                                placeholder="Nama ketua tim peneliti"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="addendum_tim_peneliti_anggota_1">Anggota tim peneliti 1</Label>
+                            <Input
+                                id="addendum_tim_peneliti_anggota_1"
+                                value={timAnggota1}
+                                onChange={(e) => setTimAnggota1(e.target.value)}
+                                placeholder="Nama anggota 1"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="addendum_tim_peneliti_anggota_2">Anggota tim peneliti 2</Label>
+                            <Input
+                                id="addendum_tim_peneliti_anggota_2"
+                                value={timAnggota2}
+                                onChange={(e) => setTimAnggota2(e.target.value)}
+                                placeholder="Nama anggota 2"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="addendum_tim_peneliti_anggota_3">Anggota tim peneliti 3</Label>
+                            <Input
+                                id="addendum_tim_peneliti_anggota_3"
+                                value={timAnggota3}
+                                onChange={(e) => setTimAnggota3(e.target.value)}
+                                placeholder="Nama anggota 3"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="addendum_sk_tim_peneliti">Nomor SK tim peneliti</Label>
+                            <Input
+                                id="addendum_sk_tim_peneliti"
+                                value={skTimPeneliti}
+                                onChange={(e) => setSkTimPeneliti(e.target.value)}
+                                placeholder="Nomor SK pembentukan tim peneliti"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="addendum_tanggal_sk_tim_peneliti">Tanggal SK tim peneliti</Label>
+                            <Input
+                                id="addendum_tanggal_sk_tim_peneliti"
+                                type="date"
+                                value={tanggalSkTimPeneliti}
+                                onChange={(e) => setTanggalSkTimPeneliti(e.target.value)}
                             />
                         </div>
                     </div>
