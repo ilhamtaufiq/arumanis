@@ -3,9 +3,11 @@ import type { KontrakAddendumPayload } from '../types';
 import {
     formatRupiahAddendum,
     LABEL_JENIS_ADDENDUM,
+    LABEL_JENIS_NOMOR_ADDENDUM,
     subtotalItemAddendum,
     totalItemsAddendum,
     type KesalahanFormAddendum,
+    type KodeJenisNomorAddendum,
 } from '../lib/addendum-utils';
 import type { KontrakAddendumItem } from '../types';
 import { Button } from '@/components/ui/button';
@@ -24,6 +26,9 @@ type Props = {
     /** Slot di samping kolom nomor, mis. tombol Buat nomor. */
     nomorAction?: ReactNode;
     nomorHint?: string;
+    /** Pilihan jenis dokumen nomor addendum (Add/Add-T); tanpa ini dropdown tidak tampil. */
+    jenisNomor?: KodeJenisNomorAddendum;
+    onJenisNomorChange?: (jenis: KodeJenisNomorAddendum) => void;
 };
 
 function FieldError({ message }: { message?: string }) {
@@ -35,7 +40,7 @@ function FieldError({ message }: { message?: string }) {
  * Isian form addendum bersama (panel, edit detail, register-gap) dengan
  * error inline per field. Isian dipertahankan pemanggil saat simpan gagal.
  */
-export function AddendumFormFields({ form, onChange, errors, nomorAction, nomorHint }: Props) {
+export function AddendumFormFields({ form, onChange, errors, nomorAction, nomorHint, jenisNomor, onJenisNomorChange }: Props) {
     const set = (patch: Partial<KontrakAddendumPayload>) => onChange({ ...form, ...patch });
     return (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -78,6 +83,30 @@ export function AddendumFormFields({ form, onChange, errors, nomorAction, nomorH
                 </Select>
                 <FieldError message={errors.jenis_addendum} />
             </div>
+            {jenisNomor && onJenisNomorChange && (
+                <div className="space-y-2">
+                    <Label>Jenis Nomor Addendum</Label>
+                    <Select
+                        value={jenisNomor}
+                        onValueChange={(value: KodeJenisNomorAddendum) => onJenisNomorChange(value)}
+                        disabled={Boolean(form.nomor_addendum)}
+                    >
+                        <SelectTrigger aria-label="Jenis Nomor Addendum">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {Object.entries(LABEL_JENIS_NOMOR_ADDENDUM).map(([value, label]) => (
+                                <SelectItem key={value} value={value}>{label}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <p className="text-xs text-muted-foreground">
+                        {form.nomor_addendum
+                            ? 'Nomor sudah dibuat; kosongkan nomor untuk mengganti jenisnya.'
+                            : 'Mengikuti metode pengadaan kontrak induk; ubah bila tidak sesuai.'}
+                    </p>
+                </div>
+            )}
             <div className="space-y-2">
                 <Label htmlFor="nomor-addendum">Nomor Addendum</Label>
                 <div className="flex gap-2">

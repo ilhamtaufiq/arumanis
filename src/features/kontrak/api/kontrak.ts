@@ -180,11 +180,16 @@ export interface GenerateAddendumNumbersResult {
     /** Id ledger penomoran satu pintu untuk tiap nomor, urut sama dengan numbers. */
     ledger_ids: number[];
     kode_bidang?: string;
+    /** Kode jenis dokumen nomor addendum yang dipakai server (Add/Add-T). */
+    jenis_kode?: string;
+    jenis_nama?: string | null;
 }
 
 export const generateAddendumNumbers = async (kontrakId: number, data: {
     tanggal: string;
     count: number;
+    /** Add pengadaan langsung / Add-T tender-seleksi; kosong = turunan kontrak induk di server. */
+    jenis_kode?: string;
 }) => {
     const respons = await api.post<GenerateAddendumNumbersResult | { data: GenerateAddendumNumbersResult }>(
         `/kontrak/${kontrakId}/addendum-numbers`,

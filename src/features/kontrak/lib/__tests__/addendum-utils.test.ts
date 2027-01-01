@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
     aksiAddendum,
     bangunTimelineAddendum,
+    defaultJenisNomorAddendum,
     deltaHariAddendum,
     deltaNilaiAddendum,
     formatDeltaNilai,
@@ -340,5 +341,26 @@ describe('kontrak API backend', () => {
         expect(gaps[0]).toMatchObject({
             register_id: 77, nomor_register: '002/ADD', nilai: 200, addendum_count: 1,
         })
+    })
+})
+
+describe('defaultJenisNomorAddendum', () => {
+    it('kontrak tender/seleksi berawalan 000.3.3/ menjadi Add-T', () => {
+        expect(defaultJenisNomorAddendum({
+            spk: '000.3.3/SP/PPK/DISPERKIM-AMS/1/2027',
+        })).toBe('Add-T')
+        expect(defaultJenisNomorAddendum({
+            spk: null,
+            sppbj: '000.3.3/SPPBJ/PPK/DISPERKIM-AMS/2/2027',
+            spmk: '000.3.3/SPMK/PPK/DISPERKIM-AMS/3/2027',
+        })).toBe('Add-T')
+    })
+
+    it('kontrak pengadaan langsung dan kontrak lama menjadi Add', () => {
+        expect(defaultJenisNomorAddendum({
+            spk: '000.3.2/SPK/PPK/DISPERKIM-AMS/4/2027',
+        })).toBe('Add')
+        expect(defaultJenisNomorAddendum({ spk: '602.4/SPK/PPK/1/2026' })).toBe('Add')
+        expect(defaultJenisNomorAddendum({})).toBe('Add')
     })
 })
