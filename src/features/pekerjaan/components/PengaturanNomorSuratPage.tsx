@@ -21,7 +21,7 @@ import { getRegisterApiErrorMessage } from '../lib/register-dokumen';
 
 /**
  * Pesan error API, termasuk rincian validasi per field dari backend
- * (mis. template wajib memuat {sequence} atau {nomor_urut_surat}),
+ * (mis. template wajib memuat {nomor_urut_surat}),
  * supaya tidak tertutup pesan validasi umum.
  */
 function getApiErrorMessage(error: unknown, fallback: string): string {
@@ -39,19 +39,20 @@ function getApiErrorMessage(error: unknown, fallback: string): string {
 import type { DocumentType } from '../types';
 
 const FORM_KOSONG = { name: '', code: '', format_template: '' };
-const TEMPLATE_DEFAULT = '{sequence}/{code}-AMIS/{month}/{year}';
+const TEMPLATE_DEFAULT = '{nomor_urut_surat}/{code}-AMIS/{bulan}/{tahun}';
 
 /** Tag yang bisa dipakai di template, dengan contoh nilainya untuk pratinjau. */
 const PLACEHOLDERS: { tag: string; desc: string; contoh: string }[] = [
-    { tag: '{sequence}', desc: 'Nomor urut 3 digit', contoh: '001' },
-    { tag: '{nomor_urut_surat}', desc: 'Nomor urut tanpa nol', contoh: '1' },
+    { tag: '{nomor_urut_surat}', desc: 'Nomor urut tanpa nol (dianjurkan)', contoh: '1' },
+    { tag: '{bulan}', desc: 'Bulan dalam angka romawi (dianjurkan)', contoh: 'X' },
+    { tag: '{tahun}', desc: 'Tahun anggaran aktif (dianjurkan)', contoh: '2027' },
     { tag: '{code}', desc: 'Kode singkat tipe', contoh: 'BA' },
-    { tag: '{year}', desc: 'Tahun dokumen', contoh: '2026' },
-    { tag: '{tahun}', desc: 'Alias tahun', contoh: '2026' },
-    { tag: '{month}', desc: 'Bulan dalam angka romawi', contoh: 'X' },
     { tag: '{day}', desc: 'Tanggal', contoh: '28' },
-    { tag: '{kontrak_id}', desc: 'ID kontrak', contoh: '123' },
     { tag: '{id_pekerjaan}', desc: 'ID pekerjaan', contoh: '45' },
+    { tag: '{sequence}', desc: 'Alias lama: nomor urut 3 digit', contoh: '001' },
+    { tag: '{month}', desc: 'Alias lama: sama dengan {bulan}', contoh: 'X' },
+    { tag: '{year}', desc: 'Alias lama: sama dengan {tahun}', contoh: '2027' },
+    { tag: '{kontrak_id}', desc: 'ID kontrak (tidak dipakai lagi)', contoh: '123' },
 ];
 
 /** Pratinjau template dengan contoh nilai, supaya format yang dihasilkan terlihat sebelum disimpan. */
@@ -142,7 +143,7 @@ export default function PengaturanNomorSuratPage({ embedded = false }: { embedde
                     )}
                     <p className="text-muted-foreground">
                         Atur jenis dokumen dan format nomor yang dipakai penomoran satu pintu.
-                        Template nomor otomatis wajib memuat {'{sequence}'} atau {'{nomor_urut_surat}'}.
+                        Template nomor otomatis wajib memuat {'{nomor_urut_surat}'} (alias lama {'{sequence}'} tetap diterima). Token bahasa Indonesia yang dianjurkan: {'{nomor_urut_surat}'}, {'{bulan}'}, {'{tahun}'}; alias lama {'{sequence}'}, {'{month}'}, {'{year}'} tetap didukung.
                     </p>
                 </div>
 

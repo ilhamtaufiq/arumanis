@@ -931,7 +931,7 @@ export default function RegisterDokumen() {
                                                                 <span>{type.name}</span>
                                                             </div>
                                                             <span className="text-[10px] text-muted-foreground font-mono mt-0.5 break-all opacity-70">
-                                                                Template: {type.format_template || '{sequence}/{code}-AMIS/{month}/{year}'}
+                                                                Template: {type.format_template || '{nomor_urut_surat}/{code}-AMIS/{bulan}/{tahun}'}
                                                             </span>
                                                         </div>
                                                     </SelectItem>
@@ -957,18 +957,19 @@ export default function RegisterDokumen() {
                                         const previewNomor = (() => {
                                             const selType = docTypes.find((t) => t.id.toString() === form.type_id);
                                             if (!selType || !form.tanggal) return '';
-                                            const template = selType.format_template || '{sequence}/{code}-AMIS/{month}/{year}';
+                                            const template = selType.format_template || '{nomor_urut_surat}/{code}-AMIS/{bulan}/{tahun}';
                                             const date = new Date(form.tanggal);
                                             const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
                                             const seq = form.sequence_number ? parseInt(form.sequence_number, 10) : (lastSequence + 1);
                                             return template
-                                                .replace('{sequence}', String(seq).padStart(3, '0'))
-                                                .replace('{nomor_urut_surat}', String(seq))
-                                                .replace('{code}', selType.code)
-                                                .replace('{year}', String(date.getFullYear()))
-                                                .replace('{tahun}', String(date.getFullYear()))
-                                                .replace('{month}', roman[date.getMonth()] || String(date.getMonth() + 1))
-                                                .replace('{day}', String(date.getDate()).padStart(2, '0'));
+                                                .replaceAll('{sequence}', String(seq).padStart(3, '0'))
+                                                .replaceAll('{nomor_urut_surat}', String(seq))
+                                                .replaceAll('{code}', selType.code)
+                                                .replaceAll('{year}', String(date.getFullYear()))
+                                                .replaceAll('{tahun}', String(date.getFullYear()))
+                                                .replaceAll('{month}', roman[date.getMonth()] || String(date.getMonth() + 1))
+                                                .replaceAll('{bulan}', roman[date.getMonth()] || String(date.getMonth() + 1))
+                                                .replaceAll('{day}', String(date.getDate()).padStart(2, '0'));
                                         })();
                                         return (
                                             <div className="space-y-3">
