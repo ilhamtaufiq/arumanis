@@ -69,7 +69,7 @@ export function DevelopersSection() {
           >
             <div className="border border-foreground/10 p-6 sm:p-8 lg:p-10">
               <div className="flex items-center justify-between mb-10">
-                <span className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                <span className="text-xs font-mono  text-muted-foreground">
                   decision-flow
                 </span>
                 <span className="text-xs font-mono text-muted-foreground">arumanis / data</span>

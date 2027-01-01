@@ -44,15 +44,15 @@ export function HowItWorksSection() {
             ))}
           </div>
           <div className="lg:sticky lg:top-32 self-start border border-background/10 p-8 lg:p-10">
-            <div className="flex items-center justify-between mb-10"><span className="text-xs font-mono uppercase tracking-[0.2em] text-background/40">flowchart.ts</span><span className="text-xs font-mono text-background/40">arumanis / {activeStep + 1}.0</span></div>
+            <div className="flex items-center justify-between mb-10"><span className="text-xs font-mono text-background/70">Alur kerja</span><span className="text-xs font-mono text-background/70">arumanis / {activeStep + 1}.0</span></div>
             <div className="flex flex-col items-center text-center gap-3">
               <div className="rounded-full border border-background/30 px-6 py-3 text-sm">{active.flow}</div>
               <div className="h-8 w-px bg-background/30" />
-              <div className="flex items-center gap-3"><span className="h-px w-12 bg-background/30" /><span className="text-background/40">{copy.howItWorks.process}</span><span className="h-px w-12 bg-background/30" /></div>
+              <div className="flex items-center gap-3"><span className="h-px w-12 bg-background/30" /><span className="text-background/70">{copy.howItWorks.process}</span><span className="h-px w-12 bg-background/30" /></div>
               <div className="h-8 w-px bg-background/30" />
               <div className="border border-background/50 px-8 py-4 text-sm font-medium">{active.result}</div>
             </div>
-            <div className="mt-10 border-t border-background/10 pt-4 flex items-center gap-3"><span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" /><span className="text-xs font-mono text-background/40">{copy.howItWorks.active}</span></div>
+            <div className="mt-10 border-t border-background/10 pt-4 flex items-center gap-3"><span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" /><span className="text-xs font-mono text-background/70">{copy.howItWorks.active}</span></div>
           </div>
         </div>
       </div>

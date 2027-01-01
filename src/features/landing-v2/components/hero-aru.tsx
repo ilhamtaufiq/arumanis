@@ -103,7 +103,7 @@ export function AruMascot({ className = "" }: { className?: string }) {
           height={384}
           decoding="async"
           draggable={false}
-          className={`aru-motion aru-motion-${pose.motion} h-full w-full select-none object-contain drop-shadow-[0_10px_18px_rgb(109_40_217/0.25)]`}
+          className={`aru-motion aru-motion-${pose.motion} h-full w-full select-none object-contain drop-shadow-[0_4px_8px_rgb(109_40_217/0.18)]`}
         />
       </span>
       {burst > 0 && (
@@ -127,6 +127,6 @@ export function AruMascot({ className = "" }: { className?: string }) {
 /** Aru melayang di kanan bawah landing, mengikuti scroll. */
 export function FloatingAru() {
   return (
-    <AruMascot className="fixed bottom-4 right-4 z-40 w-24 sm:bottom-6 sm:right-6 sm:w-32 lg:w-[200px]" />
+    <AruMascot className="fixed bottom-4 right-4 z-40 w-20 sm:bottom-6 sm:right-6 sm:w-24 lg:w-28" />
   );
 }

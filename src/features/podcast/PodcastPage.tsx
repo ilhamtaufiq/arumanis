@@ -74,7 +74,7 @@ export function PodcastPage() {
             <main className='relative z-10 mx-auto w-full max-w-[1400px] px-6 pb-20 lg:px-12'>
                 <section className='grid items-center gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:py-16'>
                     <div>
-                        <p className='font-mono text-xs uppercase text-primary'>
+                        <p className='text-xs font-medium text-primary'>
                             Podcast mingguan
                         </p>
                         <h1 className='mt-4 max-w-3xl text-5xl leading-[1.02] sm:text-6xl lg:text-7xl'>
@@ -173,10 +173,8 @@ export function PodcastPage() {
 
                     <div
                         aria-hidden='true'
-                        className='relative mx-auto aspect-square w-full max-w-[360px] overflow-hidden rounded-[2rem] bg-gradient-to-br from-pink-500 via-fuchsia-600 to-violet-700 p-8 text-white shadow-2xl'
+                        className='relative mx-auto aspect-square w-full max-w-[360px] overflow-hidden rounded-[2rem] bg-violet-800 p-8 text-white shadow-md'
                     >
-                        <div className='absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/15' />
-                        <div className='absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-black/15' />
                         <div className='relative flex h-full flex-col justify-between'>
                             <div className='flex items-center justify-between'>
                                 <img
@@ -189,7 +187,7 @@ export function PodcastPage() {
                                 <Headphones className='h-10 w-10' />
                             </div>
                             <div>
-                                <p className='font-mono text-xs uppercase tracking-[0.2em] text-white/80'>
+                                <p className='text-xs text-white/85'>
                                     Air minum &amp; sanitasi Cianjur
                                 </p>
                                 <p className='mt-3 text-sm text-white/85'>
@@ -203,7 +201,7 @@ export function PodcastPage() {
                 <section aria-labelledby='episode-podcast' className='py-8'>
                     <div className='flex flex-wrap items-end justify-between gap-4'>
                         <div>
-                            <p className='font-mono text-xs uppercase text-primary'>
+                            <p className='text-xs font-medium text-primary'>
                                 Sudah terbit
                             </p>
                             <h2

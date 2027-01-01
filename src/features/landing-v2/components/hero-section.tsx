@@ -7,10 +7,10 @@ import { AnchorLink } from "./anchor-link";
 
 
 const heroStats = [
-  { value: "32", label: "kecamatan terpantau", company: "KAB. CIANJUR" },
-  { value: "360", label: "desa & kelurahan", company: "WILAYAH LAYANAN" },
+  { value: "32", label: "kecamatan terpantau", company: "Kab. Cianjur" },
+  { value: "360", label: "desa & kelurahan", company: "Wilayah layanan" },
   { value: "12+", label: "modul terintegrasi", company: "arumanis" },
-  { value: "1", label: "portal data terpadu", company: "AIR MINUM & SANITASI" },
+  { value: "1", label: "portal data terpadu", company: "Air minum & sanitasi" },
 ];
 
 export function HeroSection() {
@@ -32,7 +32,7 @@ export function HeroSection() {
           fetchPriority="high"
           className="h-full w-full object-cover object-[75%_center] lg:object-right dark:opacity-40"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/95 via-background/80 to-background/95 lg:bg-gradient-to-r lg:from-background lg:from-35% lg:via-background/85 lg:via-60% lg:to-background/0" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/60 to-background/90 lg:bg-gradient-to-r lg:from-background lg:from-30% lg:via-background/65 lg:via-58% lg:to-background/0" />
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background via-background/70 to-transparent" />
       </div>
 
@@ -62,7 +62,7 @@ export function HeroSection() {
         ))}
       </div>
       
-      <div className="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-12 pt-28 pb-32 lg:pt-32 lg:pb-48">
+      <div className="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-12 pt-28 pb-16 lg:pt-32 lg:pb-20">
         {/* Eyebrow */}
         <div className="mb-8">
           <span className="inline-flex items-center gap-3 text-sm font-mono text-muted-foreground">
@@ -74,7 +74,7 @@ export function HeroSection() {
         {/* Main headline */}
         <div className="mb-12">
           {/* Ukuran juga dibatasi tinggi layar supaya tombol CTA tetap terlihat di laptop 768px */}
-          <h1 className="text-[clamp(2.5rem,min(10vw,14vh),10rem)] font-display leading-[0.95] tracking-tight text-foreground">
+          <h1 className="text-[clamp(2.5rem,min(8vw,12vh),7rem)] font-display leading-[0.95] tracking-tight text-foreground">
             <span className="block">{copy.titleLine}</span>
             <span className="block">{copy.titleLine2}</span>
           </h1>
@@ -115,30 +115,19 @@ export function HeroSection() {
         
       </div>
       
-      {/* Stats marquee - full width outside container */}
-      <div 
-        className="absolute bottom-8 sm:bottom-24 left-0 right-0 motion-reduce:static motion-reduce:mt-12 motion-reduce:px-6 motion-reduce:lg:px-12"
-      >
-        <div className="flex gap-16 marquee whitespace-nowrap motion-reduce:flex-wrap motion-reduce:whitespace-normal motion-reduce:gap-y-6">
-          {[...Array(2)].map((_, i) => (
-            <div
-              key={i}
-              aria-hidden={i === 1 ? "true" : undefined}
-              className="flex gap-16 motion-reduce:flex-wrap motion-reduce:gap-x-10 motion-reduce:gap-y-6 motion-reduce:data-[dup=true]:hidden"
-              data-dup={i === 1}
-            >
-              {heroStats.map((stat) => (
-                <div key={`${stat.company}-${i}`} className="flex items-baseline gap-4">
-                  <span className="text-4xl lg:text-5xl font-display">{stat.value}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {stat.label}
-                    <span className="block font-mono text-xs mt-1">{stat.company}</span>
-                  </span>
-                </div>
-              ))}
+      {/* Statistik hero statis: empat angka sekali tampil, tidak berputar. */}
+      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 pb-16 lg:px-12 lg:pb-20">
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-6 border-t border-foreground/10 pt-8 lg:grid-cols-4">
+          {heroStats.map((stat) => (
+            <div key={stat.company} className="flex items-baseline gap-3">
+              <dd className="font-display text-4xl lg:text-5xl">{stat.value}</dd>
+              <dt className="text-sm text-muted-foreground">
+                {stat.label}
+                <span className="mt-1 block text-xs">{stat.company}</span>
+              </dt>
             </div>
           ))}
-        </div>
+        </dl>
       </div>
       
     </section>
