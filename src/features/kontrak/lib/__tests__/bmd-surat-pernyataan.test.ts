@@ -57,9 +57,9 @@ describe('validateBmdForm', () => {
         expect(validateBmdForm(filledForm())).toEqual([]);
     });
 
-    it('melaporkan nomor surat kosong atau hanya spasi', () => {
-        expect(validateBmdForm({ ...filledForm(), nomor_surat: '' })).toEqual(['Nomor surat wajib diisi.']);
-        expect(validateBmdForm({ ...filledForm(), nomor_surat: '   ' })).toEqual(['Nomor surat wajib diisi.']);
+    it('menerima nomor surat kosong untuk diambil dari penomoran satu pintu', () => {
+        expect(validateBmdForm({ ...filledForm(), nomor_surat: '' })).toEqual([]);
+        expect(validateBmdForm({ ...filledForm(), nomor_surat: '   ' })).toEqual([]);
     });
 
     it('menolak nomor surat yang melebihi batas panjang', () => {
@@ -77,11 +77,7 @@ describe('validateBmdForm', () => {
     it('melaporkan semua field wajib yang kosong', () => {
         expect(
             validateBmdForm({ nomor_surat: '', tanggal_surat: '', tanggal_perolehan: '' }),
-        ).toEqual([
-            'Nomor surat wajib diisi.',
-            'Tanggal surat wajib diisi.',
-            'Tanggal perolehan wajib diisi.',
-        ]);
+        ).toEqual(['Tanggal surat wajib diisi.', 'Tanggal perolehan wajib diisi.']);
     });
 
     it('menolak tanggal yang tidak berformat atau tidak ada di kalender', () => {

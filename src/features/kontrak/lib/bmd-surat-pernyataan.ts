@@ -70,10 +70,10 @@ export function createBmdFormFromExisting(
 export function validateBmdForm(form: BmdSuratPernyataanForm): string[] {
     const errors: string[] = []
 
+    // Nomor kosong sah: server memakai nomor BMD existing kontrak ini, atau
+    // mengambil nomor baru dari penomoran satu pintu jenis BMD.
     const nomor = form.nomor_surat.trim()
-    if (!nomor) {
-        errors.push('Nomor surat wajib diisi.')
-    } else if (nomor.length > BMD_NOMOR_SURAT_MAX_LENGTH) {
+    if (nomor.length > BMD_NOMOR_SURAT_MAX_LENGTH) {
         errors.push(`Nomor surat maksimal ${BMD_NOMOR_SURAT_MAX_LENGTH} karakter.`)
     }
 

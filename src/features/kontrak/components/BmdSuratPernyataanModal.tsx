@@ -109,9 +109,9 @@ export function BmdSuratPernyataanModal({ open, onOpenChange, kontrak }: BmdSura
                 <DialogHeader>
                     <DialogTitle>Surat Pernyataan BMD</DialogTitle>
                     <DialogDescription>
-                        Isi nomor dan tanggal surat untuk{' '}
-                        <span className="font-semibold text-foreground">{pekerjaanName}</span>. Nama dan NIP pejabat
-                        diambil dari Pengaturan.
+                        Tanggal surat untuk{' '}
+                        <span className="font-semibold text-foreground">{pekerjaanName}</span>. Nomor surat boleh
+                        dikosongkan untuk diambil dari Penomoran. Nama dan NIP pejabat diambil dari Pengaturan.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -136,7 +136,7 @@ export function BmdSuratPernyataanModal({ open, onOpenChange, kontrak }: BmdSura
                             placeholder={
                                 isLoadingExisting
                                     ? 'Memuat nomor yang sudah ada...'
-                                    : 'Contoh: 900/001/KEU-SP/DPKP/2026'
+                                    : 'Kosongkan untuk nomor otomatis, contoh: 900/001/KEU-SP/DPKP/2026'
                             }
                             maxLength={BMD_NOMOR_SURAT_MAX_LENGTH}
                             disabled={isDisabled}
@@ -148,16 +148,19 @@ export function BmdSuratPernyataanModal({ open, onOpenChange, kontrak }: BmdSura
                             </p>
                         ) : existingLoadFailed ? (
                             <p className="text-xs text-muted-foreground">
-                                Nomor yang sudah ada gagal dimuat. Isi nomor surat secara manual.
+                                Nomor yang sudah ada gagal dimuat. Kosongkan untuk memakai nomor existing atau nomor
+                                otomatis dari Penomoran, atau isi manual.
                             </p>
                         ) : nomorDariPenomoran ? (
                             <p className="text-xs text-muted-foreground">
-                                Nomor terakhir tercatat di Penomoran. Kosongkan bila ingin memakai nomor lain.
+                                Nomor terakhir tercatat di Penomoran dan dipakai lagi bila dikosongkan. Isi nomor lain
+                                secara manual bila ingin menggantinya.
                             </p>
                         ) : (
                             <p className="text-xs text-muted-foreground">
-                                Format: 900/nomor urut/KEU-SP/DPKP/tahun. Maksimal {BMD_NOMOR_SURAT_MAX_LENGTH}{' '}
-                                karakter.
+                                Kosongkan untuk mengambil nomor otomatis jenis BMD dari Penomoran
+                                (900/nomor urut/KEU-SP/DPKP/tahun), atau isi manual maksimal{' '}
+                                {BMD_NOMOR_SURAT_MAX_LENGTH} karakter.
                             </p>
                         )}
                     </div>
