@@ -120,7 +120,7 @@ export function LatestPublikasiSection() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-70" />
                   {post.category ? (
-                    <span className="absolute left-4 top-4 rounded-full bg-background/90 backdrop-blur px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-foreground">
+                    <span className="absolute left-4 top-4 rounded-full bg-background/90 backdrop-blur px-3 py-1 text-[10px] font-semibold  text-foreground">
                       {post.category}
                     </span>
                   ) : null}
@@ -136,7 +136,7 @@ export function LatestPublikasiSection() {
                   <p className="text-sm leading-relaxed text-muted-foreground line-clamp-2">
                     {getExcerpt(post.content, 120)}
                   </p>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-xs font-semibold uppercase tracking-[0.16em] text-foreground group-hover:text-primary transition-colors">
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-xs font-semibold  text-foreground group-hover:text-primary transition-colors">
                     {copy.publikasi.read}
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </span>

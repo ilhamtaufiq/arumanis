@@ -13,7 +13,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
         <div className='min-h-svh bg-background text-foreground lg:grid lg:grid-cols-2'>
             {/* Kiri: form login */}
             <div className='flex flex-col items-center justify-center px-4 py-8 sm:p-10'>
-                <div className='w-full max-w-[400px]'>
+                <div className='w-full max-w-[440px]'>
                     <div className='mb-6 flex items-center justify-center gap-3 lg:hidden'>
                         <img
                             src={finalLogo}
@@ -32,8 +32,8 @@ export function AuthLayout({ children }: AuthLayoutProps) {
             </div>
 
             {/* Kanan: Aru sebagai dekorasi, klik mengganti pose */}
-            <div className='relative hidden min-h-svh flex-col items-center justify-center gap-8 overflow-hidden border-l border-border bg-muted/40 px-10 lg:flex'>
-                <AruMascot className='relative w-[280px] xl:w-[340px]' />
+            <div className='relative hidden min-h-svh flex-col items-center justify-center gap-8 overflow-hidden border-l border-border bg-muted/20 px-10 lg:flex'>
+                <AruMascot className='relative w-[200px] xl:w-[240px]' />
                 <div className='relative z-10 text-center'>
                     <p className='font-display text-4xl font-bold tracking-tight text-foreground'>
                         {appName || 'arumanis'}
