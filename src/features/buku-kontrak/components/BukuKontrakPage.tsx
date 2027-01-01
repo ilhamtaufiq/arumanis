@@ -29,6 +29,7 @@ import {
     buatPreviewServer as buatPreviewServerApi,
     buatSimpanLangsungServer,
     formatUkuran,
+    pisahPeringatanBerkas,
     simpanPreviewServer,
     teksHalamanDideskew,
     type PeringatanBerkas,
@@ -409,11 +410,21 @@ export default function BukuKontrakPage() {
                         : ''
                 }`,
             )
-            if (hasil.warnings.length > 0) {
+            const { gagal, tetapTergabung } = pisahPeringatanBerkas(hasil.warnings)
+            if (gagal.length > 0) {
                 toast.warning(
-                    `${hasil.warnings.length} berkas tidak ikut tergabung dan tidak tersimpan di buku kontrak.`,
+                    `${gagal.length} berkas tidak ikut tergabung dan tidak tersimpan di buku kontrak.`,
                     {
-                        description: hasil.warnings
+                        description: gagal.map((w) => `${w.nama}: ${w.alasan}`).join('\n'),
+                        duration: 15000,
+                    },
+                )
+            }
+            if (tetapTergabung.length > 0) {
+                toast.info(
+                    `${tetapTergabung.length} berkas tetap tergabung apa adanya (deskew dilewati) dan tersimpan di buku kontrak.`,
+                    {
+                        description: tetapTergabung
                             .map((w) => `${w.nama}: ${w.alasan}`)
                             .join('\n'),
                         duration: 15000,
@@ -458,11 +469,13 @@ export default function BukuKontrakPage() {
             })
             await segarkanTabelKontrak()
             tutupPreviewGabungan()
+            const { gagal, tetapTergabung } = pisahPeringatanBerkas(warnings)
             const catatan = [
                 teksHalamanDideskew(halamanDideskew) ?? '',
                 tidakAda.length > 0 ? `Belum ada: ${tidakAda.join(', ')}.` : '',
-                warnings && warnings.length > 0
-                    ? `${warnings.length} berkas tidak ikut tergabung.`
+                gagal.length > 0 ? `${gagal.length} berkas tidak ikut tergabung.` : '',
+                tetapTergabung.length > 0
+                    ? `${tetapTergabung.length} berkas tetap tergabung apa adanya (deskew dilewati).`
                     : '',
             ]
                 .filter(Boolean)

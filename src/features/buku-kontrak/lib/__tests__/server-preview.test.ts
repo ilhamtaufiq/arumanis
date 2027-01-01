@@ -11,6 +11,7 @@ import {
     buatPreviewServer,
     buatSimpanLangsungServer,
     formatUkuran,
+    pisahPeringatanBerkas,
     simpanPreviewServer,
     teksHalamanDideskew,
 } from '../server-preview'
@@ -117,6 +118,64 @@ describe('preview buku kontrak server-side', () => {
         expect(teksHalamanDideskew(0)).toBeNull()
         expect(teksHalamanDideskew(undefined)).toBeNull()
         expect(teksHalamanDideskew(null)).toBeNull()
+    })
+
+    it('pisah peringatan: ikut_tergabung membedakan gagal dan tetap tergabung', () => {
+        const { gagal, tetapTergabung } = pisahPeringatanBerkas([
+            {
+                berkas_id: 1,
+                nama: 'nib.pdf',
+                alasan:
+                    'bertanda tangan digital; deskew dilewati agar tanda tangan tetap valid, berkas tetap digabung apa adanya',
+                ikut_tergabung: true,
+            },
+            {
+                berkas_id: 2,
+                nama: 'nego.xlsx',
+                alasan: 'berkas .xlsx tidak bisa dikonversi ke PDF',
+                ikut_tergabung: false,
+            },
+            // Field server menang atas bunyi alasan.
+            {
+                berkas_id: 3,
+                nama: 'rusak.pdf',
+                alasan: 'PDF tidak bisa dibaca (rusak atau terkunci)',
+                ikut_tergabung: false,
+            },
+        ])
+        expect(tetapTergabung.map((w) => w.berkas_id)).toEqual([1])
+        expect(gagal.map((w) => w.berkas_id)).toEqual([2, 3])
+    })
+
+    it('pisah peringatan: server lama tanpa ikut_tergabung memakai bunyi alasan', () => {
+        const { gagal, tetapTergabung } = pisahPeringatanBerkas([
+            {
+                berkas_id: 1,
+                nama: 'kswp.pdf',
+                alasan:
+                    'bertanda tangan digital; deskew dilewati agar tanda tangan tetap valid, berkas tetap digabung apa adanya',
+            },
+            {
+                berkas_id: 2,
+                nama: 'compro.pdf',
+                alasan:
+                    'deskew dilewati pada 30 halaman (format gambar scan FlateDecode+DCTDecode tidak didukung deteksi deskew); halaman tetap digabung apa adanya',
+            },
+            {
+                berkas_id: 3,
+                nama: 'hilang.pdf',
+                alasan: 'tidak ditemukan di berkas kontrak ini',
+            },
+            {
+                berkas_id: 4,
+                nama: 'rusak.pdf',
+                alasan: 'halaman terpilih di luar rentang (berkas punya 2 halaman)',
+            },
+        ])
+        expect(tetapTergabung.map((w) => w.berkas_id)).toEqual([1, 2])
+        expect(gagal.map((w) => w.berkas_id)).toEqual([3, 4])
+        expect(pisahPeringatanBerkas([])).toEqual({ gagal: [], tetapTergabung: [] })
+        expect(pisahPeringatanBerkas(undefined)).toEqual({ gagal: [], tetapTergabung: [] })
     })
 
     it('format ukuran ringkas', () => {
