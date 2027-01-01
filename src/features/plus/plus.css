@@ -2,12 +2,12 @@
    Semua selector di-scope ke .plus-root supaya tidak bentrok dengan tema Tailwind. */
 
 .plus-root {
-    --p-bg: #f6f1f9;
+    --p-bg: #f7f7f8;
     --p-surface: #ffffff;
-    --p-surface2: #f4eef8;
-    --p-ink: #2b2135;
-    --p-muted: #6f6179;
-    --p-line: #e6dcee;
+    --p-surface2: #f0f0f2;
+    --p-ink: #232228;
+    --p-muted: #57545e;
+    --p-line: #e2e2e6;
     --p-brand: #7c4dbd;
     --p-brand-dark: #33204d;
     --p-brand-soft: #efe7fb;
@@ -16,7 +16,7 @@
     --p-green: #15803d;
     --p-blue: #0369a1;
     --p-amber: #d97706;
-    --p-shadow: 0 1px 2px rgba(51, 32, 77, 0.06), 0 8px 24px rgba(51, 32, 77, 0.07);
+    --p-shadow: 0 1px 2px rgba(20, 20, 25, 0.05);
 
     display: grid;
     grid-template-columns: 248px minmax(0, 1fr);
@@ -67,8 +67,8 @@ html[data-plus-preset='tangerine'] .plus-root {
     --p-pink: #e86a17; --p-pink-soft: #fde9d8;
 }
 html[data-plus-mode='gelap'] .plus-root {
-    --p-bg: #17121f; --p-surface: #221a30; --p-surface2: #2a2139; --p-ink: #f3ecfa;
-    --p-muted: #b3a6c4; --p-line: #3a2f4d; --p-brand-soft: #322550; --p-pink-soft: #3d1f31;
+    --p-bg: #141416; --p-surface: #1e1e21; --p-surface2: #26262a; --p-ink: #f4f4f5;
+    --p-muted: #bcbcc4; --p-line: #34343a; --p-brand-soft: #322550; --p-pink-soft: #3d1f31;
     --p-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
 }
@@ -91,11 +91,11 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 
 .plus-tema-mode { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .plus-tema-mode button {
-    min-height: 40px; padding: 6px 2px; border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 8px; background: rgba(255, 255, 255, 0.08); color: inherit;
+    min-height: 40px; padding: 6px 2px; border: 1px solid var(--p-line);
+    border-radius: 8px; background: var(--p-surface2); color: inherit;
     font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
 }
-.plus-tema-mode button.aktif { background: #fff; color: var(--p-brand-dark); }
+.plus-tema-mode button.aktif { background: var(--p-brand); border-color: var(--p-brand); color: #fff; }
 
 /* ---------- sidebar ---------- */
 .plus-side {
@@ -103,10 +103,11 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    gap: 22px;
-    padding: 22px 16px;
-    background: var(--p-brand-dark);
-    color: #f1e8fa;
+    gap: 16px;
+    padding: 20px 16px;
+    background: var(--p-surface);
+    border-right: 1px solid var(--p-line);
+    color: var(--p-ink);
 }
 
 @media (max-width: 1024px) {
@@ -136,15 +137,15 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 }
 
 .plus-brand-logo {
-    width: 56px;
-    height: 56px;
+    width: 44px;
+    height: 44px;
     flex: none;
-    border-radius: 16px;
-    background: #fdf3f8;
+    border-radius: 12px;
+    background: var(--p-surface2);
     padding: 4px;
     display: grid;
     place-items: center;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    box-shadow: none;
 }
 
 .plus-brand-logo img {
@@ -155,7 +156,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 }
 
 .plus-brand b {
-    font-size: 23px;
+    font-size: 20px;
     line-height: 1;
     font-weight: 800;
     letter-spacing: -0.02em;
@@ -164,12 +165,12 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 
 .plus-brand b i {
     font-style: normal;
-    color: #f78fb8;
+    color: var(--p-pink);
 }
 
 .plus-brand span {
     font-size: 11px;
-    opacity: 0.8;
+    color: var(--p-muted);
     display: block;
     margin-top: 5px;
     line-height: 1.4;
@@ -187,8 +188,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     gap: 6px;
     font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     opacity: 0.85;
 }
 
@@ -196,10 +196,10 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     width: 100%;
     min-height: 44px;
     padding: 8px 10px;
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    border: 1px solid var(--p-line);
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
+    background: var(--p-surface);
+    color: var(--p-ink);
     font: inherit;
     font-size: 14px;
     font-weight: 700;
@@ -207,7 +207,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 }
 
 .plus-tahun select:focus-visible {
-    outline: 2px solid #f78fb8;
+    outline: 2px solid var(--p-brand);
     outline-offset: 2px;
 }
 
@@ -250,12 +250,12 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 }
 
 .plus-bidang-item:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--p-surface2);
 }
 
 .plus-bidang-item.aktif {
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.28);
+    background: var(--p-brand-soft);
+    border-color: var(--p-line);
 }
 
 
@@ -288,24 +288,26 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     text-decoration: none;
     font-size: 14px;
     font-weight: 600;
-    color: #d9c8ee;
+    color: var(--p-muted);
     min-height: 44px;
 }
 
 .plus-nav a:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
+    background: var(--p-surface2);
+    color: var(--p-ink);
 }
 
 .plus-nav a.plus-active {
-    background: #fff;
+    background: var(--p-brand-soft);
     color: var(--p-brand-dark);
 }
+html[data-plus-mode='gelap'] .plus-root .plus-nav a.plus-active { color: var(--p-ink); }
 
 .plus-side-card {
     margin-top: auto;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
+    background: var(--p-surface2);
+    border: 1px solid var(--p-line);
+    border-radius: 12px;
     padding: 14px;
     font-size: 12px;
     line-height: 1.5;
@@ -321,7 +323,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 .plus-side-card .plus-bar {
     height: 7px;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.18);
+    background: var(--p-line);
     overflow: hidden;
 }
 
@@ -329,7 +331,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     display: block;
     height: 100%;
     border-radius: 99px;
-    background: #f78fb8;
+    background: var(--p-brand);
 }
 
 /* ---------- main ---------- */
@@ -399,14 +401,14 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 }
 
 .plus-btn-primary {
-    background: var(--p-brand);
-    border-color: var(--p-brand);
+    background: color-mix(in srgb, var(--p-brand) 84%, #000);
+    border-color: color-mix(in srgb, var(--p-brand) 84%, #000);
     color: #fff;
 }
 
 .plus-btn-primary:hover {
-    background: #6a3fa8;
-    border-color: #6a3fa8;
+    background: color-mix(in srgb, var(--p-brand) 72%, #000);
+    border-color: color-mix(in srgb, var(--p-brand) 72%, #000);
     color: #fff;
 }
 
@@ -437,8 +439,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     gap: 7px;
     font-size: 11.5px;
     font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--p-muted);
 }
 
@@ -509,8 +510,8 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 }
 
 .plus-track {
-    height: 9px;
-    border-radius: 99px;
+    height: 6px;
+    border-radius: 4px;
     background: var(--p-surface2);
     overflow: hidden;
 }
@@ -519,7 +520,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
     display: block;
     height: 100%;
     border-radius: 99px;
-    background: linear-gradient(90deg, var(--p-brand), #b98ef0);
+    background: var(--p-brand);
 }
 
 .plus-track.keu {
@@ -528,7 +529,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 }
 
 .plus-track.keu i {
-    background: #f78fb8;
+    background: color-mix(in srgb, var(--p-brand) 45%, var(--p-surface));
 }
 
 
@@ -548,8 +549,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 .plus-table th {
     text-align: left;
     font-size: 11px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--p-muted);
     padding: 0 10px 9px;
     border-bottom: 1px solid var(--p-line);
@@ -595,7 +595,7 @@ html[data-plus-mode='gelap'][data-plus-preset='tangerine'] .plus-root {
 }
 
 .plus-empty {
-    padding: 26px 0;
+    padding: 14px 0;
     text-align: center;
     color: var(--p-muted);
     font-size: 13px;
@@ -1525,9 +1525,9 @@ html[data-plus-mode='gelap'] .plus-root .pd-tab.aktif {
     align-items: center;
     gap: 10px;
     padding: 10px 12px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid var(--p-line);
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--p-surface2);
 }
 .plus-user-avatar {
     width: 32px;
@@ -1536,8 +1536,8 @@ html[data-plus-mode='gelap'] .plus-root .pd-tab.aktif {
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: linear-gradient(135deg, #f78fb8, #7c4dbd);
-    color: #fff;
+    background: var(--p-brand-soft);
+    color: var(--p-brand-dark);
     font-weight: 800;
     font-size: 14px;
 }
@@ -1554,14 +1554,14 @@ html[data-plus-mode='gelap'] .plus-root .pd-tab.aktif {
 }
 .plus-user-meta small {
     font-size: 11px;
-    color: #d9c8f2;
+    color: var(--p-muted);
     text-transform: capitalize;
 }
 
 /* Filter bidang: nama resmi tampil, kontras label dinaikkan, target sentuh ≥44px. */
 .plus-bidang small {
     opacity: 1;
-    color: #e3d3f7;
+    color: var(--p-muted);
 }
 .plus-bidang-item {
     min-height: 44px;
@@ -1575,10 +1575,10 @@ html[data-plus-mode='gelap'] .plus-root .pd-tab.aktif {
     font-size: 10.5px;
     font-weight: 500;
     letter-spacing: 0;
-    color: #cdbce8;
+    color: var(--p-muted);
 }
 .plus-bidang-item.aktif .plus-bidang-nama {
-    color: #eadcff;
+    color: var(--p-muted);
 }
 
 /* Badge widget seluruh-bidang + catatan kaki definisi. */
@@ -1596,9 +1596,10 @@ html[data-plus-mode='gelap'] .plus-root .pd-tab.aktif {
     letter-spacing: 0.01em;
 }
 .plus-footnote {
-    margin: 10px 0 0;
+    margin: 8px 0 0;
+    max-width: 72ch;
     color: var(--p-muted);
-    font-size: 12px;
+    font-size: 11.5px;
     line-height: 1.55;
 }
 .plus-aturan {
@@ -2066,7 +2067,7 @@ html[data-plus-mode='gelap'] .plus-root .pd-tl-dot.nada-bad { box-shadow: 0 0 0 
     display: grid;
     gap: 16px;
     grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
-    align-items: stretch;
+    align-items: start;
 }
 .plus-kendali-kiri {
     display: grid;
@@ -2081,7 +2082,7 @@ html[data-plus-mode='gelap'] .plus-root .pd-tl-dot.nada-bad { box-shadow: 0 0 0 
     flex-direction: column;
 }
 .plus-kendali .plus-card-perhatian .plus-empty {
-    margin: auto 0;
+    margin: 0;
 }
 @media (max-width: 1024px) {
     .plus-kendali {
@@ -2149,6 +2150,7 @@ html[data-plus-mode='gelap'] .plus-root .pd-tl-dot.nada-bad { box-shadow: 0 0 0 
 .plus-bidang-kolom.kosong {
     background: var(--p-surface);
     border-style: dashed;
+    padding: 14px 16px;
 }
 .plus-bidang-kolom-kepala {
     display: flex;
@@ -2518,9 +2520,8 @@ html[data-plus-mode='gelap'] .plus-root .plus-sipd-hasil li.gagal { color: #f2b8
     padding: 0 12px 2px;
     font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: #a98fc9;
+    letter-spacing: 0;
+    color: var(--p-muted);
 }
 .plus-nav > a {
     margin-top: 16px;
@@ -3212,7 +3213,7 @@ textarea.plus-input { min-height: 96px; resize: vertical; }
     }
     .plus-sheet-menu {
         width: 100%; max-height: calc(100dvh - 24px); display: flex; flex-direction: column;
-        background: var(--p-brand-dark); color: #f1e8fa;
+        background: var(--p-surface); color: var(--p-ink);
         border-radius: 20px 20px 0 0; padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
         box-shadow: 0 -12px 40px rgba(0,0,0,.35);
     }
@@ -3222,16 +3223,16 @@ textarea.plus-input { min-height: 96px; resize: vertical; }
     }
     .plus-sheet-kepala button {
         display: grid; place-items: center; width: 44px; height: 44px; border: 0;
-        border-radius: 12px; background: rgba(255,255,255,.1); color: inherit; cursor: pointer;
+        border-radius: 12px; background: var(--p-surface2); color: inherit; cursor: pointer;
     }
     .plus-sheet-isi { overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 6px; padding-bottom: 4px; }
     .plus-sheet-isi .plus-nav-seksi { gap: 2px; }
     .plus-sheet-isi a {
         display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 10px 12px;
-        border-radius: 11px; color: #e7dbf7; font-size: 14.5px; font-weight: 600; text-decoration: none;
+        border-radius: 11px; color: var(--p-muted); font-size: 14.5px; font-weight: 600; text-decoration: none;
     }
-    .plus-sheet-isi a.plus-active { background: #fff; color: var(--p-brand-dark); }
-    .plus-sheet-keluar { margin-top: 10px; border-top: 1px solid rgba(255,255,255,.16); border-radius: 0 !important; }
+    .plus-sheet-isi a.plus-active { background: var(--p-brand-soft); color: var(--p-brand-dark); }
+    .plus-sheet-keluar { margin-top: 10px; border-top: 1px solid var(--p-line); border-radius: 0 !important; }
 }
 
 /* --- Bilah atas ponsel ringkas (sidebar jadi header) --- */
@@ -3394,7 +3395,7 @@ html[data-plus-mode='gelap'] .plus-root .pd-assign-teks .pd-assign-peringatan { 
 .plus-preview-aksi small { display: inline; margin: 0; }
 .plus-preview-aksi a, .plus-preview-aksi button {
     display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px;
-    border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); color: #fff; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.35); background: var(--p-surface2); color: #fff; cursor: pointer;
 }
 .plus-preview-nav {
     position: fixed; top: 50%; transform: translateY(-50%); z-index: 1201;
@@ -3544,8 +3545,8 @@ html[data-plus-mode='gelap'] .plus-root .pd-assign-teks .pd-assign-peringatan { 
         max-height: calc(100dvh - 24px);
         display: flex;
         flex-direction: column;
-        background: var(--p-brand-dark);
-        color: #f1e8fa;
+        background: var(--p-surface);
+        color: var(--p-ink);
         border-radius: 20px 20px 0 0;
         padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
         box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
@@ -3564,7 +3565,7 @@ html[data-plus-mode='gelap'] .plus-root .pd-assign-teks .pd-assign-peringatan { 
         height: 44px;
         border: 0;
         border-radius: 12px;
-        background: rgba(255, 255, 255, 0.1);
+        background: var(--p-surface2);
         color: inherit;
         cursor: pointer;
     }
@@ -3583,15 +3584,15 @@ html[data-plus-mode='gelap'] .plus-root .pd-assign-teks .pd-assign-peringatan { 
         min-height: 48px;
         padding: 10px 12px;
         border-radius: 11px;
-        color: #e7dbf7;
+        color: var(--p-muted);
         font-size: 14.5px;
         font-weight: 600;
         text-decoration: none;
     }
-    .plus-sheet-isi a.plus-active { background: #fff; color: var(--p-brand-dark); }
+    .plus-sheet-isi a.plus-active { background: var(--p-brand-soft); color: var(--p-brand-dark); }
     .plus-sheet-keluar {
         margin-top: 10px;
-        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        border-top: 1px solid var(--p-line);
         border-radius: 0 !important;
     }
 }
@@ -3608,4 +3609,22 @@ html[data-plus-mode='gelap'] .plus-root .penunjang-tailwind {
     --border: var(--p-line);
     --input: var(--p-line);
     --muted-foreground: var(--p-muted);
+}
+
+/* Aksen bidang dari API diredam: penanda kecil dan progress saja. */
+.plus-bidang i, .plus-dot-bidang { filter: saturate(0.55); }
+.plus-bidang-kolom .plus-track i { filter: saturate(0.55); }
+/* Pemilih tema ringkas di dasar sidebar, bukan navigasi utama. */
+.plus-tema { border-top: 1px solid var(--p-line); padding-top: 14px; }
+.plus-tema .plus-tema-mode button { min-height: 36px; }
+@media (max-width: 1024px) {
+    .plus-bottom-nav {
+        background: color-mix(in srgb, var(--p-surface) 92%, transparent);
+        border-color: var(--p-line);
+        box-shadow: 0 8px 24px rgba(20, 20, 25, 0.18);
+    }
+    .plus-bottom-nav a { color: var(--p-muted); }
+    .plus-bottom-nav a.plus-active { background: var(--p-brand-soft); color: var(--p-brand-dark); }
+    .plus-bottom-nav button { color: var(--p-muted); }
+    .plus-bottom-nav button.plus-active { background: var(--p-brand-soft); color: var(--p-brand-dark); }
 }
