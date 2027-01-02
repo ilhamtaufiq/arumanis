@@ -39,7 +39,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { akumulasiCapaian } from '../lib/achievement-source'
-import { isSpamUnitSearchInSync } from '../lib/search-sync'
+import { isSpamUnitSearchInSync, spamUnitUrlTab } from '../lib/search-sync'
 import { SpamIntegrationDashboard } from './SpamIntegrationDashboard'
 import { SpamSpmCapaianDashboard } from './SpamSpmCapaianDashboard'
 import { SpamKelembagaanDashboard } from './SpamKelembagaanDashboard'
@@ -135,7 +135,10 @@ export default function SpamUnitPage({
         void navigate({
             search: (prev) => ({
                 ...prev,
-                tab: mainTab,
+                // Tab default spm tidak ditulis agar URL bersih; lihat search-sync.
+                tab: spamUnitUrlTab({ tab: mainTab, desa_id: spmDesa }) as
+                    | typeof mainTab
+                    | undefined,
                 kecamatan_id: spmKec || undefined,
                 desa_id: spmDesa || undefined,
                 tahun: spmTahun || undefined,
