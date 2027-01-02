@@ -39,6 +39,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { akumulasiCapaian } from '../lib/achievement-source'
+import { isSpamUnitSearchInSync } from '../lib/search-sync'
 import { SpamIntegrationDashboard } from './SpamIntegrationDashboard'
 import { SpamSpmCapaianDashboard } from './SpamSpmCapaianDashboard'
 import { SpamKelembagaanDashboard } from './SpamKelembagaanDashboard'
@@ -108,9 +109,29 @@ export default function SpamUnitPage({
     // Main page tabs (controlled for deep-link from GIS)
     const [mainTab, setMainTab] = useState(bootTab)
 
-    // Simpan tab & filter capaian di URL agar bisa dibagikan / bertahan saat refresh
+    // Simpan tab & filter capaian di URL agar bisa dibagikan / bertahan saat refresh.
+    // Berhenti bila URL sudah sama: navigate replace tanpa perubahan tetap
+    // memulai navigasi baru, dan pengulangan itu membuat direct load/refresh
+    // /spam-unit menggantung blank (lewat sidebar normal). Lihat search-sync.
     const navigate = useNavigate({ from: '/spam-unit/' })
+    const urlTab = initialSearch?.tab
+    const urlKec = initialSearch?.kecamatan_id
+    const urlDesa = initialSearch?.desa_id
+    const urlTahun = initialSearch?.tahun
     useEffect(() => {
+        if (
+            isSpamUnitSearchInSync(
+                { tab: urlTab, kecamatan_id: urlKec, desa_id: urlDesa, tahun: urlTahun },
+                {
+                    tab: mainTab,
+                    kecamatan_id: spmKec,
+                    desa_id: spmDesa,
+                    tahun: spmTahun,
+                },
+            )
+        ) {
+            return
+        }
         void navigate({
             search: (prev) => ({
                 ...prev,
@@ -121,7 +142,17 @@ export default function SpamUnitPage({
             }),
             replace: true,
         })
-    }, [navigate, mainTab, spmKec, spmDesa, spmTahun])
+    }, [
+        navigate,
+        mainTab,
+        spmKec,
+        spmDesa,
+        spmTahun,
+        urlTab,
+        urlKec,
+        urlDesa,
+        urlTahun,
+    ])
 
     // Filters & Pagination State
     const [page, setPage] = useState(1)
